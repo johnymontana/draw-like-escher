@@ -1,0 +1,90 @@
+{
+  "id": "nature-inset",
+  "version": 1,
+  "title": "Point from a leaf to its detail",
+  "skills": [
+    "scale-inset"
+  ],
+  "prerequisites": [
+    "nature-observe"
+  ],
+  "assets": [
+    {
+      "id": "views",
+      "path": "art/views.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/views.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Two diagrammatic views of a leaf share a pointed tip and branching veins. The underside uses heavier strokes for the raised midrib and side veins."
+    },
+    {
+      "id": "inset",
+      "path": "art/inset.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/inset.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "A small green rectangle and two leaders connect the whole leaf to a larger drawn rectangle. A bar at four times the overview’s drawn length labels the same interval in the inset."
+    },
+    {
+      "id": "orphan",
+      "path": "art/orphan.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/orphan.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "The enlarged vein patch sits beside a leaf with no locator box or scale. Its position and enlargement are ambiguous."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "locate-inset",
+      "skill": "scale-inset",
+      "prompt": "Can a reader point to the exact patch on the whole leaf, find it in the enlarged view and interpret how much of the subject one scale mark represents?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "orient",
+      "kind": "practice",
+      "prompt": "Choose a fallen leaf, twig or houseplant leaf you can view from two sides. Date the page. If handling a living plant would damage it, move yourself instead. Begin with the upper view and leave room for the reverse."
+    },
+    {
+      "id": "reverse",
+      "kind": "example",
+      "prompt": "Notice a point and a fork visible from both sides. Draw the second view. Put a small arrow by the tip on each view so a reader can tell which way it points.",
+      "asset": "views"
+    },
+    {
+      "id": "enlarge",
+      "kind": "example",
+      "prompt": "Lay a strip of ruled or gridded paper beside a patch. Mark its two ends on the strip and label what one interval means. Box that patch in the overview and draw it enlarged with a matching scale bar. Add a count of a feature you can actually see.",
+      "asset": "inset"
+    },
+    {
+      "id": "float",
+      "kind": "error",
+      "prompt": "The floating vein diagram has lost its scale and position. Cover the overview. Which vein fork belongs here? Could a reader tell its size?",
+      "asset": "orphan",
+      "criterion": "locate-inset"
+    },
+    {
+      "id": "connect",
+      "kind": "revision",
+      "prompt": "Run two leader lines from the boxed patch to the enlarged drawing. Copy one measured interval into the enlargement at its own scale. With no marked ruler, use a folded paper unit and preserve the physical strip on the page.",
+      "criterion": "locate-inset"
+    },
+    {
+      "id": "reader",
+      "kind": "self_check",
+      "prompt": "Ask a reader to find the boxed feature, explain the scale and repeat your count. Working alone, hide the captions and follow your leaders from inset back to the specimen.",
+      "criterion": "locate-inset"
+    }
+  ],
+  "transfer": {
+    "id": "new-detail",
+    "prompt": "Use a different leaf or twig. Draw two views, enlarge a new detail and supply one located count and a measured bar. Set the page aside, then test whether the bar and box recover the original patch.",
+    "criterion": "locate-inset"
+  }
+}

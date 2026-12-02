@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Build and interactively qualify a Drawing Studio bundle on a Mac."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+from assemble import ENGINE_VERSION, ROOT, host_target
+
+# The signed GitHub release v1.5.0 SHA256SUMS lists the standalone CLI separately from npm's embedded engine.
+CLI = {
+    "darwin-arm64": ("relate-darwin-arm64", "1f005bd8d1b7167446d6c95e4269905a331fa16197df86cb1476344fa1f03e5b"),
+    "darwin-x64": ("relate-darwin-amd64", "eb2df5b75b48c0983ac075242bdfa94f986bea63a621bf4ee9b24c65fc18e855"),
+}
+
+
+def download(url, path):
+    with urllib.request.urlopen(url, timeout=90) as response, path.open("xb") as out:
+        shutil.copyfileobj(response, out)
+
+
+def hardware():
+    displays = json.loads(subprocess.check_output(["system_profiler", "-json", "SPDisplaysDataType"]))
+    return {
+        "macOS": platform.mac_ver()[0],
+        "architecture": platform.machine(),
+        "model": subprocess.check_output(["sysctl", "-n", "hw.model"], text=True).strip(),
+        "graphics": [row.get("sppci_model", row.get("_name")) for row in displays["SPDisplaysDataType"]],
+    }
+
+
+def command(argv, cwd, log, env=None):
+    print("+", " ".join(map(str, argv)), flush=True)
+    with log.open("a") as transcript, subprocess.Popen(argv, cwd=cwd, env=env, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+        for line in proc.stdout:
+            print(line, end="", flush=True)
+            transcript.write(line)
+        if proc.wait():
+            raise RuntimeError(f"Command failed. See {log}")
+
+
+def run(destination, check_print=False):
+    target = host_target()
+    if target not in CLI:
+        raise SystemExit("Run this check on the Mac being qualified.")
+    destination.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="studio-mac-", dir=destination)).resolve()
+    print(f"Check outputs: {work}", flush=True)
+    report_path = work / "results.json"
+    results = {"hardware": hardware(), "engine": ENGINE_VERSION, "manual": {}}
+    log = work / "build-and-tests.log"
+    running = None
+
+    def record():
+        report_path.write_text(json.dumps(results, indent=2) + "\n")
+
+    def checkpoint(key, question):
+        passed = input(question + " [y/N] ").strip().lower() in ("y", "yes")
+        results["manual"][key] = passed
+        record()
+        if not passed:
+            raise RuntimeError(f"Check stopped at {key}. The report records the incomplete step.")
+
+    try:
+        record()
+        package = f"relate-{target}"
+        archive = work / f"{package}-{ENGINE_VERSION}.tgz"
+        download(f"https://registry.npmjs.org/@relate/{package}/-/{archive.name}", archive)
+        # The assembler authenticates the archive against its pinned SHA512 before extraction.
+        asset, expected = CLI[target]
+        cli = work / "relate"
+        download(f"https://github.com/relatedb/relate/releases/download/v{ENGINE_VERSION}/{asset}", cli)
+        with cli.open("rb") as handle:
+            if hashlib.file_digest(handle, "sha256").hexdigest() != expected:
+                raise RuntimeError("Relate CLI checksum mismatch")
+        cli.chmod(0o755)
+        command(["cargo", "fetch", "--locked"], ROOT, log)
+        bundle = work / "Drawing Studio.app"
+        command([sys.executable, ROOT / "packaging/assemble.py", "--engine", archive, "--output", bundle], ROOT, log)
+        command(["codesign", "--verify", "--strict", bundle], work, log)
+        results["signed_bundle"] = True
+        record()
+
+        clean = os.environ.copy()
+        for key in ("DLE_CURRICULUM_DIR", "RELATE_LIB", "DLE_VISION_PACK", "DLE_ARCHIVE_TEST_FIXTURE"):
+            clean.pop(key, None)
+        clean.update(DLE_STUDIO_DATA_DIR=str(work / "studio-data"), PATH=f"{work}:{clean['PATH']}")
+        outbound = work / "macos-1.5-sketchbook.zip"
+        testing = dict(clean, RELATE_LIB=str(bundle / "Contents/Frameworks/librelate_ffi.dylib"),
+                       DLE_ARCHIVE_TEST_FIXTURE=str(outbound))
+        checkpoint("disconnected", "Disconnect Wi-Fi, Ethernet and other network links. Is this Mac offline?")
+        command(["cargo", "test", "--locked", "--offline", "-p", "studio-library", "--", "--include-ignored"], ROOT, log, testing)
+        results["embedded_tests_and_linux_archive"] = True
+        with outbound.open("rb") as test_archive:
+            results["archive_for_linux"] = {"path": str(outbound),
+                                            "sha256": hashlib.file_digest(test_archive, "sha256").hexdigest()}
+        record()
+        exe = bundle / "Contents/MacOS/drawing-studio"
+        graph = work / "studio-data/library/learner"
+
+        def launch():
+            return subprocess.Popen([exe], cwd=work, env=clean)
+
+        def count(label):
+            out = subprocess.check_output([cli, "query", "--database", graph, "--read-only", "--mode", "envelope",
+                f"MATCH (n:{label}) RETURN count(n) AS count"], cwd=work)
+            return json.loads(out)["rows"][0]["count"]
+
+        def verify_count(key, label, expected):
+            actual = count(label)
+            results[key] = actual
+            record()
+            if actual != expected:
+                raise RuntimeError(f"Expected {expected} {label} records, found {actual}")
+
+        running = launch()
+        checkpoint("saved_two", "In the mug lesson step through the demonstration. Use Record drawing twice with different page numbers and captions. Quit with Cmd-Q. Did both saves succeed?")
+        if running.wait(timeout=30) != 0:
+            raise RuntimeError("Studio exited unexpectedly")
+        verify_count("initial_attempts", "Attempt", 2)
+        running = launch()
+        checkpoint("comparison_after_restart", "Open Sketchbook (B), place the two drawings on opposite sides and read both page numbers. Do both match?")
+        missing = work / "arriving.png"
+        print(f"Record a third drawing with this exact photo path before the file exists:\n{missing}")
+        checkpoint("failed_import_visible", "Click Save and leave the retry message visible. Ready to force-stop this test instance?")
+        if running.poll() is not None:
+            raise RuntimeError("The test application has already exited")
+        running.kill()
+        running.wait(timeout=20)
+        verify_count("pending_after_interrupt", "PendingDrawing", 1)
+        verify_count("attempts_after_interrupt", "Attempt", 2)
+        shutil.copyfile(bundle / "Contents/Resources/curriculum/mug/art/observe.png", missing)
+        running = launch()
+        checkpoint("retried", "On restart, retry the recovered drawing. Check its photo and the two earlier pages, then quit with Cmd-Q. Did the comparison survive?")
+        if running.wait(timeout=30) != 0:
+            raise RuntimeError("Studio exited unexpectedly")
+        verify_count("attempts_after_retry", "Attempt", 3)
+        verify_count("pending_after_retry", "PendingDrawing", 0)
+        results["complete"] = True
+        record()
+
+        if check_print:
+            results["print"] = {"complete": False}
+            paths = [work / f"{name}.{kind}" for name in ("exercise", "edition") for kind in ("html", "pdf")]
+            exercise_html, exercise_pdf, edition_html, edition_pdf = paths
+            running = launch()
+            print(f"Open the mug lesson at its first illustrated stage. Press K and save to {exercise_html}.")
+            print(f"In Sketchbook > Portfolio, add the three test drawings to your edition. Use Print edition and save to {edition_html}.")
+            checkpoint("print_html_export", "Did both documents show Saved in the installed offline app?")
+            for path in [exercise_html, edition_html]:
+                html = path.read_text(encoding="utf-8")
+                if "data:image/png;base64," not in html:
+                    raise RuntimeError(f"Missing embedded image in {path}")
+                subprocess.run(["open", "-a", "Safari", path], check=True)
+            print(f"In Safari, print the exercise to {exercise_pdf} and the edition to {edition_pdf} using PDF > Save as PDF.")
+            checkpoint("print_visual", "Inspect the previews. Is the exercise text clear above its grayscale illustration? Do the edition captions, blank paper panels, page references and sheet break all fit?")
+            pdf_check = """
+import Foundation
+import PDFKit
+for input in CommandLine.arguments.dropFirst() {
+    guard let pdf = PDFDocument(url: URL(fileURLWithPath: input)) else { exit(1) }
+    print(pdf.pageCount)
+}
+"""
+            counts = subprocess.check_output(["swift", "-e", pdf_check, str(exercise_pdf), str(edition_pdf)], text=True)
+            pages = [int(count) for count in counts.split()]
+            if pages != [1, 2]:
+                raise RuntimeError(f"Expected one exercise page and two edition pages, found {pages}")
+            results["print"] = {"complete": True, "pages": pages,
+                                "pdfs": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                                         for path in [exercise_pdf, edition_pdf]}}
+            record()
+    except (EOFError, KeyboardInterrupt, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        results["error"] = str(exc)
+        raise
+    finally:
+        if running is not None and running.poll() is None:
+            running.terminate()
+        record()
+        print(f"Share {report_path} and the last error from {log} if a check failed.", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results-dir", type=Path, default=Path(tempfile.gettempdir()),
+                        help="parent for a new test installation, evidence and disposable learner data")
+    parser.add_argument("--check-print", action="store_true",
+                        help="also inspect the installed studio’s exercise and edition using Safari’s Save as PDF; no printer required")
+    args = parser.parse_args()
+    run(args.results_dir, check_print=args.check_print)

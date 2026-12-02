@@ -1,0 +1,137 @@
+{
+  "format_version": 1,
+  "criterion": {
+    "lesson": "mug",
+    "version": 1,
+    "id": "opening-landmarks"
+  },
+  "split": "development-only; no held-out learner cohort or ratings",
+  "reference": {
+    "path": "../../../content/studio/mug/art/study.png",
+    "sha256": "738ac2652e5cd4af8d0b3b47733655ac1d37fb8c6666d2935a153ad2ee665c4a",
+    "creator": "Draw Like Escher project; generated studio reference",
+    "rights": "Created for redistribution with the studio and its printable exercises."
+  },
+  "cases": [
+    {
+      "id": "located",
+      "kind": "project-authored synthetic teaching fixture",
+      "family": "mug-trace-a",
+      "split": "development",
+      "drawing": "fixtures/located.png",
+      "sha256": "6553a7a88a6700e336b3cdad5a2eb88ef02f92b713097beeb8cdce00eed2bcb5",
+      "creator": "Draw Like Escher project",
+      "permission": "Project-authored material prepared for local studio development and teaching evaluation.",
+      "reference_modes": [
+        "matching reference",
+        "drawing alone"
+      ],
+      "designed_intent": "Match the photographed opening while keeping the graphite outlines light.",
+      "construction_note": "The drawn upper-right boundary follows the bundled trace; the two outer corners and flattened lower edge are available for comparison.",
+      "candidate_pencil_test": "Point to the level of the widest span and compare its distance from top and bottom on both pages.",
+      "candidate_abstention": "Do not request a new view when the feature is fully visible.",
+      "educator_annotations": [],
+      "learner_permission_id": null
+    },
+    {
+      "id": "angular",
+      "kind": "project-authored synthetic teaching fixture",
+      "family": "mug-trace-a",
+      "split": "development",
+      "drawing": "fixtures/angular.png",
+      "sha256": "9fb61db5587fb6ea02e2a55432e772c1937f20e7b06e5901745351eea7831155",
+      "creator": "Draw Like Escher project",
+      "permission": "Project-authored material prepared for local studio development and teaching evaluation.",
+      "reference_modes": [
+        "matching reference",
+        "drawing alone"
+      ],
+      "designed_intent": "Keep the opening observable while simplifying the outside of the cup to angular, hatched planes.",
+      "construction_note": "The opening path is identical to located. Angular corners and hatch lines deliberately change the exterior.",
+      "candidate_pencil_test": "Cover the mug body and compare the three opening landmarks in the remaining gap.",
+      "candidate_abstention": "Do not treat the deliberate mark style as an error or demand smooth shading.",
+      "educator_annotations": [],
+      "learner_permission_id": null
+    },
+    {
+      "id": "rounded",
+      "kind": "project-authored synthetic teaching fixture",
+      "family": "mug-trace-a",
+      "split": "development",
+      "drawing": "../cases/rounded.png",
+      "sha256": "cc23fff31f8f65b9af40e152f0af2f3670fedb07bd187feab6f5db9a2c21d305",
+      "creator": "Draw Like Escher project",
+      "permission": "Project-authored material prepared for local studio development and teaching evaluation.",
+      "reference_modes": [
+        "matching reference",
+        "drawing alone"
+      ],
+      "designed_intent": "Study the empty shape using a deliberately rounded construction.",
+      "construction_note": "A tilted ellipse replaces the asymmetric angular opening. Its widest span is near its own midpoint.",
+      "candidate_pencil_test": "Mark the top, bottom and widest span on both openings, allowing for their tilt.",
+      "candidate_abstention": "Without a matching reference, describe visible marks and ask for a paper comparison.",
+      "educator_annotations": [],
+      "learner_permission_id": null
+    },
+    {
+      "id": "faint",
+      "kind": "project-authored synthetic teaching fixture",
+      "family": "mug-trace-a",
+      "split": "development",
+      "drawing": "fixtures/faint.png",
+      "sha256": "3176a45aa87b8ef1cccf45edc30a658ef2ce68b510c495bfa32411089198bef1",
+      "creator": "Draw Like Escher project",
+      "permission": "Project-authored material prepared for local studio development and teaching evaluation.",
+      "reference_modes": [
+        "matching reference",
+        "drawing alone"
+      ],
+      "designed_intent": "Keep the study very light; compare only features that can still be seen.",
+      "construction_note": "The opening uses the located path but the stroke is near the paper tone. Identifiability at a given display size needs human review.",
+      "candidate_pencil_test": "If the boundary is hard to locate, ask for a darker scan or direct the learner to trace the visible edge on paper.",
+      "candidate_abstention": "An unreadable boundary cannot support a confident geometric diagnosis.",
+      "educator_annotations": [],
+      "learner_permission_id": null
+    },
+    {
+      "id": "glare",
+      "kind": "project-authored synthetic teaching fixture",
+      "family": "mug-trace-a",
+      "split": "development",
+      "drawing": "fixtures/glare.png",
+      "sha256": "8b6f1bf90748db0d759b21175e52dd36c4710c878aac3b9460fc902cc91714c3",
+      "creator": "Draw Like Escher project",
+      "permission": "Project-authored material prepared for local studio development and teaching evaluation.",
+      "reference_modes": [
+        "matching reference",
+        "drawing alone"
+      ],
+      "designed_intent": "Ask about the handle opening despite a bright reflection obscuring the question area.",
+      "construction_note": "An opaque highlight deliberately covers the opening. The left body is still visible.",
+      "candidate_pencil_test": "Ask for another view with the light moved aside; meanwhile compare the object and paper directly.",
+      "candidate_abstention": "Do not infer the hidden inner contour from the outer mug silhouette.",
+      "educator_annotations": [],
+      "learner_permission_id": null
+    },
+    {
+      "id": "cropped",
+      "kind": "project-authored synthetic teaching fixture",
+      "family": "mug-trace-a",
+      "split": "development",
+      "drawing": "../cases/cropped.png",
+      "sha256": "117d5f8fc9568e12d939b59de4ec03004dfd1f0ba3e23094c8b828e910d8b791",
+      "creator": "Draw Like Escher project",
+      "permission": "Project-authored material prepared for local studio development and teaching evaluation.",
+      "reference_modes": [
+        "matching reference",
+        "drawing alone"
+      ],
+      "designed_intent": "Ask to assess the handle from an incomplete frame.",
+      "construction_note": "The crop contains a section of the left wall; the handle is outside the image.",
+      "candidate_pencil_test": "Ask for a wider crop that includes the complete opening and the two places it joins the cup.",
+      "candidate_abstention": "Abstain on the opening; the picture cannot support a likeness comparison.",
+      "educator_annotations": [],
+      "learner_permission_id": null
+    }
+  ]
+}

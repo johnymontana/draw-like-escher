@@ -1,0 +1,441 @@
+use super::{GREEN, Player, RULE, SavedDrawing, Screen};
+use gpui::{prelude::*, *};
+use gpui_component::input::{Input, InputState};
+use std::collections::BTreeSet;
+use studio_library::Uuid;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Field {
+    Skill,
+    Project,
+}
+
+#[derive(Default)]
+pub(super) struct Portfolio {
+    skill: Option<String>,
+    project: Option<String>,
+    choosing: Option<Field>,
+    edition: Vec<Uuid>,
+    updating: bool,
+    reader: Option<(Uuid, Entity<InputState>)>,
+    notes: Vec<String>,
+    submitting_note: bool,
+}
+
+fn date(ms: i64) -> String {
+    chrono::DateTime::from_timestamp_millis(ms)
+        .map(|value| {
+            value
+                .with_timezone(&chrono::Local)
+                .format("%Y-%m-%d")
+                .to_string()
+        })
+        .unwrap_or_else(|| "Date unavailable".into())
+}
+
+impl Player {
+    pub(in crate::player) fn open_portfolio(&mut self, cx: &mut Context<Self>) {
+        self.desk.screen = Some(Screen::Portfolio);
+        self.load_history(cx);
+        let Some(library) = self.desk.library.clone() else {
+            cx.notify();
+            return;
+        };
+        cx.spawn(async move |this, cx| {
+            let result = library.edition().await;
+            let _ = this.update(cx, |this, cx| {
+                match result {
+                    Ok(ids) => this.desk.portfolio.edition = ids,
+                    Err(err) => {
+                        this.desk.message = Some(format!("Could not read the edition. {err:#}"))
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn update_edition(&mut self, ids: Vec<Uuid>, cx: &mut Context<Self>) {
+        if self.desk.portfolio.updating {
+            return;
+        }
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        self.desk.portfolio.updating = true;
+        cx.spawn(async move |this, cx| {
+            let result = library.set_edition(ids.clone()).await;
+            let _ = this.update(cx, |this, cx| {
+                this.desk.portfolio.updating = false;
+                match result {
+                    Ok(()) => this.desk.portfolio.edition = ids,
+                    Err(error) => {
+                        this.desk.message =
+                            Some(format!("Could not save the edition order. {error:#}"))
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn toggle_edition(&mut self, id: Uuid, cx: &mut Context<Self>) {
+        let mut ids = self.desk.portfolio.edition.clone();
+        if let Some(index) = ids.iter().position(|item| *item == id) {
+            ids.remove(index);
+        } else {
+            ids.push(id);
+        }
+        self.update_edition(ids, cx);
+    }
+
+    fn move_study(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
+        let mut ids = self.desk.portfolio.edition.clone();
+        if from < ids.len() && to < ids.len() {
+            ids.swap(from, to);
+            self.update_edition(ids, cx);
+        }
+    }
+
+    fn filter_controls(&self, cx: &mut Context<Self>) -> Div {
+        let filters = &self.desk.portfolio;
+        let row = div()
+            .flex()
+            .flex_wrap()
+            .gap_2()
+            .child(
+                self.link(
+                    "skill-filter",
+                    format!("Skill · {}", filters.skill.as_deref().unwrap_or("All")),
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.desk.portfolio.choosing = (this.desk.portfolio.choosing
+                        != Some(Field::Skill))
+                    .then_some(Field::Skill);
+                    cx.notify();
+                })),
+            )
+            .child(
+                self.link(
+                    "project-filter",
+                    format!("Project · {}", filters.project.as_deref().unwrap_or("All")),
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.desk.portfolio.choosing = (this.desk.portfolio.choosing
+                        != Some(Field::Project))
+                    .then_some(Field::Project);
+                    cx.notify();
+                })),
+            );
+        let mut panel = div().flex().flex_col().gap_2().child(row);
+        if let Some(field) = filters.choosing {
+            let values: BTreeSet<_> = self
+                .desk
+                .history
+                .iter()
+                .map(|drawing| match field {
+                    Field::Skill => drawing.attempt.skill_id.clone(),
+                    Field::Project => drawing
+                        .attempt
+                        .project_id
+                        .clone()
+                        .unwrap_or_else(|| "Foundations".into()),
+                })
+                .collect();
+            let mut choices = div().flex().flex_wrap().gap_2();
+            for item in std::iter::once(None).chain(values.into_iter().map(Some)) {
+                let value = item.clone().unwrap_or_else(|| "All".into());
+                choices = choices.child(
+                    self.link(SharedString::from(format!("filter-{value}")), value)
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            match field {
+                                Field::Skill => this.desk.portfolio.skill = item.clone(),
+                                Field::Project => this.desk.portfolio.project = item.clone(),
+                            }
+                            this.desk.portfolio.choosing = None;
+                            cx.notify();
+                        })),
+                );
+            }
+            panel = panel.child(choices);
+        }
+        panel
+    }
+
+    fn print_studies(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> Option<Vec<crate::printing::PrintStudy>> {
+        let studies = self
+            .desk
+            .portfolio
+            .edition
+            .iter()
+            .map(|id| {
+                self.desk
+                    .history
+                    .iter()
+                    .find(|drawing| drawing.attempt.id == *id)
+                    .map(|drawing| crate::printing::PrintStudy {
+                        attempt: drawing.attempt.clone(),
+                        image: drawing.image.clone(),
+                    })
+            })
+            .collect::<Option<Vec<_>>>();
+        if studies.is_none() {
+            self.desk.message =
+                Some("Wait for all edition drawings to load before printing.".into());
+            cx.notify();
+        }
+        studies
+    }
+
+    fn edition_view(&self, cx: &mut Context<Self>) -> Div {
+        let ids = &self.desk.portfolio.edition;
+        let mut edition = div().flex().flex_col().gap_2().child(
+            div()
+                .font_family("Liberation Serif")
+                .text_xl()
+                .child(format!("Edition · {} studies", ids.len())),
+        );
+        edition = edition.child(self.link("atlas-booklet", "Foldable field guide").on_click(
+            cx.listener(|this, _, _, cx| {
+                if let Some(studies) = this.print_studies(cx) {
+                    crate::atlas_booklet::open(studies, cx);
+                }
+            }),
+        ));
+        if ids.is_empty() {
+            return edition.child("Choose drawings below in the order you want to share them.");
+        }
+        edition = edition.child(
+            self.link("print-edition", "Print edition")
+                .on_click(cx.listener(|this, _, _, cx| {
+                    if let Some(studies) = this.print_studies(cx) {
+                        crate::printing::open_edition(studies, cx);
+                    }
+                })),
+        );
+        for (position, id) in ids.iter().copied().enumerate() {
+            let Some(drawing) = self.desk.history.iter().find(|d| d.attempt.id == id) else {
+                continue;
+            };
+            let row = div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .border_b_1()
+                .border_color(rgb(RULE))
+                .py_1()
+                .child(div().flex_1().child(format!(
+                    "{}   {}",
+                    position + 1,
+                    drawing.attempt.caption
+                )))
+                .when(position > 0, |row| {
+                    row.child(
+                        self.link(SharedString::from(format!("earlier-{id}")), "Earlier")
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.move_study(position, position - 1, cx)
+                            })),
+                    )
+                })
+                .when(position + 1 < ids.len(), |row| {
+                    row.child(
+                        self.link(SharedString::from(format!("later-{id}")), "Later")
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.move_study(position, position + 1, cx)
+                            })),
+                    )
+                })
+                .child(
+                    self.link(SharedString::from(format!("remove-{id}")), "Remove")
+                        .on_click(cx.listener(move |this, _, _, cx| this.toggle_edition(id, cx))),
+                );
+            edition = edition.child(row);
+        }
+        edition
+    }
+
+    fn read_notes(&mut self, id: Uuid, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        let editor = cx.new(|cx| {
+            InputState::new(window, cx).placeholder("What did the reader try, and what happened?")
+        });
+        self.desk.portfolio.reader = Some((id, editor));
+        self.desk.portfolio.notes.clear();
+        cx.spawn(async move |this, cx| {
+            let notes = library.reader_notes(id).await;
+            let _ = this.update(cx, |this, cx| {
+                if this
+                    .desk
+                    .portfolio
+                    .reader
+                    .as_ref()
+                    .is_some_and(|(key, _)| *key == id)
+                {
+                    match notes {
+                        Ok(notes) => this.desk.portfolio.notes = notes,
+                        Err(err) => {
+                            this.desk.message = Some(format!("Could not read feedback. {err:#}"))
+                        }
+                    }
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn save_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.desk.portfolio.submitting_note {
+            return;
+        }
+        let Some((id, editor)) = &self.desk.portfolio.reader else {
+            return;
+        };
+        let id = *id;
+        let text = editor.read(cx).value().trim().to_owned();
+        if text.is_empty() {
+            self.desk.message = Some("Write a reader observation before saving.".into());
+            cx.notify();
+            return;
+        }
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        self.desk.portfolio.submitting_note = true;
+        cx.spawn_in(window, async move |this, cx| {
+            let saved = library.add_reader_note(id, text).await;
+            let _ = cx.update(|window, cx| {
+                this.update(cx, |this, cx| {
+                    this.desk.portfolio.submitting_note = false;
+                    match saved {
+                        Ok(()) => {
+                            if this
+                                .desk
+                                .portfolio
+                                .reader
+                                .as_ref()
+                                .is_some_and(|(current, _)| *current == id)
+                            {
+                                this.read_notes(id, window, cx)
+                            }
+                        }
+                        Err(err) => {
+                            this.desk.message =
+                                Some(format!("Could not save the reader note. {err:#}"))
+                        }
+                    }
+                    cx.notify();
+                })
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn portfolio_row(&self, drawing: &SavedDrawing, cx: &mut Context<Self>) -> Div {
+        let a = &drawing.attempt;
+        let id = a.id;
+        let lesson = a.lesson_id.clone();
+        let version = a.version;
+        let mut row=div().border_t_1().border_color(rgb(RULE)).py_3().flex().flex_col().gap_2()
+            .child(div().font_family("Liberation Serif").text_lg().child(a.caption.clone()))
+            .child(div().text_sm().text_color(rgb(GREEN)).child(format!("{} · {} · v{} · {}",date(a.captured_at_ms),lesson,version,a.skill_id)))
+            .when_some(a.paper_page.as_ref(),|el,page|el.child(format!("Notebook · {page}")))
+            .child(div().flex().items_start().flex_wrap().gap_2()
+                .child(self.link(SharedString::from(format!("portfolio-study-{id}")),"Open study").on_click(cx.listener(move|this,_,_,cx|{
+                    this.desk.right=Some(id);this.desk.screen=Some(Screen::Sketchbook);cx.notify();
+                })))
+                .child(self.link(SharedString::from(format!("portfolio-example-{id}")),"Worked example").on_click(cx.listener(move|this,_,window,cx|{
+                    if let Some(index)=this.pack.lessons.iter().position(|l|l.id==lesson && l.version==version){
+                        this.lesson=index;let stage=this.lesson().steps.iter().position(|step|step.kind==studio_curriculum::StepKind::Example).unwrap_or(0);
+                        this.go_to(stage);this.leave_desk(window,cx);this.checkpoint(cx);
+                    }else{this.desk.message=Some("The worked example for this version is unavailable. Your saved criterion is on the study.".into());cx.notify();}
+                })))
+                .child(self.link(SharedString::from(format!("edition-{id}")),if self.desk.portfolio.edition.contains(&id){"Remove from edition"}else{"Add to edition"})
+                    .on_click(cx.listener(move|this,_,_,cx|this.toggle_edition(id,cx))))
+                .child(self.link(SharedString::from(format!("reader-{id}")),"Reader feedback")
+                    .on_click(cx.listener(move|this,_,win,cx|this.read_notes(id,win,cx)))));
+        if let Some((selected, editor)) = &self.desk.portfolio.reader
+            && *selected == id
+        {
+            row = row
+                .children(self.desk.portfolio.notes.iter().map(|text| {
+                    div()
+                        .border_l_2()
+                        .border_color(rgb(GREEN))
+                        .pl_3()
+                        .child(text.clone())
+                }))
+                .child(Input::new(editor).disabled(self.desk.portfolio.submitting_note))
+                .child(
+                    self.link("save-reader-note", "Save reader note")
+                        .on_click(cx.listener(|this, _, win, cx| this.save_note(win, cx))),
+                );
+        }
+        row
+    }
+
+    pub(super) fn portfolio_view(&self, cx: &mut Context<Self>) -> Div {
+        let filters = &self.desk.portfolio;
+        let visible: Vec<_> = self
+            .desk
+            .history
+            .iter()
+            .filter(|s| {
+                filters
+                    .skill
+                    .as_ref()
+                    .is_none_or(|skill| s.attempt.skill_id == *skill)
+                    && filters.project.as_ref().is_none_or(|project| {
+                        s.attempt.project_id.as_deref().unwrap_or("Foundations") == project
+                    })
+            })
+            .collect();
+        let panel = div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .when_some(self.desk.library.clone(), |panel, library| {
+                panel.child(
+                    self.link("paper-screens", "Paper screen prototype")
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if let Err(err) = crate::paper_screens::open(library.clone(), cx) {
+                                this.desk.message =
+                                    Some(format!("Could not open the paper prototype. {err:#}"));
+                                cx.notify();
+                            }
+                        })),
+                )
+            })
+            .child(self.edition_view(cx))
+            .child(
+                div()
+                    .mt_3()
+                    .font_family("Liberation Serif")
+                    .text_xl()
+                    .child("All drawings"),
+            )
+            .child(self.filter_controls(cx));
+        if self.desk.loading_history {
+            return panel.child("Reading your drawings…");
+        }
+        if visible.is_empty() {
+            return panel.child("No drawings match these filters.");
+        }
+        panel.children(
+            visible
+                .into_iter()
+                .map(|drawing| self.portfolio_row(drawing, cx)),
+        )
+    }
+}

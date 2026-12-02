@@ -1,0 +1,110 @@
+{
+  "id": "maps-project",
+  "version": 1,
+  "title": "A pocket map for someone else",
+  "skills": [
+    "landmark-selection",
+    "map-scale",
+    "contour-spacing",
+    "map-symbols"
+  ],
+  "prerequisites": [
+    "maps-landmarks",
+    "maps-scale",
+    "maps-contours",
+    "maps-legend"
+  ],
+  "assets": [
+    {
+      "id": "terrain",
+      "path": "art/terrain.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/terrain.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "A footbridge follows the mill gate. Two measured legs run 200 and 100 metres to a fork. The upper branch leads to the overlook, the lower to the quarry. Four contours show the steep east side of Mill Hill."
+    },
+    {
+      "id": "reader-copy",
+      "path": "art/reader-copy.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/reader-copy.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The selected route from the gate through the footbridge to the overlook has a heavier stroke. The unused quarry branch is dashed. A marginal note marks the fork-to-overlook distance as estimated. The eastern hill contours are close together."
+    },
+    {
+      "id": "print-brief",
+      "path": "brief.html",
+      "creator": "Draw Like Escher project",
+      "source": "Original companion to the Mill Hill terrain exercise.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original field card",
+      "description": "Print-ready pocket-map brief with fictional terrain, written reconstruction, reader rubric and selection prompt."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "route-test",
+      "skill": "landmark-selection",
+      "prompt": "Can a reader trace from the mill gate past the footbridge and take the overlook branch at the fork without coaching?"
+    },
+    {
+      "id": "slope-evidence",
+      "skill": "contour-spacing",
+      "prompt": "Can they show which flank is steeper by comparing the space for the same change in height?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "field-brief",
+      "kind": "practice",
+      "prompt": "Fold one sheet to pocket size. Choose a real walk with a navigational fork, or draw Mill Hill from the field sheet. Keep a second space for the first version. Brief your reader to reach the overlook and identify the steeper side.",
+      "asset": "terrain"
+    },
+    {
+      "id": "structure",
+      "kind": "example",
+      "prompt": "On Mill Hill, the measured legs from gate to footbridge and footbridge to fork are 200 and 100 metres. Tick them on a strip using the scale bar. Four closed lines rise in 10-metre intervals. Place the route, fork and contours before you letter.",
+      "asset": "terrain"
+    },
+    {
+      "id": "estimate",
+      "kind": "example",
+      "prompt": "The mapmaker remembers about 450 metres from the fork to the overlook. See the approximation mark beside that leg’s note. Use an estimate label only where distance is uncertain. Write a key for the marks in your own map.",
+      "asset": "reader-copy"
+    },
+    {
+      "id": "wrong-turn",
+      "kind": "error",
+      "prompt": "Copy the fork alone at pocket size. Give the quarry branch and the chosen route equal weight. Ask someone to trace from the bridge. Keep this fork if they hesitate; it is your before example."
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "prompt": "Darken the intended route and thin the secondary branch. Move a name if it hides a decision. Return the folded map and a fresh pencil to the reader."
+    },
+    {
+      "id": "read-route",
+      "kind": "self_check",
+      "prompt": "Ask the reader to trace to the overlook, silently. Note the first uncertain junction and their chosen branch. Working solo, cover the reference and legend, wait briefly, then trace and verify with the example.",
+      "criterion": "route-test"
+    },
+    {
+      "id": "read-slope",
+      "kind": "self_check",
+      "prompt": "Ask for two marks spanning a 10-metre change, one on each flank. On Mill Hill the eastern marks are closer, so the same rise requires less horizontal travel there. Record what the reader pointed to.",
+      "criterion": "slope-evidence"
+    },
+    {
+      "id": "edition",
+      "kind": "reflection",
+      "prompt": "Select the corrected pocket map for your portfolio. Pair it with the earlier fork crop and a caption naming the reader’s first turn and your revision. Paper-only: write the two page numbers and caption on your contents page."
+    }
+  ],
+  "transfer": {
+    "id": "second-reader",
+    "prompt": "Make a new pocket map for a different reader and destination, reversing the required turn at a fork. Only give them the destination. Ask them to trace it and point to the steeper flank without seeing your earlier sheets.",
+    "criterion": "route-test"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "id": "texture",
+  "version": 1,
+  "title": "Describe three surfaces with fewer marks",
+  "skills": [
+    "surface-texture"
+  ],
+  "prerequisites": [
+    "marks",
+    "values"
+  ],
+  "assets": [
+    {
+      "id": "surfaces",
+      "path": "art/surfaces.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/surfaces.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Three grayscale studies share a middle gray. Bark has irregular dark furrows; a leaf has branching veins; a stone has a broad, smooth shadow band and a soft highlight."
+    },
+    {
+      "id": "clues",
+      "path": "art/clues.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/clues.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Vertical furrows fork in the bark. Short veins angle out of a longer midrib. The stone’s shadow curves around its lower silhouette."
+    },
+    {
+      "id": "regular",
+      "path": "art/regular.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/regular.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "On the left a patch is filled with identical parallel bars. On the right a bark patch uses uneven spaces, branching furrows and interrupted edges."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "surface-cues",
+      "skill": "surface-texture",
+      "prompt": "At arm’s length, point to the changes in edge, direction and spacing that distinguish bark, a leaf and a stone when their tonal ranges are similar."
+    }
+  ],
+  "steps": [
+    {
+      "id": "samples",
+      "kind": "practice",
+      "prompt": "Set out bark, a fallen leaf and a smooth stone or use the bundled studies. Draw three small frames. Pick the same lightest paper and darkest pencil sample for all three.",
+      "asset": "surfaces"
+    },
+    {
+      "id": "pattern",
+      "kind": "example",
+      "prompt": "Look at one bark furrow. Follow where it narrows, splits and returns. Draw two neighboring furrows with unequal spacing. For the leaf draw the midrib first, then observe the angle of two veins.",
+      "asset": "clues"
+    },
+    {
+      "id": "turn",
+      "kind": "example",
+      "prompt": "On the stone, find the slow change from light to shade. Lay a broad tone with the pencil side. Soften the inner edge and keep just a short dark contact shadow. Compare that transition with the bark fissures.",
+      "asset": "surfaces"
+    },
+    {
+      "id": "stamp",
+      "kind": "error",
+      "prompt": "The regular bars on the error card repeat at one interval. Cover the outlines. Which material could you identify from the marks alone? Point to one more specific mark on the other patch.",
+      "asset": "regular",
+      "criterion": "surface-cues"
+    },
+    {
+      "id": "edit",
+      "kind": "revision",
+      "prompt": "Redraw a small patch of each using only two kinds of marks per surface. Keep the same darkest value in all three. Leave a few breaks in a furrow or vein wherever you actually see them.",
+      "criterion": "surface-cues"
+    },
+    {
+      "id": "back-up",
+      "kind": "self_check",
+      "prompt": "Step back an arm’s length. Cover each heading. Name each surface and point to the edge, direction or change of spacing that told you. Rework the least specific one.",
+      "criterion": "surface-cues"
+    }
+  ],
+  "transfer": {
+    "id": "surface-crops",
+    "prompt": "Choose a different part of the bark, leaf and stone, or turn all three objects. Draw three anonymous texture swatches in the same limited tonal range. Ask a reader, or test yourself later, which marks identify each.",
+    "criterion": "surface-cues"
+  }
+}

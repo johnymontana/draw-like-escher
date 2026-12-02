@@ -1,0 +1,17 @@
+[workspace]
+members = ["crates/studio", "crates/curriculum", "crates/library", "crates/coach"]
+exclude = ["tracker"]
+default-members = ["crates/studio"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+gpui = "=0.2.2"
+
+# GPUI's archive reader uses xattr 0.2.3, with the platform errno fix already
+# carried by the separate tracker application.
+[patch.crates-io]
+xattr = { path = "tracker/vendor/xattr" }

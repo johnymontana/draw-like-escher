@@ -1,0 +1,90 @@
+{
+  "id": "hatching",
+  "version": 1,
+  "title": "Turn a cylinder with hatching",
+  "skills": [
+    "form-hatching"
+  ],
+  "prerequisites": [
+    "values"
+  ],
+  "assets": [
+    {
+      "id": "wrap",
+      "path": "art/wrap.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/wrap.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Eight arcs dip at their centers as they cross a cylinder, echoing the lower arc of the top rim."
+    },
+    {
+      "id": "cross",
+      "path": "art/cross.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/cross.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "A second family of strokes crosses the right side. A lifted strip interrupts marks on the left. On the right the rim and silhouette are hidden but the stroke arcs remain."
+    },
+    {
+      "id": "flat",
+      "path": "art/flat.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/flat.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Straight parallel marks occupy the left panel. On the right bowed lines turn and cross a narrower second family on the shadow side."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "turn-without-outline",
+      "skill": "form-hatching",
+      "prompt": "Cover the silhouette and rim. Where do stroke direction and closer spacing still describe a rounded surface and its shadow?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "set-up",
+      "kind": "practice",
+      "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly. Mark the bright side with a tiny dot outside the outline."
+    },
+    {
+      "id": "wrap",
+      "kind": "example",
+      "prompt": "Move your pencil a finger-width down from the near rim. Echo its arc across the body. Repeat down the cylinder, drawing a single continuous turn each time.",
+      "asset": "wrap"
+    },
+    {
+      "id": "cross",
+      "kind": "example",
+      "prompt": "Find the side turning away from the light. Add a second family only there and bring the strokes closer together. Tap a narrow highlight with a clean eraser where the lamp catches the bright side.",
+      "asset": "cross"
+    },
+    {
+      "id": "flat",
+      "kind": "error",
+      "prompt": "Cover the two diagrams’ outlines. The straight horizontal lines could sit on a flat board. Point to a stroke on the right that tells you which way the cylinder turns.",
+      "asset": "flat",
+      "criterion": "turn-without-outline"
+    },
+    {
+      "id": "reshape",
+      "kind": "revision",
+      "prompt": "On a second thumbnail, change three straight strokes into arcs following the rim. Deepen the far side with crossing strokes and keep a sliver of lifted light.",
+      "criterion": "turn-without-outline"
+    },
+    {
+      "id": "mask",
+      "kind": "self_check",
+      "prompt": "Use scraps to cover both sides and the rim. Point to a remaining line whose curve shows the turn, then the change in spacing that places the shadow.",
+      "criterion": "turn-without-outline"
+    }
+  ],
+  "transfer": {
+    "id": "turn-a-tube",
+    "prompt": "Lay a rolled sheet on its side and move the lamp toward the opposite end. Draw its turning surface using strokes and a lifted highlight. Cover the silhouette and check the new hatch pattern.",
+    "criterion": "turn-without-outline"
+  }
+}

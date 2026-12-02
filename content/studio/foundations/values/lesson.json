@@ -1,0 +1,90 @@
+{
+  "id": "values",
+  "version": 1,
+  "title": "Group light and shadow",
+  "skills": [
+    "value-grouping"
+  ],
+  "prerequisites": [
+    "marks"
+  ],
+  "assets": [
+    {
+      "id": "scale",
+      "path": "art/scale.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/scale.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Five touching rectangles step from bare paper on the left to deep graphite on the right."
+    },
+    {
+      "id": "planes",
+      "path": "art/planes.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/planes.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "A leaning folded sheet has a white face, one medium-gray turning face and a dark shadow cast on the table to its right."
+    },
+    {
+      "id": "masses",
+      "path": "art/masses.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/masses.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Small patches break the turning face on the left. On the right the same face reads as one middle-value mass beside the dark cast shadow."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "three-masses",
+      "skill": "value-grouping",
+      "prompt": "Squint at the folded paper and then at the page. Can you point to the same connected light face, turning face and cast shadow?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "set-light",
+      "kind": "practice",
+      "prompt": "Fold a white sheet into a tent. Put a lamp or window at one side. Turn the paper until the two faces and its cast shadow have distinct tones. Keep your viewpoint still."
+    },
+    {
+      "id": "scale",
+      "kind": "example",
+      "prompt": "Make five touching squares. Leave the first bare and darken the fifth with several light layers. Put a middle value in square three, then bridge each gap. Squint and check that adjacent squares stay distinct.",
+      "asset": "scale"
+    },
+    {
+      "id": "three-planes",
+      "kind": "example",
+      "prompt": "Draw the edges between the largest light, middle and dark shapes. Assign one swatch to each. Lay medium graphite across the whole turning face before attending to a wrinkle or scuff.",
+      "asset": "planes"
+    },
+    {
+      "id": "spotty",
+      "kind": "error",
+      "prompt": "The patchy face in the left example attracts little separate marks. Squint and outline the area the patches belong to.",
+      "asset": "masses",
+      "criterion": "three-masses"
+    },
+    {
+      "id": "join",
+      "kind": "revision",
+      "prompt": "Redraw that face in one pass with the pencil on its side. Keep the boundary where paper meets the table shadow. Place the first and second versions side by side.",
+      "criterion": "three-masses"
+    },
+    {
+      "id": "squint",
+      "kind": "self_check",
+      "prompt": "Back away one pace and squint until the wrinkles disappear. Point to the largest light, middle and dark regions on the real tent and then on the drawing. Note any split or missing mass.",
+      "criterion": "three-masses"
+    }
+  ],
+  "transfer": {
+    "id": "turn-the-fold",
+    "prompt": "Reverse the tent so the other face catches the light. Without the example, block this arrangement in three tones. Use your five-step strip and the squint test to check the new value groups.",
+    "criterion": "three-masses"
+  }
+}

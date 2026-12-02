@@ -1,0 +1,443 @@
+//! Portable print documents keep the authored text and printable grayscale drawings in one file.
+use anyhow::{Context as _, Result, ensure};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use gpui::{prelude::*, *};
+use gpui_component::{
+    Root,
+    input::{Input, InputState},
+};
+use std::{
+    io::{Cursor, Write},
+    path::{Path, PathBuf},
+};
+use studio_curriculum::Lesson;
+use studio_library::Attempt;
+
+#[derive(Clone)]
+pub(crate) struct PrintStudy {
+    pub attempt: Attempt,
+    pub image: Option<PathBuf>,
+}
+
+pub(crate) fn escape_html(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+pub(crate) fn image_data(path: &Path) -> Result<String> {
+    let image = image::ImageReader::open(path)
+        .with_context(|| format!("Open printable image {}", path.display()))?
+        .with_guessed_format()?
+        .decode()
+        .context("Decode printable image")?;
+    encoded_png(&image.thumbnail(1400, 1000).grayscale())
+}
+
+fn encoded_png(image: &image::DynamicImage) -> Result<String> {
+    let mut bytes = Cursor::new(Vec::new());
+    image.write_to(&mut bytes, image::ImageFormat::Png)?;
+    Ok(format!(
+        "data:image/png;base64,{}",
+        STANDARD.encode(bytes.into_inner())
+    ))
+}
+
+fn photo(path: &Path, description: &str, max_width: u32, max_height: u32) -> Result<String> {
+    let (w, h) = image::image_dimensions(path)?;
+    ensure!(w > 0 && h > 0, "Image dimensions must be positive");
+    let scale = (max_width as f64 / w as f64).min(max_height as f64 / h as f64);
+    let width = (w as f64 * scale).round().max(1.) as u32;
+    let height = (h as f64 * scale).round().max(1.) as u32;
+    Ok(format!(
+        "<img alt=\"{}\" width=\"{width}\" height=\"{height}\" src=\"{}\">",
+        escape_html(description),
+        image_data(path)?
+    ))
+}
+
+pub(crate) fn document(title: &str, body: &str) -> String {
+    format!(
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>
+@page {{ margin: 16mm; }}
+* {{ box-sizing:border-box; }} body {{ margin: 12mm auto; max-width: 185mm; color:#202421; background:white; font:11pt/1.42 Arial,sans-serif; overflow-wrap:anywhere; }}
+h1,h2 {{font-family:Georgia,serif; font-weight:normal; page-break-after:avoid;}} h1 {{font-size:22pt;margin:0 0 4mm}} h2 {{font-size:15pt;margin:4mm 0 2mm}}
+p {{margin:1.5mm 0 3mm}} figure {{margin:3mm 0;break-inside:avoid}} img {{max-width:100%;object-fit:contain}} figcaption,.meta {{font-size:9pt;color:#373b38}}
+table {{width:100%;table-layout:fixed;border-collapse:collapse}} td {{width:50%;vertical-align:top;padding:3mm;border:1px solid #89918b}} .blank {{height:42mm;border:1px dashed #788078;padding:3mm}}
+@media print {{body {{margin:0;max-width:none}} .page {{page-break-before:always;break-before:page}}}}
+</style></head><body>{body}</body></html>"#,
+        escape_html(title)
+    )
+}
+
+struct Card {
+    title: String,
+    version: u32,
+    exercise: String,
+    prompt: String,
+    criterion: String,
+    transfer: String,
+    reference: Option<(PathBuf, String, String)>,
+}
+
+impl Card {
+    fn for_lesson(lesson: &Lesson, stage: usize) -> Self {
+        let step = lesson.steps.get(stage);
+        let exercise = step.map(|s| &s.id).unwrap_or(&lesson.transfer.id).clone();
+        let prompt = step
+            .map(|s| &s.prompt)
+            .unwrap_or(&lesson.transfer.prompt)
+            .clone();
+        let criterion = step
+            .and_then(|s| s.criterion.as_deref())
+            .and_then(|id| lesson.criterion(id))
+            .or_else(|| lesson.criterion(&lesson.transfer.criterion))
+            .unwrap();
+        // Independent prompts stay free of the worked example.
+        let reference = step
+            .and_then(|s| s.asset.as_deref())
+            .and_then(|id| lesson.asset(id))
+            .map(|a| (a.file.clone(), a.description.clone(), a.attribution.clone()));
+        Self {
+            title: lesson.title.clone(),
+            version: lesson.version,
+            exercise,
+            prompt,
+            criterion: criterion.prompt.clone(),
+            transfer: lesson.transfer.prompt.clone(),
+            reference,
+        }
+    }
+
+    fn render(&self) -> Result<String> {
+        let mut body = format!(
+            "<p class=\"meta\">Drawing Studio · Exercise card · version {}</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2><p>{}</p>",
+            self.version,
+            escape_html(&self.title),
+            escape_html(&self.exercise),
+            escape_html(&self.prompt)
+        );
+        if let Some((path, description, credit)) = &self.reference {
+            body.push_str(&format!(
+                "<figure><p>{}</p><figcaption><p>{} · {}</p></figcaption></figure>",
+                photo(path, description, 510, 240)?,
+                escape_html(description),
+                escape_html(credit)
+            ));
+        }
+        body.push_str(&format!(
+            "<h2>Check your drawing</h2><p>{}</p>",
+            escape_html(&self.criterion)
+        ));
+        if self.prompt != self.transfer {
+            body.push_str(&format!(
+                "<h2>Try a fresh subject</h2><p>{}</p>",
+                escape_html(&self.transfer)
+            ));
+        }
+        body.push_str("<p>Notebook and page _______________________</p><p>What changed in your drawing? ____________________________________________</p>");
+        Ok(document(&self.title, &body))
+    }
+}
+
+fn study_panel(study: &PrintStudy, number: usize) -> Result<String> {
+    let a = &study.attempt;
+    let mut panel = format!(
+        "<td width=\"50%\"><p class=\"meta\">Study {number} · {} · v{} · {}</p><h2>{}</h2>",
+        escape_html(&a.lesson_id),
+        a.version,
+        escape_html(&a.exercise_id),
+        escape_html(&a.caption)
+    );
+    match &study.image {
+        Some(path) => panel.push_str(&format!(
+            "<figure><p>{}</p></figure>",
+            photo(path, &a.caption, 265, 205)?
+        )),
+        None => {
+            ensure!(
+                a.media.is_none(),
+                "The stored photo for '{}' is unavailable",
+                a.caption
+            );
+            let page = a.paper_page.as_deref().unwrap_or("Paper drawing");
+            let panel_image = image::GrayImage::from_fn(480, 260, |x, y| {
+                let on_edge = x < 2 || y < 2 || x >= 478 || y >= 258;
+                image::Luma([if on_edge { 140 } else { 255 }])
+            });
+            panel.push_str(&format!(
+                "<p><img alt=\"Space to attach the paper study\" width=\"240\" height=\"130\" src=\"{}\"></p><p>Paper drawing · {}</p>",
+                encoded_png(&image::DynamicImage::ImageLuma8(panel_image))?,
+                escape_html(page)
+            ));
+        }
+    }
+    if let Some(page) = &a.paper_page
+        && study.image.is_some()
+    {
+        panel.push_str(&format!("<p>Notebook · {}</p>", escape_html(page)));
+    }
+    panel.push_str(&format!(
+        "<p><b>Check</b> {}</p>",
+        escape_html(&a.criterion_prompt)
+    ));
+    if !a.judgment.observation.is_empty() {
+        panel.push_str(&format!(
+            "<p><b>Observation</b> {}</p>",
+            escape_html(&a.judgment.observation)
+        ));
+    }
+    panel.push_str("</td>");
+    Ok(panel)
+}
+
+pub(crate) fn edition_document(studies: &[PrintStudy]) -> Result<String> {
+    ensure!(
+        !studies.is_empty(),
+        "Choose at least one drawing for the edition"
+    );
+    let mut body = String::new();
+    for (sheet, pair) in studies.chunks(2).enumerate() {
+        let break_style = if sheet > 0 {
+            r#" class="page" style="page-break-before:always""#
+        } else {
+            ""
+        };
+        body.push_str(&format!("<h1{break_style}>Sketchbook edition</h1><p class=\"meta\">Sheet {} of {}</p><table width=\"100%\" cellpadding=\"8\" cellspacing=\"0\"><tbody><tr>",sheet+1,studies.len().div_ceil(2)));
+        for (index, study) in pair.iter().enumerate() {
+            body.push_str(&study_panel(study, sheet * 2 + index + 1)?);
+        }
+        body.push_str("</tr></tbody></table>");
+    }
+    Ok(document("Sketchbook edition", &body))
+}
+
+pub(crate) fn open_lesson(lesson: &Lesson, stage: usize, cx: &mut App) {
+    let card = Card::for_lesson(lesson, stage);
+    open_export(
+        "Print exercise card",
+        &format!("{}-card.html", lesson.id),
+        move || card.render(),
+        cx,
+    );
+}
+
+pub(crate) fn open_edition(studies: Vec<PrintStudy>, cx: &mut App) {
+    open_export(
+        "Print edition",
+        "sketchbook-edition.html",
+        move || edition_document(&studies),
+        cx,
+    );
+}
+
+pub(crate) fn write_new(path: &Path, contents: &str) -> Result<()> {
+    ensure!(
+        path.is_absolute(),
+        "Enter an absolute path for the new HTML document"
+    );
+    let parent = path
+        .parent()
+        .context("Choose a file inside an existing directory")?;
+    let mut temporary = tempfile::NamedTempFile::new_in(parent)
+        .with_context(|| format!("Open destination {}", parent.display()))?;
+    temporary.write_all(contents.as_bytes())?;
+    temporary.as_file().sync_all()?;
+    temporary.persist_noclobber(path).with_context(|| {
+        format!(
+            "Write {} (choose a new filename if it exists)",
+            path.display()
+        )
+    })?;
+    Ok(())
+}
+
+struct Export {
+    title: String,
+    path: Entity<InputState>,
+    contents: Option<String>,
+    status: String,
+    writing: bool,
+    saved: Option<PathBuf>,
+}
+
+pub(crate) fn open_export(
+    title: &str,
+    name: &str,
+    render: impl FnOnce() -> Result<String> + Send + 'static,
+    cx: &mut App,
+) {
+    let title = title.to_owned();
+    let dirs = directories::UserDirs::new();
+    let folder = dirs
+        .as_ref()
+        .map(|dirs| {
+            dirs.document_dir()
+                .filter(|path| path.is_dir())
+                .unwrap_or(dirs.home_dir())
+                .to_owned()
+        })
+        .unwrap_or_else(std::env::temp_dir);
+    let file = folder.join(name);
+    let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
+    if let Err(err)=cx.open_window(WindowOptions {window_bounds:Some(WindowBounds::Windowed(bounds)),titlebar:Some(TitlebarOptions{title:Some(title.clone().into()),..Default::default()}),..Default::default()},move|window,cx|{
+        let export=cx.new(|cx|{
+            let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
+            let output=cx.background_spawn(async move{render()});
+            cx.spawn(async move|this,cx|{
+                let result=output.await;
+                let _=this.update(cx,|this:&mut Export,cx|{
+                    match result {
+                        Ok(contents)=>{this.contents=Some(contents);this.status="Choose a new HTML file. Open the saved document to print or save it as a PDF.".into();}
+                        Err(err)=>this.status=format!("Could not prepare the document. {err:#}"),
+                    }
+                    cx.notify();
+                });
+            }).detach();
+            Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None}
+        });
+        cx.new(|cx|Root::new(export,window,cx))
+    }){eprintln!("Could not open print export: {err:#}");}
+}
+
+impl Export {
+    fn save(&mut self, cx: &mut Context<Self>) {
+        if self.writing {
+            return;
+        }
+        let Some(document) = self.contents.take() else {
+            return;
+        };
+        let target = PathBuf::from(self.path.read(cx).value().trim());
+        self.writing = true;
+        self.saved = None;
+        let write = cx.background_spawn(async move {
+            let result = write_new(&target, &document);
+            (target, document, result)
+        });
+        cx.spawn(async move |this, cx| {
+            let (target, document, result) = write.await;
+            let _ = this.update(cx, |this, cx| {
+                this.writing = false;
+                this.contents = Some(document);
+                match result {
+                    Ok(()) => {
+                        this.status = format!("Saved {}", target.display());
+                        this.saved = Some(target);
+                    }
+                    Err(err) => this.status = format!("{err:#}"),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+}
+
+impl Render for Export {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let button = |id: &'static str, label: &'static str| {
+            div()
+                .id(id)
+                .cursor_pointer()
+                .border_1()
+                .rounded_md()
+                .px_3()
+                .py_2()
+                .child(label)
+        };
+        div()
+            .size_full()
+            .bg(rgb(0xf7f4ec))
+            .text_color(rgb(0x262e2a))
+            .p_5()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(
+                div()
+                    .font_family("Liberation Serif")
+                    .text_2xl()
+                    .child(self.title.clone()),
+            )
+            .child("Save printable document as")
+            .child(Input::new(&self.path).disabled(self.writing))
+            .child(
+                div()
+                    .flex()
+                    .gap_2()
+                    .flex_wrap()
+                    .child(
+                        button("choose-location", "Choose location…").on_click(cx.listener(
+                            |this, _, window, cx| {
+                                let path = PathBuf::from(this.path.read(cx).value().as_ref());
+                                let picker = cx.prompt_for_new_path(
+                                    path.parent().unwrap_or(Path::new("/")),
+                                    path.file_name().and_then(|s| s.to_str()),
+                                );
+                                cx.spawn_in(window, async move |this, cx| {
+                                    if let Ok(Ok(Some(path))) = picker.await {
+                                        let _ = cx.update(|window, cx| {
+                                            this.update(cx, |this, cx| {
+                                                this.path.update(cx, |state, cx| {
+                                                    state.set_value(
+                                                        path.to_string_lossy().into_owned(),
+                                                        window,
+                                                        cx,
+                                                    )
+                                                });
+                                            })
+                                        });
+                                    }
+                                })
+                                .detach();
+                            },
+                        )),
+                    )
+                    .when(self.contents.is_some() && !self.writing, |row| {
+                        row.child(
+                            button("save-print", "Save print document")
+                                .on_click(cx.listener(|this, _, _, cx| this.save(cx))),
+                        )
+                    })
+                    .when_some(self.saved.clone(), |row, path| {
+                        row.child(
+                            button("show-file", "Show saved file")
+                                .on_click(move |_, _, cx| cx.reveal_path(&path)),
+                        )
+                    }),
+            )
+            .child(div().text_sm().child(self.status.clone()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Card, edition_document, escape_html, write_new};
+    use studio_curriculum::Pack;
+    #[test]
+    fn authentic_card_embeds_gray_image_and_keeps_transfer_unaided() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let lesson = pack.lesson("mug").unwrap();
+        let card = Card::for_lesson(lesson, 0).render().unwrap();
+        assert!(card.contains("data:image/png;base64,") && card.contains("Notebook and page"));
+        let transfer = Card::for_lesson(lesson, lesson.steps.len())
+            .render()
+            .unwrap();
+        assert!(!transfer.contains("data:image/png"));
+        assert!(transfer.contains(&escape_html(&lesson.transfer.prompt)));
+    }
+    #[test]
+    fn empty_editions_and_overwrites_are_rejected() {
+        assert!(edition_document(&[]).is_err());
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("card.html");
+        write_new(&path, "original").unwrap();
+        assert!(write_new(&path, "second").is_err());
+        assert_eq!(std::fs::read_to_string(path).unwrap(), "original");
+    }
+}

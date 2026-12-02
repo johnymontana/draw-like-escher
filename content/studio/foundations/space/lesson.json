@@ -1,0 +1,90 @@
+{
+  "id": "space",
+  "version": 1,
+  "title": "A box and a cup at eye level",
+  "skills": [
+    "perspective"
+  ],
+  "prerequisites": [
+    "measure"
+  ],
+  "assets": [
+    {
+      "id": "box",
+      "path": "art/box.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/box.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "The box below the eye reveals its top face. The box above the eye shows its underside. Both keep their nearest vertical edge upright."
+    },
+    {
+      "id": "cup",
+      "path": "art/cup.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/cup.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "A cup below eye level shows a broad rim and a more open construction ellipse at the base. A separate rim viewed close to eye level is very shallow."
+    },
+    {
+      "id": "edges",
+      "path": "art/edges.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/edges.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Two edges on the left grow farther apart toward the right. The corrected family on the right grows closer in its receding direction."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "edge-families",
+      "skill": "perspective",
+      "prompt": "If you extend both receding edges of one family, do they head toward the same place? Does the rim become shallower as it approaches eye level?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "level",
+      "kind": "practice",
+      "prompt": "Place a small box below your eye with a corner facing you. Draw its nearest vertical edge. Where have the two edges leaving that corner moved relative to your eye level?"
+    },
+    {
+      "id": "box",
+      "kind": "example",
+      "prompt": "Mark the two near corners of the top face. Draw each family of edges toward its own distant meeting point. Raise the box above your eyes and sketch the underside from the same seated position. Keep its verticals vertical.",
+      "asset": "box"
+    },
+    {
+      "id": "ellipses",
+      "kind": "example",
+      "prompt": "Set a cup below eye level. Block the rim with a horizontal major axis and a vertical centerline. Draw through the base lightly, keeping the axes aligned. Raise the same cup nearer your eye and compare how much of its opening remains visible.",
+      "asset": "cup"
+    },
+    {
+      "id": "diverge",
+      "kind": "error",
+      "prompt": "The left pair spreads as it goes away. Lay a ruler against each line and follow it past the edge. Which end must move for this family to converge?",
+      "asset": "edges",
+      "criterion": "edge-families"
+    },
+    {
+      "id": "align",
+      "kind": "revision",
+      "prompt": "Extend both edges lightly onto a scrap of paper. Keep the near corner fixed and redraw one far edge so its extension heads toward its partner’s meeting point.",
+      "criterion": "edge-families"
+    },
+    {
+      "id": "compare",
+      "kind": "self_check",
+      "prompt": "Check a second family separately. Beside the two cup views write which rim is closer to eye height and point to the narrower ellipse.",
+      "criterion": "edge-families"
+    }
+  ],
+  "transfer": {
+    "id": "shelf-view",
+    "prompt": "Move a small box and cup to a different shelf or lower your viewpoint. Draw them again without the diagram. Extend one receding pair and compare rim and base openness with the earlier view.",
+    "criterion": "edge-families"
+  }
+}

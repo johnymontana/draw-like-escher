@@ -1,0 +1,51 @@
+"""Assemble the authored lessons selected for each release candidate."""
+import json
+from pathlib import Path
+import shutil
+
+FOUNDATIONS = ("mug", "marks", "measure", "values", "hatching", "space", "texture", "compose")
+WORKSHOPS = (
+    ("escher-edge", "escher-tile", "escher-pivot", "escher-stairs", "escher-project"),
+    ("ui-alternatives", "ui-hierarchy", "ui-flow", "ui-reader", "ui-project"),
+    ("maps-landmarks", "maps-scale", "maps-contours", "maps-legend", "maps-project"),
+    ("nature-observe", "nature-inset", "nature-specimens", "nature-return", "nature-project"),
+)
+PILOT = FOUNDATIONS[:3] + tuple(units[0] for units in WORKSHOPS)
+CORE = FOUNDATIONS + tuple(unit for workshop in WORKSHOPS for unit in workshop)
+
+
+def install_curriculum(source: Path, destination: Path, profile: str) -> None:
+    if profile == "studio":
+        shutil.copytree(source, destination)
+        return
+
+    lessons = {"pilot": PILOT, "core": CORE}[profile]
+    pack = json.loads((source / "pack.json").read_text())
+    catalog = {}
+    for entry in pack["lessons"]:
+        data = json.loads((source / entry).read_text())
+        if data["id"] in catalog:
+            raise ValueError(f"Duplicate lesson {data['id']} in source pack")
+        catalog[data["id"]] = (Path(entry), data)
+    selected_skills = set()
+    selected_files = []
+    destination.mkdir(parents=True)
+    for lesson_id in lessons:
+        if lesson_id not in catalog:
+            raise ValueError(f"Missing {profile} lesson {lesson_id}")
+        entry, data = catalog[lesson_id]
+        missing = set(data["prerequisites"]) - set(lessons)
+        if missing:
+            raise ValueError(f"{lesson_id} has unbundled prerequisites {sorted(missing)}")
+        selected_skills.update(data["skills"])
+        selected_files.append(str(entry.as_posix()))
+        # Printable briefs and editable source diagrams live alongside the lesson.
+        target = destination / entry.parent
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(source / entry.parent, target)
+    known = {skill["id"] for skill in pack["skills"]}
+    if selected_skills - known:
+        raise ValueError(f"Unknown skills in {profile} candidate")
+    pack["skills"] = [skill for skill in pack["skills"] if skill["id"] in selected_skills]
+    pack["lessons"] = selected_files
+    (destination / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n")

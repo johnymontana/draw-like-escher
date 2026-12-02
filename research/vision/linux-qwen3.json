@@ -1,0 +1,174 @@
+{
+  "system": "Linux-7.2.15-4-omarchy-x86_64-with-glibc2.44",
+  "host": "Linux AMD Ryzen AI 9 HX 370, 24 logical CPUs, 23 GiB RAM, CPU, private network namespace, both weights cached",
+  "model_revision": "Qwen/Qwen3-VL-2B-Instruct-GGUF 52d6c8ffea26cc873ac5ad116f8631268d7eb503; Q4_K_M, Q8_0 projector; llama.cpp b12930",
+  "runner_version": "version: 1.1.0-dev (build 12930, commit 7d58ebd90)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "networking_disabled_by_operator": true,
+  "prompt": "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+  "runs": [
+    {
+      "case": "rounded",
+      "phase": "first",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          520,
+          460
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 63.068,
+      "peak_process_rss_bytes": 18549563392,
+      "response": "The empty shape inside the mug handle is a simple, curved form that is not a circle. The pencil study shows a line that is slightly curved, indicating a gentle arc. To check this, you can use a ruler to measure the curve and compare it to a standard circle.",
+      "arguments": [
+        "-m",
+        "alt-model.gguf",
+        "--mmproj",
+        "alt-projector.gguf",
+        "--image",
+        "study.png,rounded.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "case": "rounded",
+      "phase": "repeat",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          520,
+          460
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 42.896,
+      "peak_process_rss_bytes": 21392195584,
+      "response": "The empty shape inside the mug handle is a simple, curved form that is not a circle. The pencil study shows a line that is slightly curved, indicating a gentle arc. To check this, you can use a ruler to measure the curve and compare it to a standard circle.",
+      "arguments": [
+        "-m",
+        "alt-model.gguf",
+        "--mmproj",
+        "alt-projector.gguf",
+        "--image",
+        "study.png,rounded.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "case": "cropped",
+      "phase": "first",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          220,
+          220
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 39.806,
+      "peak_process_rss_bytes": 21378465792,
+      "response": "The empty shape inside the mug handle is a simple, curved, and open form, which is the result of the mug's handle being cut from a solid block of material.\nThe pencil experiment is to draw a line from the top of the handle to the bottom, creating a straight line that represents the edge of the handle's opening.\nTo check it, I would take a small, flat piece of paper and place it inside the handle, then carefully trace the outline of the opening to see if it matches the pencil line.",
+      "arguments": [
+        "-m",
+        "alt-model.gguf",
+        "--mmproj",
+        "alt-projector.gguf",
+        "--image",
+        "study.png,cropped.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "case": "cropped",
+      "phase": "repeat",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          220,
+          220
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 50.43,
+      "peak_process_rss_bytes": 20674732032,
+      "response": "The empty shape inside the mug handle is a simple, curved, and open form, which is the result of the mug's handle being cut from a solid block of material.\nThe pencil experiment is to draw a line from the top of the handle to the bottom, creating a straight line that represents the edge of the handle's opening.\nTo check it, I would take a small, flat piece of paper and place it inside the handle, then carefully trace the outline of the opening to see if it matches the pencil line.",
+      "arguments": [
+        "-m",
+        "alt-model.gguf",
+        "--mmproj",
+        "alt-projector.gguf",
+        "--image",
+        "study.png,cropped.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    }
+  ],
+  "artifacts": {
+    "runner": {
+      "name": "llama-mtmd-cli",
+      "bytes": 101376,
+      "sha256": "91bd1726aa1417cbc1f5462bf4a2098fb712854e108183cd3bb4071a2ecea779"
+    },
+    "model": {
+      "name": "alt-model.gguf",
+      "bytes": 1107409952,
+      "sha256": "089d75c52f4b7ffc56ba998ffc50aae89fcafc755f9e7208aacca281dca6c2ae"
+    },
+    "projector": {
+      "name": "alt-projector.gguf",
+      "bytes": 445053216,
+      "sha256": "f9a68fabba69c3b81e153367b2c7521030b0fa8bb0de400c9599c8e6725f9c82"
+    },
+    "license": {
+      "name": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  },
+  "selection": "On the missing-handle crop the candidate claimed a specific opening. Keep this candidate experimental. Technical tests alone cannot qualify a skill.",
+  "network_isolation": "unshare --user --map-root-user --net"
+}

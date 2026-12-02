@@ -1,0 +1,370 @@
+use super::accessibility::StudioControl;
+use super::{GREEN, INK, PAPER, Player, RULE};
+use gpui::{prelude::*, *};
+use studio_curriculum::StepKind;
+
+pub(super) struct Browser {
+    pub selected: usize,
+    pub scroll: ScrollHandle,
+    trail: Vec<(usize, Option<usize>)>,
+    source: Option<usize>,
+    entries: Vec<usize>,
+}
+
+impl Browser {
+    pub fn new(selected: usize, total: usize) -> Self {
+        Self {
+            selected,
+            scroll: ScrollHandle::new(),
+            trail: Vec::new(),
+            source: None,
+            entries: (0..total).collect(),
+        }
+    }
+}
+
+impl Player {
+    pub(super) fn show_browser(&mut self, cx: &mut Context<Self>) {
+        self.playback.take();
+        self.quiet = false;
+        self.refocus = true;
+        self.browser = Some(Browser::new(self.lesson, self.pack.lessons.len()));
+        self.select_catalog(self.lesson, cx);
+    }
+
+    fn select_catalog(&mut self, index: usize, cx: &mut Context<Self>) {
+        if let Some(browser) = &mut self.browser {
+            browser.selected = index;
+            if let Some(row) = browser.entries.iter().position(|&item| item == index) {
+                browser.scroll.scroll_to_item(row);
+            }
+        }
+        cx.notify();
+    }
+
+    fn open_catalog_lesson(&mut self, independent: bool, cx: &mut Context<Self>) {
+        self.refocus = true;
+        if let Some(browser) = self.browser.take() {
+            self.lesson = browser.selected;
+            self.go_to(if independent {
+                self.lesson().steps.len()
+            } else {
+                0
+            });
+        }
+        self.checkpoint(cx);
+        cx.notify();
+    }
+
+    pub(super) fn next_lessons(&self, source: usize) -> Vec<usize> {
+        let origin = &self.pack.lessons[source].id;
+        self.pack
+            .lessons
+            .iter()
+            .enumerate()
+            .filter(|(_, item)| item.prerequisites.contains(origin))
+            .map(|(index, _)| index)
+            .collect()
+    }
+
+    fn change_catalog_scope(
+        &mut self,
+        selected: usize,
+        source: Option<usize>,
+        cx: &mut Context<Self>,
+    ) {
+        let entries = match source {
+            Some(index) => self.next_lessons(index),
+            None => (0..self.pack.lessons.len()).collect(),
+        };
+        if let Some(browser) = &mut self.browser {
+            browser.entries = entries;
+            browser.source = source;
+        }
+        self.select_catalog(selected, cx);
+    }
+
+    pub(super) fn show_next_lessons(&mut self, cx: &mut Context<Self>) {
+        if self.browser.is_none() {
+            self.show_browser(cx);
+        }
+        let browser = self.browser.as_ref().unwrap();
+        let origin = browser.selected;
+        let previous = (origin, browser.source);
+        if let Some(first) = self.next_lessons(origin).first().copied() {
+            self.browser.as_mut().unwrap().trail.push(previous);
+            self.change_catalog_scope(first, Some(origin), cx);
+        }
+    }
+
+    fn open_reference_exercise(&mut self, cx: &mut Context<Self>) {
+        let selected = self.browser.as_ref().unwrap().selected;
+        let stage = self.pack.lessons[selected]
+            .steps
+            .iter()
+            .position(|step| step.kind == StepKind::Example)
+            .unwrap_or(0);
+        self.browser = None;
+        self.lesson = selected;
+        self.go_to(stage);
+        self.checkpoint(cx);
+        cx.notify();
+    }
+
+    fn follow_prerequisite(&mut self, prerequisite: usize, cx: &mut Context<Self>) {
+        let Some(browser) = self.browser.as_mut() else {
+            return;
+        };
+        let origin = browser.selected;
+        let Some(id) = self.pack.lessons[origin].prerequisites.get(prerequisite) else {
+            return;
+        };
+        if let Some(index) = self.pack.lessons.iter().position(|lesson| &lesson.id == id) {
+            browser.trail.push((origin, browser.source));
+            self.change_catalog_scope(index, None, cx);
+        }
+    }
+
+    pub(super) fn browser_key(&mut self, key: &str, cx: &mut Context<Self>) {
+        let browser = self.browser.as_ref().unwrap();
+        let row = browser
+            .entries
+            .iter()
+            .position(|&index| index == browser.selected)
+            .unwrap_or(0);
+        let adjacent = |n: usize| browser.entries[n.min(browser.entries.len() - 1)];
+        match key {
+            "up" => self.select_catalog(adjacent(row.saturating_sub(1)), cx),
+            "down" => self.select_catalog(adjacent(row + 1), cx),
+            "enter" => self.open_catalog_lesson(false, cx),
+            "i" => self.open_catalog_lesson(true, cx),
+            "p" => self.follow_prerequisite(0, cx),
+            "g" => self.show_next_lessons(cx),
+            "e" => self.open_reference_exercise(cx),
+            "backspace" => {
+                if let Some((previous, scope)) = self.browser.as_mut().unwrap().trail.pop() {
+                    self.change_catalog_scope(previous, scope, cx);
+                }
+            }
+            "escape" | "l" => {
+                self.browser = None;
+                self.refocus = true;
+                cx.notify();
+            }
+            _ => {
+                if let Ok(number @ 1..=9) = key.parse::<usize>() {
+                    self.follow_prerequisite(number - 1, cx);
+                }
+            }
+        }
+    }
+
+    fn catalog_button(
+        &self,
+        id: &'static str,
+        label: &'static str,
+        primary: bool,
+    ) -> Stateful<Div> {
+        div()
+            .id(id)
+            .studio_control()
+            .cursor_pointer()
+            .rounded_md()
+            .border_1()
+            .px_3()
+            .py_2()
+            .text_sm()
+            .border_color(rgb(if primary { GREEN } else { RULE }))
+            .bg(rgb(if primary { GREEN } else { PAPER }))
+            .text_color(rgb(if primary { 0xffffff } else { INK }))
+            .hover(|el| el.opacity(0.8))
+            .child(label)
+    }
+
+    pub(super) fn catalog(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let browser = self.browser.as_ref().unwrap();
+        let selected = browser.selected;
+        let lesson = &self.pack.lessons[selected];
+        let skills = lesson
+            .skills
+            .iter()
+            .filter_map(|id| self.pack.skills.iter().find(|s| &s.id == id))
+            .map(|s| s.title.as_str())
+            .collect::<Vec<_>>()
+            .join("  ·  ");
+        let width = f32::from(window.viewport_size().width);
+        let narrow = width / f32::from(window.rem_size()) < 41.;
+        let list_width = (width * 0.36).min(390.);
+        let list = div()
+            .id("catalog-list")
+            .track_scroll(&browser.scroll)
+            .overflow_y_scroll()
+            .when_else(
+                narrow,
+                |el| el.max_h(px(210.)).w_full(),
+                |el| el.h_full().flex_shrink_0().w(px(list_width)),
+            )
+            .children(browser.entries.iter().copied().map(|index| {
+                let item = &self.pack.lessons[index];
+                let active = selected == index;
+                div()
+                    .id(("lesson", index))
+                    .studio_control()
+                    .cursor_pointer()
+                    .px_4()
+                    .py_3()
+                    .border_b_1()
+                    .border_color(rgb(RULE))
+                    .when(active, |el| el.bg(rgb(0xdde6dc)).text_color(rgb(GREEN)))
+                    .hover(|el| el.bg(rgb(0xe4e8df)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.select_catalog(index, cx)))
+                    .child(item.title.clone())
+            }));
+        let details = div()
+            .id("catalog-detail")
+            .min_w_0()
+            .when_else(narrow, |el| el.w_full(), |el| el.w(px(width - list_width)))
+            .overflow_y_scroll()
+            .flex_1()
+            .p_5()
+            .child(
+                div()
+                    .w_full()
+                    .flex()
+                    .flex_col()
+                    .gap_4()
+                    .child(div().text_sm().text_color(rgb(GREEN)).child(skills))
+                    .child(
+                        div()
+                            .font_family("Liberation Serif")
+                            .text_size(rems(2.))
+                            .child(lesson.title.clone()),
+                    )
+                    .child(div().w_full().child(lesson.steps[0].prompt.clone()))
+                    .child(
+                        div()
+                            .flex()
+                            .items_start()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(self.catalog_button("open", "Open lesson ↵", true).on_click(
+                                cx.listener(|this, _, _, cx| this.open_catalog_lesson(false, cx)),
+                            ))
+                            .child(
+                                self.catalog_button("independent", "Independent prompt · I", false)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.open_catalog_lesson(true, cx)
+                                    })),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(
+                                self.catalog_button(
+                                    "reference-exercise",
+                                    "Worked example · E",
+                                    false,
+                                )
+                                .on_click(
+                                    cx.listener(|this, _, _, cx| this.open_reference_exercise(cx)),
+                                ),
+                            )
+                            .when(!self.next_lessons(selected).is_empty(), |row| {
+                                row.child(
+                                    self.catalog_button(
+                                        "next-studies",
+                                        "Use this skill · G",
+                                        false,
+                                    )
+                                    .on_click(
+                                        cx.listener(|this, _, _, cx| this.show_next_lessons(cx)),
+                                    ),
+                                )
+                            }),
+                    )
+                    .when(!lesson.prerequisites.is_empty(), |el| {
+                        el.child(div().text_sm().text_color(rgb(GREEN)).child("Prepare with"))
+                            .children(lesson.prerequisites.iter().enumerate().filter_map(
+                                |(index, id)| {
+                                    let prerequisite = self.pack.lesson(id)?;
+                                    Some(
+                                        div()
+                                            .id(("prerequisite", index))
+                                            .studio_control()
+                                            .cursor_pointer()
+                                            .underline()
+                                            .text_color(rgb(GREEN))
+                                            .on_click(cx.listener(move |this, _, _, cx| {
+                                                this.follow_prerequisite(index, cx)
+                                            }))
+                                            .child(format!(
+                                                "{}  ·  {}",
+                                                prerequisite.title,
+                                                index + 1
+                                            )),
+                                    )
+                                },
+                            ))
+                    })
+                    .when(!browser.trail.is_empty(), |el| {
+                        el.child(
+                            self.catalog_button(
+                                "previous-lesson",
+                                "Previous selection · Backspace",
+                                false,
+                            )
+                            .on_click(
+                                cx.listener(|this, _, _, cx| this.browser_key("backspace", cx)),
+                            ),
+                        )
+                    }),
+            );
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .border_b_1()
+                    .border_color(rgb(RULE))
+                    .px_5()
+                    .py_3()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div().font_family("Liberation Serif").text_2xl().child(
+                            browser
+                                .source
+                                .map(|source| format!("From {}", self.pack.lessons[source].title))
+                                .unwrap_or_else(|| "Your lessons".into()),
+                        ),
+                    )
+                    .child(
+                        self.catalog_button("resume", "Return to drawing · Esc", false)
+                            .on_click(cx.listener(|this, _, _, cx| this.browser_key("escape", cx))),
+                    ),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .when(narrow, |el| el.flex_col())
+                    .child(list)
+                    .child(details),
+            )
+            .child(
+                div()
+                    .border_t_1()
+                    .border_color(rgb(RULE))
+                    .px_5()
+                    .py_2()
+                    .text_sm()
+                    .child("↑ ↓  Choose lesson      Enter  Open lesson      I  Independent prompt"),
+            )
+    }
+}

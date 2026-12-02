@@ -1,0 +1,90 @@
+{
+  "id": "maps-legend",
+  "version": 2,
+  "title": "Letter a map that fits in a pocket",
+  "skills": [
+    "map-symbols",
+    "line-weight"
+  ],
+  "prerequisites": [
+    "maps-landmarks"
+  ],
+  "assets": [
+    {
+      "id": "collision",
+      "path": "art/collision.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/collision.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "All strokes are similar in weight. The name Pine shelter crosses the path at the fork and the triangle is separated from its label. The upward path can be mistaken for the route."
+    },
+    {
+      "id": "pocket-key",
+      "path": "art/pocket-key.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/pocket-key.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The route stays thick and solid through the lower fork. A dashed alternative climbs toward fine closed contours. A short leader connects Pine shelter to its triangle. The key shows each of the four marks."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "key-test",
+      "skill": "map-symbols",
+      "prompt": "At pocket size, can a reader match every symbol in use to the key and point from each name to exactly one feature?"
+    },
+    {
+      "id": "read-line-weight",
+      "skill": "line-weight",
+      "prompt": "At pocket size, can a reader trace the route through the fork without mistaking a light contour or secondary path for it?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "trace",
+      "kind": "example",
+      "prompt": "Trace from the lower-left trailhead to the fork. Watch where a label crosses a path and makes the choice uncertain. Copy only this junction in pencil.",
+      "asset": "collision"
+    },
+    {
+      "id": "separate",
+      "kind": "example",
+      "prompt": "Give the used route a dark continuous stroke, the other trail a dashed one, and contours thin closed lines. In an empty margin repeat a short sample of each plus the shelter triangle.",
+      "asset": "pocket-key"
+    },
+    {
+      "id": "letter",
+      "kind": "practice",
+      "prompt": "Draw the map on a folded pocket-size sheet. Add a four-item key. Hand-letter two names in clear space; use a short leader only when the feature is otherwise ambiguous."
+    },
+    {
+      "id": "confuse",
+      "kind": "error",
+      "prompt": "Cover the key and name the marks by touch with a pencil tip. On a copy move the shelter label onto the fork. Trace the trail again and mark where the label interrupts it."
+    },
+    {
+      "id": "clear",
+      "kind": "revision",
+      "prompt": "Move the label just beyond the fork. Leave a margin between letters and route. Darken only the chosen route and update its sample in the key."
+    },
+    {
+      "id": "weight-study",
+      "kind": "practice",
+      "prompt": "Draw the fork twice. Keep the paths in the same places. In the second version use a heavier continuous stroke for the intended route and a lighter one for nearby contours. Fold to pocket size and point to the stroke that keeps a reader on the route.",
+      "criterion": "read-line-weight"
+    },
+    {
+      "id": "audit",
+      "kind": "self_check",
+      "prompt": "At reading distance give the folded map to a reader. Ask them to trace the route, point to each named feature, then match each depicted mark to the key. Solo, cover and uncover the key one row at a time.",
+      "criterion": "key-test"
+    }
+  ],
+  "transfer": {
+    "id": "new-key",
+    "prompt": "Sketch a different corner with a crossing and a gate. Invent a pencil symbol for the gate. Place its name clear of the junction, add it to your key, and repeat the pocket-size reading test.",
+    "criterion": "key-test"
+  }
+}

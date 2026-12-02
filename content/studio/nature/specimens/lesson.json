@@ -1,0 +1,91 @@
+{
+  "id": "nature-specimens",
+  "version": 1,
+  "title": "Compare two specimens at one scale",
+  "skills": [
+    "matched-scale"
+  ],
+  "prerequisites": [
+    "nature-observe",
+    "measure"
+  ],
+  "assets": [
+    {
+      "id": "equal-bars",
+      "path": "art/equal-bars.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/equal-bars.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Two illustrative leaves differ in length. Both have an equal-length scale bar labeled one strip unit. These are diagrams for learning the method."
+    },
+    {
+      "id": "mixed-bars",
+      "path": "art/mixed-bars.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/mixed-bars.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Two leaves appear the same length, but their bars for one unit are different lengths. Apparent size on the page cannot yet be compared."
+    },
+    {
+      "id": "realign",
+      "path": "art/realign.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/realign.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Two drawn leaves at one common scale have tip-to-base spans marked beneath them, with identical one-unit bars. The left span is longer."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "same-scale",
+      "skill": "matched-scale",
+      "prompt": "Can a reader use a single paper unit across both drawings to compare the same two landmarks, then cite a difference they can point to?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "pair",
+      "kind": "practice",
+      "prompt": "Choose two related leaves from the same plant, or two nearby twigs. Label A and B. Pick the same two landmarks on each, such as where the blade joins its stalk and the tip."
+    },
+    {
+      "id": "measure",
+      "kind": "example",
+      "prompt": "Use a ruler or your own marked paper strip on each specimen. Record both observed spans in the same units. These teaching cards are diagrams; on the cards a labeled strip segment defines the unit.",
+      "asset": "equal-bars"
+    },
+    {
+      "id": "scale",
+      "kind": "example",
+      "prompt": "Mark one unit on the page. Use that same drawn unit for both specimens. Mark the two endpoints first, block the width and then add one visible difference in shape or veins.",
+      "asset": "realign"
+    },
+    {
+      "id": "confound",
+      "kind": "error",
+      "prompt": "Both example leaves fill their boxes, but the scale bars differ. Cover their labels and try to name which is longer in life. Explain why a full box alone cannot tell you.",
+      "asset": "mixed-bars",
+      "criterion": "same-scale"
+    },
+    {
+      "id": "restore",
+      "kind": "revision",
+      "prompt": "Choose the scale from your A drawing. Transfer it to the space for B, replot B’s two landmarks and redraw its outline. Keep any earlier mismatched thumbnail beside the correction.",
+      "criterion": "same-scale"
+    },
+    {
+      "id": "read",
+      "kind": "self_check",
+      "prompt": "Give a reader the common unit and ask which leaf spans more units between the same points. Working alone, cover your numbers, measure the two drawings and recover your observations.",
+      "criterion": "same-scale"
+    }
+  ],
+  "transfer": {
+    "id": "fresh-pair",
+    "prompt": "Study another pair from the same plant. Compare a new feature such as maximum width as well as length. Put both on one scale and write a difference another person can verify on the page.",
+    "criterion": "same-scale"
+  }
+}

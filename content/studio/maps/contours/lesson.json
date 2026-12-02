@@ -1,0 +1,93 @@
+{
+  "id": "maps-contours",
+  "version": 1,
+  "title": "Read a hill in plan and profile",
+  "skills": [
+    "contour-spacing"
+  ],
+  "prerequisites": [
+    "maps-landmarks"
+  ],
+  "assets": [
+    {
+      "id": "points",
+      "path": "art/points.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/points.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "Eight survey points mark the west, north, east and south edges of two nested bands. Four are labeled 110 metres and four 120. Connect each set to itself."
+    },
+    {
+      "id": "hill",
+      "path": "art/hill.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/hill.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "Five nested contour loops rise from 100 to 140 metres at 10-metre intervals. The west-to-east transect crosses each twice. On the east the lines lie closer together."
+    },
+    {
+      "id": "profile",
+      "path": "art/profile.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/profile.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The profile climbs from 100 metres in the west to a 145-metre summit, then descends to 100 in the east over less horizontal distance. The eastern slope is steeper."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "slope-test",
+      "skill": "contour-spacing",
+      "prompt": "Can a reader name the steeper flank and show a shorter horizontal run for the same 10-metre elevation change?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "survey",
+      "kind": "example",
+      "prompt": "On a spare sheet place the eight marks approximately as shown. Join only the four points labeled 110 into a loop. Repeat for 120. Keep the loops separate.",
+      "asset": "points"
+    },
+    {
+      "id": "crossings",
+      "kind": "example",
+      "prompt": "Study the completed plan. Lay a straight strip along W–E. Tick every crossing and label its height. The 100-metre line is crossed at both ends.",
+      "asset": "hill"
+    },
+    {
+      "id": "lift",
+      "kind": "practice",
+      "prompt": "Place the strip under a blank profile. Draw horizontal guides at 100, 110, 120, 130 and 140 metres. Lift each tick to its guide; join the points in order. The surveyed summit is 145 metres."
+    },
+    {
+      "id": "inspect",
+      "kind": "example",
+      "prompt": "Compare the completed profile with yours. Look only at the run from 110 to 120 on each flank. The eastern run is about one third the western run.",
+      "asset": "profile"
+    },
+    {
+      "id": "false-peak",
+      "kind": "error",
+      "prompt": "Try linking one 110 point to a neighboring 120 mark on a copy. Follow that line with your finger and read its two labels. Why can it no longer be a contour?"
+    },
+    {
+      "id": "reroute",
+      "kind": "revision",
+      "prompt": "Erase the mixed-height link. Follow the 110-metre loop back to where you started; repeat for 120. Return its crossings to their proper guides on the profile."
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "prompt": "Give a reader the plan or cover the profile. Label the steeper flank and bracket one 10-metre interval on each side. Uncover the profile and check your prediction.",
+      "criterion": "slope-test"
+    }
+  ],
+  "transfer": {
+    "id": "new-hill",
+    "prompt": "Survey a fictional ridge on a strip. From left to right put crossings at 0, 1, 2, 5 and 8 cm with elevations 50, 60, 70, 60 and 50 metres. Draw its profile and matching closed contours. Ask which flank is steeper and why.",
+    "criterion": "slope-test"
+  }
+}

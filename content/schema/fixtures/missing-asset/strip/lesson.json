@@ -1,0 +1,40 @@
+{
+  "id": "strip",
+  "version": 1,
+  "title": "Make one edge stand forward",
+  "skills": [
+    "line-weight"
+  ],
+  "prerequisites": [],
+  "assets": [
+    {
+      "id": "fold",
+      "path": "fold.png",
+      "creator": "Studio",
+      "source": "Original drawing",
+      "rights": "CC0-1.0",
+      "attribution": "Studio",
+      "description": "The nearer fold crosses a lighter line."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "near-edge",
+      "skill": "line-weight",
+      "prompt": "At arm’s length, can you pick out the nearer fold by line weight alone?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "draw",
+      "kind": "practice",
+      "prompt": "Trace the near edge.",
+      "asset": "fold"
+    }
+  ],
+  "transfer": {
+    "id": "overlap",
+    "prompt": "Overlap two envelopes. Draw the overlap using a single change of line weight.",
+    "criterion": "near-edge"
+  }
+}

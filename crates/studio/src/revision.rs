@@ -1,0 +1,362 @@
+use crate::player::accessibility::StudioControl;
+use gpui::{prelude::*, *};
+use gpui_component::{
+    Root,
+    input::{Input, InputState},
+};
+use std::path::PathBuf;
+use studio_coach::{Cancel, ImageRole, Request, Review};
+use studio_library::{Attempt, Library, RevisionNote, Uuid};
+
+type Study = (Attempt, Option<PathBuf>);
+
+pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App) {
+    let bounds = Bounds::centered(None, size(px(780.), px(740.)), cx);
+    let options = WindowOptions {
+        window_bounds: Some(WindowBounds::Windowed(bounds)),
+        titlebar: Some(TitlebarOptions {
+            title: Some("Compare two studies".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    if let Err(error) = cx.open_window(options, move |win, cx| {
+        let view = cx.new(|cx| Comparison {
+            earlier,
+            later,
+            library,
+            reflection: cx.new(|cx| InputState::new(win, cx)),
+            manifest: cx.new(|cx| {
+                InputState::new(win, cx)
+                    .default_value(std::env::var("DLE_VISION_PACK").unwrap_or_default())
+            }),
+            result: None,
+            kept: Vec::new(),
+            pending: None,
+            saving: false,
+            message: String::new(),
+        });
+        view.update(cx, |view, cx| view.history(cx));
+        cx.new(|cx| Root::new(view, win, cx))
+    }) {
+        eprintln!("Open revision comparison: {error}");
+    }
+}
+
+struct Comparison {
+    earlier: Study,
+    later: Study,
+    library: Library,
+    reflection: Entity<InputState>,
+    manifest: Entity<InputState>,
+    result: Option<RevisionNote>,
+    kept: Vec<RevisionNote>,
+    pending: Option<Cancel>,
+    saving: bool,
+    message: String,
+}
+
+impl Drop for Comparison {
+    fn drop(&mut self) {
+        if let Some(signal) = &self.pending {
+            signal.cancel();
+        }
+    }
+}
+
+impl Comparison {
+    fn history(&mut self, cx: &mut Context<Self>) {
+        let (first, second) = (self.earlier.0.id, self.later.0.id);
+        let library = self.library.clone();
+        cx.spawn(async move |this, cx| {
+            let history = library.revision_notes(first, second).await;
+            let _ = this.update(cx, |view, cx| {
+                match history {
+                    Ok(notes) => {
+                        for note in notes {
+                            if !view.kept.iter().any(|r| r.id == note.id) {
+                                view.kept.push(note);
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        view.message = format!("Could not read the notes for these studies. {e}")
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn reveal(&mut self, cx: &mut Context<Self>) {
+        let reflection = self.reflection.read(cx).value().trim().to_owned();
+        if reflection.is_empty() {
+            self.message =
+                "Write what changed, or describe what you cannot tell from the two pages.".into();
+        } else {
+            self.message.clear();
+            let later = &self.later.0;
+            self.result = Some(RevisionNote {
+                id: Uuid::new_v4(),
+                earlier: self.earlier.0.id,
+                later: later.id,
+                skill: later.skill_id.clone(),
+                criterion_key: format!(
+                    "{}/{}/{}",
+                    later.lesson_id, later.version, later.criterion_id
+                ),
+                reflection,
+                comparison: format!(
+                    "{} Locate the same feature on each page. Trace it with a finger and describe one difference you can point to, or record that the difference is unclear.",
+                    later.criterion_prompt
+                ),
+                model: None,
+                model_artifacts: None,
+            });
+        }
+        cx.notify();
+    }
+
+    fn model(&mut self, cx: &mut Context<Self>) {
+        if self.pending.is_some() || self.saving {
+            return;
+        }
+        let (Some((reference, drawing)), Some(note)) = (
+            self.earlier.1.as_ref().zip(self.later.1.as_ref()),
+            self.result.as_ref(),
+        ) else {
+            return;
+        };
+        let path = self.manifest.read(cx).value();
+        if path.trim().is_empty() {
+            self.message =
+                "Enter the path to the installed vision-pack.json for local image review.".into();
+            cx.notify();
+            return;
+        }
+        let request = Request {
+            manifest: path.trim().into(),
+            drawing: drawing.clone(),
+            reference: Some(reference.clone()),
+            role: ImageRole::EarlierStudy,
+            criterion: self.later.0.criterion_prompt.clone(),
+            intent: note.reflection.clone(),
+        };
+        let cancel = Cancel::default();
+        self.pending = Some(cancel.clone());
+        self.message = "Comparing the two photographs on this computer…".into();
+        let task = cx
+            .background_executor()
+            .spawn(async move { studio_coach::review(&request, &cancel) });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |view, cx| {
+                view.pending = None;
+                match result {
+                    Ok(Review::Feedback {
+                        advice,
+                        model,
+                        weights_hash,
+                        projector_hash,
+                    }) => {
+                        if let Some(note) = &mut view.result {
+                            note.comparison = format!(
+                                "{}\n{}\n{}",
+                                advice.observation, advice.experiment, advice.check
+                            );
+                            note.model = Some(model);
+                            note.model_artifacts = Some([weights_hash, projector_hash]);
+                        }
+                        view.message =
+                            "Check the suggested change against both pages before keeping it."
+                                .into();
+                    }
+                    Ok(Review::ClearerView(reason) | Review::AuthoredCheck(reason)) => {
+                        view.message = reason
+                    }
+                    Err(e) => view.message = format!("Local comparison ended. {e}"),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn keep(&mut self, cx: &mut Context<Self>) {
+        let Some(note) = self.result.clone() else {
+            return;
+        };
+        if self.pending.is_some() || self.saving {
+            return;
+        }
+        self.saving = true;
+        let library = self.library.clone();
+        cx.spawn(async move |this, cx| {
+            let result = library.keep_revision_note(note.clone()).await;
+            let _ = this.update(cx, |view, cx| {
+                view.saving = false;
+                match result {
+                    Ok(()) => {
+                        if !view.kept.iter().any(|r| r.id == note.id) {
+                            view.kept.push(note);
+                        }
+                        view.result = None;
+                        view.message = "Saved with these two studies.".into();
+                    }
+                    Err(e) => view.message = format!("Could not save the comparison. {e}"),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+}
+
+fn action(label: &'static str) -> Stateful<Div> {
+    div()
+        .id(label)
+        .studio_control()
+        .px_3()
+        .py_2()
+        .rounded_md()
+        .border_1()
+        .border_color(rgb(0xb7c5be))
+        .cursor_pointer()
+        .child(label)
+}
+fn study(label: &'static str, (attempt, image): &Study) -> Div {
+    let mut card = div()
+        .flex_1()
+        .flex()
+        .flex_col()
+        .gap_1()
+        .child(div().font_weight(FontWeight::BOLD).child(label))
+        .child(attempt.caption.clone());
+    if let Some(path) = image {
+        card = card.child(
+            img(path.clone())
+                .w_full()
+                .h(px(135.))
+                .object_fit(ObjectFit::Contain),
+        );
+    }
+    if let Some(page) = &attempt.paper_page {
+        card = card.child(format!("Paper page · {page}"));
+    }
+    card
+}
+fn note_view(note: &RevisionNote) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap_1()
+        .child(
+            div()
+                .italic()
+                .child(format!("Your observation · {}", note.reflection)),
+        )
+        .child(
+            div().font_weight(FontWeight::BOLD).child(
+                note.model
+                    .as_ref()
+                    .map(|m| format!("Experimental local comparison · {m}"))
+                    .unwrap_or_else(|| "Authored paper comparison".into()),
+            ),
+        )
+        .child(note.comparison.clone())
+}
+impl Render for Comparison {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut body = div()
+            .p_5()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(
+                div()
+                    .text_3xl()
+                    .font_family("Liberation Serif")
+                    .child("Compare two studies"),
+            )
+            .child(format!("Shared skill · {}", self.later.0.skill_id))
+            .child(
+                div()
+                    .flex()
+                    .gap_3()
+                    .child(study("Earlier", &self.earlier))
+                    .child(study("Later", &self.later)),
+            );
+        if let Some(note) = &self.result {
+            body = body.child(note_view(note));
+            if self.pending.is_some() {
+                body = body.child(action("Cancel image comparison").on_click(cx.listener(
+                    |view, _, _, _| {
+                        if let Some(c) = &view.pending {
+                            c.cancel();
+                        }
+                    },
+                )));
+            } else if !self.saving {
+                if self.earlier.1.is_some() && self.later.1.is_some() && note.model.is_none() {
+                    body = body
+                        .child("Local vision pack path (optional)")
+                        .child(Input::new(&self.manifest))
+                        .child(
+                            action("Compare photographs with local model")
+                                .on_click(cx.listener(|view, _, _, cx| view.model(cx))),
+                        );
+                }
+                body = body.child(
+                    div()
+                        .flex()
+                        .gap_2()
+                        .child(
+                            action("Keep this note")
+                                .on_click(cx.listener(|view, _, _, cx| view.keep(cx))),
+                        )
+                        .child(action("Dismiss").on_click(cx.listener(|view, _, _, cx| {
+                            view.result = None;
+                            view.message = "Comparison dismissed.".into();
+                            cx.notify();
+                        }))),
+                );
+            }
+        } else {
+            body = body
+                .child("What do you notice when you look from the earlier study to the later one?")
+                .child(Input::new(&self.reflection))
+                .child(
+                    action("Reveal comparison")
+                        .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
+                );
+        }
+        if !self.message.is_empty() {
+            body = body.child(self.message.clone());
+        }
+        if !self.kept.is_empty() {
+            body = body.child(div().text_xl().child("Kept notes for these studies"));
+        }
+        for note in &self.kept {
+            body = body.child(
+                note_view(note)
+                    .pt_2()
+                    .border_t_1()
+                    .border_color(rgb(0xb7c5be)),
+            );
+        }
+        div()
+            .id("revision-scroll")
+            .size_full()
+            .overflow_y_scroll()
+            .bg(rgb(0xf7f4ec))
+            .text_color(rgb(0x303c35))
+            .child(
+                body.child(
+                    action("Return to sketchbook").on_click(|_, win, _| win.remove_window()),
+                ),
+            )
+    }
+}

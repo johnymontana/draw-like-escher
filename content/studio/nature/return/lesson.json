@@ -1,0 +1,100 @@
+{
+  "id": "nature-return",
+  "version": 1,
+  "title": "Revisit the same subject",
+  "skills": [
+    "dated-observation"
+  ],
+  "prerequisites": [
+    "nature-observe"
+  ],
+  "assets": [
+    {
+      "id": "page",
+      "path": "art/page.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/page.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Two blank paper panels reserve space for the first date and the return date. Both ask for a repeatable viewpoint."
+    },
+    {
+      "id": "evidence",
+      "path": "art/evidence.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/evidence.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "An illustrative note puts a visible folded tip in the observation column. The other column places a possible bud opening beside a follow-up question."
+    },
+    {
+      "id": "early",
+      "path": "art/date-seed-2009-12-19.jpg",
+      "creator": "Amada44",
+      "source": "Photographed 2009-12-19. https://commons.wikimedia.org/wiki/File:Date_Seed_sprouting.jpg",
+      "rights": "Released into the public domain worldwide by the photographer. Resized for the studio.",
+      "attribution": "Amada44 · 2009-12-19 · Wikimedia Commons · public domain",
+      "description": "Brown date seed viewed horizontally. A small rounded pale bump emerges near the middle of the upper dark surface."
+    },
+    {
+      "id": "late",
+      "path": "art/date-seed-2010-02-06.jpg",
+      "creator": "Amada44",
+      "source": "Photographed 2010-02-06. https://commons.wikimedia.org/wiki/File:Date_Seed_sprouting-002.jpg",
+      "rights": "Released into the public domain worldwide by the photographer. Resized for the studio.",
+      "attribution": "Amada44 · 2010-02-06 · Wikimedia Commons · public domain",
+      "description": "The brown seed coat hangs near the top. A long cream-colored projection bends downward and a pointed pale-yellow shoot rises alongside it."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "change-evidence",
+      "skill": "dated-observation",
+      "prompt": "Can a reader find the same landmark on two dated drawings, point to a visible change or stability, and distinguish your uncertainty and hypothesis?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "set-up",
+      "kind": "practice",
+      "prompt": "Pick a windowsill plant or use the two dated seed photographs in the following steps. Draw a tiny map of your viewpoint and date the left-hand study. Keep a stable landmark, such as a pot rim or the seed coat, in the frame.",
+      "asset": "page"
+    },
+    {
+      "id": "early",
+      "kind": "example",
+      "prompt": "Photograph by Amada44, 19 December 2009. Draw the long seed coat and mark the small pale bump. With a live plant, identify and mark one feature you expect to find at your next visit.",
+      "asset": "early"
+    },
+    {
+      "id": "late",
+      "kind": "example",
+      "prompt": "Photograph by Amada44, 6 February 2010, 49 days later. Locate the seed coat before tracing the pale projection. The two photographs show different magnifications. Describe visible shape or count; measuring pixels here cannot establish physical growth in millimeters.",
+      "asset": "late"
+    },
+    {
+      "id": "guess",
+      "kind": "error",
+      "prompt": "“It grew because the room was warm” gives a possible cause. What did either drawing actually show about temperature? Underline only the feature you can point to on both dates.",
+      "asset": "evidence",
+      "criterion": "change-evidence"
+    },
+    {
+      "id": "return",
+      "kind": "revision",
+      "prompt": "For your own pair, return on a later date to the same viewpoint. Label that date, redraw the landmark and add one change or “no change visible.” For the supplied pair, use the recorded dates. Add one uncertainty about angle, scale or lighting.",
+      "criterion": "change-evidence"
+    },
+    {
+      "id": "distinguish",
+      "kind": "self_check",
+      "prompt": "Point between the two drawings as you read a statement of change. Write a separate possible explanation beginning “I wonder whether…” and one observation that could help you check it.",
+      "criterion": "change-evidence"
+    }
+  ],
+  "transfer": {
+    "id": "another-visit",
+    "prompt": "Return to a different bud, leaf or twig on two dates, or return once more to the original subject. Keep orientation and scale comparable. Record a change, one uncertainty and a question for another visit.",
+    "criterion": "change-evidence"
+  }
+}

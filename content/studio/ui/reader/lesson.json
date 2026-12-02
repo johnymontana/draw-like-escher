@@ -1,0 +1,70 @@
+{
+  "id": "ui-reader",
+  "version": 1,
+  "title": "Test a paper interface with a reader",
+  "skills": [
+    "paper-testing"
+  ],
+  "prerequisites": [
+    "ui-alternatives"
+  ],
+  "assets": [
+    {
+      "id": "reader",
+      "path": "art/reader.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/reader.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "The reader sees Yesterday and an Open control. The next card offers Edit location. A separate observer sheet records the first touch and a pause."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-reader",
+      "skill": "paper-testing",
+      "prompt": "Can you show the reader’s first action, the control where they hesitated, and one visible change to the paper prototype?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "roles",
+      "kind": "example",
+      "prompt": "Arrange the paper screens face down in state order. One person reads the task, points to controls and speaks freely. The facilitator swaps in only the corresponding card.",
+      "asset": "reader"
+    },
+    {
+      "id": "notes",
+      "kind": "example",
+      "prompt": "Prepare three short rows: first touch, hesitation, revision. Record the action first. Ask what the reader expected only after the task.",
+      "asset": "reader"
+    },
+    {
+      "id": "quiet",
+      "kind": "practice",
+      "prompt": "Give the task “Find yesterday’s note and open it.” Keep your hands off the reader’s card. Record their first action in their own words or as a pointed place."
+    },
+    {
+      "id": "leading",
+      "kind": "error",
+      "prompt": "If you say “the notebook button is here,” put a mark beside that trial. You learned where you coach. Reset the cards and try an equivalent task without the hint."
+    },
+    {
+      "id": "change",
+      "kind": "revision",
+      "prompt": "Draw a sibling card with a clearer label, grouping or target. Retest using a different note so memory alone cannot solve the task.",
+      "criterion": "check-reader"
+    },
+    {
+      "id": "alone",
+      "kind": "self_check",
+      "prompt": "Working alone, shuffle the cards and reconstruct both routes using only the visible labels. Write “solo self-review” on the record and identify where you had to guess.",
+      "criterion": "check-reader"
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "Make cards for correcting a trail name. Give someone just that task and a pencil to point with, or reconstruct the shuffled cards alone. Retain the first and revised card.",
+    "criterion": "check-reader"
+  }
+}

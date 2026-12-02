@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="644" viewBox="0 0 300 230">
+  <title>Willow Court · study</title>
+  <desc>The outlined tip of the bench leaf has two notches. Leader lines connect the marked section to the larger contour.</desc>
+  <rect width="300" height="230" fill="#fff" />
+  <text x="7" y="22" font-family="DejaVu Sans" font-size="16" font-weight="bold" fill="#222">Bench leaf</text>
+  <g transform="translate(-3 41) scale(1.06)">
+    <path d="M 18 114 C 24 72 79 40 153 18 L 142 42 L 130 43 L 133 57 L 113 69 L 102 69 L 104 80 C 81 103 51 116 18 114 Z" stroke="#333" fill="#d9d9d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 2 127 L 144 28" stroke="#333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <rect x="102" y="78" width="47" height="53" fill="none" stroke="#777" stroke-width="1" />
+  <path d="M 149 78 L 168 55 M 149 131 L 168 165" stroke="#777" fill="#fff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="168" y="49" width="124" height="125" fill="#f5f5f5" stroke="#777" stroke-width="1" />
+  <path d="M 188 155 L 199 135 L 198 118 L 213 117 L 237 99 L 232 83 L 251 81 L 267 56" stroke="#333" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="169" y="198" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#222">Tip, enlarged</text>
+</svg>

@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "skills": [
+    {
+      "id": "line-weight",
+      "title": "Line weight"
+    }
+  ],
+  "lessons": [
+    "strip/lesson.json"
+  ]
+}

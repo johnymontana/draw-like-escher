@@ -1,0 +1,498 @@
+use crate::player::accessibility::StudioControl;
+use gpui::{prelude::*, *};
+use gpui_component::{
+    Root,
+    input::{Input, InputState},
+};
+use std::path::PathBuf;
+use studio_coach::{Cancel, Request, Review};
+use studio_curriculum::Lesson;
+use studio_library::{Attempt, Library, SavedReview, Uuid};
+
+struct SecondLook {
+    criterion: String,
+    lesson_label: String,
+    illustration: Option<PathBuf>,
+    drawing: Entity<InputState>,
+    reference: Entity<InputState>,
+    intent: Entity<InputState>,
+    pack: Entity<InputState>,
+    pending: Option<Cancel>,
+    result: Option<Review>,
+    request_id: Uuid,
+    request_intent: String,
+    reference_used: bool,
+    kept: Vec<SavedReview>,
+    revisions: Vec<(Uuid, String)>,
+    saving: bool,
+    attached: std::collections::HashMap<Uuid, Vec<Uuid>>,
+    status: String,
+    linked: Option<(Attempt, Library)>,
+}
+impl Drop for SecondLook {
+    fn drop(&mut self) {
+        if let Some(job) = &self.pending {
+            job.cancel()
+        }
+    }
+}
+
+pub(crate) fn lesson(lesson: &Lesson, cx: &mut App) {
+    open(
+        lesson.title.clone(),
+        lesson.criteria[0].prompt.clone(),
+        lesson.asset("compare").map(|a| a.file.clone()),
+        None,
+        None,
+        cx,
+    )
+}
+pub(crate) fn study(
+    attempt: Attempt,
+    image: Option<PathBuf>,
+    illustration: Option<PathBuf>,
+    library: Library,
+    cx: &mut App,
+) {
+    open(
+        attempt.caption.clone(),
+        attempt.criterion_prompt.clone(),
+        illustration,
+        image,
+        Some((attempt, library)),
+        cx,
+    )
+}
+fn open(
+    label: String,
+    criterion: String,
+    illustration: Option<PathBuf>,
+    image: Option<PathBuf>,
+    linked: Option<(Attempt, Library)>,
+    cx: &mut App,
+) {
+    let bounds = Bounds::centered(None, size(px(760.), px(760.)), cx);
+    let options = WindowOptions {
+        window_bounds: Some(WindowBounds::Windowed(bounds)),
+        titlebar: Some(TitlebarOptions {
+            title: Some("Review a drawing".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    if let Err(err) = cx.open_window(options, move |window, cx| {
+        let tool = cx.new(|cx| {
+            let mut field =
+                |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
+            SecondLook {
+                criterion,
+                lesson_label: label,
+                illustration,
+                drawing: field(image.map(|p| p.display().to_string()).unwrap_or_default()),
+                reference: field(String::new()),
+                intent: field(String::new()),
+                pack: field(std::env::var("DLE_VISION_PACK").unwrap_or_default()),
+                pending: None,
+                result: None,
+                request_id: Uuid::new_v4(),
+                request_intent: String::new(),
+                reference_used: false,
+                kept: Vec::new(),
+                revisions: Vec::new(),
+                saving: false,
+                attached: Default::default(),
+                status: String::new(),
+                linked,
+            }
+        });
+        tool.update(cx, |tool, cx| tool.load_kept(cx));
+        cx.new(|cx| Root::new(tool, window, cx))
+    }) {
+        eprintln!("Open drawing review: {err}")
+    }
+}
+fn button(name: &'static str) -> Stateful<Div> {
+    div()
+        .id(name)
+        .studio_control()
+        .px_3()
+        .py_2()
+        .border_1()
+        .border_color(rgb(0xb9c6bb))
+        .rounded_md()
+        .cursor_pointer()
+        .child(name)
+}
+impl SecondLook {
+    fn choose(&self, field: Entity<InputState>, window: &mut Window, cx: &mut Context<Self>) {
+        let pick = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some("Choose a local file".into()),
+        });
+        cx.spawn_in(window, async move |this, cx| match pick.await {
+            Ok(Ok(Some(paths))) => {
+                if let Some(p) = paths.first() {
+                    let _ = cx.update(|win, cx| {
+                        field.update(cx, |f, cx| {
+                            f.set_value(p.to_string_lossy().to_string(), win, cx)
+                        })
+                    });
+                }
+            }
+            Ok(Ok(None)) => {}
+            _ => {
+                let _ = this.update(cx, |this, cx| {
+                    this.status = "Enter the absolute local file path in the field.".into();
+                    cx.notify()
+                });
+            }
+        })
+        .detach();
+    }
+    fn file_row(
+        &self,
+        label: &'static str,
+        picker: &'static str,
+        field: &Entity<InputState>,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let field = field.clone();
+        div().child(label).child(
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(div().flex_1().child(Input::new(&field)))
+                .child(button(picker).on_click(
+                    cx.listener(move |this, _, win, cx| this.choose(field.clone(), win, cx)),
+                )),
+        )
+    }
+    fn load_kept(&mut self, cx: &mut Context<Self>) {
+        let Some((attempt, library)) = self.linked.clone() else {
+            return;
+        };
+        cx.spawn(async move |this, cx| {
+            let reviews = library.kept_reviews(attempt.id).await;
+            let mut attached = std::collections::HashMap::new();
+            if let Ok(rows) = &reviews {
+                for r in rows {
+                    if let Ok(revisions) = library.review_revisions(r.id).await {
+                        attached.insert(r.id, revisions.into_iter().map(|a| a.id).collect());
+                    }
+                }
+            }
+            let history = library.history(100).await;
+            let _ = this.update(cx, |this, cx| {
+                this.attached = attached;
+                match reviews {
+                    Ok(rows) => this.kept = rows,
+                    Err(e) => this.status = format!("Read kept suggestions: {e}"),
+                };
+                match history {
+                    Ok(rows) => {
+                        this.revisions = rows
+                            .into_iter()
+                            .filter(|a| {
+                                a.id != attempt.id
+                                    && a.captured_at_ms >= attempt.captured_at_ms
+                                    && a.lesson_id == attempt.lesson_id
+                                    && a.version == attempt.version
+                                    && a.criterion_id == attempt.criterion_id
+                            })
+                            .map(|a| (a.id, a.caption))
+                            .collect()
+                    }
+                    Err(e) => this.status = format!("Read revision choices: {e}"),
+                };
+                cx.notify()
+            });
+        })
+        .detach();
+    }
+    fn keep(&mut self, cx: &mut Context<Self>) {
+        let Some((a, lib)) = &self.linked else { return };
+        let Some(Review::Feedback {
+            advice,
+            model,
+            weights_hash,
+            projector_hash,
+        }) = &self.result
+        else {
+            return;
+        };
+        if self.saving {
+            return;
+        }
+        self.saving = true;
+        let library = lib.clone();
+        let record = SavedReview {
+            id: self.request_id,
+            attempt: a.id,
+            lesson: a.lesson_id.clone(),
+            version: a.version,
+            criterion: a.criterion_id.clone(),
+            model: model.clone(),
+            weights_hash: weights_hash.clone(),
+            projector_hash: projector_hash.clone(),
+            matching_reference: self.reference_used,
+            intent: self.request_intent.clone(),
+            observation: advice.observation.clone(),
+            experiment: advice.experiment.clone(),
+            check: advice.check.clone(),
+        };
+        cx.spawn(async move |this, cx| {
+            let result = library.keep_review(record.clone()).await;
+            let _ = this.update(cx, |this, cx| {
+                this.saving = false;
+                match result {
+                    Ok(()) => {
+                        if !this.kept.iter().any(|r| r.id == record.id) {
+                            this.kept.push(record);
+                        }
+                        this.result = None;
+                        this.status = "Suggestion kept with this drawing.".into()
+                    }
+                    Err(e) => this.status = format!("Could not keep suggestion: {e:#}"),
+                };
+                cx.notify()
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+    fn attach(&mut self, review: Uuid, revision: Uuid, cx: &mut Context<Self>) {
+        let Some((_, lib)) = &self.linked else { return };
+        let lib = lib.clone();
+        cx.spawn(async move |this, cx| {
+            let r = lib.link_review_revision(review, revision).await;
+            let _ = this.update(cx, |this, cx| {
+                this.status = match r {
+                    Ok(()) => {
+                        let links = this.attached.entry(review).or_default();
+                        if !links.contains(&revision) {
+                            links.push(revision);
+                        }
+                        "Revision attached to the kept suggestion.".into()
+                    }
+                    Err(e) => format!("Attach revision: {e:#}"),
+                };
+                cx.notify()
+            });
+        })
+        .detach();
+    }
+    fn start(&mut self, cx: &mut Context<Self>) {
+        if self.pending.is_some() || self.saving {
+            return;
+        }
+        self.result = None;
+        let val = |field: &Entity<InputState>| field.read(cx).value().trim().to_owned();
+        let manifest = val(&self.pack);
+        let drawing = val(&self.drawing);
+        let reference = val(&self.reference);
+        let intent = val(&self.intent);
+        if manifest.is_empty() {
+            self.status="Choose a local model pack to try the optional coach. The authored check is available below.".into();
+            cx.notify();
+            return;
+        }
+        if drawing.is_empty() {
+            self.status = "Choose the drawing or a saved crop to review.".into();
+            cx.notify();
+            return;
+        }
+        let req = Request {
+            manifest: manifest.into(),
+            drawing: drawing.into(),
+            reference: (!reference.is_empty()).then(|| reference.into()),
+            role: studio_coach::ImageRole::SubjectReference,
+            criterion: self.criterion.clone(),
+            intent,
+        };
+        self.request_id = Uuid::new_v4();
+        self.request_intent = req.intent.clone();
+        self.reference_used = req.reference.is_some();
+        let cancel = Cancel::default();
+        self.pending = Some(cancel.clone());
+        self.status = "Looking at the selected images on this computer…".into();
+        let task = cx
+            .background_executor()
+            .spawn(async move { studio_coach::review(&req, &cancel) });
+        cx.spawn(async move |this, cx| {
+            let r = task.await;
+            let _ = this.update(cx, |this, cx| {
+                this.pending = None;
+                match r {
+                    Ok(output) => {
+                        this.status.clear();
+                        this.result = Some(output)
+                    }
+                    Err(err) => {
+                        this.status = format!("{err:#}. The authored check is available below.")
+                    }
+                };
+                cx.notify()
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+}
+impl Render for SecondLook {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut body = div()
+            .mx_auto()
+            .max_w(px(740.))
+            .p_5()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(
+                div()
+                    .font_family("Liberation Serif")
+                    .text_3xl()
+                    .child("Review a drawing"),
+            )
+            .child(self.lesson_label.clone())
+            .child(
+                "This local model is a pilot. Check any suggestion against the marks on your page.",
+            )
+            .child("Look at your page first. Name an edge or mark you want to investigate.")
+            .child(self.file_row("Drawing or saved crop", "Choose drawing", &self.drawing, cx))
+            .child(self.file_row(
+                "Matching reference from the same viewpoint (optional)",
+                "Choose reference",
+                &self.reference,
+                cx,
+            ))
+            .child(
+                div()
+                    .child("What were you trying to show?")
+                    .child(Input::new(&self.intent)),
+            )
+            .child(self.file_row(
+                "Local vision pack (vision-pack.json)",
+                "Choose pack",
+                &self.pack,
+                cx,
+            ))
+            .child(if self.pending.is_some() {
+                button("Cancel review").on_click(cx.listener(|this, _, _, cx| {
+                    if let Some(job) = &this.pending {
+                        job.cancel()
+                    }
+                    this.status = "Cancelling…".into();
+                    cx.notify()
+                }))
+            } else {
+                button("Try experimental review")
+                    .on_click(cx.listener(|this, _, _, cx| this.start(cx)))
+            });
+        if !self.status.is_empty() {
+            body = body.child(self.status.clone())
+        }
+        match &self.result {
+            Some(Review::Feedback { advice, model, .. }) => {
+                body = body
+                    .child(
+                        div()
+                            .font_weight(FontWeight::BOLD)
+                            .child(format!("Local suggestion · {model}")),
+                    )
+                    .child(advice.observation.clone())
+                    .child(format!("Try this on paper. {}", advice.experiment))
+                    .child(format!("Check your result. {}", advice.check));
+            }
+            Some(Review::ClearerView(message)) | Some(Review::AuthoredCheck(message)) => {
+                body = body.child(message.clone())
+            }
+            None => {}
+        }
+        if matches!(self.result, Some(Review::Feedback { .. }))
+            && self.linked.is_some()
+            && !self.saving
+        {
+            body = body.child(
+                button("Keep with this drawing")
+                    .on_click(cx.listener(|this, _, _, cx| this.keep(cx))),
+            );
+        }
+        if self.result.is_some() {
+            body = body.child(button("Dismiss suggestion").on_click(cx.listener(
+                |this, _, _, cx| {
+                    this.result = None;
+                    this.status.clear();
+                    cx.notify()
+                },
+            )))
+        }
+        body = body
+            .child(
+                div()
+                    .border_t_1()
+                    .border_color(rgb(0xb7c5be))
+                    .pt_3()
+                    .font_weight(FontWeight::BOLD)
+                    .child("Authored self-check"),
+            )
+            .child(self.criterion.clone());
+        if let Some(img_path) = &self.illustration {
+            body = body.child(
+                img(img_path.clone())
+                    .h(px(180.))
+                    .w_full()
+                    .object_fit(ObjectFit::Contain),
+            )
+        }
+        for review in &self.kept {
+            let mut card = div()
+                .border_t_1()
+                .border_color(rgb(0xb7c5be))
+                .py_3()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(format!("Kept suggestion · {}", review.model))
+                .child(review.observation.clone())
+                .child(review.experiment.clone())
+                .child(review.check.clone());
+            for (revision, caption) in &self.revisions {
+                let rid = review.id;
+                let aid = *revision;
+                if self
+                    .attached
+                    .get(&rid)
+                    .is_some_and(|ids| ids.contains(&aid))
+                {
+                    card = card.child(format!("Attached revision · {caption}"));
+                    continue;
+                }
+                let action = format!("Attach revision · {caption}");
+                card = card.child(
+                    div()
+                        .id(SharedString::from(format!("{rid}-{aid}")))
+                        .studio_control()
+                        .cursor_pointer()
+                        .text_color(rgb(0x356353))
+                        .child(action)
+                        .on_click(cx.listener(move |this, _, _, cx| this.attach(rid, aid, cx))),
+                );
+            }
+            body = body.child(card);
+        }
+        div()
+            .id("review-scroll")
+            .size_full()
+            .overflow_y_scroll()
+            .bg(rgb(0xf7f4ec))
+            .text_color(rgb(0x303c35))
+            .child(
+                body.child(
+                    button("Return to drawing").on_click(|_, window, _| window.remove_window()),
+                ),
+            )
+    }
+}

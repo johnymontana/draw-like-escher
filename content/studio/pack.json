@@ -1,0 +1,153 @@
+{
+  "format_version": 1,
+  "skills": [
+    {
+      "id": "line-weight",
+      "title": "Line weight"
+    },
+    {
+      "id": "negative-space",
+      "title": "Negative space"
+    },
+    {
+      "id": "mark-control",
+      "title": "Mark control"
+    },
+    {
+      "id": "sight-measurement",
+      "title": "Sight measurement"
+    },
+    {
+      "id": "figure-ground",
+      "title": "Figure and ground"
+    },
+    {
+      "id": "interface-alternatives",
+      "title": "Interface alternatives"
+    },
+    {
+      "id": "close-observation",
+      "title": "Close observation"
+    },
+    {
+      "id": "value-grouping",
+      "title": "Value grouping"
+    },
+    {
+      "id": "form-hatching",
+      "title": "Form hatching"
+    },
+    {
+      "id": "perspective",
+      "title": "Perspective"
+    },
+    {
+      "id": "landmark-selection",
+      "title": "Landmark selection"
+    },
+    {
+      "id": "surface-texture",
+      "title": "Surface texture"
+    },
+    {
+      "id": "composition",
+      "title": "Composition"
+    },
+    {
+      "id": "translation-tiling",
+      "title": "Translation tiling"
+    },
+    {
+      "id": "rotational-repeat",
+      "title": "Rotational repeat"
+    },
+    {
+      "id": "spatial-continuity",
+      "title": "Spatial continuity"
+    },
+    {
+      "id": "visual-hierarchy",
+      "title": "Visual hierarchy"
+    },
+    {
+      "id": "interface-flow",
+      "title": "Interface state transitions"
+    },
+    {
+      "id": "paper-testing",
+      "title": "Paper prototype testing"
+    },
+    {
+      "id": "map-scale",
+      "title": "Map scale"
+    },
+    {
+      "id": "contour-spacing",
+      "title": "Contour spacing"
+    },
+    {
+      "id": "map-symbols",
+      "title": "Map symbols"
+    },
+    {
+      "id": "scale-inset",
+      "title": "Scale and location"
+    },
+    {
+      "id": "matched-scale",
+      "title": "Same-scale comparison"
+    },
+    {
+      "id": "dated-observation",
+      "title": "Dated observation"
+    },
+    {
+      "id": "field-evidence",
+      "title": "Field evidence"
+    },
+    {
+      "id": "motif-transformation",
+      "title": "Motif transformation"
+    },
+    {
+      "id": "paper-prototype",
+      "title": "Paper prototype iteration"
+    },
+    {
+      "id": "atlas-assembly",
+      "title": "Field atlas assembly"
+    }
+  ],
+  "lessons": [
+    "mug/lesson.json",
+    "line-weight/lesson.json",
+    "foundations/marks/lesson.json",
+    "foundations/measure/lesson.json",
+    "escher/edge/lesson.json",
+    "ui/alternatives/lesson.json",
+    "nature/observe/lesson.json",
+    "foundations/values/lesson.json",
+    "foundations/hatching/lesson.json",
+    "foundations/space/lesson.json",
+    "maps/landmarks/lesson.json",
+    "foundations/texture/lesson.json",
+    "foundations/compose/lesson.json",
+    "escher/tile/lesson.json",
+    "escher/pivot/lesson.json",
+    "escher/stairs/lesson.json",
+    "ui/hierarchy/lesson.json",
+    "ui/flow/lesson.json",
+    "ui/reader/lesson.json",
+    "maps/scale/lesson.json",
+    "maps/contours/lesson.json",
+    "maps/legend/lesson.json",
+    "nature/inset/lesson.json",
+    "nature/specimens/lesson.json",
+    "nature/return/lesson.json",
+    "nature/project/lesson.json",
+    "maps/project/lesson.json",
+    "escher/project/lesson.json",
+    "ui/project/lesson.json",
+    "atlas/block/lesson.json"
+  ]
+}

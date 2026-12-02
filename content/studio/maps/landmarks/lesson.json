@@ -1,0 +1,79 @@
+{
+  "id": "maps-landmarks",
+  "version": 1,
+  "title": "Three marks for a stranger",
+  "skills": [
+    "landmark-selection"
+  ],
+  "prerequisites": [
+    "mug"
+  ],
+  "assets": [
+    {
+      "id": "survey",
+      "path": "art/survey.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/survey.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The entry route turns north beside a fountain and then east to a clock at a fork. The lower branch leads to an arch. The straight branch reaches the balcony. Four identical chairs stand in different rooms."
+    },
+    {
+      "id": "route",
+      "path": "art/route.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/route.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The floor plan has been lifted away. Follow the thick path past the fountain, clock and arch in that order. The unused balcony branch stays as a thin dashed line."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "route-order",
+      "skill": "landmark-selection",
+      "prompt": "Can a reader put the three landmarks in travel order and choose the intended branch at the fork?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "survey",
+      "kind": "example",
+      "prompt": "Walk the indoor library route with a fingertip. Start at Entry. Where does someone following the route have to decide what to do?",
+      "asset": "survey"
+    },
+    {
+      "id": "strip",
+      "kind": "example",
+      "prompt": "Cover the diagram, then sketch only the entry, turns and fork. Compare your sequence with this stripped-down map. The untraveled branch is thin and dashed.",
+      "asset": "route"
+    },
+    {
+      "id": "route",
+      "kind": "practice",
+      "prompt": "Recall a walk, use a route between rooms, or use the library example. Make three thumbnail icons for recognizable landmarks. Place each beside its bend or decision. Draw a pencil line connecting the places in travel order."
+    },
+    {
+      "id": "repeated-chair",
+      "kind": "error",
+      "prompt": "Replace all three icons in a spare thumbnail with identical chairs. At the clock fork ask which chair would tell you to turn. Mark the ambiguous choice.",
+      "asset": "survey"
+    },
+    {
+      "id": "swap",
+      "kind": "revision",
+      "prompt": "Restore one distinctive landmark at the fork. Exaggerate the one visible feature that lets a stranger recognize it. Keep a thin line for the unused branch."
+    },
+    {
+      "id": "reader",
+      "kind": "self_check",
+      "prompt": "Hand over the map and three landmark names on scraps. Ask a reader to order the scraps and trace to the destination. Working alone, shuffle the scraps and trace from the map after covering the original. Record the first hesitation and circle the landmark you will change.",
+      "criterion": "route-order"
+    }
+  ],
+  "transfer": {
+    "id": "fresh-walk",
+    "prompt": "Choose a new route between rooms or from a gate to a bench. Give it three different landmarks and one decision. Ask a reader to reconstruct the route or do a covered-reference self-check.",
+    "criterion": "route-order"
+  }
+}

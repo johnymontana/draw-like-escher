@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 250" width="156mm" height="100mm" role="img" aria-labelledby="title desc">
+  <title id="title">Practice subject B</title>
+  <desc id="desc">An undecorated graphite-gray mug seen from one side, with the handle on the left.</desc>
+  <rect width="390" height="250" fill="white"/>
+  <g transform="translate(390 0) scale(-1 1)" stroke="#303030" stroke-linejoin="round" stroke-width="2">
+    <path d="M 190 58 C 231 55 284 63 284 126 C 284 170 238 205 192 201 Z M 206 80 C 226 80, 266 85, 266 115 C 266 127, 222 180, 206 180 Z" fill="#ddd" fill-rule="evenodd"/>
+    <path d="M 69 49 Q 132 36 206 50 L 206 191 Q 205 210 143 214 Q 78 214 72 196 Z" fill="#eee"/>
+    <ellipse cx="137.5" cy="50" rx="68.5" ry="12" fill="#f7f7f7"/>
+    <path d="M 84 191 Q 128 203 185 194" fill="none" stroke="#aaa" stroke-width="1"/>
+  </g>
+</svg>

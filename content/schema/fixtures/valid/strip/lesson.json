@@ -1,0 +1,50 @@
+{
+  "id": "strip",
+  "version": 1,
+  "title": "Make one edge stand forward",
+  "skills": [
+    "line-weight"
+  ],
+  "prerequisites": [],
+  "assets": [],
+  "criteria": [
+    {
+      "id": "near-edge",
+      "skill": "line-weight",
+      "prompt": "At arm’s length, can you pick out the nearer fold by line weight alone?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "kind": "example",
+      "prompt": "Fold a paper strip like a tent. Trace the two sloping edges in the air. The nearer one crosses the farther one."
+    },
+    {
+      "id": "draw",
+      "kind": "practice",
+      "prompt": "Draw the outline lightly. Trace only the near edge again using the same pencil."
+    },
+    {
+      "id": "reverse",
+      "kind": "error",
+      "prompt": "In a second thumbnail, darken the distant fold. Point to the edge that now looks closer."
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "prompt": "Lift the far line with your eraser and pass once over the near line."
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "prompt": "Compare both thumbnails at arm’s length.",
+      "criterion": "near-edge"
+    }
+  ],
+  "transfer": {
+    "id": "overlap",
+    "prompt": "Overlap two envelopes. Draw the overlap using a single change of line weight.",
+    "criterion": "near-edge"
+  }
+}

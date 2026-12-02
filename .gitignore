@@ -1,0 +1,31 @@
+# Cargo build directories and local release packages
+target/
+/dist/
+
+# Live coordinator database, local libraries, engine downloads and model weights
+/.studio-state/
+*.gguf
+
+# Project snapshots and both Cargo.lock files belong in source control.
+!/project-tracking/
+!/project-tracking/*.rl
+
+# Relate generates these files from the versioned Markdown decision notes.
+/docs/decisions/.relate/
+/docs/decisions/.relate.lock
+/docs/decisions/.relate.writer
+/docs/decisions/index.md
+/docs/decisions/log.md
+/docs/decisions/ADR/index.md
+
+# Local tools, credentials and OS caches
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo

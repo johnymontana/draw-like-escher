@@ -1,0 +1,2 @@
+# Preserve Relate snapshot bytes on every platform and use a binary merge.
+*.rl binary

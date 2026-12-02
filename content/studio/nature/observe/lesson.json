@@ -1,0 +1,70 @@
+{
+  "id": "nature-observe",
+  "version": 1,
+  "title": "Look twice at one leaf",
+  "skills": [
+    "close-observation"
+  ],
+  "prerequisites": [
+    "mug"
+  ],
+  "assets": [
+    {
+      "id": "leaf",
+      "path": "art/leaf.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/leaf.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "A broad leaf leans to the upper right. Three secondary veins branch toward its lower right edge. A leader line singles out the middle of those three veins."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-observe",
+      "skill": "close-observation",
+      "prompt": "Can someone point to your recorded detail on the subject and tell which sentence could be checked on a later visit?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "choose",
+      "kind": "example",
+      "prompt": "Date your page and note the place. Choose a windowsill leaf or study the bundled drawing. Use the midrib to trace its tilt. Notice where the widest part lies.",
+      "asset": "leaf"
+    },
+    {
+      "id": "detail",
+      "kind": "example",
+      "prompt": "Follow the lower side of the example from stalk to tip. Three side veins leave the midrib in that direction. Put a dot by a feature you can locate again.",
+      "asset": "leaf"
+    },
+    {
+      "id": "record",
+      "kind": "practice",
+      "prompt": "Draw the outline and one detail, writing a count or a position beside it. Add a question you could answer by looking at another leaf or returning tomorrow."
+    },
+    {
+      "id": "guess",
+      "kind": "error",
+      "prompt": "“The plant is thirsty” proposes a cause. Underline only a mark you can locate now, such as a curled edge. Write “I wonder” beside a possible explanation."
+    },
+    {
+      "id": "rewrite",
+      "kind": "revision",
+      "prompt": "Replace one vague phrase with a location and a count, color or length. Point from the words to the feature with a fine leader line.",
+      "criterion": "check-observe"
+    },
+    {
+      "id": "test",
+      "kind": "self_check",
+      "prompt": "Hide the title and use the drawing to locate the observation. Read the question aloud and name what you would observe to answer it.",
+      "criterion": "check-observe"
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "Pick a different leaf, seed or twig near a window. Start on a fresh dated page. Separate a visible detail from your question before consulting the example.",
+    "criterion": "check-observe"
+  }
+}

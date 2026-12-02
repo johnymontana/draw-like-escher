@@ -1,0 +1,82 @@
+{
+  "id": "ui-alternatives",
+  "version": 2,
+  "title": "Eight ways to save a field note",
+  "skills": [
+    "interface-alternatives",
+    "negative-space"
+  ],
+  "prerequisites": [
+    "mug"
+  ],
+  "assets": [
+    {
+      "id": "eight",
+      "path": "art/eight.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/eight.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "Eight pencil frames in two rows. Dark blocks denote actions, narrow strokes content. The examples vary top and bottom actions, split panels, grouped controls and an action inside a card."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-alternatives",
+      "skill": "interface-alternatives",
+      "prompt": "Point to a different grouping or action position in each thumbnail. Can a reader indicate where they would save the observation?"
+    },
+    {
+      "id": "read-negative-space",
+      "skill": "negative-space",
+      "prompt": "Cover the labels. Can you point to a gap that groups Save with the observation and a wider gap separating the next task?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "task",
+      "kind": "example",
+      "prompt": "Write the task on a scrap: “I saw a bird. Keep the observation before it flies.” Fold another sheet in half three times. Unfold it to make eight tiny screens.",
+      "asset": "eight"
+    },
+    {
+      "id": "variants",
+      "kind": "example",
+      "prompt": "Read the dark block as an action and the short strokes as content. Compare a top action with a bottom bar. Compare a side panel with an action beside the sketch.",
+      "asset": "eight"
+    },
+    {
+      "id": "eight",
+      "kind": "practice",
+      "prompt": "Spend half a minute in each box. Try top, bottom, beside the drawing, inside the note, on a separate card, beside the time, grouped with location, and a two-choice row. Label the save target in each."
+    },
+    {
+      "id": "copies",
+      "kind": "error",
+      "prompt": "Look for two boxes that differ only in decoration. Cover the text. If the same regions remain in the same positions, circle the duplicate."
+    },
+    {
+      "id": "regroup",
+      "kind": "revision",
+      "prompt": "In the duplicate, move Save beside the observation or give it a separate full-width row. Leave the older thumbnail visible.",
+      "criterion": "check-alternatives"
+    },
+    {
+      "id": "space-study",
+      "kind": "practice",
+      "prompt": "In two thumbnails draw the spaces around the action. Narrow the gap from Save to the observation in one and widen the gap to the unrelated action. Cover the labels: point to the empty space that tells you what belongs together.",
+      "criterion": "read-negative-space"
+    },
+    {
+      "id": "compare",
+      "kind": "self_check",
+      "prompt": "Name what moves or belongs together in each of the eight. Show two thumbnails to a reader and ask where they would save. When working alone, trace the route from drawing to action.",
+      "criterion": "check-alternatives"
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "On a blank sheet sketch eight ways to mark a water refill stop on a route. Change grouping or action placement each time. Mark the two most distinct.",
+    "criterion": "check-alternatives"
+  }
+}

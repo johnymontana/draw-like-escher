@@ -1,0 +1,959 @@
+#[path = "archive.rs"]
+mod archive;
+#[path = "evidence.rs"]
+mod evidence;
+#[path = "portfolio.rs"]
+mod portfolio;
+#[path = "suggestions.rs"]
+mod suggestions;
+use super::accessibility::StudioControl;
+use super::{GREEN, PAPER, Player, RULE};
+use gpui::{prelude::*, *};
+use gpui_component::input::{Input, InputState};
+use std::{path::PathBuf, time::SystemTime};
+use studio_library::{
+    Attempt, Judgment, JudgmentSource, Library, Outcome, PendingSave, PracticeMode, ResumePoint,
+    Uuid,
+};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Screen {
+    Capture,
+    Sketchbook,
+    Evidence,
+    Portfolio,
+}
+
+struct Draft {
+    attempt: Attempt,
+    caption: Entity<InputState>,
+    page: Entity<InputState>,
+    photo: Entity<InputState>,
+    observation: Entity<InputState>,
+    pending: Option<PendingSave>,
+}
+
+impl Draft {
+    fn recover(pending: PendingSave, window: &mut Window, cx: &mut Context<Player>) -> Self {
+        let mut field = |text: String| cx.new(|cx| InputState::new(window, cx).default_value(text));
+        let attempt = pending.attempt.clone();
+        Self {
+            caption: field(attempt.caption.clone()),
+            page: field(attempt.paper_page.clone().unwrap_or_default()),
+            photo: field(
+                pending
+                    .photo
+                    .as_ref()
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+            ),
+            observation: field(attempt.judgment.observation.clone()),
+            attempt,
+            pending: Some(pending),
+        }
+    }
+}
+
+struct SavedDrawing {
+    attempt: Attempt,
+    image: Option<PathBuf>,
+    image_error: Option<String>,
+}
+
+#[derive(Default)]
+pub(super) struct StudyDesk {
+    pub(super) scroll: ScrollHandle,
+    pub screen: Option<Screen>,
+    library: Option<Library>,
+    opening: bool,
+    opened_once: bool,
+    opening_error: Option<String>,
+    message: Option<String>,
+    draft: Option<Draft>,
+    evidence: evidence::EvidenceView,
+    portfolio: portfolio::Portfolio,
+    saving: bool,
+    loading_history: bool,
+    reload_history: bool,
+    history: Vec<SavedDrawing>,
+    left: Option<Uuid>,
+    right: Option<Uuid>,
+    pub position_changed: bool,
+    writing_position: bool,
+    pending_position: Option<ResumePoint>,
+}
+
+impl Player {
+    pub(super) fn open_library(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.desk.opening {
+            return;
+        }
+        self.desk.opening = true;
+        self.desk.opening_error = None;
+        cx.spawn_in(window, async |this, cx| {
+            let opened: anyhow::Result<_> = async {
+                let library = archive::open_selected_library().await?;
+                let pending = library.pending_save().await?;
+                let cursor = library.resume_point().await?;
+                Ok((library, pending, cursor))
+            }.await;
+            let _ = cx.update(|window, cx| this.update(cx, |this, cx| {
+                this.desk.opening = false;
+                match opened {
+                    Ok((library,pending,cursor)) => {
+                        this.desk.library = Some(library);
+                        if !this.desk.position_changed && !this.desk.opened_once &&
+                            let Some(cursor) = cursor && !this.restore_position(&cursor) {
+                            this.desk.message = Some("The saved lesson version is unavailable. Your drawings remain in the sketchbook.".into());
+                        }
+                        this.desk.opened_once = true;
+                        if this.desk.position_changed { this.checkpoint(cx); }
+                        if let Some(pending) = pending {
+                            this.desk.draft = Some(Draft::recover(pending, window, cx));
+                            this.desk.screen = Some(Screen::Capture);
+                            this.desk.message = Some("An earlier save was interrupted. Retry this drawing or edit the draft.".into());
+                            this.playback.take();
+                            this.browser = None;
+                            this.quiet = false;
+                        }
+                        if this.desk.screen == Some(Screen::Sketchbook) { this.load_history(cx); }
+                        if this.desk.screen == Some(Screen::Evidence) { this.open_evidence(cx); }
+                        if this.desk.screen==Some(Screen::Portfolio) {this.open_portfolio(cx);}
+                    }
+                    Err(error) => this.desk.opening_error = Some(format!("{error:#}")),
+                }
+                if this.desk.screen == Some(Screen::Capture) && this.desk.draft.is_none() {
+                    this.open_capture(window, cx);
+                }
+                cx.notify();
+            }));
+        }).detach();
+        cx.notify();
+    }
+
+    fn position(&self) -> ResumePoint {
+        let lesson = self.lesson();
+        ResumePoint {
+            lesson_id: lesson.id.clone(),
+            version: lesson.version,
+            exercise_id: lesson
+                .steps
+                .get(self.stage)
+                .map(|s| &s.id)
+                .unwrap_or(&lesson.transfer.id)
+                .clone(),
+        }
+    }
+
+    fn restore_position(&mut self, cursor: &ResumePoint) -> bool {
+        let Some(index) =
+            self.pack.lessons.iter().position(|lesson| {
+                lesson.id == cursor.lesson_id && lesson.version == cursor.version
+            })
+        else {
+            return false;
+        };
+        let lesson = &self.pack.lessons[index];
+        let stage = if cursor.exercise_id == lesson.transfer.id {
+            lesson.steps.len()
+        } else {
+            let Some(stage) = lesson
+                .steps
+                .iter()
+                .position(|step| step.id == cursor.exercise_id)
+            else {
+                return false;
+            };
+            stage
+        };
+        self.lesson = index;
+        self.go_to(stage);
+        true
+    }
+
+    pub(super) fn checkpoint(&mut self, cx: &mut Context<Self>) {
+        self.desk.position_changed = true;
+        self.desk.pending_position = Some(self.position());
+        self.write_position(cx);
+    }
+
+    fn write_position(&mut self, cx: &mut Context<Self>) {
+        if self.desk.writing_position {
+            return;
+        }
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        let Some(cursor) = self.desk.pending_position.take() else {
+            return;
+        };
+        self.desk.writing_position = true;
+        cx.spawn(async move |this, cx| {
+            let result = library.checkpoint(cursor.clone()).await;
+            let _ = this.update(cx, |this, cx| {
+                this.desk.writing_position = false;
+                if let Err(error) = result {
+                    this.desk.message = Some(format!("Could not save your place. {error:#}"));
+                    if this.desk.pending_position.is_none() {
+                        this.desk.pending_position = Some(cursor);
+                        cx.notify();
+                        return;
+                    }
+                }
+                this.write_position(cx);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    pub(super) fn open_capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.desk.screen.is_none() {
+            self.presentation.desk_origin = Some(self.presentation.record_button.clone());
+        }
+        self.playback.take();
+        self.browser = None;
+        // A failed save keeps its original identity and input while the learner
+        // checks the library or returns to the page.
+        if self.desk.draft.is_none() && !self.desk.opening {
+            let lesson = self.lesson();
+            let step = lesson.steps.get(self.stage);
+            let criterion = step
+                .and_then(|s| s.criterion.as_deref())
+                .and_then(|id| lesson.criterion(id))
+                .unwrap_or_else(|| {
+                    if step.is_none() {
+                        lesson.criterion(&lesson.transfer.criterion).unwrap()
+                    } else {
+                        &lesson.criteria[0]
+                    }
+                });
+            let caption = step
+                .map(|s| format!("{} · {}", lesson.title, s.id))
+                .unwrap_or_else(|| format!("{} · independent drawing", lesson.title));
+            let mut field = |text: String, cx: &mut Context<Self>| {
+                cx.new(|cx| InputState::new(window, cx).default_value(text))
+            };
+            self.desk.draft = Some(Draft {
+                attempt: Attempt {
+                    id: Uuid::new_v4(),
+                    captured_at_ms: SystemTime::now()
+                        .duration_since(SystemTime::UNIX_EPOCH)
+                        .unwrap_or_default()
+                        .as_millis() as i64,
+                    lesson_id: lesson.id.clone(),
+                    version: lesson.version,
+                    exercise_id: self.position().exercise_id,
+                    criterion_id: criterion.id.clone(),
+                    criterion_prompt: criterion.prompt.clone(),
+                    skill_id: criterion.skill.clone(),
+                    mode: if step.is_some() {
+                        PracticeMode::Guided
+                    } else {
+                        PracticeMode::Independent
+                    },
+                    caption: String::new(),
+                    paper_page: None,
+                    project_id: evidence::workshop(&lesson.id),
+                    media: None,
+                    judgment: Judgment {
+                        source: JudgmentSource::SelfReview,
+                        outcome: Outcome::Unreviewed,
+                        observation: String::new(),
+                    },
+                },
+                caption: field(caption, cx),
+                page: field(String::new(), cx),
+                photo: field(String::new(), cx),
+                observation: field(String::new(), cx),
+                pending: None,
+            });
+        }
+        self.desk.screen = Some(Screen::Capture);
+        self.desk.scroll.set_offset(Default::default());
+        if let Some(draft) = &self.desk.draft
+            && draft.pending.is_none()
+        {
+            draft.page.read(cx).focus_handle(cx).focus(window);
+        }
+        cx.notify();
+    }
+
+    pub(super) fn open_sketchbook(&mut self, cx: &mut Context<Self>) {
+        if self.desk.screen.is_none() {
+            self.presentation.desk_origin = Some(self.presentation.book_button.clone());
+        }
+        self.refocus = true;
+        self.playback.take();
+        self.browser = None;
+        self.desk.screen = Some(Screen::Sketchbook);
+        self.load_history(cx);
+        cx.notify();
+    }
+
+    pub(super) fn leave_desk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.desk.screen = None;
+        self.presentation
+            .desk_origin
+            .take()
+            .unwrap_or_else(|| self.focus.clone())
+            .focus(window);
+        cx.notify();
+    }
+
+    fn load_history(&mut self, cx: &mut Context<Self>) {
+        if self.desk.loading_history {
+            self.desk.reload_history = true;
+            return;
+        }
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        self.desk.loading_history = true;
+        cx.spawn(async move |this, cx| {
+            let result: anyhow::Result<Vec<SavedDrawing>> = async {
+                let mut saved = vec![];
+                for attempt in library.portfolio().await? {
+                    let (image, image_error) = match attempt.media.clone() {
+                        Some(media) => match library.media_path(media).await {
+                            Ok(path) => (Some(path), None),
+                            Err(err) => (None, Some(format!("{err:#}"))),
+                        },
+                        None => (None, None),
+                    };
+                    saved.push(SavedDrawing {
+                        attempt,
+                        image,
+                        image_error,
+                    });
+                }
+                Ok(saved)
+            }
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                this.desk.loading_history = false;
+                match result {
+                    Ok(saved) => {
+                        if let Some(latest) = saved.first() {
+                            if this.desk.right.is_none() {
+                                this.desk.right = Some(latest.attempt.id);
+                            }
+                            if this.desk.left.is_none() {
+                                this.desk.left = saved
+                                    .iter()
+                                    .rev()
+                                    .find(|s| {
+                                        s.attempt.lesson_id == latest.attempt.lesson_id
+                                            && s.attempt.version == latest.attempt.version
+                                            && s.attempt.id != latest.attempt.id
+                                    })
+                                    .map(|s| s.attempt.id);
+                            }
+                        }
+                        this.desk.history = saved;
+                    }
+                    Err(e) => {
+                        this.desk.message = Some(format!("Could not load your drawings. {e:#}"))
+                    }
+                }
+                if std::mem::take(&mut this.desk.reload_history) {
+                    this.load_history(cx);
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn choose_photo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(draft) = self.desk.draft.as_ref() else {
+            return;
+        };
+        let photo = draft.photo.clone();
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some("Choose a drawing".into()),
+        });
+        cx.spawn_in(window,async move|this,cx|{
+            match paths.await {
+                Ok(Ok(Some(paths)))=>if let Some(path)=paths.first(){
+                    let _=cx.update(|window,cx|photo.update(cx,|input,cx|input.set_value(path.to_string_lossy().to_string(),window,cx)));
+                },
+                Ok(Ok(None))=>{},
+                _=>{ let _=this.update(cx,|this,cx|{this.desk.message=Some("The file picker could not open. Enter the absolute image path in the photo field.".into());cx.notify()}); }
+            }
+        }).detach();
+    }
+
+    pub(super) fn save_drawing(&mut self, cx: &mut Context<Self>) {
+        if self.desk.saving {
+            return;
+        }
+        let Some(library) = self.desk.library.clone() else {
+            self.desk.message = Some(
+                "Open the local library to save this drawing. Your draft is still here.".into(),
+            );
+            cx.notify();
+            return;
+        };
+        let Some(draft) = self.desk.draft.as_mut() else {
+            return;
+        };
+        if draft.pending.is_none() {
+            let get = |field: &Entity<InputState>| field.read(cx).value().trim().to_owned();
+            let mut attempt = draft.attempt.clone();
+            attempt.caption = get(&draft.caption);
+            let page = get(&draft.page);
+            let photo = get(&draft.photo);
+            if page.is_empty() && photo.is_empty() {
+                self.desk.message =
+                    Some("Enter a notebook page or choose a local drawing image.".into());
+                cx.notify();
+                return;
+            }
+            if !photo.is_empty() && !std::path::Path::new(&photo).is_absolute() {
+                self.desk.message = Some("Choose the photo or enter its absolute path.".into());
+                cx.notify();
+                return;
+            }
+            attempt.paper_page = (!page.is_empty()).then_some(page);
+            attempt.judgment.observation = get(&draft.observation);
+            if attempt.judgment.outcome == Outcome::Observed
+                && attempt.judgment.observation.is_empty()
+            {
+                self.desk.message = Some("Describe what you observed for this check.".into());
+                cx.notify();
+                return;
+            }
+            draft.pending = Some(PendingSave {
+                attempt,
+                photo: (!photo.is_empty()).then(|| PathBuf::from(photo)),
+            });
+        }
+        let pending = draft.pending.clone().unwrap();
+        self.desk.saving = true;
+        self.desk.message = None;
+        cx.spawn(async move |this, cx| {
+            let saved: anyhow::Result<Uuid> = async {
+                library.prepare_save(pending.clone()).await?;
+                let id = match pending.photo {
+                    Some(path) => library.import_and_save(pending.attempt, path).await?,
+                    None => library.save(pending.attempt).await?,
+                };
+                library.clear_pending(id).await?;
+                Ok(id)
+            }
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                this.desk.saving = false;
+                match saved {
+                    Ok(id) => this.show_saved(id, cx),
+                    Err(e) => {
+                        this.desk.message = Some(format!(
+                            "Drawing could not be confirmed. Retry the same drawing. {e:#}"
+                        ));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn show_saved(&mut self, id: Uuid, cx: &mut Context<Self>) {
+        self.desk.draft = None;
+        self.desk.right = Some(id);
+        self.desk.left = None;
+        self.desk.message = Some("Drawing saved to your sketchbook.".into());
+        self.open_sketchbook(cx);
+    }
+
+    fn edit_failed_save(&mut self, cx: &mut Context<Self>) {
+        if self.desk.saving {
+            return;
+        }
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        let Some(draft) = &self.desk.draft else {
+            return;
+        };
+        let id = draft.attempt.id;
+        self.desk.saving = true;
+        cx.spawn(async move |this, cx| {
+            let checked: anyhow::Result<bool> = async {
+                let committed = library.attempt(id).await?.is_some();
+                library.clear_pending(id).await?;
+                Ok(committed)
+            }
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                this.desk.saving = false;
+                match checked {
+                    Ok(true) => this.show_saved(id, cx),
+                    Ok(false) => {
+                        if let Some(draft) = &mut this.desk.draft {
+                            draft.pending = None;
+                        }
+                        this.desk.message = Some("Edit your draft and save when ready.".into());
+                    }
+                    Err(error) => {
+                        this.desk.message = Some(format!("Could not verify this save. {error:#}"))
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn link(&self, id: impl Into<ElementId>, label: impl Into<SharedString>) -> Stateful<Div> {
+        let label: SharedString = label.into();
+        div()
+            .id(id)
+            .studio_control()
+            .cursor_pointer()
+            .rounded_md()
+            .border_1()
+            .border_color(rgb(RULE))
+            .px_3()
+            .py_2()
+            .text_sm()
+            .bg(rgb(PAPER))
+            .text_color(rgb(GREEN))
+            .hover(|e| e.bg(rgb(0xe5e7de)))
+            .child(label)
+    }
+
+    fn capture_form(&self, cx: &mut Context<Self>) -> Div {
+        let draft = self.desk.draft.as_ref().unwrap();
+        let frozen = draft.pending.is_some();
+        let field = |label: &'static str, input: &Entity<InputState>| {
+            div()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(div().text_sm().child(label))
+                .child(Input::new(input).disabled(frozen))
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(div().text_sm().text_color(rgb(GREEN)).child(format!(
+                "{} · version {} · {}",
+                draft.attempt.lesson_id, draft.attempt.version, draft.attempt.exercise_id
+            )))
+            .child(field("Caption", &draft.caption))
+            .child(field("Notebook and page", &draft.page))
+            .child(field("Local photo or scan (PNG or JPEG)", &draft.photo))
+            .when(!frozen, |el| {
+                el.child(
+                    self.link("choose-photo", "Choose photo…")
+                        .on_click(cx.listener(|this, _, win, cx| this.choose_photo(win, cx))),
+                )
+            })
+            .child(
+                div()
+                    .border_l_2()
+                    .border_color(rgb(GREEN))
+                    .pl_3()
+                    .child(draft.attempt.criterion_prompt.clone()),
+            )
+            .child(field("What did you observe?", &draft.observation))
+            .child(self.judgment_controls(draft, cx))
+            .child(
+                div()
+                    .flex()
+                    .items_start()
+                    .flex_wrap()
+                    .gap_2()
+                    .when(!self.desk.saving, |row| {
+                        row.child(
+                            self.link(
+                                "save-drawing",
+                                if frozen {
+                                    "Retry save"
+                                } else if cfg!(target_os = "macos") {
+                                    "Save drawing · ⌘ Enter"
+                                } else {
+                                    "Save drawing · Ctrl Enter"
+                                },
+                            )
+                            .on_click(cx.listener(|this, _, _, cx| this.save_drawing(cx))),
+                        )
+                    })
+                    .when(self.desk.saving, |row| row.child("Saving drawing…"))
+                    .when(frozen && !self.desk.saving, |row| {
+                        row.child(
+                            self.link("edit-draft", "Edit draft")
+                                .on_click(cx.listener(|this, _, _, cx| this.edit_failed_save(cx))),
+                        )
+                    })
+                    .when(!frozen && !self.desk.saving, |row| {
+                        row.child(self.link("discard-draft", "Discard draft").on_click(
+                            cx.listener(|this, _, win, cx| {
+                                this.desk.draft = None;
+                                this.desk.message = None;
+                                this.leave_desk(win, cx);
+                            }),
+                        ))
+                    }),
+            )
+    }
+
+    fn drawing_card(&self, side: &'static str, id: Option<Uuid>, cx: &mut Context<Self>) -> Div {
+        let selected = self
+            .desk
+            .history
+            .iter()
+            .find(|drawing| Some(drawing.attempt.id) == id);
+        let card = div()
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .p_3()
+            .border_1()
+            .border_color(rgb(RULE))
+            .child(div().text_sm().text_color(rgb(GREEN)).child(side));
+        let Some(saved) = selected else {
+            return card.child("Choose a drawing below.");
+        };
+        let a = &saved.attempt;
+        let point = ResumePoint {
+            lesson_id: a.lesson_id.clone(),
+            version: a.version,
+            exercise_id: a.exercise_id.clone(),
+        };
+        let review = self
+            .desk
+            .library
+            .as_ref()
+            .filter(|_| a.lesson_id == "mug")
+            .map(|library| {
+                let library = library.clone();
+                let image = saved.image.clone();
+                let attempt = a.clone();
+                let illustration = self
+                    .pack
+                    .lesson(&a.lesson_id)
+                    .filter(|lesson| lesson.version == a.version)
+                    .and_then(|lesson| lesson.asset("compare"))
+                    .map(|asset| asset.file.clone());
+                self.link(
+                    SharedString::from(format!("review-{side}")),
+                    "Review drawing",
+                )
+                .on_click(cx.listener(move |_, _, _, cx| {
+                    crate::coach::study(
+                        attempt.clone(),
+                        image.clone(),
+                        illustration.clone(),
+                        library.clone(),
+                        cx,
+                    )
+                }))
+            });
+        let image = saved.image.clone();
+        let title = a.caption.clone();
+        let guides = self
+            .link(
+                SharedString::from(format!("guides-{side}")),
+                "Comparison guides",
+            )
+            .on_click(cx.listener(move |this, _, _, cx| {
+                if let Err(err) = crate::guides::open(cx, image.clone(), title.clone()) {
+                    this.desk.message =
+                        Some(format!("Could not open the comparison guides. {err:#}"));
+                    cx.notify();
+                }
+            }));
+        card.child(guides).when_some(review,|el,button|el.child(button)).child(div().font_family("Liberation Serif").text_xl().child(a.caption.clone()))
+            .child(div().text_sm().child(format!("{} · version {} · {}",a.lesson_id,a.version,a.exercise_id)))
+            .when_some(a.paper_page.as_ref(),|el,page|el.child(format!("Notebook · {page}")))
+            .when_some(saved.image.as_ref(),|el,image|el.child(img(image.clone()).w_full().h(px(190.)).object_fit(ObjectFit::Contain)))
+            .when_some(saved.image_error.as_ref(),|el,error|el.child(format!("Photo unavailable. {error}")))
+            .when(!a.judgment.observation.is_empty(),|el|el.child(a.judgment.observation.clone()))
+            .child(div().text_sm().child(a.criterion_prompt.clone()))
+            .child(self.link(SharedString::from(format!("open-study-{side}")),"Revisit lesson").on_click(cx.listener(move|this,_,win,cx|{
+                if this.restore_position(&point){this.leave_desk(win,cx);this.checkpoint(cx);}
+                else{this.desk.message=Some("The saved lesson version is unavailable. The original drawing and criterion are preserved here.".into());cx.notify();}
+            })))
+    }
+
+    fn revision_control(&self, cx: &mut Context<Self>) -> Div {
+        let find = |id| self.desk.history.iter().find(|d| Some(d.attempt.id) == id);
+        let Some((left, right)) = find(self.desk.left).zip(find(self.desk.right)) else {
+            return div();
+        };
+        if left.attempt.id == right.attempt.id {
+            return div()
+                .text_sm()
+                .child("Choose two different drawings to review a revision.");
+        }
+        if left.attempt.skill_id != right.attempt.skill_id {
+            return div().text_sm().child(format!("These drawings check {} and {}. Choose two studies of the same skill for a revision review.",left.attempt.skill_id,right.attempt.skill_id));
+        }
+        let Some(library) = self.desk.library.clone() else {
+            return div();
+        };
+        let pair = |drawing: &SavedDrawing| (drawing.attempt.clone(), drawing.image.clone());
+        let (earlier, later) = if (left.attempt.captured_at_ms, left.attempt.id)
+            <= (right.attempt.captured_at_ms, right.attempt.id)
+        {
+            (pair(left), pair(right))
+        } else {
+            (pair(right), pair(left))
+        };
+        div()
+            .flex()
+            .gap_2()
+            .items_center()
+            .child(
+                self.link("review-revision", "Review revision")
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        crate::revision::open(earlier.clone(), later.clone(), library.clone(), cx)
+                    })),
+            )
+            .child(
+                div()
+                    .text_sm()
+                    .child(format!("Skill · {}", left.attempt.skill_id)),
+            )
+    }
+
+    fn sketchbook(&self, compact: bool, cx: &mut Context<Self>) -> Div {
+        let panel = div().flex().flex_col().gap_3();
+        if self.desk.loading_history {
+            return panel.child("Opening your drawings…");
+        }
+        if self.desk.history.is_empty() {
+            return panel.child("Record a drawing from a lesson to begin your sketchbook.");
+        }
+        panel
+            .child(self.revision_control(cx))
+            .child(
+                div()
+                    .flex()
+                    .gap_3()
+                    .when(compact, |row| row.flex_col())
+                    .child(self.drawing_card("First drawing", self.desk.left, cx))
+                    .child(self.drawing_card("Comparison", self.desk.right, cx)),
+            )
+            .children(self.desk.history.iter().map(|drawing| {
+                let id = drawing.attempt.id;
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .border_t_1()
+                    .border_color(rgb(RULE))
+                    .py_2()
+                    .child(div().flex_1().child(drawing.attempt.caption.clone()))
+                    .child(
+                        self.link(SharedString::from(format!("left-{id}")), "Show left")
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.desk.left = Some(id);
+                                cx.notify();
+                            })),
+                    )
+                    .child(
+                        self.link(SharedString::from(format!("right-{id}")), "Show right")
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.desk.right = Some(id);
+                                cx.notify();
+                            })),
+                    )
+            }))
+    }
+
+    pub(super) fn study_view(&self, compact: bool, cx: &mut Context<Self>) -> Div {
+        let capture = self.desk.screen == Some(Screen::Capture);
+        let title = match self.desk.screen {
+            Some(Screen::Capture) => "Record your drawing",
+            Some(Screen::Evidence) => "Skill evidence",
+            Some(Screen::Portfolio) => "Your portfolio",
+            _ => "Your sketchbook",
+        };
+        let header =
+            div()
+                .flex()
+                .justify_between()
+                .flex_wrap()
+                .items_center()
+                .px_5()
+                .py_3()
+                .border_b_1()
+                .border_color(rgb(RULE))
+                .child(
+                    div()
+                        .font_family("Liberation Serif")
+                        .text_2xl()
+                        .child(title),
+                )
+                .child(self.display_toggle(cx))
+                .when(
+                    matches!(
+                        self.desk.screen,
+                        Some(Screen::Sketchbook | Screen::Portfolio)
+                    ),
+                    |el| {
+                        el.child(self.link("portable-library", "Backup / restore").on_click(
+                            cx.listener(|this, _, window, cx| this.open_archive(window, cx)),
+                        ))
+                    },
+                )
+                .when(self.desk.screen == Some(Screen::Sketchbook), |el| {
+                    el.child(
+                        self.link("practice-suggestions", "Practice suggestions")
+                            .on_click(cx.listener(|this, _, _, cx| this.open_practice_choices(cx))),
+                    )
+                    .child(
+                        self.link("open-portfolio", "Portfolio · P")
+                            .on_click(cx.listener(|this, _, _, cx| this.open_portfolio(cx))),
+                    )
+                })
+                .when(self.desk.screen == Some(Screen::Sketchbook), |el| {
+                    el.child(
+                        self.link("skill-evidence", "Skill evidence · E")
+                            .on_click(cx.listener(|this, _, _, cx| this.open_evidence(cx))),
+                    )
+                })
+                .when(
+                    matches!(self.desk.screen, Some(Screen::Evidence | Screen::Portfolio)),
+                    |el| {
+                        el.child(
+                            self.link("return-sketchbook", "Sketchbook · B")
+                                .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx))),
+                        )
+                    },
+                )
+                .child(
+                    self.link("back-to-drawing", "Return to drawing · Esc")
+                        .on_click(cx.listener(|this, _, window, cx| this.leave_desk(window, cx))),
+                );
+        let content = if self.desk.screen == Some(Screen::Portfolio) {
+            self.portfolio_view(cx)
+        } else if self.desk.screen == Some(Screen::Evidence) {
+            self.evidence_view(cx)
+        } else if capture && self.desk.draft.is_none() {
+            div()
+        } else if capture {
+            self.capture_form(cx)
+        } else {
+            self.sketchbook(compact, cx)
+        };
+        let body = div()
+            .w_full()
+            .max_w(px(960.))
+            .mx_auto()
+            .px_6()
+            .py_4()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .when(self.desk.opening, |el| el.child("Opening local library…"))
+            .when_some(self.desk.opening_error.as_ref(), |el, error| {
+                let retry = self
+                    .link("retry-library", "Retry local library")
+                    .on_click(cx.listener(|this, _, window, cx| this.open_library(window, cx)));
+                el.child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_2()
+                        .border_l_2()
+                        .border_color(rgb(GREEN))
+                        .pl_3()
+                        .child("The local library is unavailable. You can keep drawing on paper.")
+                        .child(div().text_sm().child(error.clone()))
+                        .child(retry),
+                )
+            })
+            .when_some(self.desk.message.as_ref(), |el, message| {
+                el.child(message.clone())
+            })
+            .child(content);
+        if compact {
+            return div().child(header).child(body);
+        }
+        div().size_full().flex().flex_col().child(header).child(
+            div()
+                .id("study-scroll")
+                .track_scroll(&self.desk.scroll)
+                .overflow_y_scroll()
+                .flex_1()
+                .min_h_0()
+                .child(body),
+        )
+    }
+}
+
+impl Player {
+    /// Read the exact snapshots currently selected in the native window.
+    pub(super) fn desk_reading_view(&self) -> anyhow::Result<(String, String)> {
+        use crate::printing::escape_html as html;
+        if self.desk.screen == Some(Screen::Capture) {
+            let mut body = String::from(
+                "<h1>Record your drawing</h1><p>The notebook and page field receives focus first. Tab moves to the photo path, file chooser, observation, and judgment controls. Shift–Tab returns to the caption. Enter a notebook page for a paper-only drawing. Save with Control–Enter on Linux or Command–Enter on Mac.</p>",
+            );
+            if let Some(draft) = &self.desk.draft {
+                body.push_str(&format!(
+                    "<h2>Check your drawing</h2><p>{}</p>",
+                    html(&draft.attempt.criterion_prompt)
+                ));
+            }
+            return Ok(("Record your drawing".into(), body));
+        }
+        let mut body = String::from(
+            "<h1>Your sketchbook</h1><nav aria-label=\"Comparison actions\"><a href=\"#first\">Read first drawing</a> · <a href=\"#comparison\">Read comparison drawing</a></nav><p>In the native sketchbook, Tab to a study’s Show left or Show right button, then press Enter to change the selection. Press F1 again for its new reading view.</p>",
+        );
+        for (anchor, title, id) in [
+            ("first", "First drawing", self.desk.left),
+            ("comparison", "Comparison drawing", self.desk.right),
+        ] {
+            body.push_str(&format!(
+                "<section aria-labelledby=\"{anchor}\"><h2 id=\"{anchor}\">{title}</h2>"
+            ));
+            if let Some(drawing) = self.desk.history.iter().find(|d| Some(d.attempt.id) == id) {
+                let a = &drawing.attempt;
+                let caption = if a.caption.is_empty() {
+                    "Untitled drawing"
+                } else {
+                    &a.caption
+                };
+                body.push_str(&format!(
+                    "<h3>{}</h3><p>{}, version {}, exercise {}.</p>",
+                    html(caption),
+                    html(&a.lesson_id),
+                    a.version,
+                    html(&a.exercise_id)
+                ));
+                if let Some(page) = &a.paper_page {
+                    body.push_str(&format!("<p>Notebook and page. {}</p>", html(page)));
+                }
+                if let Some(path) = &drawing.image {
+                    body.push_str(&super::accessibility::reading_image(
+                        path,
+                        &format!("{title}. {caption}"),
+                    )?);
+                }
+                body.push_str(&format!(
+                    "<p>Check. {}</p><p>Observation. {}</p>",
+                    html(&a.criterion_prompt),
+                    html(&a.judgment.observation)
+                ));
+            } else {
+                body.push_str("<p>Choose a study in the sketchbook.</p>");
+            }
+            body.push_str("</section>");
+        }
+        Ok(("Compare your drawings".into(), body))
+    }
+}

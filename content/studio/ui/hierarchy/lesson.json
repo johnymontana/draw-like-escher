@@ -1,0 +1,82 @@
+{
+  "id": "ui-hierarchy",
+  "version": 2,
+  "title": "Make the first action visible",
+  "skills": [
+    "visual-hierarchy",
+    "line-weight"
+  ],
+  "prerequisites": [
+    "ui-alternatives"
+  ],
+  "assets": [
+    {
+      "id": "hierarchy",
+      "path": "art/hierarchy.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/hierarchy.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "Two field-note cards use a dark Save observation block in different positions. A weaker optional location label sits below the second action."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-hierarchy",
+      "skill": "visual-hierarchy",
+      "prompt": "With captions covered, can a reader point to the intended first action on each sketch? What did they see first?"
+    },
+    {
+      "id": "read-line-weight",
+      "skill": "line-weight",
+      "prompt": "At arm’s length, can a reader locate the primary action by comparing the weights of its edges with those around secondary controls?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "two",
+      "kind": "example",
+      "prompt": "Pick two thumbnails from your previous sheet. Draw them at palm size. Write the field note in both. Make Save the darkest action on each, once at the bottom and once close to the note.",
+      "asset": "hierarchy"
+    },
+    {
+      "id": "gaps",
+      "kind": "example",
+      "prompt": "Squint at each screen. Use one pencil weight for fields and a second, darker weight for the primary action. Align its left edge with the note. Give it a finger-width of space.",
+      "asset": "hierarchy"
+    },
+    {
+      "id": "point",
+      "kind": "practice",
+      "prompt": "Hand both cards to someone and say “Keep this observation.” Before they speak, mark the first thing they point to. Alone, turn away briefly and record your own first look on each."
+    },
+    {
+      "id": "competition",
+      "kind": "error",
+      "prompt": "On scrap darken the title, every border and the optional action equally. What still draws the eye to the primary action?"
+    },
+    {
+      "id": "change",
+      "kind": "revision",
+      "prompt": "Choose the version whose task was harder to locate. Lift one competing mark and enlarge one gap. Keep the positions of everything else.",
+      "criterion": "check-hierarchy"
+    },
+    {
+      "id": "weight-study",
+      "kind": "practice",
+      "prompt": "Trace the same interface twice. Keep the wording, button positions and whitespace fixed. In the second drawing make the Save boundary one pencil pass heavier and lift the outline around the secondary control. Point to the stroke that changes what you see first.",
+      "criterion": "read-line-weight"
+    },
+    {
+      "id": "retest",
+      "kind": "self_check",
+      "prompt": "Present the two alternatives in reversed order. Record the first action indicated on each. Label solo results as self-review.",
+      "criterion": "check-hierarchy"
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "Sketch two paper screens for adding a location to an existing note. Change grouping and line weight to draw attention to that task. Run the same first-point test.",
+    "criterion": "check-hierarchy"
+  }
+}

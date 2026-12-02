@@ -1,0 +1,90 @@
+{
+  "id": "compose",
+  "version": 1,
+  "title": "Choose the first place the eye lands",
+  "skills": [
+    "composition"
+  ],
+  "prerequisites": [
+    "values"
+  ],
+  "assets": [
+    {
+      "id": "arrangements",
+      "path": "art/arrangements.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/arrangements.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "Three small frames contain the same cup and pear, separated, overlapping or clustered to the left with open space at the right."
+    },
+    {
+      "id": "contrast",
+      "path": "art/contrast.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/contrast.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "In the left thumbnail the dark pear stands in front of a pale mug. In the right thumbnail the pear is lighter and the darker mug edge attracts the eye."
+    },
+    {
+      "id": "tangent",
+      "path": "art/tangent.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/tangent.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "The mug handle just touches the pear’s side in the first thumbnail. A clear band of ground separates them in the second."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "first-look",
+      "skill": "composition",
+      "prompt": "Show the two versions at the same scale. Point to the first place you look in each and identify the edge or value change that moved your attention."
+    }
+  ],
+  "steps": [
+    {
+      "id": "three",
+      "kind": "practice",
+      "prompt": "Place a cup and a pear or any small round object on a sheet of paper. Draw three frames the size of postage stamps. In each use only bare paper, middle gray and dark graphite."
+    },
+    {
+      "id": "space",
+      "kind": "example",
+      "prompt": "Keep the same objects but try separation, overlap and clustering them near one side. Move them on the table between drawings. Decide which thumbnail makes the order of looking clearest.",
+      "asset": "arrangements"
+    },
+    {
+      "id": "expand",
+      "kind": "example",
+      "prompt": "Enlarge one thumbnail to palm size. Squint at the objects and group the three tones before adding an edge. Ask yourself where a viewer should look first.",
+      "asset": "contrast"
+    },
+    {
+      "id": "tangent",
+      "kind": "error",
+      "prompt": "Trace the handle toward the fruit. In the first panel they just touch and that point catches the eye. In your own design find a similar edge or dark patch competing with the subject.",
+      "asset": "tangent",
+      "criterion": "first-look"
+    },
+    {
+      "id": "shift",
+      "kind": "revision",
+      "prompt": "Trace your selected composition a second time. Keep all positions fixed and change a single edge or value group. Darken the intended focal edge or soften a competing one. Put the two versions side by side.",
+      "criterion": "first-look"
+    },
+    {
+      "id": "read",
+      "kind": "self_check",
+      "prompt": "Cover the titles and look away. Glance back for one second and point where you landed first. If possible ask a reader to do the same. Note which change moved attention and whether it matched your intention.",
+      "criterion": "first-look"
+    }
+  ],
+  "transfer": {
+    "id": "new-arrangement",
+    "prompt": "Arrange a spoon and a folded cloth. Make three thumbnails. Enlarge one in three values, then revise a single edge or group to shift the first look to the other object. Compare the pair.",
+    "criterion": "first-look"
+  }
+}

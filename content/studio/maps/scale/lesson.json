@@ -1,0 +1,78 @@
+{
+  "id": "maps-scale",
+  "version": 1,
+  "title": "Fit a walk on a pocket sheet",
+  "skills": [
+    "map-scale"
+  ],
+  "prerequisites": [
+    "maps-landmarks"
+  ],
+  "assets": [
+    {
+      "id": "measured",
+      "path": "art/measured.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/measured.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The horizontal gate-to-bench leg is 200 metres. The bench-to-fork leg is 100 metres. One scale bar fits the shorter leg and two fit the longer."
+    },
+    {
+      "id": "estimate",
+      "path": "art/estimate.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original fictional map drawn for this exercise. Editable source in art/estimate.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The measured legs keep their two-to-one lengths. At the fork the dashed right branch reaches the bridge. Its roughly 100-metre length is labeled as an estimate."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "bar-check",
+      "skill": "map-scale",
+      "prompt": "Does the bar fit each measured leg the correct number of times, and can a reader identify the estimated segment?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "bar",
+      "kind": "example",
+      "prompt": "Mark the two ends of the scale bar on a scrap strip. On the diagram slide this gauge along the two straight measured legs. Count the fits instead of measuring your screen.",
+      "asset": "measured"
+    },
+    {
+      "id": "turn",
+      "kind": "example",
+      "prompt": "The bridge distance is recalled. See where the mapmaker changes the line and writes an approximation sign. The gate, bench and fork stay fixed.",
+      "asset": "estimate"
+    },
+    {
+      "id": "lay-out",
+      "kind": "practice",
+      "prompt": "Fold a page in half for a pocket map. Choose a comfortable 100-metre bar and draw it at the foot. Draw two bar lengths east to the bench, then one north to the fork. Add the bridge branch as an estimate. Label the endpoints."
+    },
+    {
+      "id": "compress",
+      "kind": "error",
+      "prompt": "In a thumbnail give both measured legs one bar of space. Use your scrap gauge and read their labels. Which leg would a stranger underestimate?"
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "prompt": "Keep the turn at the bench and lengthen the gate leg to two bars. If the revised route no longer fits, choose a shorter bar and redraw both measured legs together."
+    },
+    {
+      "id": "verify",
+      "kind": "self_check",
+      "prompt": "Pass the gauge and map to a reader or test with a fresh strip. Have them measure the two legs, state their lengths and point to the estimate.",
+      "criterion": "bar-check"
+    }
+  ],
+  "transfer": {
+    "id": "new-scale",
+    "prompt": "A garden gate to a pump is 60 metres; the pump to the greenhouse is 30 metres. The distance to a shed beyond the greenhouse is recalled. Pick a new bar, draw the turns and distinguish the estimate.",
+    "criterion": "bar-check"
+  }
+}

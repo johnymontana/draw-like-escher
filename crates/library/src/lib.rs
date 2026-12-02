@@ -1,0 +1,476 @@
+//! The sketchbook's asynchronous, single-writer learner library.
+mod archive;
+mod engine;
+mod evidence;
+pub mod flows;
+pub mod suggestions;
+pub use evidence::SkillEvidence;
+mod media;
+mod reviews;
+pub use reviews::{RevisionNote, SavedReview};
+mod model;
+
+pub use model::{
+    Attempt, Judgment, JudgmentSource, MediaRef, Outcome, PendingSave, PracticeMode, ResumePoint,
+    Uuid,
+};
+
+use anyhow::{Context, Result, bail, ensure};
+use directories::ProjectDirs;
+use engine::Engine;
+use futures_channel::oneshot;
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+use std::sync::mpsc;
+use std::{fs, thread};
+
+type Job = Box<dyn FnOnce(&mut Repository) + Send>;
+
+/// Platform studio directory for the library and local preferences.
+pub fn data_directory() -> Result<PathBuf> {
+    if let Some(dir) = std::env::var_os("DLE_STUDIO_DATA_DIR") {
+        let path = PathBuf::from(dir);
+        ensure!(
+            path.is_absolute(),
+            "DLE_STUDIO_DATA_DIR requires an absolute path"
+        );
+        return Ok(path);
+    }
+    let dirs = ProjectDirs::from("org", "DrawLikeEscher", "Drawing Studio")
+        .context("Cannot locate the learner data directory")?;
+    Ok(dirs.data_local_dir().to_owned())
+}
+
+enum Command {
+    Run(Job),
+    Close(oneshot::Sender<()>),
+}
+
+/// All clones submit to the same ordered worker queue. Database handles never cross threads.
+#[derive(Clone)]
+pub struct Library {
+    commands: mpsc::Sender<Command>,
+}
+
+impl Library {
+    pub async fn open_default() -> Result<Self> {
+        Self::open(data_directory()?.join("library")).await
+    }
+
+    pub async fn open(root: PathBuf) -> Result<Self> {
+        let (commands, incoming) = mpsc::channel();
+        let (ready, result) = oneshot::channel();
+        thread::Builder::new()
+            .name("learner-library".into())
+            .spawn(move || {
+                let mut repo = match Repository::open(root) {
+                    Ok(repo) => repo,
+                    Err(error) => {
+                        let _ = ready.send(Err(error));
+                        return;
+                    }
+                };
+                if ready.send(Ok(())).is_err() {
+                    return;
+                }
+                for command in incoming {
+                    match command {
+                        Command::Run(job) => job(&mut repo),
+                        Command::Close(reply) => {
+                            drop(repo);
+                            let _ = reply.send(());
+                            return;
+                        }
+                    }
+                }
+            })?;
+        result
+            .await
+            .context("Learner library worker stopped while opening")??;
+        Ok(Self { commands })
+    }
+
+    async fn dispatch<T: Send + 'static>(
+        &self,
+        work: impl FnOnce(&mut Repository) -> Result<T> + Send + 'static,
+    ) -> Result<T> {
+        let (reply, result) = oneshot::channel();
+        self.commands
+            .send(Command::Run(Box::new(move |repo| {
+                let _ = reply.send(work(repo));
+            })))
+            .map_err(|_| anyhow::anyhow!("Learner library is closed"))?;
+        result.await.context("Learner library worker stopped")?
+    }
+
+    pub async fn save(&self, attempt: Attempt) -> Result<Uuid> {
+        self.dispatch(move |repo| repo.save(&attempt)).await
+    }
+
+    /// Import and decode the original on the worker, then commit the complete drawing.
+    pub async fn import_and_save(&self, mut attempt: Attempt, source: PathBuf) -> Result<Uuid> {
+        self.dispatch(move |repo| {
+            attempt.validate()?;
+            // A crash after commit can leave an acknowledged source outside the
+            // library gone. Its matching durable intent identifies this retry.
+            if let Some(pending) = repo.pending()?
+                && pending.attempt == attempt
+                && pending.photo.as_ref() == Some(&source)
+                && let Some(mut saved) = repo.attempt(attempt.id)?
+            {
+                let media = saved
+                    .media
+                    .take()
+                    .context("Saved drawing has no imported image")?;
+                saved.media = attempt.media.clone();
+                ensure!(saved == attempt, "This drawing ID has different saved data");
+                media_path(&repo.root, &media)?;
+                return Ok(attempt.id);
+            }
+            let media = media::stage(&repo.root, &source)?;
+            attempt.media = Some(media.clone());
+            let saved = repo.save(&attempt)?;
+            media::committed(&repo.root, &media)?;
+            Ok(saved)
+        })
+        .await
+    }
+
+    pub async fn media_path(&self, media: MediaRef) -> Result<PathBuf> {
+        self.dispatch(move |repo| media_path(&repo.root, &media))
+            .await
+    }
+
+    pub async fn prepare_save(&self, pending: PendingSave) -> Result<()> {
+        self.dispatch(move |repo| {
+            pending.attempt.validate()?;
+            if let Some(path) = &pending.photo {
+                ensure!(
+                    path.is_absolute(),
+                    "The pending photo path must be absolute"
+                );
+            }
+            let params = [
+                ("attempt_id", json!(pending.attempt.id)),
+                ("payload", json!(serde_json::to_string(&pending)?)),
+            ];
+            let rows = repo
+                .engine()?
+                .query(include_str!("../queries/prepare_save.cypher"), &params)?;
+            ensure!(
+                rows.len() == 1,
+                "Finish or discard the pending drawing before preparing another save"
+            );
+            Ok(())
+        })
+        .await
+    }
+
+    pub async fn pending_save(&self) -> Result<Option<PendingSave>> {
+        self.dispatch(|repo| repo.pending()).await
+    }
+
+    pub async fn clear_pending(&self, id: Uuid) -> Result<()> {
+        self.dispatch(move |repo| {
+            repo.engine()?.query(
+                include_str!("../queries/clear_pending.cypher"),
+                &[("attempt_id", json!(id))],
+            )?;
+            Ok(())
+        })
+        .await
+    }
+
+    pub async fn checkpoint(&self, cursor: ResumePoint) -> Result<()> {
+        self.dispatch(move |repo| {
+            cursor.validate()?;
+            one(repo.engine()?.query(
+                include_str!("../queries/checkpoint.cypher"),
+                &[("payload", json!(serde_json::to_string(&cursor)?))],
+            )?)?;
+            Ok(())
+        })
+        .await
+    }
+
+    pub async fn resume_point(&self) -> Result<Option<ResumePoint>> {
+        self.dispatch(|repo| {
+            let rows = repo
+                .engine()?
+                .query(include_str!("../queries/resume.cypher"), &[])?;
+            rows.first()
+                .map(|s| serde_json::from_str(s).context("Read saved desk position"))
+                .transpose()
+        })
+        .await
+    }
+
+    pub async fn attempt(&self, id: Uuid) -> Result<Option<Attempt>> {
+        self.dispatch(move |repo| repo.attempt(id)).await
+    }
+
+    pub async fn history(&self, limit: usize) -> Result<Vec<Attempt>> {
+        self.dispatch(move |repo| {
+            let rows = repo.engine()?.query(
+                "MATCH (a:Attempt) RETURN a.payload AS payload ORDER BY a.captured_at_ms DESC, a.id LIMIT $limit",
+                &[("limit", json!(i64::try_from(limit)?))],
+            )?;
+            decode_attempts(rows)
+        }).await
+    }
+
+    pub async fn portfolio(&self) -> Result<Vec<Attempt>> {
+        self.dispatch(|repo| decode_attempts(repo.engine()?.query(
+            "MATCH (a:Attempt) RETURN a.payload AS payload ORDER BY a.captured_at_ms DESC, a.id", &[]
+        )?)).await
+    }
+
+    pub async fn add_reader_note(&self, id: Uuid, text: String) -> Result<()> {
+        let text = text.trim().to_owned();
+        ensure!(!text.is_empty(), "Enter the reader’s feedback");
+        self.dispatch(move |repo| {
+            let rows = repo.engine()?.query(
+                "MATCH (a:Attempt {id:$id}) OPTIONAL MATCH (a)-[:HAS_READER_NOTE]->(old:ReaderNote)
+                 WITH a,count(old) AS ordinal MERGE (a)-[:HAS_READER_NOTE]->(n:ReaderNote {text:$text})
+                 ON CREATE SET n.ordinal=ordinal RETURN n.text AS text",
+                &[("id",json!(id)),("text",json!(text))])?;
+            ensure!(rows.len() == 1,"The drawing for this reader note was not found");
+            Ok(())
+        }).await
+    }
+
+    pub async fn reader_notes(&self, id: Uuid) -> Result<Vec<String>> {
+        self.dispatch(move |repo| repo.engine()?.query(
+            "MATCH (:Attempt {id:$id})-[:HAS_READER_NOTE]->(n:ReaderNote) RETURN n.text AS text ORDER BY n.ordinal,n.text",
+            &[("id",json!(id))])).await
+    }
+
+    pub async fn edition(&self) -> Result<Vec<Uuid>> {
+        self.dispatch(|repo| {
+            let rows = repo.engine()?.query(
+                "MATCH (:Edition {id:'sketchbook'})-[r:INCLUDES]->(a:Attempt) RETURN a.id AS id ORDER BY r.position", &[])?;
+            rows.iter().map(|id| Uuid::parse_str(id).context("Read edition study ID")).collect()
+        }).await
+    }
+
+    pub async fn set_edition(&self, ids: Vec<Uuid>) -> Result<()> {
+        self.dispatch(move |repo| {
+            ensure!(ids.iter().collect::<std::collections::HashSet<_>>().len() == ids.len(), "Each drawing may appear once in an edition");
+            repo.engine()?.transaction(|engine| {
+                one(engine.query("MERGE (e:Edition {id:'sketchbook'}) RETURN e.id AS id", &[])?)?;
+                engine.query("MATCH (:Edition {id:'sketchbook'})-[r:INCLUDES]->(:Attempt) DELETE r", &[])?;
+                for (position,id) in ids.iter().enumerate() {
+                    let rows = engine.query(
+                        "MATCH (e:Edition {id:'sketchbook'}),(a:Attempt {id:$id}) CREATE (e)-[:INCLUDES {position:$position}]->(a) RETURN a.id AS id",
+                        &[("id",json!(id)),("position", json!(i64::try_from(position)?))])?;
+                    ensure!(rows.len() == 1, "An edition drawing could not be found: {id}");
+                }
+                Ok(())
+            })
+        }).await
+    }
+
+    pub async fn progress(&self) -> Result<Vec<SkillEvidence>> {
+        self.dispatch(|repo| {
+            let rows = repo
+                .engine()?
+                .query(include_str!("../queries/skill_evidence.cypher"), &[])?;
+            Ok(evidence::group(decode_attempts(rows)?))
+        })
+        .await
+    }
+
+    pub async fn register_project_skill(&self, project_id: String, skill_id: String) -> Result<()> {
+        self.dispatch(move |repo| {
+            model::validate_id(&project_id)?;
+            model::validate_id(&skill_id)?;
+            one(repo.engine()?.query(
+                include_str!("../queries/project_skill.cypher"),
+                &[
+                    ("project_id", json!(project_id)),
+                    ("skill_id", json!(skill_id)),
+                ],
+            )?)?;
+            Ok(())
+        })
+        .await
+    }
+
+    pub async fn prior_studies(&self, project_id: String, limit: usize) -> Result<Vec<Attempt>> {
+        self.dispatch(move |repo| {
+            model::validate_id(&project_id)?;
+            let rows = repo.engine()?.query(
+                include_str!("../queries/prior_studies.cypher"),
+                &[
+                    ("project_id", json!(project_id)),
+                    ("limit", json!(i64::try_from(limit)?)),
+                ],
+            )?;
+            decode_attempts(rows)
+        })
+        .await
+    }
+
+    /// Flush queued work and release the writer, including when another clone exists.
+    pub async fn close(self) -> Result<()> {
+        let (reply, result) = oneshot::channel();
+        self.commands
+            .send(Command::Close(reply))
+            .map_err(|_| anyhow::anyhow!("Learner library is closed"))?;
+        result.await.context("Learner library worker stopped")
+    }
+}
+
+fn decode_attempts(rows: Vec<String>) -> Result<Vec<Attempt>> {
+    rows.into_iter()
+        .map(|row| serde_json::from_str(&row).context("Read saved drawing"))
+        .collect()
+}
+
+fn one(rows: Vec<String>) -> Result<String> {
+    ensure!(
+        rows.len() == 1,
+        "The stored exercise, criterion or media reference conflicts with this drawing"
+    );
+    Ok(rows.into_iter().next().expect("checked result length"))
+}
+
+struct Repository {
+    engine: Option<Engine>,
+    _lease: fs::File,
+    root: PathBuf,
+}
+
+impl Repository {
+    fn open(root: PathBuf) -> Result<Self> {
+        fs::create_dir_all(&root).context("Create learner library directory")?;
+        let lease = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(root.join("library.lock"))?;
+        lease
+            .try_lock()
+            .context("This learner library is already open in another studio")?;
+        let mut engine = Engine::open(&root.join("learner"))?;
+        for statement in include_str!("../queries/schema.cypher")
+            .split(';')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            engine.query(statement, &[])?;
+        }
+        let paths = engine.query(
+            "MATCH (:Attempt)-[:SHOWS]->(m:Media) RETURN DISTINCT m.relative_path AS path",
+            &[],
+        )?;
+        media::reconcile(&root, paths.into_iter().collect())?;
+        Ok(Self {
+            root,
+            engine: Some(engine),
+            _lease: lease,
+        })
+    }
+
+    fn engine(&mut self) -> Result<&mut Engine> {
+        if self.engine.is_none() {
+            self.engine = Some(Engine::open(&self.root.join("learner"))?);
+        }
+        self.engine.as_mut().context("Open the learner graph")
+    }
+
+    fn attempt(&mut self, id: Uuid) -> Result<Option<Attempt>> {
+        let rows = self.engine()?.query(
+            include_str!("../queries/find_attempt.cypher"),
+            &[("attempt_id", json!(id))],
+        )?;
+        rows.first()
+            .map(|s| serde_json::from_str(s).context("Read saved drawing"))
+            .transpose()
+    }
+
+    fn pending(&mut self) -> Result<Option<PendingSave>> {
+        let rows = self
+            .engine()?
+            .query(include_str!("../queries/pending_save.cypher"), &[])?;
+        rows.first()
+            .map(|s| serde_json::from_str(s).context("Read pending save"))
+            .transpose()
+    }
+
+    fn save(&mut self, attempt: &Attempt) -> Result<Uuid> {
+        attempt.validate()?;
+        let payload = serde_json::to_string(attempt)?;
+        if let Some(media) = &attempt.media {
+            media_path(&self.root, media)?;
+        }
+        let base = format!("{}/{}/", attempt.lesson_id, attempt.version);
+        let params: &[(&str, Value)] = &[
+            ("attempt_id", json!(attempt.id)),
+            ("payload", json!(payload)),
+            ("captured_at_ms", json!(attempt.captured_at_ms)),
+            ("version", json!(attempt.version)),
+            ("lesson_id", json!(attempt.lesson_id)),
+            ("exercise_id", json!(attempt.exercise_id)),
+            (
+                "exercise_key",
+                json!(format!("{base}{}", attempt.exercise_id)),
+            ),
+            (
+                "criterion_key",
+                json!(format!("{base}{}", attempt.criterion_id)),
+            ),
+            ("criterion_id", json!(attempt.criterion_id)),
+            ("criterion_prompt", json!(attempt.criterion_prompt)),
+            ("skill_id", json!(attempt.skill_id)),
+            ("mode", json!(attempt.mode)),
+            ("caption", json!(attempt.caption)),
+            ("paper_page", json!(attempt.paper_page)),
+            ("source", json!(attempt.judgment.source)),
+            ("outcome", json!(attempt.judgment.outcome)),
+            ("observation", json!(attempt.judgment.observation)),
+        ];
+        self.engine()?.transaction(|engine| {
+            let stored =
+                engine.query(include_str!("../queries/find_attempt.cypher"), &params[..1])?;
+            match stored.as_slice() {
+                [prior] if *prior == payload => return Ok(attempt.id),
+                [] => {}
+                _ => bail!("This drawing ID already exists with different data"),
+            }
+            one(engine.query(include_str!("../queries/exercise.cypher"), params)?)?;
+            one(engine.query(include_str!("../queries/create_attempt.cypher"), params)?)?;
+            if let Some(id) = &attempt.project_id {
+                one(engine.query(
+                    include_str!("../queries/attach_project.cypher"),
+                    &[("attempt_id", json!(attempt.id)), ("project_id", json!(id))],
+                )?)?;
+            }
+            if let Some(media) = &attempt.media {
+                one(engine.query(
+                    include_str!("../queries/attach_media.cypher"),
+                    &[
+                        ("attempt_id", json!(attempt.id)),
+                        ("digest", json!(media.digest)),
+                        ("relative_path", json!(media.relative_path)),
+                    ],
+                )?)?;
+            }
+            Ok(attempt.id)
+        })
+    }
+}
+
+fn media_path(root: &Path, media: &MediaRef) -> Result<PathBuf> {
+    media.validate()?;
+    let path = root
+        .join(&media.relative_path)
+        .canonicalize()
+        .context("Find drawing inside learner library")?;
+    ensure!(
+        path.starts_with(root.canonicalize()?) && path.is_file(),
+        "The image must be inside the learner library"
+    );
+    Ok(path)
+}

@@ -1,0 +1,139 @@
+{
+  "id": "mug",
+  "version": 1,
+  "title": "The shape inside a handle",
+  "skills": [
+    "negative-space"
+  ],
+  "prerequisites": [],
+  "assets": [
+    {
+      "id": "study",
+      "path": "art/study.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original studio reference generated with OpenAI ImageGen.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · generated studio reference",
+      "description": "Upright matte mug with a right-hand handle. The pale tabletop shows through its sloping handle opening."
+    },
+    {
+      "id": "observe",
+      "path": "art/observe.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/observe.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The complete mug places the empty handle opening next to the right wall of the cup."
+    },
+    {
+      "id": "landmarks",
+      "path": "art/landmarks.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/landmarks.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "Three dark dots mark the highest edge, lowest edge and right side of the widest span. A dashed horizontal stroke crosses the gap near the top."
+    },
+    {
+      "id": "opening",
+      "path": "art/opening.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/opening.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The opening alone. Its right edge slants inward from top to bottom. It has a broad upper end and a narrow, almost flat base."
+    },
+    {
+      "id": "rebuild",
+      "path": "art/rebuild.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/rebuild.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "The ceramic handle and mug body surround the same green opening. Its size and tilt are preserved."
+    },
+    {
+      "id": "compare",
+      "path": "art/compare.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/compare.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "Two openings of equal height. The sloping one on the left is widest high up. The oval on the right is widest at mid-height. Horizontal guides mark the two levels."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "opening-landmarks",
+      "skill": "negative-space",
+      "prompt": "Point to the top, bottom and widest span of the opening on the subject and on your page. Which edge changes direction in the same place?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "first-draft",
+      "kind": "practice",
+      "prompt": "3 minutes · Stand a mug on the table so you can see through the handle. Divide a page into four spaces. Draw the mug in the first space and keep that drawing. With no mug nearby, use the studio reference. Write your notebook and page number.",
+      "asset": "study"
+    },
+    {
+      "id": "see-table",
+      "kind": "example",
+      "prompt": "30 seconds · Look at the small patch of tabletop you can see through the handle. Trace its boundary in the air. Pause here as long as you like.",
+      "asset": "observe"
+    },
+    {
+      "id": "locate",
+      "kind": "example",
+      "prompt": "1 minute · On the second part of your page, mark the highest and lowest edges of the opening. Place a third dot at the side where the gap is widest. Use your own mug to choose their positions.",
+      "asset": "landmarks"
+    },
+    {
+      "id": "connect",
+      "kind": "example",
+      "prompt": "1 minute · Draw only the opening between those marks. On the sample, follow the short upper edge into the sloping right side. Where does the boundary of your shape turn?",
+      "asset": "opening"
+    },
+    {
+      "id": "surround",
+      "kind": "example",
+      "prompt": "2 minutes · Keep your empty shape visible. Build the thickness of the handle around it, then draw the cup wall and rim. Leave your first two drawings side by side.",
+      "asset": "rebuild"
+    },
+    {
+      "id": "remembered-oval",
+      "kind": "error",
+      "prompt": "1 minute · Find the widest span in each drawing. The oval on the right could be drawn from memory. The dashed guide on the left shows where the example mug is actually widest. Look for this difference on your own page.",
+      "asset": "compare",
+      "criterion": "opening-landmarks"
+    },
+    {
+      "id": "one-edge",
+      "kind": "revision",
+      "prompt": "2 minutes · Point to one edge whose angle or length differs from what you see. On a third part of the page draw the gap again and change just that edge. Keep your earlier version.",
+      "criterion": "opening-landmarks"
+    },
+    {
+      "id": "record",
+      "kind": "self_check",
+      "prompt": "1 minute · Compare the drawings with the subject. Under your corrected version write “I moved ___ because I saw ___.” Keep both drawings and their page number. A pencil note is enough.",
+      "criterion": "opening-landmarks"
+    },
+    {
+      "id": "quarter-turn",
+      "kind": "practice",
+      "prompt": "3 minutes · Hide the example. Turn your mug a quarter turn and mark a fresh set of landmarks in your last space. If the gap disappears, turn back until you see a sliver. For another subject, try one finger loop of a closed pair of scissors.",
+      "criterion": "opening-landmarks"
+    },
+    {
+      "id": "next-study",
+      "kind": "reflection",
+      "prompt": "30 seconds · Pick an optional next study. For Escher, draw one boundary that gives a dark tile and the empty tile beside it a distinctive shape. For interface design, sketch two buttons and use the gap between them to show which belong together. For cartography, map a fork in a route using the space between its paths. For nature journaling, draw the daylight between two twigs. Mark the one you want to revisit."
+    }
+  ],
+  "transfer": {
+    "id": "chair-arm",
+    "prompt": "On another day, cover the mug examples. Find a chair with an open space between its arm and seat. Draw the three landmarks and enclosed shape before adding the chair. Check it against the object and date the page.",
+    "criterion": "opening-landmarks"
+  }
+}

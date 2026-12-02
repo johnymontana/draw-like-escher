@@ -1,0 +1,92 @@
+{
+  "id": "nature-project",
+  "version": 1,
+  "title": "Two visits, one field spread",
+  "skills": [
+    "field-evidence"
+  ],
+  "prerequisites": [
+    "nature-observe",
+    "nature-inset",
+    "nature-specimens",
+    "nature-return"
+  ],
+  "assets": [
+    {
+      "id": "spread",
+      "path": "art/spread.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/spread.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "A schematic two-page layout shows columns for two visit dates, the same landmark on each page, a count or measurement, and space to state uncertainty. The drawn example is illustrative."
+    },
+    {
+      "id": "dated-seed",
+      "path": "art/dated-seed.png",
+      "creator": "Amada44 (photographs); Draw Like Escher project (captioned layout)",
+      "source": "https://commons.wikimedia.org/wiki/File:Date_Seed_sprouting.jpg (19 December 2009); https://commons.wikimedia.org/wiki/File:Date_Seed_sprouting-002.jpg (6 February 2010). Studio layout combines resized photographs.",
+      "rights": "Both photographs released worldwide into the public domain by Amada44. Captioned layout created for redistribution with the studio and its printable exercises.",
+      "attribution": "Photographs by Amada44, 2009 and 2010, public domain. Layout by Draw Like Escher.",
+      "description": "In the left photograph on 19 December 2009 a pale bump projects from a brown date seed. In the right photograph on 6 February 2010 a long pale structure curves away from the seed and a pointed shoot rises alongside it. The images have different magnifications."
+    },
+    {
+      "id": "printable-brief",
+      "path": "brief.html",
+      "creator": "Draw Like Escher project",
+      "source": "Original local printable project brief using the credited photographic reference.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project; photographs by Amada44 (public domain).",
+      "description": "Printable text brief with the dated photograph pair, paper directions, reader test and worked rubric."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "find-the-evidence",
+      "skill": "field-evidence",
+      "prompt": "Can a reader find both dates, point to the evidence for one observed difference, explain its scale or uncertainty and distinguish a hypothesis from an observation?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "brief",
+      "kind": "practice",
+      "prompt": "Make a two-visit field spread on a folded sheet. Choose a plant you can revisit indoors or out, or use the dated photographs here. Leave space under each drawing for the date, viewpoint, a number and one recorded observation. Keep your rejected thumbnail.",
+      "asset": "spread"
+    },
+    {
+      "id": "evidence",
+      "kind": "example",
+      "prompt": "On the photo pair, point to the seed coat in both views. A defensible observation is that the first view has a pale bump and the second has a long bent projection. Mark that feature in each drawing and include both source dates. The 49 days describe elapsed time.",
+      "asset": "dated-seed"
+    },
+    {
+      "id": "measure",
+      "kind": "practice",
+      "prompt": "On your real specimen, measure the same endpoints on each date with one paper strip or ruler. On the photographs, use a count or measure each projection compared with the coat in its own view. Label that unit and any uncertainty. Absolute length in millimeters cannot be recovered from these images."
+    },
+    {
+      "id": "cause",
+      "kind": "error",
+      "prompt": "Read the claim “More water made this grow.” Show where either drawing recorded watering. If you cannot, relabel it as a question or possible explanation. Light, viewpoint and magnification can also change what appears visible.",
+      "criterion": "find-the-evidence"
+    },
+    {
+      "id": "revise",
+      "kind": "revision",
+      "prompt": "Use the same landmark on both pages and add leaders from the observation to its evidence. Test the worked rubric: two dates and matching pointers support a visible change; a caption saying only “it grew” still needs a named feature and unit. Add one separately labeled hypothesis and a way to check it.",
+      "criterion": "find-the-evidence"
+    },
+    {
+      "id": "curate",
+      "kind": "self_check",
+      "prompt": "Hand the spread to a reader or cover your captions and test yourself later. Ask for the two dates, a visible change and the evidence. Ask which sentence is a hypothesis. Select the final spread and the earlier thumbnail for your portfolio; note the page number and one change you made after the test.",
+      "criterion": "find-the-evidence"
+    }
+  ],
+  "transfer": {
+    "id": "repeat-spread",
+    "prompt": "Create another two-date spread using a new subject or a different feature of your original specimen. Let someone follow the evidence without your explanation. Add their question and your revision to the selected page.",
+    "criterion": "find-the-evidence"
+  }
+}

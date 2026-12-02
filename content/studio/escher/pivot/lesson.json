@@ -1,0 +1,70 @@
+{
+  "id": "escher-pivot",
+  "version": 1,
+  "title": "Predict a quarter turn",
+  "skills": [
+    "rotational-repeat"
+  ],
+  "prerequisites": [
+    "escher-edge"
+  ],
+  "assets": [
+    {
+      "id": "pivot",
+      "path": "art/pivot.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/pivot.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "Crosses mark the fixed centers. At left an empty circle predicts the tip after a clockwise quarter turn. At right a small dark dot lies inside the circle at the tip of the rotated leaf."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-pivot",
+      "skill": "rotational-repeat",
+      "prompt": "With the pivot held still, how far apart are your pencil prediction and the corresponding point after a quarter turn?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "anchor",
+      "kind": "example",
+      "prompt": "Draw a pointed leaf in one quadrant of a square. Mark the square center with a cross. Select the leaf tip as a landmark and connect it to that pivot very lightly.",
+      "asset": "pivot"
+    },
+    {
+      "id": "predict",
+      "kind": "example",
+      "prompt": "Before you turn the tracing, predict the tip one quarter-turn clockwise. The tip stays as far from the cross as before. Put a small open circle at your prediction.",
+      "asset": "pivot"
+    },
+    {
+      "id": "trace",
+      "kind": "practice",
+      "prompt": "On thin scrap trace the leaf and cross. Turn the scrap around the fixed cross. Trace the new leaf and put a solid dot at its actual tip. Repeat twice."
+    },
+    {
+      "id": "drift",
+      "kind": "error",
+      "prompt": "Allow the cross to drift sideways on a spare tracing. Compare the tip to the predicted circle and look for the gap at the center."
+    },
+    {
+      "id": "correct",
+      "kind": "revision",
+      "prompt": "Set the cross back on the original pivot. Match the sheet edges to a right angle. Trace again and compare the distance between your marks with the pencil width.",
+      "criterion": "check-pivot"
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "prompt": "Point out the predicted and actual tip. Record whether they coincided. Turn the page once more and see if the last copy returns to its starting edge.",
+      "criterion": "check-pivot"
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "Choose a short key or spoon motif and mark a new pivot beside it. Predict where one distinctive corner will land after a half-turn and verify with a tracing.",
+    "criterion": "check-pivot"
+  }
+}

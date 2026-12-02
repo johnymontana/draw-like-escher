@@ -1,0 +1,86 @@
+{
+  "id": "ui-project",
+  "version": 1,
+  "title": "Find yesterday’s note and repair its location",
+  "skills": [
+    "paper-prototype"
+  ],
+  "prerequisites": [
+    "ui-alternatives",
+    "ui-hierarchy",
+    "ui-flow",
+    "ui-reader"
+  ],
+  "assets": [
+    {
+      "id": "cards",
+      "path": "art/cards.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/cards.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "Three pencil screens show the Yesterday group, a place field that retains the fern note, and a confirmation with the corrected location Sill."
+    },
+    {
+      "id": "print-brief",
+      "path": "brief.html",
+      "creator": "Draw Like Escher project",
+      "source": "Original printable exercise and worked rubric.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher",
+      "description": "Printable paper brief with worked rubric, reader test and portfolio selection."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-project",
+      "skill": "paper-prototype",
+      "prompt": "Can a reader find yesterday’s observation, change its location and see that the corrected place was saved? What was their first action and where did they hesitate?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "scenario",
+      "kind": "example",
+      "prompt": "Use slips labeled Today and Yesterday. The example opens Yesterday, selects Window fern, changes its location from Desk to Sill and confirms the saved change. Follow the place name through all three cards.",
+      "asset": "cards"
+    },
+    {
+      "id": "make",
+      "kind": "practice",
+      "prompt": "Draw entry, detail, edit and confirmation cards. Add one neighboring entry as a distractor and an empty-place recovery card that preserves the observation. Assign a task reader and a silent card swapper."
+    },
+    {
+      "id": "observe",
+      "kind": "practice",
+      "prompt": "Show only the entry card and say “Find yesterday’s observation and correct its location to Sill.” Record the first touch, the label at the first pause and what the reader expected. Swap a card only when its visible control is selected."
+    },
+    {
+      "id": "ambiguous",
+      "kind": "error",
+      "prompt": "If the last card reads “Done” without showing the place, a reader cannot tell whether the stored location changed. If the reader chooses Today, record that first touch before giving help."
+    },
+    {
+      "id": "rework",
+      "kind": "revision",
+      "prompt": "Keep the first set. Redraw the card that caused hesitation. Highlight the date group or show the saved place on the confirmation. Retest with an equivalent observation on a different day.",
+      "criterion": "check-project"
+    },
+    {
+      "id": "solo",
+      "kind": "self_check",
+      "prompt": "Alone, shuffle the cards and reconstruct the route using the visible words. Record “solo self-review” with your first choice, point of doubt and revision.",
+      "criterion": "check-project"
+    },
+    {
+      "id": "portfolio",
+      "kind": "reflection",
+      "prompt": "Choose the tested sequence, the superseded card and your observation sheet. Caption the one change supported by a recorded action."
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "Design and test a paper flow for retrieving an older map and correcting a landmark. Save the changed card next to the earlier one.",
+    "criterion": "check-project"
+  }
+}

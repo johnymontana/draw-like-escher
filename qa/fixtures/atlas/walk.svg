@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="644" viewBox="0 0 300 230">
+  <title>Willow Court · walk</title>
+  <desc>At the fork the solid route climbs northeast to the bench. The dashed branch turns southeast.</desc>
+  <rect width="300" height="230" fill="#fff" />
+  <text x="7" y="22" font-family="DejaVu Sans" font-size="16" font-weight="bold" fill="#222">Willow Court</text>
+  <rect x="7" y="35" width="285" height="180" fill="#f8f8f8" stroke="#777" stroke-width="1" />
+  <path d="M 23 172 H 77 L 130 119 L 188 63 H 263" stroke="#333" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 130 119 L 198 155 H 264" stroke="#333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" />
+  <path d="M 21 172 V 153 Q 31 135 41 153 V 172" stroke="#333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="16" y="197" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#222">Arch</text>
+  <text x="88" y="104" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#222">Fork</text>
+  <path d="M 238 75 h 30 m -26 0 v 9 m 21 -9 v 9" stroke="#333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="218" y="106" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#222">Bench</text>
+  <path d="M 57 92 V 56 m -5 8 l 5 -9 5 9" stroke="#333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="50" y="114" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#222">N</text>
+</svg>

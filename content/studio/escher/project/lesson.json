@@ -1,0 +1,91 @@
+{
+  "id": "escher-project",
+  "version": 1,
+  "title": "A key becomes a landscape",
+  "skills": [
+    "motif-transformation"
+  ],
+  "prerequisites": [
+    "escher-edge",
+    "escher-tile",
+    "escher-pivot",
+    "escher-stairs"
+  ],
+  "assets": [
+    {
+      "id": "strip",
+      "path": "art/strip.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/strip.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "A key tooth becomes the notch of a tile. Matching copies form a repeat. Its angular edge becomes a near hill and a far range."
+    },
+    {
+      "id": "nine",
+      "path": "art/nine.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/nine.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "Nine copies of a tooth-shaped tile fit together in three rows. Follow all four sides of the center tile to check the meeting edges."
+    },
+    {
+      "id": "print-brief",
+      "path": "brief.html",
+      "creator": "Draw Like Escher project",
+      "source": "Original printable exercise and worked rubric.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher",
+      "description": "Printable paper brief with worked rubric, reader test and portfolio selection."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-project",
+      "skill": "motif-transformation",
+      "prompt": "Can a reader reconstruct the missing middle by tracing one changing edge and verify the interior seams of a three-by-three repeat?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "origin",
+      "kind": "example",
+      "prompt": "Trace one distinctive feature of a household object. In this strip a triangular key tooth turns a quarter turn to become a shared tile edge and then the peak in two ranges of hills. Follow the angle across all five panels.",
+      "asset": "strip"
+    },
+    {
+      "id": "middle",
+      "kind": "practice",
+      "prompt": "Fold a sheet into five spaces. Draw the object at one end and the final place at the other. Make two possible middle tiles on scrap. Use translation or a marked pivot to trace three rows of three of each design.",
+      "asset": "nine"
+    },
+    {
+      "id": "reject",
+      "kind": "error",
+      "prompt": "Look closely at the center copy of each repeat. If a tooth leaves a gap or overlaps its neighbor, circle the joint on the unsuccessful construction and keep it."
+    },
+    {
+      "id": "sequence",
+      "kind": "revision",
+      "prompt": "Choose the repeat that fits. Change only one feature at a time between it and each end. Preserve your original thumbnail and a rejected alternative alongside the strip.",
+      "criterion": "check-project"
+    },
+    {
+      "id": "cover",
+      "kind": "self_check",
+      "prompt": "Cover panel three. Ask a reader to sketch the missing edge and say which angles in panels two and four support that choice. Solo, cover it until tomorrow and draw your prediction from those neighbors.",
+      "criterion": "check-project"
+    },
+    {
+      "id": "curate",
+      "kind": "reflection",
+      "prompt": "Select the finished strip, its three-by-three test and one rejected tile for your portfolio. Caption the joint you repaired and the feature that made the transition readable."
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "Use a different household silhouette and a different landscape. Keep the independent strip and explain one lost and one retained feature.",
+    "criterion": "check-project"
+  }
+}

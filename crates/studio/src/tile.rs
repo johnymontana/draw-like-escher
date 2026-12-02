@@ -1,0 +1,410 @@
+//! Build an exact lattice boundary and inspect it against its eight neighbors.
+use crate::player::accessibility::StudioControl;
+use gpui::{prelude::*, *};
+use std::collections::HashSet;
+
+type Site = (i32, i32);
+type Edge = (Site, Site);
+const PERIOD: i32 = 8;
+const EXAMPLE: &[Site] = &[
+    (0, 0),
+    (8, 0),
+    (8, 2),
+    (10, 4),
+    (8, 6),
+    (8, 8),
+    (0, 8),
+    (0, 6),
+    (2, 4),
+    (0, 2),
+];
+const INK: u32 = 0x35423b;
+const PAPER: u32 = 0xf7f4ec;
+
+fn translate(p: Site, column: i32, row: i32, rotate: bool) -> Site {
+    let mut p = p;
+    if rotate {
+        for _ in 0..(column + row).rem_euclid(4) {
+            p = (PERIOD - p.1, p.0);
+        }
+    }
+    (p.0 + column * PERIOD, p.1 + row * PERIOD)
+}
+
+fn gcd(mut a: i32, mut b: i32) -> i32 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a.abs()
+}
+
+// Subdivision makes a straight segment match two collinear segments in its neighbor.
+fn edges(points: &[Site]) -> Vec<Edge> {
+    let mut result = Vec::new();
+    for (&a, &b) in points.iter().zip(points.iter().cycle().skip(1)) {
+        let delta = (b.0 - a.0, b.1 - a.1);
+        let n = gcd(delta.0, delta.1);
+        for k in 0..n {
+            let site = |i| (a.0 + i * delta.0 / n, a.1 + i * delta.1 / n);
+            result.push((site(k), site(k + 1)));
+        }
+    }
+    result
+}
+
+fn unmatched(points: &[Site], rotate: bool) -> Vec<Edge> {
+    let mut others = HashSet::new();
+    for row in -1..=1 {
+        for col in -1..=1 {
+            if (col, row) == (0, 0) {
+                continue;
+            }
+            let polygon: Vec<_> = points
+                .iter()
+                .map(|&p| translate(p, col, row, rotate))
+                .collect();
+            others.extend(edges(&polygon));
+        }
+    }
+    edges(points)
+        .into_iter()
+        .filter(|&(a, b)| !others.contains(&(b, a)))
+        .collect()
+}
+
+fn cross(a: Site, b: Site, c: Site) -> i32 {
+    (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0)
+}
+fn on(a: Site, b: Site, p: Site) -> bool {
+    cross(a, b, p) == 0
+        && (a.0.min(b.0)..=a.0.max(b.0)).contains(&p.0)
+        && (a.1.min(b.1)..=a.1.max(b.1)).contains(&p.1)
+}
+fn crosses(a: Site, b: Site, c: Site, d: Site) -> bool {
+    let (s, t, u, v) = (
+        cross(a, b, c),
+        cross(a, b, d),
+        cross(c, d, a),
+        cross(c, d, b),
+    );
+    (s.signum() * t.signum() < 0 && u.signum() * v.signum() < 0)
+        || on(a, b, c)
+        || on(a, b, d)
+        || on(c, d, a)
+        || on(c, d, b)
+}
+fn simple(points: &[Site]) -> bool {
+    let n = points.len();
+    if n < 3 {
+        return false;
+    }
+    for i in 0..n {
+        let (a, b, c) = (points[i], points[(i + 1) % n], points[(i + 2) % n]);
+        if a == b || on(a, b, c) || on(b, c, a) {
+            return false;
+        }
+        for j in i + 2..n {
+            if (j + 1) % n != i && crosses(a, b, points[j], points[(j + 1) % n]) {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+struct Tile {
+    points: Vec<Site>,
+    cursor: Site,
+    keyboard: FocusHandle,
+    rotated: bool,
+    zoom: bool,
+}
+
+pub(crate) fn open(cx: &mut App) {
+    let options = WindowOptions {
+        titlebar: Some(TitlebarOptions {
+            title: Some("Tile preview".into()),
+            ..Default::default()
+        }),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+            None,
+            size(px(870.), px(680.)),
+            cx,
+        ))),
+        ..Default::default()
+    };
+    if let Err(err) = cx.open_window(options, |win, cx| {
+        let keyboard = cx.focus_handle();
+        keyboard.focus(win);
+        let tool = cx.new(|_| Tile {
+            cursor: (0, 0),
+            keyboard,
+            points: EXAMPLE.to_vec(),
+            rotated: false,
+            zoom: false,
+        });
+        cx.new(|cx| gpui_component::Root::new(tool, win, cx))
+    }) {
+        eprintln!("Open tile preview: {err}")
+    }
+}
+
+fn draw_line(
+    window: &mut Window,
+    points: &[Point<Pixels>],
+    looped: bool,
+    fill: bool,
+    color: u32,
+    width: f32,
+) {
+    let Some(first) = points.first() else { return };
+    let mut p = if fill {
+        PathBuilder::fill()
+    } else {
+        PathBuilder::stroke(px(width))
+    };
+    p.move_to(*first);
+    for &next in &points[1..] {
+        p.line_to(next)
+    }
+    if looped {
+        p.close()
+    }
+    if let Ok(path) = p.build() {
+        window.paint_path(path, rgb(color))
+    }
+}
+
+fn control(name: &'static str) -> Stateful<Div> {
+    div()
+        .id(name)
+        .studio_control()
+        .px_3()
+        .py_2()
+        .border_1()
+        .border_color(rgb(0xb6c0b8))
+        .rounded_md()
+        .cursor_pointer()
+        .text_sm()
+        .child(name)
+}
+
+impl Render for Tile {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let sites = self.points.clone();
+        let valid = simple(&sites);
+        let rotated = self.rotated;
+        let zoom = self.zoom;
+        let missing = if valid {
+            unmatched(&sites, rotated)
+        } else {
+            vec![]
+        };
+        let message = if !valid {
+            "Mark at least three points in order around a simple outline.".to_owned()
+        } else if missing.is_empty() {
+            "Every edge of the center tile meets its neighbor.".to_owned()
+        } else {
+            format!(
+                "{} unmatched edge segments on the center tile.",
+                missing.len()
+            )
+        };
+        let plot = canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                let w: f32 = bounds.size.width.into();
+                let h: f32 = bounds.size.height.into();
+                let scale = (w.min(h)) / (if zoom { 13. } else { 29. });
+                let center = bounds.center();
+                let pos = |(x, y): Site| {
+                    point(
+                        center.x + px((x - 4) as f32 * scale),
+                        center.y + px((y - 4) as f32 * scale),
+                    )
+                };
+                for row in -1..=1 {
+                    for col in -1..=1 {
+                        let pts: Vec<_> = sites
+                            .iter()
+                            .map(|&p| pos(translate(p, col, row, rotated)))
+                            .collect();
+                        if valid {
+                            draw_line(
+                                window,
+                                &pts,
+                                true,
+                                true,
+                                if (row + col) % 2 == 0 {
+                                    0xc4d5c2
+                                } else {
+                                    0xe4e9da
+                                },
+                                1.,
+                            );
+                        }
+                        draw_line(window, &pts, valid, false, INK, 1.3);
+                    }
+                }
+                for &(a, b) in &missing {
+                    draw_line(window, &[pos(a), pos(b)], false, false, 0x9e442c, 3.)
+                }
+                let c = pos((4, 4));
+                draw_line(
+                    window,
+                    &[c - point(px(4.), px(0.)), c + point(px(4.), px(0.))],
+                    false,
+                    false,
+                    INK,
+                    1.5,
+                );
+                draw_line(
+                    window,
+                    &[c - point(px(0.), px(4.)), c + point(px(0.), px(4.))],
+                    false,
+                    false,
+                    INK,
+                    1.5,
+                );
+            },
+        )
+        .size_full();
+        let mut grid = div()
+            .id("outline-grid")
+            .studio_control()
+            .track_focus(&self.keyboard)
+            .flex()
+            .flex_col()
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
+                match event.keystroke.key.as_str() {
+                    "left" => this.cursor.0 = (this.cursor.0 - 1).max(-2),
+                    "right" => this.cursor.0 = (this.cursor.0 + 1).min(10),
+                    "up" => this.cursor.1 = (this.cursor.1 - 1).max(-2),
+                    "down" => this.cursor.1 = (this.cursor.1 + 1).min(10),
+                    "enter" | "space" => {
+                        if !this.points.contains(&this.cursor) {
+                            this.points.push(this.cursor);
+                        }
+                    }
+                    _ => return,
+                }
+                cx.stop_propagation();
+                cx.notify();
+            }));
+        for y in -2..=10 {
+            let mut row = div().flex();
+            for x in -2..=10 {
+                let first = self.points.first() == Some(&(x, y));
+                let marked = self.points.contains(&(x, y));
+                let border = (x == 0 || x == 8) && (0..=8).contains(&y)
+                    || (y == 0 || y == 8) && (0..=8).contains(&x);
+                row = row.child(
+                    div()
+                        .id(("point", ((y + 2) * 13 + x + 2) as usize))
+                        .w(px(18.))
+                        .h(px(18.))
+                        .border_1()
+                        .border_color(rgb(0xd4d9d0))
+                        .bg(rgb(if first {
+                            0xa95339
+                        } else if marked {
+                            0x466c5b
+                        } else if border {
+                            0xb6c7ae
+                        } else {
+                            0xf8f6ee
+                        }))
+                        .when(self.cursor == (x, y), |cell| {
+                            cell.border_2().border_color(rgb(0x193e73))
+                        })
+                        .cursor_pointer()
+                        .hover(|el| el.bg(rgb(0x9eb6a6)))
+                        .on_click(cx.listener(move |this, _, win, cx| {
+                            this.cursor = (x, y);
+                            this.keyboard.focus(win);
+                            if !this.points.contains(&(x, y)) {
+                                this.points.push((x, y));
+                            }
+                            cx.notify();
+                        })),
+                );
+            }
+            grid = grid.child(row)
+        }
+        let controls = div()
+            .flex()
+            .flex_wrap()
+            .gap_2()
+            .child(
+                control("New outline").on_click(cx.listener(|this, _, _, cx| {
+                    this.points.clear();
+                    cx.notify();
+                })),
+            )
+            .child(
+                control("Undo point").on_click(cx.listener(|this, _, _, cx| {
+                    this.points.pop();
+                    cx.notify();
+                })),
+            )
+            .child(
+                control("Load sample").on_click(cx.listener(|this, _, _, cx| {
+                    this.points = EXAMPLE.to_vec();
+                    cx.notify();
+                })),
+            );
+        let rotation = if rotated {
+            "Use translation"
+        } else {
+            "Try quarter turns"
+        };
+        let magnification = if zoom {
+            "View nine tiles"
+        } else {
+            "Inspect center seam"
+        };
+        let controls = controls
+            .child(control(rotation).on_click(cx.listener(|this, _, _, cx| {
+                this.rotated = !this.rotated;
+                cx.notify();
+            })))
+            .child(
+                control(magnification).on_click(cx.listener(|this, _, _, cx| {
+                    this.zoom = !this.zoom;
+                    cx.notify();
+                })),
+            )
+            .child(control("Return to study").on_click(|_, window, _| window.remove_window()));
+        let preview = div().w(px(380.)).h(px(326.)).overflow_hidden().child(plot);
+        div().id("tile-tool").size_full().overflow_y_scroll().bg(rgb(PAPER)).text_color(rgb(INK)).p_5().flex().flex_col().gap_3()
+            .child(div().font_family("Liberation Serif").text_3xl().child("Tile preview"))
+            .child("Choose grid points in boundary order. Use the arrow keys to move the outlined point and Enter to add it. The shaded square sets the repeat distance. The cross marks the center pivot.")
+            .child(controls)
+            .child(div().flex().flex_wrap().gap_4().child(grid).child(preview))
+            .child(format!("Grid point ({}, {}). {} boundary points. {message}", self.cursor.0, self.cursor.1, self.points.len()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{EXAMPLE, simple, translate, unmatched};
+    #[test]
+    fn exact_matches_and_mismatch() {
+        assert!(simple(EXAMPLE));
+        assert!(unmatched(EXAMPLE, false).is_empty());
+        let mut split = EXAMPLE.to_vec();
+        split.insert(1, (4, 0));
+        assert!(unmatched(&split, false).is_empty());
+        let mut broken = EXAMPLE.to_vec();
+        broken[3] = (9, 4);
+        assert!(!unmatched(&broken, false).is_empty());
+        assert!(!simple(&[(0, 0), (8, 8), (0, 8), (8, 0)]));
+        assert!(!simple(&[(0, 0), (4, 0), (2, 0), (8, 8)]));
+    }
+    #[test]
+    fn rotated_copy_preserves_pivot_and_quarter_turns() {
+        assert_eq!(translate((4, 4), 1, 0, true), (12, 4));
+        assert_eq!(translate((8, 4), 1, 0, true), (12, 8));
+        assert!(unmatched(&[(0, 0), (8, 0), (8, 8), (0, 8)], true).is_empty());
+    }
+}

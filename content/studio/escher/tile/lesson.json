@@ -1,0 +1,80 @@
+{
+  "id": "escher-tile",
+  "version": 1,
+  "title": "A tile that travels in a straight line",
+  "skills": [
+    "translation-tiling"
+  ],
+  "prerequisites": [
+    "escher-edge"
+  ],
+  "assets": [
+    {
+      "id": "slide",
+      "path": "art/slide.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/slide.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "A triangular bite leaves the left side of a square. On the tile at right the same piece projects from the opposite side at identical height."
+    },
+    {
+      "id": "nine",
+      "path": "art/nine.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original instructional drawing for this exercise. Editable source in art/nine.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "Nine tiles meet along matching teeth and bites. Interior seams form a continuous grid with a kink at the same height in each row."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "check-tile",
+      "skill": "translation-tiling",
+      "prompt": "Do the same features meet along every inside edge of your three-by-three tracing?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "cut",
+      "kind": "example",
+      "prompt": "Mark the top of a paper square with an arrow. Halfway down the left side, cut a shallow triangular bite. Keep the corners intact and keep the cutout.",
+      "asset": "slide"
+    },
+    {
+      "id": "translate",
+      "kind": "example",
+      "prompt": "Slide the piece straight to the right edge without turning it. Match both of its endpoints to the same heights and tape it. Trace the resulting outline in pencil.",
+      "asset": "slide"
+    },
+    {
+      "id": "repeat",
+      "kind": "practice",
+      "prompt": "Keep the arrow pointing up. Trace a row of three tiles, then another two rows. Alternate light pencil shading to make the seams easy to read.",
+      "asset": "nine"
+    },
+    {
+      "id": "flip",
+      "kind": "error",
+      "prompt": "Try flipping the template on scrap. Look at the first tooth. Does the neighboring cut still accept it? Mark the first gap or overlap you find."
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "prompt": "Compare the two attachment heights with a paper strip. Realign the cutout, repair the seam and trace the center and its neighbors again.",
+      "criterion": "check-tile"
+    },
+    {
+      "id": "edge-test",
+      "kind": "self_check",
+      "prompt": "Run your pencil down each inside edge without lifting it. Circle one joint where all corners meet. Keep the rejected edge beside the repeat.",
+      "criterion": "check-tile"
+    }
+  ],
+  "transfer": {
+    "id": "independent",
+    "prompt": "Use a gentle curved bite on a fresh square. Predict the shape of the space beside it before making all nine copies. Check the interior seams without shading.",
+    "criterion": "check-tile"
+  }
+}

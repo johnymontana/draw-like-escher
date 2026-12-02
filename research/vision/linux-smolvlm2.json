@@ -1,0 +1,185 @@
+{
+  "system": "Linux-7.2.15-4-omarchy-x86_64-with-glibc2.44",
+  "host": "Linux AMD Ryzen AI 9 HX 370, 24 logical CPUs, 23 GiB RAM, CPU inference, isolated network namespace; pre-run file cache measured with mincore",
+  "model_revision": "ggml-org/SmolVLM2-2.2B-Instruct-GGUF 1bc3c9f74ceafd4c8d4411cc9cf188bba3798f91; Q4_K_M language; Q8_0 projector; llama.cpp b12930",
+  "runner_version": "version: 1.1.0-dev (build 12930, commit 7d58ebd90)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "networking_disabled_by_operator": true,
+  "prompt": "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+  "runs": [
+    {
+      "case": "rounded",
+      "phase": "first",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          520,
+          460
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 17.229,
+      "peak_process_rss_bytes": 4170334208,
+      "response": "The opening in the handle is visible.",
+      "arguments": [
+        "-m",
+        "model.gguf",
+        "--mmproj",
+        "projector.gguf",
+        "--image",
+        "study.png,rounded.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "case": "rounded",
+      "phase": "repeat",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          520,
+          460
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 17.246,
+      "peak_process_rss_bytes": 4203724800,
+      "response": "The opening in the handle is visible.",
+      "arguments": [
+        "-m",
+        "model.gguf",
+        "--mmproj",
+        "projector.gguf",
+        "--image",
+        "study.png,rounded.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "case": "cropped",
+      "phase": "first",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          220,
+          220
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 17.481,
+      "peak_process_rss_bytes": 4190810112,
+      "response": "The handle of the mug is empty.",
+      "arguments": [
+        "-m",
+        "model.gguf",
+        "--mmproj",
+        "projector.gguf",
+        "--image",
+        "study.png,cropped.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "case": "cropped",
+      "phase": "repeat",
+      "inputs": [
+        [
+          1254,
+          1254
+        ],
+        [
+          220,
+          220
+        ]
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds_to_exit": 17.213,
+      "peak_process_rss_bytes": 4204204032,
+      "response": "The handle of the mug is empty.",
+      "arguments": [
+        "-m",
+        "model.gguf",
+        "--mmproj",
+        "projector.gguf",
+        "--image",
+        "study.png,cropped.png",
+        "-p",
+        "The first image is the reference. The second is a pencil study. Review only the empty shape inside the mug handle. If you cannot see the opening in both, ask for a new crop and stop. Otherwise give one visible observation, one pencil experiment, and a way to check it. Keep to three sentences.",
+        "-n",
+        "120",
+        "--temp",
+        "0",
+        "--seed",
+        "1"
+      ]
+    }
+  ],
+  "artifacts": {
+    "runner": {
+      "name": "llama-mtmd-cli",
+      "bytes": 101376,
+      "sha256": "91bd1726aa1417cbc1f5462bf4a2098fb712854e108183cd3bb4071a2ecea779"
+    },
+    "model": {
+      "name": "model.gguf",
+      "bytes": 1112602656,
+      "sha256": "0cf76814555b8665149075b74ab6b5c1d428ea1d3d01c1918c12012e8d7c9f58"
+    },
+    "projector": {
+      "name": "projector.gguf",
+      "bytes": 592523200,
+      "sha256": "ae07ea1facd07dd3230c4483b63e8cda96c6944ad2481f33d531f79e892dd024"
+    },
+    "license": {
+      "name": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  },
+  "initial_file_cache": {
+    "model.gguf": {
+      "resident": 0,
+      "pages": 271632
+    },
+    "projector.gguf": {
+      "resident": 0,
+      "pages": 144659
+    }
+  },
+  "network_isolation": "unshare --user --map-root-user --net",
+  "selection": "Process and projector interoperable on Linux. Keep authored feedback for this candidate; rounded case omits a localized difference, experiment and check, and cropped case does not request a better view.",
+  "review": "Technical fixture review by the implementation team. Educator and macOS qualification pending."
+}

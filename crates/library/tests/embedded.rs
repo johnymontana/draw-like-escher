@@ -1,0 +1,330 @@
+use futures::executor::block_on;
+use studio_library::{
+    Attempt, Judgment, JudgmentSource, Library, Outcome, PendingSave, PracticeMode, ResumePoint,
+    Uuid,
+};
+
+fn example() -> Attempt {
+    Attempt {
+        id: Uuid::new_v4(),
+        captured_at_ms: 1000,
+        lesson_id: "mug".into(),
+        version: 1,
+        exercise_id: "revision".into(),
+        criterion_id: "opening".into(),
+        criterion_prompt: "Which edge of the opening changed?".into(),
+        skill_id: "negative-space".into(),
+        mode: PracticeMode::Guided,
+        caption: "Angular handle".into(),
+        paper_page: Some("B / 14".into()),
+        project_id: None,
+        media: None,
+        judgment: Judgment {
+            source: JudgmentSource::SelfReview,
+            outcome: Outcome::Observed,
+            observation: "The upper edge is shorter.".into(),
+        },
+    }
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB; run with --ignored"]
+fn embedded_restart_retry_and_rollback() -> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let path = temp.path().to_owned();
+        let library = Library::open(path.clone()).await?;
+        let cursor = ResumePoint {
+            lesson_id: "mug".into(),
+            version: 1,
+            exercise_id: "rotate".into(),
+        };
+        assert_eq!(library.resume_point().await?, None);
+        library.checkpoint(cursor.clone()).await?;
+        let baseline = example();
+        let mut revision = baseline.clone();
+        revision.id = Uuid::new_v4();
+        revision.captured_at_ms += 100;
+        revision.paper_page = Some("B / 15".into());
+        revision.exercise_id = "rotate".into();
+        revision.mode = PracticeMode::Independent;
+        let (a, b) = futures::join!(
+            library.save(baseline.clone()),
+            library.save(revision.clone())
+        );
+        assert_eq!(a?, baseline.id);
+        assert_eq!(b?, revision.id);
+        assert_eq!(library.save(revision.clone()).await?, revision.id);
+        // This writer first MERGEs a fresh exercise, then encounters a conflicting
+        // criterion in the same version. The whole transaction must be discarded.
+        let mut conflict = revision.clone();
+        conflict.id = Uuid::new_v4();
+        conflict.exercise_id = "failed-exercise".into();
+        conflict.criterion_prompt = "Changed without a new version".into();
+        assert!(library.save(conflict).await.is_err());
+        let mut reused = baseline.clone();
+        reused.caption = "different drawing".into();
+        assert!(library.save(reused).await.is_err());
+        library
+            .register_project_skill("pocket-map".into(), baseline.skill_id.clone())
+            .await?;
+        library
+            .add_reader_note(baseline.id, "clock fork".into())
+            .await?;
+        library
+            .add_reader_note(baseline.id, "clock fork".into())
+            .await?;
+        library
+            .add_reader_note(baseline.id, "darker route".into())
+            .await?;
+        assert!(
+            library
+                .add_reader_note(baseline.id, " ".into())
+                .await
+                .is_err()
+        );
+        library.set_edition(vec![revision.id, baseline.id]).await?;
+        assert!(
+            library
+                .set_edition(vec![baseline.id, Uuid::new_v4()])
+                .await
+                .is_err()
+        );
+        assert!(
+            library
+                .set_edition(vec![revision.id, revision.id])
+                .await
+                .is_err()
+        );
+        library.close().await?;
+        let reopened = Library::open(path.clone()).await?;
+        assert_eq!(reopened.resume_point().await?, Some(cursor));
+        assert_eq!(reopened.edition().await?, vec![revision.id, baseline.id]);
+        assert_eq!(
+            reopened.reader_notes(baseline.id).await?,
+            vec!["clock fork", "darker route"]
+        );
+        let expected = vec![revision, baseline];
+        assert_eq!(reopened.portfolio().await?, expected);
+        assert_eq!(reopened.history(10).await?, expected);
+        assert_eq!(
+            reopened.prior_studies("pocket-map".into(), 10).await?,
+            expected
+        );
+        reopened.close().await?;
+        // Inspect the artifact with a second client, including potential orphan nodes.
+        let out = std::process::Command::new("relate")
+            .args(["query", "--read-only", "--mode", "envelope", "--database"])
+            .arg(path.join("learner"))
+            .arg("MATCH (e:ExerciseVersion {exercise_id:'failed-exercise'}) RETURN count(e) AS n")
+            .output()?;
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let result: serde_json::Value = serde_json::from_slice(&out.stdout)?;
+        assert_eq!(result["rows"][0]["n"], 0);
+        Ok(())
+    })
+}
+
+#[test]
+fn every_written_judgment_field_round_trips_through_the_model() -> anyhow::Result<()> {
+    let mut study = example();
+    study.caption = "A precise “opening”\n\0".into();
+    let bytes = serde_json::to_vec(&study)?;
+    let restored: Attempt = serde_json::from_slice(&bytes)?;
+    assert_eq!(restored, study);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB; run with --ignored"]
+fn imported_drawing_reopens_and_survives_moving_its_source() -> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let upstream = tempfile::tempdir()?;
+        let source = upstream.path().join("scan.png");
+        image::GrayImage::from_pixel(10, 15, image::Luma([90])).save(&source)?;
+        let original = std::fs::read(&source)?;
+        let root = temp.path().to_owned();
+        let lib = Library::open(root.clone()).await?;
+        let study = example();
+        let pending = PendingSave {
+            attempt: study.clone(),
+            photo: Some(source.clone()),
+        };
+        lib.prepare_save(pending.clone()).await?;
+        lib.prepare_save(pending.clone()).await?;
+        let mut other = pending.clone();
+        other.attempt.id = Uuid::new_v4();
+        assert!(lib.prepare_save(other.clone()).await.is_err());
+        lib.clear_pending(other.attempt.id).await?;
+        assert_eq!(lib.pending_save().await?, Some(pending.clone()));
+        lib.close().await?;
+        let lib = Library::open(root.clone()).await?;
+        let id = lib.import_and_save(study.clone(), source.clone()).await?;
+        assert_eq!(lib.import_and_save(study, source.clone()).await?, id);
+        std::fs::rename(&source, upstream.path().join("moved.png"))?;
+        lib.close().await?;
+        let reopened = Library::open(root).await?;
+        assert_eq!(reopened.pending_save().await?, Some(pending.clone()));
+        assert_eq!(reopened.import_and_save(pending.attempt, source).await?, id);
+        reopened.clear_pending(id).await?;
+        assert!(reopened.pending_save().await?.is_none());
+        let history = reopened.history(10).await?;
+        assert_eq!(history.len(), 1);
+        let saved = history.first().unwrap();
+        assert_eq!(saved.id, id);
+        assert_eq!(reopened.attempt(id).await?, Some(saved.clone()));
+        assert!(reopened.attempt(Uuid::new_v4()).await?.is_none());
+        let media = saved.media.clone().unwrap();
+        let image = reopened.media_path(media.clone()).await?;
+        assert_eq!(std::fs::read(image)?, original);
+        let mut escaped = media;
+        escaped.relative_path = "../scan.png".into();
+        assert!(reopened.media_path(escaped).await.is_err());
+        reopened.close().await
+    })
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB; run with --ignored"]
+fn evidence_requires_an_observed_check_and_distinct_projects() -> anyhow::Result<()> {
+    block_on(async {
+        let root = tempfile::tempdir()?;
+        let lib = Library::open(root.path().to_owned()).await?;
+        let mut guided = example();
+        guided.project_id = Some("maps-project".into());
+        let mut independent = guided.clone();
+        independent.id = Uuid::new_v4();
+        independent.mode = PracticeMode::Independent;
+        independent.captured_at_ms += 1;
+        let mut uncertain = independent.clone();
+        uncertain.id = Uuid::new_v4();
+        uncertain.project_id = Some("ui-project".into());
+        uncertain.judgment.outcome = Outcome::Uncertain;
+        let mut no_review = uncertain.clone();
+        no_review.id = Uuid::new_v4();
+        no_review.judgment.outcome = Outcome::Unreviewed;
+        no_review.mode = PracticeMode::Guided;
+        no_review.captured_at_ms += 1;
+        for a in [&guided, &independent, &uncertain, &no_review] {
+            lib.save(a.clone()).await?;
+        }
+        let initial = lib.progress().await?;
+        assert_eq!(initial.len(), 1);
+        assert_eq!(initial[0].independent, vec![independent.clone()]);
+        assert_eq!(
+            initial[0].practiced,
+            vec![no_review.clone(), guided.clone()]
+        );
+        assert_eq!(initial[0].pending, vec![no_review, uncertain.clone()]);
+        assert!(initial[0].across_projects.is_empty());
+        let mut reader = uncertain;
+        reader.id = Uuid::new_v4();
+        reader.captured_at_ms += 2;
+        reader.judgment.outcome = Outcome::Observed;
+        reader.judgment.source = JudgmentSource::ReaderTest;
+        reader.version = 2;
+        reader.paper_page = Some("second notebook / 4".into());
+        lib.save(reader.clone()).await?;
+        assert_eq!(
+            lib.progress().await?[0].across_projects,
+            vec![reader, independent, guided]
+        );
+        lib.close().await
+    })
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB; run with --ignored"]
+fn portable_graph_and_media_round_trip_and_corruption_is_isolated() -> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let source_root = temp.path().join("original-library");
+        let library = Library::open(source_root.clone()).await?;
+        let paper = example();
+        library.save(paper.clone()).await?;
+        let mut revision = paper.clone();
+        revision.id = Uuid::new_v4();
+        revision.version = 2;
+        revision.caption = "Reworked handle".into();
+        revision.criterion_prompt = "Which edge looks shorter now?".into();
+        let photo = temp.path().join("input.png");
+        image::GrayImage::from_pixel(10, 15, image::Luma([90])).save(&photo)?;
+        library
+            .import_and_save(revision.clone(), photo.clone())
+            .await?;
+        library
+            .add_reader_note(paper.id, "Reader found it".into())
+            .await?;
+        library.set_edition(vec![revision.id, paper.id]).await?;
+        let archive = temp.path().join("pencil.studio.zip");
+        library.export_archive(archive.clone()).await?;
+        assert!(library.export_archive(archive.clone()).await.is_err());
+        assert_eq!(library.attempt(paper.id).await?, Some(paper.clone()));
+        let dest = temp.path().join("restored");
+        Library::restore_archive(archive.clone(), dest.clone()).await?;
+        let restored = Library::open(dest.clone()).await?;
+        assert_eq!(restored.edition().await?, vec![revision.id, paper.id]);
+        assert_eq!(
+            restored.reader_notes(paper.id).await?,
+            vec!["Reader found it"]
+        );
+        assert_eq!(restored.attempt(paper.id).await?, Some(paper.clone()));
+        let image = restored.attempt(revision.id).await?.unwrap();
+        assert_eq!(image.criterion_prompt, revision.criterion_prompt);
+        assert_eq!(image.version, 2);
+        assert_eq!(
+            std::fs::read(restored.media_path(image.media.unwrap()).await?)?,
+            std::fs::read(&photo)?
+        );
+        // The source can continue to record drawings independently of the archive.
+        let mut later = paper.clone();
+        later.id = Uuid::new_v4();
+        library.save(later).await?;
+        assert_eq!(restored.portfolio().await?.len(), 2);
+        // An existing, nonempty library cannot be replaced by restore.
+        assert!(
+            Library::restore_archive(archive.clone(), dest)
+                .await
+                .is_err()
+        );
+        assert_eq!(restored.portfolio().await?.len(), 2);
+        let pristine = std::fs::read(&archive)?;
+        let mut damaged = pristine.clone();
+        let offset = damaged
+            .windows(8)
+            .position(|s| s == b"\x89PNG\r\n\x1a\n")
+            .unwrap();
+        damaged[offset + 12] ^= 1;
+        for (id, bytes) in [
+            ("truncated", pristine[..pristine.len() / 2].to_vec()),
+            ("damaged", damaged),
+        ] {
+            let invalid = temp.path().join(format!("{id}.zip"));
+            std::fs::write(&invalid, bytes)?;
+            let empty = temp.path().join(format!("restore-{id}"));
+            std::fs::create_dir(&empty)?;
+            assert!(
+                Library::restore_archive(invalid, empty.clone())
+                    .await
+                    .is_err()
+            );
+            assert_eq!(std::fs::read_dir(empty)?.count(), 0);
+        }
+        if let Some(target) = std::env::var_os("DLE_ARCHIVE_TEST_FIXTURE") {
+            ensure_new_copy(&archive, std::path::Path::new(&target))?;
+        }
+        restored.close().await?;
+        library.close().await
+    })
+}
+
+fn ensure_new_copy(source: &std::path::Path, target: &std::path::Path) -> anyhow::Result<()> {
+    let mut dest = std::fs::File::create_new(target)?;
+    std::io::copy(&mut std::fs::File::open(source)?, &mut dest)?;
+    Ok(())
+}

@@ -1,0 +1,90 @@
+{
+  "id": "measure",
+  "version": 1,
+  "title": "Measure the bottle before its label",
+  "skills": [
+    "sight-measurement"
+  ],
+  "prerequisites": [
+    "mug"
+  ],
+  "assets": [
+    {
+      "id": "sight",
+      "path": "art/sight.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/sight.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "The rectangular bottle is approximately two body widths tall. Green ticks mark the full height and widest body width."
+    },
+    {
+      "id": "envelope",
+      "path": "art/envelope.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/envelope.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "The empty green rectangle at left is as wide as the bottle body and twice as tall. At right the neck, shoulder and sides sit inside the same rectangle."
+    },
+    {
+      "id": "broad",
+      "path": "art/broad.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original teaching diagram. Editable drawing: art/broad.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "The reference bottle and right retry fit a 2-to-1 height-to-width rectangle. The middle copy extends too far beyond its right guide while keeping the same height."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "envelope-ratio",
+      "skill": "sight-measurement",
+      "prompt": "Compare the subject and drawing at the same viewpoint. How many widest-body widths fit from base to top, and where does the shoulder begin?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "guess",
+      "kind": "practice",
+      "prompt": "Set down a bottle with a flattened or rectangular body, showing its wide face. Make a quick outline before measuring. If none is available, use a small box with a cap resting on it."
+    },
+    {
+      "id": "sight",
+      "kind": "example",
+      "prompt": "Sit still. Close one eye and straighten your arm. Hold the pencil across the widest part of the bottle and slide your thumb to mark the span from the tip. Keeping the same arm length and eye position, turn your pencil upright and count how many of those spans fit in the full height.",
+      "asset": "sight"
+    },
+    {
+      "id": "block",
+      "kind": "example",
+      "prompt": "Choose a body width on the page. Stack that width vertically as many times as your sighting showed, including any fraction. Draw the enclosing rectangle lightly. Compare the shoulder height to the halfway mark before adding the neck.",
+      "asset": "envelope"
+    },
+    {
+      "id": "wide",
+      "kind": "error",
+      "prompt": "The middle bottle keeps the reference height but crosses the guide on the right. Cover its label area. Point to the side you would move first.",
+      "asset": "broad",
+      "criterion": "envelope-ratio"
+    },
+    {
+      "id": "reblock",
+      "kind": "revision",
+      "prompt": "On a second thumbnail set the height from your first drawing and use your measured ratio to find the width. Place the shoulder against the frame again. Leave both attempts intact.",
+      "criterion": "envelope-ratio"
+    },
+    {
+      "id": "resight",
+      "kind": "self_check",
+      "prompt": "Repeat the sighting from the same seat and arm length. Write the observed ratio and drawn ratio beside the revised envelope. Mark the edge that still needs moving, if any.",
+      "criterion": "envelope-ratio"
+    }
+  ],
+  "transfer": {
+    "id": "turn-the-bottle",
+    "prompt": "Turn the rectangular bottle or box until a narrower face shows. Set a fresh envelope before adding details. Compare its new ratio to the first one using the same fixed arm length.",
+    "criterion": "envelope-ratio"
+  }
+}
