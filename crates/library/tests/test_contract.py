@@ -126,6 +126,24 @@ class Contract(unittest.TestCase):
         ])
         self.assertEqual(rows, [{"prompt": a["criterion_prompt"]} for a in [self.paper, changed]])
 
+    def test_quick_save_is_reviewed_once_in_place(self):
+        quick = dict(self.paper, outcome="unreviewed", observation="Handle too thin")
+        self.save(quick)
+        later = dict(self.paper, attempt_id=str(uuid4()), captured_at_ms=2000, paper_page=None)
+        self.save(later)
+        page, = run(self.db, [query("last_page")])
+        self.assertEqual(page, [{"page": quick["paper_page"]}])
+        answer = dict(quick, source="reader-test", outcome="observed", observation="Found it")
+        review = dict(self.bind(answer), prior=self.bind(quick)["payload"])
+        first, second = (run(self.db, [query("review_judgment")], review) for _ in range(2))
+        self.assertEqual(first, [[{"id": quick["attempt_id"]}]])
+        self.assertEqual(second, [[]])
+        rows, = run(self.db, ["""
+            MATCH (a:Attempt {id:$attempt_id})-[:HAS_EVIDENCE]->(j:Judgment)-[:AGAINST]->(c:CriterionVersion)
+            RETURN j.outcome AS outcome, j.source AS source, a.payload = $payload AS current, count(*) AS n
+        """], review)
+        self.assertEqual(rows, [{"outcome": "observed", "source": "reader-test", "current": True, "n": 1}])
+
 
 if __name__ == "__main__":
     unittest.main()

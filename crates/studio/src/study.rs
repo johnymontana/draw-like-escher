@@ -16,6 +16,41 @@ use studio_library::{
     Uuid,
 };
 
+/// Which offered path becomes the page photo, or a plain reason why none can.
+/// A drop, the file picker and the typed fallback all pass through here; the
+/// library still decodes the bytes before it keeps anything.
+fn accept_photo(paths: &[PathBuf]) -> Result<PathBuf, &'static str> {
+    let [path] = paths else {
+        return Err(if paths.is_empty() {
+            "No file arrived. Drop or choose one PNG or JPEG photo of your page."
+        } else {
+            "Add one photo at a time. Drop or choose a single PNG or JPEG file."
+        });
+    };
+    if !path.is_absolute() {
+        return Err("Type the photo's full path, starting with /.");
+    }
+    let photo = path
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| ["png", "jpg", "jpeg"].contains(&ext.to_ascii_lowercase().as_str()));
+    if !photo {
+        return Err("That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.");
+    }
+    Ok(path.clone())
+}
+
+/// An answer being given, in the sketchbook, to the check of a drawing saved unreviewed.
+struct Review {
+    id: Uuid,
+    side: &'static str,
+    source: JudgmentSource,
+    outcome: Option<Outcome>,
+    observation: Entity<InputState>,
+    /// The first question's first answer takes focus when the questions open.
+    first: FocusHandle,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Screen {
     Capture,
@@ -70,6 +105,11 @@ pub(super) struct StudyDesk {
     opening_error: Option<String>,
     message: Option<String>,
     draft: Option<Draft>,
+    /// The page reference offered to the next drawing, read from the library.
+    next_page: Option<String>,
+    /// Caption, skill and typed photo path, hidden behind "More details".
+    details: bool,
+    review: Option<Review>,
     evidence: evidence::EvidenceView,
     portfolio: portfolio::Portfolio,
     saving: bool,
@@ -95,13 +135,15 @@ impl Player {
                 let library = archive::open_selected_library().await?;
                 let pending = library.pending_save().await?;
                 let cursor = library.resume_point().await?;
-                Ok((library, pending, cursor))
+                let next_page = library.next_page().await.ok();
+                Ok((library, pending, cursor, next_page))
             }.await;
             let _ = cx.update(|window, cx| this.update(cx, |this, cx| {
                 this.desk.opening = false;
                 match opened {
-                    Ok((library,pending,cursor)) => {
+                    Ok((library,pending,cursor,next_page)) => {
                         this.desk.library = Some(library);
+                        this.desk.next_page = next_page;
                         if !this.desk.position_changed && !this.desk.opened_once &&
                             let Some(cursor) = cursor && !this.restore_position(&cursor) {
                             this.desk.message = Some("The saved lesson version is unavailable. Your drawings remain in the sketchbook.".into());
@@ -214,8 +256,16 @@ impl Player {
         self.playback.take();
         self.browser = None;
         // A failed save keeps its original identity and input while the learner
-        // checks the library or returns to the page.
+        // checks the library or returns to the page. Any other draft left behind
+        // starts over, so new typing never lands after an earlier visit's text.
+        if self.desk.screen != Some(Screen::Capture)
+            && self.desk.draft.as_ref().is_some_and(|d| d.pending.is_none())
+        {
+            self.desk.draft = None;
+            self.desk.message = None;
+        }
         if self.desk.draft.is_none() && !self.desk.opening {
+            self.desk.message = None;
             let lesson = self.lesson();
             let step = lesson.steps.get(self.stage);
             let criterion = step
@@ -231,8 +281,13 @@ impl Player {
             let caption = step
                 .map(|s| format!("{} · {}", lesson.title, s.id))
                 .unwrap_or_else(|| format!("{} · independent drawing", lesson.title));
+            // `set_value` leaves the cursor after the offered page, ready to correct it.
             let mut field = |text: String, cx: &mut Context<Self>| {
-                cx.new(|cx| InputState::new(window, cx).default_value(text))
+                cx.new(|cx| {
+                    let mut input = InputState::new(window, cx);
+                    input.set_value(text, window, cx);
+                    input
+                })
             };
             self.desk.draft = Some(Draft {
                 attempt: Attempt {
@@ -263,13 +318,14 @@ impl Player {
                     },
                 },
                 caption: field(caption, cx),
-                page: field(String::new(), cx),
+                page: field(self.desk.next_page.clone().unwrap_or_default(), cx),
                 photo: field(String::new(), cx),
                 observation: field(String::new(), cx),
                 pending: None,
             });
         }
         self.desk.screen = Some(Screen::Capture);
+        self.desk.details = false;
         self.desk.scroll.set_offset(Default::default());
         if let Some(draft) = &self.desk.draft
             && draft.pending.is_none()
@@ -366,25 +422,51 @@ impl Player {
     }
 
     fn choose_photo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(draft) = self.desk.draft.as_ref() else {
+        if self.desk.draft.is_none() {
             return;
-        };
-        let photo = draft.photo.clone();
+        }
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Choose a drawing".into()),
+            prompt: Some("Add photo".into()),
         });
         cx.spawn_in(window,async move|this,cx|{
             match paths.await {
-                Ok(Ok(Some(paths)))=>if let Some(path)=paths.first(){
-                    let _=cx.update(|window,cx|photo.update(cx,|input,cx|input.set_value(path.to_string_lossy().to_string(),window,cx)));
+                Ok(Ok(Some(paths)))=>{
+                    let _=cx.update(|window,cx|this.update(cx,|this,cx|this.offer_photo(&paths,window,cx)));
                 },
                 Ok(Ok(None))=>{},
-                _=>{ let _=this.update(cx,|this,cx|{this.desk.message=Some("The file picker could not open. Enter the absolute image path in the photo field.".into());cx.notify()}); }
+                _=>{ let _=this.update(cx,|this,cx|{this.desk.message=Some("The file picker could not open. Open More details and type the photo's full path.".into());cx.notify()}); }
             }
         }).detach();
+    }
+
+    /// A file dropped anywhere on the desk or the form becomes the page photo of a draft.
+    fn drop_photo(&mut self, paths: &ExternalPaths, window: &mut Window, cx: &mut Context<Self>) {
+        if self.desk.draft.as_ref().is_some_and(|d| d.pending.is_some()) {
+            self.desk.message =
+                Some("Retry or edit the interrupted drawing before adding another photo.".into());
+        } else if accept_photo(paths.paths()).is_ok() && self.desk.screen != Some(Screen::Capture) {
+            self.open_capture(window, cx);
+        }
+        self.offer_photo(paths.paths(), window, cx);
+    }
+
+    fn offer_photo(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
+        let Some(draft) = self.desk.draft.as_ref().filter(|d| d.pending.is_none()) else {
+            return cx.notify();
+        };
+        match accept_photo(paths) {
+            Ok(path) => {
+                draft.photo.update(cx, |input, cx| {
+                    input.set_value(path.to_string_lossy().into_owned(), window, cx)
+                });
+                self.desk.message = None;
+            }
+            Err(reason) => self.desk.message = Some(reason.into()),
+        }
+        cx.notify();
     }
 
     pub(super) fn save_drawing(&mut self, cx: &mut Context<Self>) {
@@ -413,8 +495,10 @@ impl Player {
                 cx.notify();
                 return;
             }
-            if !photo.is_empty() && !std::path::Path::new(&photo).is_absolute() {
-                self.desk.message = Some("Choose the photo or enter its absolute path.".into());
+            if !photo.is_empty()
+                && let Err(reason) = accept_photo(&[PathBuf::from(&photo)])
+            {
+                self.desk.message = Some(reason.into());
                 cx.notify();
                 return;
             }
@@ -446,8 +530,12 @@ impl Player {
                 Ok(id)
             }
             .await;
+            let next_page = library.next_page().await.ok();
             let _ = this.update(cx, |this, cx| {
                 this.desk.saving = false;
+                if next_page.is_some() {
+                    this.desk.next_page = next_page;
+                }
                 match saved {
                     Ok(id) => this.show_saved(id, cx),
                     Err(e) => {
@@ -469,6 +557,67 @@ impl Player {
         self.desk.left = None;
         self.desk.message = Some("Drawing saved to your sketchbook.".into());
         self.open_sketchbook(cx);
+    }
+
+    fn keep_review(&mut self, cx: &mut Context<Self>) {
+        if self.desk.saving {
+            return;
+        }
+        let (Some(library), Some(review)) = (self.desk.library.clone(), &self.desk.review) else {
+            return;
+        };
+        let Some(outcome) = review.outcome.clone() else {
+            self.desk.message = Some("Choose what the check found.".into());
+            cx.notify();
+            return;
+        };
+        let observation = review.observation.read(cx).value().trim().to_owned();
+        if outcome == Outcome::Observed && observation.is_empty() {
+            self.desk.message = Some("Describe what you observed for this check.".into());
+            cx.notify();
+            return;
+        }
+        let id = review.id;
+        let judgment = Judgment {
+            source: review.source.clone(),
+            outcome,
+            observation,
+        };
+        self.desk.saving = true;
+        cx.spawn(async move |this, cx| {
+            let reviewed = library.review_judgment(id, judgment).await;
+            let _ = this.update(cx, |this, cx| {
+                this.desk.saving = false;
+                match reviewed {
+                    Ok(attempt) => {
+                        if let Some(saved) = this.desk.history.iter_mut().find(|d| d.attempt.id == id) {
+                            saved.attempt = attempt;
+                        }
+                        this.desk.review = None;
+                        this.refocus = true;
+                        this.desk.message = Some("Check answered.".into());
+                    }
+                    Err(e) => {
+                        this.desk.message = Some(format!("Could not keep this answer. {e:#}"))
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn refresh_next_page(&mut self, cx: &mut Context<Self>) {
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        cx.spawn(async move |this, cx| {
+            if let Ok(page) = library.next_page().await {
+                let _ = this.update(cx, |this, _| this.desk.next_page = Some(page));
+            }
+        })
+        .detach();
     }
 
     fn edit_failed_save(&mut self, cx: &mut Context<Self>) {
@@ -493,7 +642,10 @@ impl Player {
             let _ = this.update(cx, |this, cx| {
                 this.desk.saving = false;
                 match checked {
-                    Ok(true) => this.show_saved(id, cx),
+                    Ok(true) => {
+                        this.show_saved(id, cx);
+                        this.refresh_next_page(cx);
+                    }
                     Ok(false) => {
                         if let Some(draft) = &mut this.desk.draft {
                             draft.pending = None;
@@ -532,6 +684,8 @@ impl Player {
     fn capture_form(&self, cx: &mut Context<Self>) -> Div {
         let draft = self.desk.draft.as_ref().unwrap();
         let frozen = draft.pending.is_some();
+        // A recovered save shows everything it will retry; a new one shows two fields.
+        let details = self.desk.details || frozen;
         let field = |label: &'static str, input: &Entity<InputState>| {
             div()
                 .flex()
@@ -548,15 +702,7 @@ impl Player {
                 "{} · version {} · {}",
                 draft.attempt.lesson_id, draft.attempt.version, draft.attempt.exercise_id
             )))
-            .child(field("Caption", &draft.caption))
-            .child(field("Notebook and page", &draft.page))
-            .child(field("Local photo or scan (PNG or JPEG)", &draft.photo))
-            .when(!frozen, |el| {
-                el.child(
-                    self.link("choose-photo", "Choose photo…")
-                        .on_click(cx.listener(|this, _, win, cx| this.choose_photo(win, cx))),
-                )
-            })
+            .child(field("Notebook page", &draft.page))
             .child(
                 div()
                     .border_l_2()
@@ -564,8 +710,36 @@ impl Player {
                     .pl_3()
                     .child(draft.attempt.criterion_prompt.clone()),
             )
-            .child(field("What did you observe?", &draft.observation))
-            .child(self.judgment_controls(draft, cx))
+            .child(field("One thing you noticed (optional)", &draft.observation))
+            .child(self.photo_row(draft, cx))
+            .when(!frozen, |el| {
+                el.child(
+                    div().flex().child(
+                        self.link(
+                            "more-details",
+                            if details {
+                                "Fewer details"
+                            } else {
+                                "More details: caption, skill, typed path"
+                            },
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.desk.details = !this.desk.details;
+                            cx.notify();
+                        })),
+                    ),
+                )
+            })
+            .when(details, |el| {
+                el.child(field("Caption", &draft.caption))
+                    .child(self.criterion_choices(draft, cx))
+                    .child(field("Or type the photo's full path (advanced)", &draft.photo))
+            })
+            .child(
+                div()
+                    .text_sm()
+                    .child("Answer the check later, from the drawing in your sketchbook."),
+            )
             .child(
                 div()
                     .flex()
@@ -604,6 +778,77 @@ impl Player {
                         ))
                     }),
             )
+    }
+
+    /// The page photo: a drop zone and the file picker, or the chosen photo.
+    fn photo_row(&self, draft: &Draft, cx: &mut Context<Self>) -> Div {
+        let frozen = draft.pending.is_some();
+        let value = draft.photo.read(cx).value().trim().to_owned();
+        let choose = |label: &'static str| {
+            self.link("choose-photo", label)
+                .on_click(cx.listener(|this, _, win, cx| this.choose_photo(win, cx)))
+        };
+        let row = div().flex().flex_col().gap_2().child(div().text_sm().child("Page photo (optional)"));
+        // A half-typed fallback path is not a photo yet: keep offering the picker.
+        if accept_photo(&[PathBuf::from(&value)]).is_err() {
+            if frozen {
+                return row.child(div().text_sm().child("No photo"));
+            }
+            return row.child(
+                div()
+                    .id("photo-drop")
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_3()
+                    .p_4()
+                    .border_1()
+                    .border_dashed()
+                    .border_color(rgb(RULE))
+                    .rounded_md()
+                    .drag_over::<ExternalPaths>(|style, _, _, _| {
+                        style
+                            .bg(rgb(crate::theme::FOCUS_FILL))
+                            .border_color(rgb(crate::theme::FOCUS_RING))
+                    })
+                    .child(choose("Choose photo…"))
+                    .child("or drop a PNG or JPEG of your page here"),
+            );
+        }
+        let path = PathBuf::from(&value);
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or(value);
+        row.child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_3()
+                .when(path.is_file(), |el| {
+                    el.child(img(path.clone()).w(px(160.)).h(px(120.)).object_fit(ObjectFit::Contain))
+                })
+                .child(div().child(if path.is_file() {
+                    name
+                } else {
+                    format!("{name} · not found yet")
+                }))
+                .when(!frozen, |el| {
+                    el.child(choose("Choose another…")).child(
+                        self.link("remove-photo", "Remove photo").on_click(cx.listener(
+                            |this, _, window, cx| {
+                                if let Some(draft) = &this.desk.draft {
+                                    draft.photo.update(cx, |input, cx| {
+                                        input.set_value("", window, cx)
+                                    });
+                                }
+                                cx.notify();
+                            },
+                        )),
+                    )
+                }),
+        )
     }
 
     fn drawing_card(&self, side: &'static str, id: Option<Uuid>, cx: &mut Context<Self>) -> Div {
@@ -681,6 +926,7 @@ impl Player {
             .when_some(saved.image_error.as_ref(),|el,error|el.child(format!("Photo unavailable. {error}")))
             .when(!a.judgment.observation.is_empty(),|el|el.child(a.judgment.observation.clone()))
             .child(div().text_sm().child(a.criterion_prompt.clone()))
+            .child(self.check_status(saved, side, cx))
             .child(self.link(SharedString::from(format!("open-study-{side}")),"Revisit lesson").on_click(cx.listener(move|this,_,win,cx|{
                 if this.restore_position(&point){this.leave_desk(win,cx);this.checkpoint(cx);}
                 else{this.desk.message=Some("The saved lesson version is unavailable. The original drawing and criterion are preserved here.".into());cx.notify();}
@@ -884,10 +1130,11 @@ impl Player {
                 el.child(message.clone())
             })
             .child(content);
+        let desk = div().on_drop(cx.listener(Self::drop_photo));
         if compact {
-            return div().child(header).child(body);
+            return desk.child(header).child(body);
         }
-        div().size_full().flex().flex_col().child(header).child(
+        desk.size_full().flex().flex_col().child(header).child(
             div()
                 .id("study-scroll")
                 .track_scroll(&self.desk.scroll)
@@ -905,7 +1152,7 @@ impl Player {
         use crate::printing::escape_html as html;
         if self.desk.screen == Some(Screen::Capture) {
             let mut body = String::from(
-                "<h1>Record your drawing</h1><p>The notebook and page field receives focus first. Tab moves to the photo path, file chooser, observation, and judgment controls. Shift–Tab returns to the caption. Enter a notebook page for a paper-only drawing. Save with Control–Enter on Linux or Command–Enter on Mac.</p>",
+                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and already holds the page after your last saved drawing. Tab moves to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
             );
             if let Some(draft) = &self.desk.draft {
                 body.push_str(&format!(
@@ -959,5 +1206,33 @@ impl Player {
             body.push_str("</section>");
         }
         Ok(("Compare your drawings".into(), body))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::accept_photo;
+    use std::path::PathBuf;
+
+    #[test]
+    fn one_png_or_jpeg_with_a_full_path_is_accepted_from_any_source() {
+        for name in ["/a/page.png", "/a/page.PNG", "/a/page.jpg", "/a/Page 4.JPEG", "/a/p.jpeg"] {
+            assert_eq!(accept_photo(&[PathBuf::from(name)]), Ok(PathBuf::from(name)));
+        }
+    }
+
+    #[test]
+    fn other_files_get_a_plain_reason() {
+        let not_photo = "That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.";
+        for name in ["/a/page.gif", "/a/page.heic", "/a/notes.txt", "/a/folder", "/a/png", "/a/.png"] {
+            assert_eq!(accept_photo(&[PathBuf::from(name)]), Err(not_photo), "{name}");
+        }
+        assert_eq!(
+            accept_photo(&[PathBuf::from("page.png")]),
+            Err("Type the photo's full path, starting with /.")
+        );
+        assert!(accept_photo(&[]).unwrap_err().starts_with("No file arrived"));
+        let two = [PathBuf::from("/a/1.png"), PathBuf::from("/a/2.png")];
+        assert!(accept_photo(&two).unwrap_err().starts_with("Add one photo at a time"));
     }
 }

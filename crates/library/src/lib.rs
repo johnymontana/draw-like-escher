@@ -12,7 +12,7 @@ mod model;
 
 pub use model::{
     Attempt, Judgment, JudgmentSource, MediaRef, Outcome, PendingSave, PracticeMode, ResumePoint,
-    Uuid,
+    Uuid, next_page,
 };
 
 use anyhow::{Context, Result, bail, ensure};
@@ -217,6 +217,54 @@ impl Library {
             )?;
             decode_attempts(rows)
         }).await
+    }
+
+    /// The page reference to offer for the next drawing, after the latest saved page.
+    pub async fn next_page(&self) -> Result<String> {
+        self.dispatch(|repo| {
+            let rows = repo
+                .engine()?
+                .query(include_str!("../queries/last_page.cypher"), &[])?;
+            Ok(next_page(rows.first().map(String::as_str)))
+        })
+        .await
+    }
+
+    /// Answer the check of a drawing that was saved unreviewed. The judgment keeps
+    /// its node and its HAS_EVIDENCE and AGAINST edges; only its answer changes, once.
+    pub async fn review_judgment(&self, id: Uuid, judgment: Judgment) -> Result<Attempt> {
+        self.dispatch(move |repo| {
+            ensure!(
+                judgment.outcome != Outcome::Unreviewed,
+                "Choose what the check found"
+            );
+            ensure!(
+                repo.pending()?.is_none_or(|pending| pending.attempt.id != id),
+                "Finish the interrupted save of this drawing first"
+            );
+            let mut attempt = repo.attempt(id)?.context("This drawing was not found")?;
+            ensure!(
+                attempt.judgment.outcome == Outcome::Unreviewed,
+                "This drawing's check already has an answer"
+            );
+            let prior = serde_json::to_string(&attempt)?;
+            attempt.judgment = judgment;
+            attempt.validate()?;
+            let rows = repo.engine()?.query(
+                include_str!("../queries/review_judgment.cypher"),
+                &[
+                    ("attempt_id", json!(id)),
+                    ("prior", json!(prior)),
+                    ("payload", json!(serde_json::to_string(&attempt)?)),
+                    ("source", json!(attempt.judgment.source)),
+                    ("outcome", json!(attempt.judgment.outcome)),
+                    ("observation", json!(attempt.judgment.observation)),
+                ],
+            )?;
+            ensure!(rows.len() == 1, "This drawing changed while its check was answered");
+            Ok(attempt)
+        })
+        .await
     }
 
     pub async fn portfolio(&self) -> Result<Vec<Attempt>> {
