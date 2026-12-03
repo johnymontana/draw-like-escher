@@ -128,9 +128,7 @@ impl Player {
                 this.apply(Command::NextExampleStage, window, cx)
             }))
             .on_action_in(ctx, cx.listener(|this, _: &PreviousExampleStage, window, cx| {
-                if !this.focus.is_focused(window) {
-                    return cx.propagate();
-                }
+                // A focused button ignores Shift-Space, so this works wherever focus is.
                 this.apply(Command::PreviousExampleStage, window, cx)
             }))
             .on_action_in(ctx, cx.listener(|this, _: &UseThisSkill, _, cx| {
@@ -192,14 +190,14 @@ impl Player {
     fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
         if self.presentation.controls_open {
             self.toggle_presentation(window, cx);
-        } else if self.tray && self.desk.screen.is_none() && self.browser.is_none() {
-            self.close_tray(window, cx);
         } else if self.desk.screen.is_some() {
             self.leave_desk(window, cx);
         } else if self.browser.is_some() {
             self.catalog_command(CatalogCommand::Close, cx);
         } else if self.quiet {
             self.apply(Command::Return, window, cx);
+        } else if self.tray {
+            self.close_tray(window, cx);
         } else {
             self.show_browser(cx);
         }

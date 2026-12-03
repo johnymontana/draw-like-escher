@@ -378,12 +378,20 @@ pub fn install(cx: &mut App) {
 
 /// Act on the window in front. A key dispatch still holds that window, so wait until it ends.
 fn front_window(cx: &mut App, f: impl FnOnce(&mut Window) + 'static) {
-    let Some(handle) = cx.active_window().or_else(|| cx.windows().into_iter().next()) else {
+    let Some(handle) = in_front(cx.active_window(), cx.window_stack()) else {
         return;
     };
     cx.defer(move |cx| {
         let _ = handle.update(cx, |_, window, _| f(window));
     });
+}
+
+/// The window a window command acts on: the active window, or else the frontmost in the
+/// platform's window order (macOS reports it while another application is active). With
+/// neither, no window: the first window opened is the studio's main window, and a stray
+/// Close Window must not close it.
+fn in_front<W>(active: Option<W>, stack: Option<Vec<W>>) -> Option<W> {
+    active.or_else(|| stack.and_then(|stack| stack.into_iter().next()))
 }
 
 /// A shortcut written for people: `⌘=` on macOS, `Ctrl+=` on Linux.
@@ -740,6 +748,23 @@ mod tests {
         }
         assert!(keyboard_help(Platform::Linux).contains("<td>Ctrl+Q</td>"));
         assert!(keyboard_help(Platform::Mac).contains("<td>⌘Q</td>"));
+    }
+
+    #[test]
+    fn close_window_acts_only_on_the_window_in_front() {
+        // Windows in the order they opened: the main window first, then a secondary window.
+        let (main, secondary) = ("main", "secondary");
+        assert_eq!(in_front(Some(secondary), Some(vec![secondary, main])), Some(secondary));
+        assert_eq!(in_front(Some(main), Some(vec![secondary, main])), Some(main));
+        // Another application is active: the studio's frontmost window, not the first opened.
+        assert_eq!(in_front(None, Some(vec![secondary, main])), Some(secondary));
+        // No active window and no window order (Linux): nothing closes.
+        assert_eq!(in_front(None::<&str>, None), None);
+        assert_eq!(in_front(None::<&str>, Some(vec![])), None);
+        let source = include_str!("menus.rs");
+        let body = &source[source.find("fn front_window").unwrap()..];
+        let body = &body[..body.find("\n}").unwrap()];
+        assert!(!body.contains("windows()"), "front_window must not fall back to the first window");
     }
 
     #[test]

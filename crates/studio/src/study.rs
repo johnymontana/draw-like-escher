@@ -10,7 +10,6 @@ mod evidence;
 mod portfolio;
 #[path = "suggestions.rs"]
 mod suggestions;
-use super::accessibility::StudioControl;
 use super::{GREEN, PAPER, Player, RULE};
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
@@ -328,13 +327,9 @@ impl Player {
 
     pub(super) fn open_capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.desk.screen.is_none() {
-            // Record sits in the lesson's overflow tray, which is closed on return, and in the
-            // lesson close's footer.
-            self.presentation.desk_origin = Some(if self.closing() {
-                self.presentation.record_button.clone()
-            } else {
-                self.presentation.handle(super::footer::MORE, cx)
-            });
+            // Focus goes back to the control that opened the form. The tray closes as Record
+            // runs from it, giving focus to its toggle first.
+            self.presentation.desk_origin = window.focused(cx).filter(|f| *f != self.focus);
         }
         self.browser = None;
         // A failed save keeps its original identity and input while the learner
@@ -421,7 +416,7 @@ impl Player {
 
     pub(super) fn open_sketchbook(&mut self, cx: &mut Context<Self>) {
         if self.desk.screen.is_none() {
-            self.presentation.desk_origin = Some(self.presentation.book_button.clone());
+            self.presentation.desk_origin = self.presentation.keys.opener(&self.focus);
         }
         self.refocus = true;
         self.browser = None;
@@ -747,9 +742,9 @@ impl Player {
 
     fn link(&self, id: impl Into<ElementId>, label: impl Into<SharedString>) -> Stateful<Div> {
         let label: SharedString = label.into();
-        div()
-            .id(id)
-            .studio_control()
+        self.presentation
+            .keys
+            .control(id)
             .cursor_pointer()
             .rounded_md()
             .border_1()
@@ -890,9 +885,9 @@ impl Player {
                     .when(!self.desk.saving, |row| {
                         row.child(
                             // The form's one primary action.
-                            div()
-                                .id("save-drawing")
-                                .studio_control()
+                            self.presentation
+                                .keys
+                                .control("save-drawing")
                                 .cursor_pointer()
                                 .rounded_md()
                                 .border_1()
@@ -1244,6 +1239,8 @@ impl Player {
                     self.link("back-to-drawing", "Return to drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.leave_desk(window, cx))),
                 );
+        // The header stays put unless the whole page scrolls; the body always scrolls.
+        self.presentation.keys.region(Some(&self.desk.scroll));
         let content = if self.desk.screen == Some(Screen::Portfolio) {
             self.portfolio_view(cx)
         } else if self.desk.screen == Some(Screen::Evidence) {

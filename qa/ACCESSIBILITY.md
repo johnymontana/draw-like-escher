@@ -78,3 +78,25 @@ Command–W was also sent twice while another application was in front. Each tim
 ### Lesson footer pass, 3 December 2026 (macOS only)
 
 Build `issue/footer-focus` on macOS 26.7.3 (arm64), in a 980 by 720 window, at 100% and at 200% text. The run used a disposable library. Keys were posted to the studio's process and no pointer was used. Captures are in `.studio-state/evidence/I-primary-action`. At both sizes, all 11 mug steps, the record form and the lesson close were captured. At 200% the page was scrolled to the footer with Page Down. On every step the footer was one row: **More** on the left, then **Back ←** and the primary action. The footer never covered the stage or the self-check card. Tab reached **More**, and Enter opened the tray with **Record drawing** focused. The tray listed Use this skill on step 10. Escape closed it with **More** focused. Enter on **Record drawing** opened the record form, and Escape returned to the lesson with **More** focused. Right, pressed with the tray open, moved to the next step, closed the tray and left **More** focused. Labels quoted in the earlier pass records above are as they were then. **Portfolio · P**, **Skill evidence · E** and **Display · F2** now read **Portfolio**, **Skill evidence** and **Display**. Not yet checked: Linux under Wayland and X11.
+
+### Main-window focus pass, 3 December 2026 (macOS only)
+
+Build `issue/footer-focus` on macOS 26.7.3 (arm64), in a 980 by 720 window, at 100% text and at 200%. The run used a disposable library and a synthetic drawing. Keys were posted to the studio's process and no pointer was used. Captures are in `.studio-state/evidence/I-main-focus`. Each screen change below left one control outlined without Tab:
+
+| Change | Control outlined |
+| --- | --- |
+| Lesson opened, and each step change by Right, Space or Shift–Space | The primary action (**Next**, **Next stage** or **Finish lesson**) |
+| Space on **Next stage** at the last stage of the worked example | **Next**; the step did not change |
+| B, then Escape | **Display** in the sketchbook, then the lesson control that had focus before B |
+| S | The notebook page field of the record form |
+| Command–Return to save | **Display** in the sketchbook, which said the drawing was saved |
+| P, E and B in the sketchbook | **Display** in the portfolio, skill evidence and sketchbook |
+| Escape from the sketchbook | The lesson control that opened the record form |
+| Right past the last step | **Record drawing** in the lesson close |
+| Enter on **Hide example** | **Show example**, under its new label |
+
+In the lesson close, Tab from **Record drawing** went through **Back** and the header to the three next-step cards. The cards scrolled into view as they took focus. At 200% the whole page scrolls. Shift–Tab from the primary action to **More** scrolled the footer into view. At this size the primary action is focused when a step opens, but it sits below the fold, so the outline is not visible until Tab or Page Down. R was pressed in three places: with **Print exercise** focused in the open tray, with **Back** focused, and with **Reference view** focused. Each time Escape left lamp mode and gave focus back to the same control. In the tray case, the tray stayed open. Escape then closed the tray.
+
+With the studio in front, V opened Pencil comparison, and Command–W closed that window and left the main window open. This was done twice. A unit test checks the window that Close Window acts on: the active window, or else the studio's frontmost window. With neither, it acts on no window and never falls back to the first window opened. The catalog keeps focus on the window root, as before, so Enter opens the selected lesson.
+
+Not yet checked: Linux under Wayland and X11, Control–W, and Command–W while another application is in front.

@@ -1,7 +1,6 @@
 //! The lesson footer: Back and one primary action, with every other lesson command in an
 //! overflow tray. Labels carry no shortcuts, because the menu bar lists them. Only Space and the
 //! back arrow show, as keycaps, because the hand that is not drawing rests on them.
-use super::accessibility::StudioControl;
 use super::{Command, PAPER, Player, RULE};
 use gpui::{prelude::*, *};
 use studio_curriculum::StepKind;
@@ -68,8 +67,10 @@ impl Overflow {
     }
 }
 
-/// The tray toggle's focus handle id.
+/// The tray toggle's element id.
 pub(super) const MORE: &str = "lesson-more";
+/// The primary action's element id.
+pub(super) const PRIMARY: &str = "primary-action";
 
 impl Player {
     /// The tray's commands on the step on show, in tray order.
@@ -97,10 +98,7 @@ impl Player {
     }
 
     fn overflow_focus(&self, item: Overflow, cx: &mut App) -> FocusHandle {
-        match item {
-            Overflow::Record => self.presentation.record_button.clone(),
-            other => self.presentation.handle(other.id(), cx),
-        }
+        self.presentation.handle(item.id(), cx)
     }
 
     /// Open or close the tray. Opening moves focus to its first command; closing gives it back
@@ -152,7 +150,7 @@ impl Player {
             .child(key)
     }
 
-    /// A lesson button whose focus lasts while its label changes, with an optional keycap.
+    /// A lesson button with an optional keycap.
     pub(super) fn key_button(
         &self,
         id: &'static str,
@@ -162,21 +160,40 @@ impl Player {
         primary: bool,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        let focus = self.presentation.handle(id, cx);
-        self.button_with(id, label, command, primary, cx)
-            .track_focus(&focus)
+        self.button(id, label, command, primary, cx).when_some(keycap, |el, key| {
+            el.flex().items_center().gap_2().child(Self::keycap(key, primary))
+        })
+    }
+
+    /// The step's primary action. It is focused after each step change, so Space on it keeps
+    /// Space's own meaning, the next stage of a worked example, and never leaves the example;
+    /// Enter runs the action shown.
+    fn primary_button(
+        &self,
+        label: &'static str,
+        keycap: Option<&'static str>,
+        command: Command,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        self.button_face(PRIMARY, label, true)
+            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                let space = matches!(
+                    event,
+                    ClickEvent::Keyboard(click) if click.button == KeyboardButton::Space
+                );
+                let command = if space { Command::NextExampleStage } else { command };
+                this.apply(command, window, cx)
+            }))
             .when_some(keycap, |el, key| {
-                el.flex().items_center().gap_2().child(Self::keycap(key, primary))
+                el.flex().items_center().gap_2().child(Self::keycap(key, true))
             })
     }
 
     /// The tray toggle, shown pressed while the tray is open.
     fn tray_toggle(&self, cx: &mut Context<Self>) -> Stateful<Div> {
-        let focus = self.presentation.handle(MORE, cx);
-        div()
-            .id(MORE)
-            .track_focus(&focus)
-            .studio_control()
+        self.presentation
+            .keys
+            .control(MORE)
             .cursor_pointer()
             .px_3()
             .py_2()
@@ -209,10 +226,9 @@ impl Player {
             .bg(rgb(PAPER))
             .shadow_md()
             .children(items.into_iter().map(|item| {
-                div()
-                    .id(item.id())
-                    .track_focus(&self.overflow_focus(item, cx))
-                    .studio_control()
+                self.presentation
+                    .keys
+                    .control(item.id())
                     .cursor_pointer()
                     .px_3()
                     .py_2()
@@ -256,7 +272,7 @@ impl Player {
             .when(self.stage > 0, |row| {
                 row.child(self.key_button("step-back", "Back", Some("←"), Command::Back, false, cx))
             })
-            .child(self.key_button("primary-action", label, keycap, command, true, cx))
+            .child(self.primary_button(label, keycap, command, cx))
     }
 }
 
