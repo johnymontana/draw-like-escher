@@ -1,6 +1,6 @@
 //! Durably publish an image before linking it to an attempt. A small marker
 //! makes the gap between the filesystem rename and the graph commit recoverable.
-use crate::MediaRef;
+use crate::{MediaRef, thumbnail};
 use anyhow::{Context, Result, bail, ensure};
 use image::{ImageFormat, ImageReader};
 use sha2::{Digest, Sha256};
@@ -57,7 +57,7 @@ pub(crate) fn stage(root: &Path, source: &Path) -> Result<MediaRef> {
         _ => bail!("Select a JPEG or PNG drawing"),
     };
     // Full decode validates the contents; the original bytes remain untouched.
-    drop(reader.decode().context("Decode selected drawing")?);
+    let picture = reader.decode().context("Decode selected drawing")?;
     let digest = hash_file(temp.path())?;
     let name = format!("{digest}.{ext}");
     let path = dir.join(&name);
@@ -70,6 +70,8 @@ pub(crate) fn stage(root: &Path, source: &Path) -> Result<MediaRef> {
             path.symlink_metadata()?.is_file() && hash_file(&path)? == media.digest,
             "Existing library image does not match its digest"
         );
+        // A preview is derived data: failing to make one never fails the import.
+        let _ = thumbnail::write(root, &media.digest, &picture);
         return Ok(media);
     }
     temp.as_file_mut().sync_all()?;
@@ -87,6 +89,7 @@ pub(crate) fn stage(root: &Path, source: &Path) -> Result<MediaRef> {
     File::open(&dir)?.sync_all()?;
     temp.persist_noclobber(path)?;
     File::open(&dir)?.sync_all()?;
+    let _ = thumbnail::write(root, &media.digest, &picture);
     Ok(media)
 }
 
@@ -130,6 +133,8 @@ pub(crate) fn reconcile(root: &Path, referenced: HashSet<String>) -> Result<()> 
         }
     }
     File::open(dir)?.sync_all()?;
+    // Previews are rebuilt on request, so their cleanup never blocks opening.
+    let _ = thumbnail::reconcile(root);
     Ok(())
 }
 
@@ -203,9 +208,12 @@ mod tests {
         // Crash after the durable rename, before the graph transaction commits.
         let staged = stage(root, &source)?;
         let copy = root.join(&staged.relative_path);
+        let preview = dir.join(format!("thumbnails/{}.jpg", staged.digest));
         assert_eq!(fs::read(&copy)?, original);
+        assert!(preview.is_file());
         recover(root, &store)?;
         assert!(!copy.exists());
+        assert!(!preview.exists());
         let retried = stage(root, &source)?;
         assert_eq!(retried, staged);
         let params = [

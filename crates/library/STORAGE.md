@@ -22,6 +22,15 @@ Slugs follow the [lesson contract](../../content/schema/README.md). The slash de
 - **PriorStudies.** Follow the project, skill, criterion and judgment graph with `prior_studies`. It returns the page, criterion, and source for an observed study outside the selected project. Reserve uncertain and unreviewed entries for the learner's full history.
 - **History.** Read attempts with their pinned exercise version, judgment, optional project, and optional image reference. Historical reads require no installed lesson or original photo.
 
+## Derived thumbnails
+
+The original image is the record. Each imported image also gets a derived preview at `media/thumbnails/<digest>.jpg`, where `<digest>` is the original's SHA-256. A preview keeps the original's pixel aspect ratio and is at most 640 px on its longest side. A smaller original keeps its size. Transparency is laid on white, a grayscale original gives a grayscale preview, and the preview is a JPEG at quality 85 for both JPEG and PNG originals. No EXIF orientation is applied, which matches how the studio shows the original.
+
+- **At import.** SaveAttempt makes the preview from the image it has already decoded, after the original is published. Failing to write a preview never fails an import or a save.
+- **On request.** `Library::thumbnail_path` returns the cached preview's path. If the file is missing, it first rebuilds the preview from the original. These requests run on a separate thumbnail thread, so a wall of previews never holds up a save. An original that cannot be found or decoded gives an error, and the caller shows the original or a placeholder instead.
+- **On open.** Reconciliation removes interrupted preview writes (`.thumb-XXXXXX`) and previews whose original no longer exists, such as one left by an import that crashed before its graph commit. It leaves other files alone. A failed cleanup does not block opening.
+- **Backup and restore.** A backup contains only the graph and the originals, so it never includes previews. Restore therefore leaves `media/thumbnails` absent, and each preview is rebuilt the first time it is requested. Deleting the folder is always safe.
+
 The files under [queries](queries/) contain parameterized openCypher. The worker initializes the uniqueness constraints once on open. The contract test exercises these files with a disposable on-disk Relate store and distinct sessions for reopen. Run `python3 crates/library/tests/test_contract.py` with the Relate CLI on PATH.
 
 ## Embedded engine
@@ -43,10 +52,12 @@ test -f "$RELATE_LIB" && cargo test -p studio-library --test embedded -- --ignor
 
 Use the matching platform suffix on ARM Linux or macOS (`linux-arm64`, `darwin-arm64`, or `darwin-x64`). Select `librelate_ffi.dylib` on macOS. Installed application bundles should include that platform’s library at the location above so a learner can start offline without npm.
 
+Run `cargo test -p studio-library --test thumbnails -- --ignored` to import 300 synthetic pages into a disposable library. It checks that each page has a true-ratio preview, that deleted previews are rebuilt after reopening, and that a backup omits the previews and the restored library rebuilds them.
+
 ## Portable sketchbooks
 
 Open **Backup / restore** from the sketchbook or portfolio. Enter a new ZIP filename to export. To restore, choose that ZIP and a new or empty folder on a writable volume. After verification, **Open restored library** switches the studio to that folder and remembers it for later launches. **Use original library on next launch** selects the platform’s original library. Keep the complete restored folder together when moving it again.
 
-A backup closes the embedded graph briefly while the worker retains its directory lease. The ZIP contains the full Relate store and every referenced original image. Its manifest records the archive and learner schema versions, lesson versions, study count, file sizes and SHA-256 checksums. Finish any pending drawing before export. Restore first verifies the sizes, hashes and graph inventory in a private sibling folder. It checks that the engine can open it for writing, then publishes it with a rename.
+A backup closes the embedded graph briefly while the worker retains its directory lease. The ZIP contains the full Relate store and every referenced original image. It omits the [derived thumbnails](#derived-thumbnails), which the restored library rebuilds on request. Its manifest records the archive and learner schema versions, lesson versions, study count, file sizes and SHA-256 checksums. Finish any pending drawing before export. Restore first verifies the sizes, hashes and graph inventory in a private sibling folder. It checks that the engine can open it for writing, then publishes it with a rename.
 
 The bundled Linux-origin fixture contains two original synthetic mug records, a paper page, a small gray image, a reader note and an ordered edition. It lives at `packaging/fixtures/linux-1.5-sketchbook.zip`. Run `cargo test -p studio-library --test release_fixture -- --ignored` with the host’s native Relate library to qualify it on a second operating system. Set `DLE_STUDIO_DATA_DIR` to an absolute directory for an isolated test library and startup preference.
