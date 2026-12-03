@@ -129,8 +129,8 @@ def run(destination, check_print=False):
         running = launch()
         checkpoint("comparison_after_restart", "Open Sketchbook (B), place the two drawings on opposite sides and read both page numbers. Do both match?")
         missing = work / "arriving.png"
-        print(f"Record a third drawing. Open More details and enter this exact photo path before the file exists:\n{missing}")
-        checkpoint("failed_import_visible", "Click Save and leave the retry message visible. Ready to force-stop this test instance?")
+        print(f"Record a third drawing. Open More details and type this exact path under Or type the photo's full path, before the file exists:\n{missing}")
+        checkpoint("failed_import_visible", "Save with Cmd-Return and leave the retry message visible. Ready to force-stop this test instance?")
         if running.poll() is not None:
             raise RuntimeError("The test application has already exited")
         running.kill()
@@ -144,6 +144,18 @@ def run(destination, check_print=False):
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("attempts_after_retry", "Attempt", 3)
         verify_count("pending_after_retry", "PendingDrawing", 0)
+        dropped_png, dropped_jpeg, not_photo = (work / f"page-drop.{ext}" for ext in ("png", "jpg", "txt"))
+        shutil.copyfile(bundle / "Contents/Resources/curriculum/mug/art/observe.png", dropped_png)
+        command(["sips", "-s", "format", "jpeg", dropped_png, "--out", dropped_jpeg], work, log)
+        not_photo.write_text("Not a photo\n")
+        running = launch()
+        subprocess.run(["open", "-R", dropped_png], check=False)
+        checkpoint("photo_drop", "Press S, drag page-drop.png from the Finder window onto the record form and save with Cmd-Return. "
+                   "In the sketchbook drag page-drop.jpg onto the window and save. Press S and drag page-drop.txt onto the form. "
+                   "Did both photos appear in the sketchbook and did the text file get a plain message? Then quit with Cmd-Q.")
+        if running.wait(timeout=60) != 0:
+            raise RuntimeError("Studio exited unexpectedly")
+        verify_count("attempts_after_drop", "Attempt", 5)
         results["complete"] = True
         record()
 

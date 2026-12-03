@@ -16,6 +16,30 @@ use studio_library::{
     Uuid,
 };
 
+/// Which offered path becomes the page photo, or a plain reason why none can.
+/// A drop, the file picker and the typed fallback all pass through here; the
+/// library still decodes the bytes before it keeps anything.
+fn accept_photo(paths: &[PathBuf]) -> Result<PathBuf, &'static str> {
+    let [path] = paths else {
+        return Err(if paths.is_empty() {
+            "No file arrived. Drop or choose one PNG or JPEG photo of your page."
+        } else {
+            "Add one photo at a time. Drop or choose a single PNG or JPEG file."
+        });
+    };
+    if !path.is_absolute() {
+        return Err("Type the photo's full path, starting with /.");
+    }
+    let photo = path
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| ["png", "jpg", "jpeg"].contains(&ext.to_ascii_lowercase().as_str()));
+    if !photo {
+        return Err("That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.");
+    }
+    Ok(path.clone())
+}
+
 /// An answer being given, in the sketchbook, to the check of a drawing saved unreviewed.
 struct Review {
     id: Uuid,
@@ -398,25 +422,51 @@ impl Player {
     }
 
     fn choose_photo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(draft) = self.desk.draft.as_ref() else {
+        if self.desk.draft.is_none() {
             return;
-        };
-        let photo = draft.photo.clone();
+        }
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Choose a drawing".into()),
+            prompt: Some("Add photo".into()),
         });
         cx.spawn_in(window,async move|this,cx|{
             match paths.await {
-                Ok(Ok(Some(paths)))=>if let Some(path)=paths.first(){
-                    let _=cx.update(|window,cx|photo.update(cx,|input,cx|input.set_value(path.to_string_lossy().to_string(),window,cx)));
+                Ok(Ok(Some(paths)))=>{
+                    let _=cx.update(|window,cx|this.update(cx,|this,cx|this.offer_photo(&paths,window,cx)));
                 },
                 Ok(Ok(None))=>{},
-                _=>{ let _=this.update(cx,|this,cx|{this.desk.message=Some("The file picker could not open. Enter the absolute image path in the photo field.".into());cx.notify()}); }
+                _=>{ let _=this.update(cx,|this,cx|{this.desk.message=Some("The file picker could not open. Open More details and type the photo's full path.".into());cx.notify()}); }
             }
         }).detach();
+    }
+
+    /// A file dropped anywhere on the desk or the form becomes the page photo of a draft.
+    fn drop_photo(&mut self, paths: &ExternalPaths, window: &mut Window, cx: &mut Context<Self>) {
+        if self.desk.draft.as_ref().is_some_and(|d| d.pending.is_some()) {
+            self.desk.message =
+                Some("Retry or edit the interrupted drawing before adding another photo.".into());
+        } else if accept_photo(paths.paths()).is_ok() && self.desk.screen != Some(Screen::Capture) {
+            self.open_capture(window, cx);
+        }
+        self.offer_photo(paths.paths(), window, cx);
+    }
+
+    fn offer_photo(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
+        let Some(draft) = self.desk.draft.as_ref().filter(|d| d.pending.is_none()) else {
+            return cx.notify();
+        };
+        match accept_photo(paths) {
+            Ok(path) => {
+                draft.photo.update(cx, |input, cx| {
+                    input.set_value(path.to_string_lossy().into_owned(), window, cx)
+                });
+                self.desk.message = None;
+            }
+            Err(reason) => self.desk.message = Some(reason.into()),
+        }
+        cx.notify();
     }
 
     pub(super) fn save_drawing(&mut self, cx: &mut Context<Self>) {
@@ -445,8 +495,10 @@ impl Player {
                 cx.notify();
                 return;
             }
-            if !photo.is_empty() && !std::path::Path::new(&photo).is_absolute() {
-                self.desk.message = Some("Choose the photo or enter its absolute path.".into());
+            if !photo.is_empty()
+                && let Err(reason) = accept_photo(&[PathBuf::from(&photo)])
+            {
+                self.desk.message = Some(reason.into());
                 cx.notify();
                 return;
             }
@@ -659,28 +711,29 @@ impl Player {
                     .child(draft.attempt.criterion_prompt.clone()),
             )
             .child(field("One thing you noticed (optional)", &draft.observation))
-            .when(!details, |el| {
+            .child(self.photo_row(draft, cx))
+            .when(!frozen, |el| {
                 el.child(
                     div().flex().child(
-                        self.link("more-details", "More details: caption, skill, photo")
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.desk.details = true;
-                                cx.notify();
-                            })),
+                        self.link(
+                            "more-details",
+                            if details {
+                                "Fewer details"
+                            } else {
+                                "More details: caption, skill, typed path"
+                            },
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.desk.details = !this.desk.details;
+                            cx.notify();
+                        })),
                     ),
                 )
             })
             .when(details, |el| {
                 el.child(field("Caption", &draft.caption))
                     .child(self.criterion_choices(draft, cx))
-                    .child(field("Local photo or scan (PNG or JPEG)", &draft.photo))
-                    .when(!frozen, |el| {
-                        el.child(div().flex().child(
-                            self.link("choose-photo", "Choose photo…").on_click(
-                                cx.listener(|this, _, win, cx| this.choose_photo(win, cx)),
-                            ),
-                        ))
-                    })
+                    .child(field("Or type the photo's full path (advanced)", &draft.photo))
             })
             .child(
                 div()
@@ -725,6 +778,77 @@ impl Player {
                         ))
                     }),
             )
+    }
+
+    /// The page photo: a drop zone and the file picker, or the chosen photo.
+    fn photo_row(&self, draft: &Draft, cx: &mut Context<Self>) -> Div {
+        let frozen = draft.pending.is_some();
+        let value = draft.photo.read(cx).value().trim().to_owned();
+        let choose = |label: &'static str| {
+            self.link("choose-photo", label)
+                .on_click(cx.listener(|this, _, win, cx| this.choose_photo(win, cx)))
+        };
+        let row = div().flex().flex_col().gap_2().child(div().text_sm().child("Page photo (optional)"));
+        // A half-typed fallback path is not a photo yet: keep offering the picker.
+        if accept_photo(&[PathBuf::from(&value)]).is_err() {
+            if frozen {
+                return row.child(div().text_sm().child("No photo"));
+            }
+            return row.child(
+                div()
+                    .id("photo-drop")
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_3()
+                    .p_4()
+                    .border_1()
+                    .border_dashed()
+                    .border_color(rgb(RULE))
+                    .rounded_md()
+                    .drag_over::<ExternalPaths>(|style, _, _, _| {
+                        style
+                            .bg(rgb(crate::theme::FOCUS_FILL))
+                            .border_color(rgb(crate::theme::FOCUS_RING))
+                    })
+                    .child(choose("Choose photo…"))
+                    .child("or drop a PNG or JPEG of your page here"),
+            );
+        }
+        let path = PathBuf::from(&value);
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or(value);
+        row.child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_3()
+                .when(path.is_file(), |el| {
+                    el.child(img(path.clone()).w(px(160.)).h(px(120.)).object_fit(ObjectFit::Contain))
+                })
+                .child(div().child(if path.is_file() {
+                    name
+                } else {
+                    format!("{name} · not found yet")
+                }))
+                .when(!frozen, |el| {
+                    el.child(choose("Choose another…")).child(
+                        self.link("remove-photo", "Remove photo").on_click(cx.listener(
+                            |this, _, window, cx| {
+                                if let Some(draft) = &this.desk.draft {
+                                    draft.photo.update(cx, |input, cx| {
+                                        input.set_value("", window, cx)
+                                    });
+                                }
+                                cx.notify();
+                            },
+                        )),
+                    )
+                }),
+        )
     }
 
     fn drawing_card(&self, side: &'static str, id: Option<Uuid>, cx: &mut Context<Self>) -> Div {
@@ -1006,10 +1130,11 @@ impl Player {
                 el.child(message.clone())
             })
             .child(content);
+        let desk = div().on_drop(cx.listener(Self::drop_photo));
         if compact {
-            return div().child(header).child(body);
+            return desk.child(header).child(body);
         }
-        div().size_full().flex().flex_col().child(header).child(
+        desk.size_full().flex().flex_col().child(header).child(
             div()
                 .id("study-scroll")
                 .track_scroll(&self.desk.scroll)
@@ -1027,7 +1152,7 @@ impl Player {
         use crate::printing::escape_html as html;
         if self.desk.screen == Some(Screen::Capture) {
             let mut body = String::from(
-                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and already holds the page after your last saved drawing. Tab moves to one optional line for something you noticed, then to More details for the caption, skill and photo. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
+                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and already holds the page after your last saved drawing. Tab moves to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
             );
             if let Some(draft) = &self.desk.draft {
                 body.push_str(&format!(
@@ -1081,5 +1206,33 @@ impl Player {
             body.push_str("</section>");
         }
         Ok(("Compare your drawings".into(), body))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::accept_photo;
+    use std::path::PathBuf;
+
+    #[test]
+    fn one_png_or_jpeg_with_a_full_path_is_accepted_from_any_source() {
+        for name in ["/a/page.png", "/a/page.PNG", "/a/page.jpg", "/a/Page 4.JPEG", "/a/p.jpeg"] {
+            assert_eq!(accept_photo(&[PathBuf::from(name)]), Ok(PathBuf::from(name)));
+        }
+    }
+
+    #[test]
+    fn other_files_get_a_plain_reason() {
+        let not_photo = "That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.";
+        for name in ["/a/page.gif", "/a/page.heic", "/a/notes.txt", "/a/folder", "/a/png", "/a/.png"] {
+            assert_eq!(accept_photo(&[PathBuf::from(name)]), Err(not_photo), "{name}");
+        }
+        assert_eq!(
+            accept_photo(&[PathBuf::from("page.png")]),
+            Err("Type the photo's full path, starting with /.")
+        );
+        assert!(accept_photo(&[]).unwrap_err().starts_with("No file arrived"));
+        let two = [PathBuf::from("/a/1.png"), PathBuf::from("/a/2.png")];
+        assert!(accept_photo(&two).unwrap_err().starts_with("Add one photo at a time"));
     }
 }

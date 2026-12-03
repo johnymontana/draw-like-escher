@@ -30,7 +30,7 @@ desktop-file-install --dir="$HOME/.local/share/applications" \
   dist/drawing-studio/share/applications/org.drawlikeescher.DrawingStudio.desktop
 ```
 
-The app selects Wayland or X11 from the session and requires a Vulkan driver with presentation support. To check either presentation backend, start the desktop entry on that session, draw two paper studies or import a photo, quit, and reopen the sketchbook. Select each saved study for comparison. For an automated Wayland run, use the repository’s `qa/wayland_smoke.py` on the **installed** executable.
+The app selects Wayland or X11 from the session and requires a Vulkan driver with presentation support. To check either presentation backend, start the desktop entry on that session, draw two paper studies or import a photo, quit, and reopen the sketchbook. On each session, also drag a PNG and a JPEG from the file manager onto the record form and save each, and drop a text file to see the refusal message. Select each saved study for comparison. For an automated Wayland run, use the repository’s `qa/wayland_smoke.py` on the **installed** executable.
 
 ## macOS
 
@@ -57,7 +57,7 @@ With Python 3.11+, Cargo/rustup and full Xcode with its Metal tools installed, r
 python3 packaging/check_macos.py
 ```
 
-The script creates a fresh installation and learner data directory outside the checkout. It fetches the architecture-matching official Relate engine and CLI at version 1.5.0, verifies pinned checksums, fetches the locked Rust dependencies, builds the app and checks its ad-hoc signature. Disconnect networking at the script prompt. The remaining tests run offline, including the installed dylib’s ability to restore a Linux-origin sketchbook. The script then opens the installed app for a guided comparison and restart check, force-stops only its own process after a deliberately failed import, and verifies the resulting graph counts after retry. Share the printed `results.json` and, if needed, the failing excerpt of `build-and-tests.log`. The report records the host model and GPU without serial numbers. For a durable results location, pass `--results-dir /absolute/path/to/results`.
+The script creates a fresh installation and learner data directory outside the checkout. It fetches the architecture-matching official Relate engine and CLI at version 1.5.0, verifies pinned checksums, fetches the locked Rust dependencies, builds the app and checks its ad-hoc signature. Disconnect networking at the script prompt. The remaining tests run offline, including the installed dylib’s ability to restore a Linux-origin sketchbook. The script then opens the installed app for a guided comparison and restart check, force-stops only its own process after a deliberately failed import, and verifies the resulting graph counts after retry. A last guided step drops a PNG and a JPEG from the Finder onto the record form and the sketchbook, and a text file to check the refusal message. Share the printed `results.json` and, if needed, the failing excerpt of `build-and-tests.log`. The report records the host model and GPU without serial numbers. For a durable results location, pass `--results-dir /absolute/path/to/results`.
 
 The Mac runner also generates `macos-1.5-sketchbook.zip` with synthetic data, then records its path and SHA-256 in `results.json`. Copy the ZIP to a Linux host and run `DLE_RELEASE_ARCHIVE=/absolute/path/to/macos-1.5-sketchbook.zip cargo test -p studio-library --test release_fixture -- --ignored` with the Linux `RELATE_LIB` selected to qualify the return journey.
 
