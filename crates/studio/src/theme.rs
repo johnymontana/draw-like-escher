@@ -162,6 +162,22 @@ pub const TEXT_SIZE_STEPS: [f32; 5] = [16., 20., 24., 28., 32.];
 /// The base text size, in pixels, shown as 100%.
 pub const TEXT_SIZE_REFERENCE: f32 = 16.;
 
+// Lesson stage
+
+/// Share of the lesson stage's width that the art plate takes when the instructions sit
+/// beside it. The plate runs the full height of the stage and the art scales to fit inside it.
+pub const STAGE_PLATE_SHARE: f32 = 0.6;
+/// Widest instruction column beside the art plate, in multiples of the base text size
+/// (about 46 characters of step text).
+pub const INSTRUCTION_MEASURE_REMS: f32 = 30.;
+/// Narrowest instruction column beside the art plate, in multiples of the base text size.
+/// When the window cannot spare this much, the art stacks under the instructions instead.
+pub const INSTRUCTION_MIN_REMS: f32 = 18.;
+/// Tallest that stacked art may be, as a share of the window height.
+pub const STACKED_ART_HEIGHT_SHARE: f32 = 0.55;
+/// Width-to-height ratio assumed for art whose own size cannot be read.
+pub const ART_FALLBACK_RATIO: f32 = 5. / 3.;
+
 // Print and export stylesheets
 
 /// Stylesheet for printed exercises, review sheets and paper screens.
