@@ -285,10 +285,16 @@ impl Guide {
                     stroke(win, &ring, GREEN, 2.);
                 }
                 if phase == Phase::Mark {
+                    // The marking cursor: a 3 px cross over a light halo, so it reads on any
+                    // image (I-state-contrast).
                     let p = screen(cursor);
-                    let d = px(5.);
-                    stroke(win, &[p - point(d, px(0.)), p + point(d, px(0.))], RUST, 1.);
-                    stroke(win, &[p - point(px(0.), d), p + point(px(0.), d)], RUST, 1.);
+                    let width = crate::theme::CURSOR_STROKE;
+                    let halo = width + 2. * crate::theme::CURSOR_HALO_WIDTH;
+                    let strokes = [(halo, px(7.5), crate::theme::FOCUS_HALO), (width, px(6.), RUST)];
+                    for (w, d, color) in strokes {
+                        stroke(win, &[p - point(d, px(0.)), p + point(d, px(0.))], color, w);
+                        stroke(win, &[p - point(px(0.), d), p + point(px(0.), d)], color, w);
+                    }
                 }
             },
         )
@@ -398,7 +404,7 @@ impl Render for Guide {
             .when_some(image.clone(),|el,path|el.child(self.picture(path,panel,cx))
                 .child(div().text_sm().child(format!("Original raster orientation · {:.0} × {:.0} px · {} view · Arrow keys move the cursor; Space marks it.",self.dimensions.x,self.dimensions.y,if self.zoom{"2×"}else{"fitted"}))))
             .when(image.is_none()&&!retry,|el|el.child("Paper check. Choose one corner A and mark B and C on its two edges. Predict which span is longer before you measure."))
-            .when(self.phase==Phase::Mark,|el|el.child(div().flex().flex_wrap().gap_2().children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(&self.keys, pred, cx).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
+            .when(self.phase==Phase::Mark,|el|el.child(div().flex().flex_wrap().gap_2().children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(&self.keys, pred, cx).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN)).text_color(rgb(crate::theme::ON_SELECTED))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
                 .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "Reveal check · Enter", cx).on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
             .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(format!("Your prediction • {pred}"))).when_some(self.result(),|el,result|el.child(result)).when(image.is_none(),|el|el.child("Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle.")).child(button(&self.keys, "Dismiss and repeat unaided · H", cx).on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
             .when(image.is_some()&&!retry,|el|el.child(button(&self.keys, "Change zoom · Z", cx).on_click(cx.listener(|this,_,_,cx|{this.zoom();cx.notify()}))))

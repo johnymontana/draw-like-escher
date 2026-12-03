@@ -22,19 +22,83 @@ use url::Url;
 
 pub(crate) trait StudioControl {
     fn studio_control(self) -> Self;
+    /// A selected row, chip or prediction: the accent fill with light text, so the choice
+    /// stands 6.75:1 from the ground rather than as a faint tint. Give a selected item no hover
+    /// fill, which would sit under its light text.
+    fn studio_selected(self) -> Self;
 }
 impl StudioControl for Stateful<Div> {
     fn studio_control(self) -> Self {
-        // A 2 px ring that grows outward over a 1 px margin, so a bordered control keeps its
-        // size and its label stays still. The focus style sets no text property: in this GPUI
-        // a focus text style replaces the control's own, which resized `text_sm` labels.
-        self.tab_index(0).focus(|style| {
-            style
-                .border_2()
-                .m(px(-1.))
-                .border_color(rgb(crate::theme::FOCUS_RING))
-        })
+        // The focus ring is drawn outside the control, so focus never changes the control's
+        // border, size or label position (a wider focused border moved the label).
+        //
+        // A child cannot ask whether its parent holds focus, so the focus style gives the child
+        // a sign it can read: it clips the control to its own bounds. `focus_ring` sees that
+        // clip and draws the ring above the window. Clipping changes nothing that is drawn,
+        // since a control's content stays inside it; `flex_shrink_0` keeps the clip's zero
+        // minimum size from letting a focused control shrink in a crowded row. The focus style
+        // sets no text property: in this GPUI a focus text style replaces the control's own,
+        // which resized `text_sm` labels.
+        self.tab_index(0)
+            .focus(|style| style.overflow_hidden().flex_shrink_0())
+            .child(focus_ring())
     }
+
+    fn studio_selected(self) -> Self {
+        self.bg(rgb(crate::theme::SELECTED)).text_color(rgb(crate::theme::ON_SELECTED))
+    }
+}
+
+/// The studio focus ring for the control that holds this element: 2 px of the focus colour
+/// with a 1 px light halo on each side, starting 1 px outside the control's edge, so the ring
+/// reads on any ground, beside any fill and on the lamp bench. See [`StudioControl`].
+fn focus_ring() -> impl IntoElement {
+    canvas(
+        |bounds, window, cx| {
+            // While the control is unfocused, the clip in force is an ancestor's, far larger
+            // than the control; while it is focused, the clip is the control's own inner box.
+            let clip = window.content_mask().bounds;
+            let slack = px(1.5);
+            let own = (clip.origin.x - bounds.origin.x).abs() <= slack
+                && (clip.origin.y - bounds.origin.y).abs() <= slack
+                && (clip.size.width - bounds.size.width).abs() <= slack * 2.
+                && (clip.size.height - bounds.size.height).abs() <= slack * 2.
+                && bounds.size.width > px(0.);
+            if own {
+                // The clip is the box inside the control's border; the border is at most 1 px.
+                paint_ring_later(bounds.dilate(px(1.)), window, cx);
+            }
+        },
+        |_, _, _, _| {},
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
+}
+
+/// Draws the focus ring around `edge` after the rest of the window, outside any clip, so
+/// nothing covers it and it may extend past the control's own bounds. Call during prepaint.
+fn paint_ring_later(edge: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+    let (ring, halo) = (rgb(crate::theme::FOCUS_RING), rgb(crate::theme::FOCUS_HALO));
+    let outer = edge.dilate(px(4.));
+    let ring = div()
+        .w(outer.size.width)
+        .h(outer.size.height)
+        .rounded(px(10.))
+        .border_1()
+        .border_color(halo)
+        .child(
+            div()
+                .size_full()
+                .rounded(px(9.))
+                .border_2()
+                .border_color(ring)
+                .child(div().size_full().rounded(px(7.)).border_1().border_color(halo)),
+        );
+    let mut ring = ring.into_any_element();
+    ring.layout_as_root(outer.size.map(AvailableSpace::Definite), window, cx);
+    window.defer_draw(ring, outer.origin, 1);
 }
 
 /// For the main window's root: when the focused control disappears with the screen that held
@@ -192,12 +256,29 @@ impl WindowKeys {
             .child(self.follow(&focus))
     }
 
-    /// A text field that scrolls into view when it takes focus.
+    /// A text field that scrolls into view when it takes focus, and shows the studio focus
+    /// ring around its edge while it has focus.
     pub(crate) fn field(&self, state: &Entity<InputState>, cx: &App) -> Div {
+        let focus = state.focus_handle(cx);
+        let ring = focus.clone();
         div()
             .relative()
             .child(Input::new(state))
-            .child(self.follow(&state.focus_handle(cx)))
+            .child(self.follow(&focus))
+            .child(
+                canvas(
+                    move |bounds, window, cx| {
+                        if ring.is_focused(window) {
+                            paint_ring_later(bounds, window, cx);
+                        }
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full(),
+            )
     }
 
     /// An invisible overlay that scrolls its parent into view when `focus` newly takes focus.

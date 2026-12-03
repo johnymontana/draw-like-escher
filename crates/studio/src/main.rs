@@ -12,7 +12,8 @@ mod theme;
 mod tile;
 
 use gpui::{
-    App, Application, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size,
+    App, Application, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, rgb,
+    size,
 };
 use gpui_component::{Root, Theme, ThemeMode};
 use keymap::QuitStudio;
@@ -25,6 +26,10 @@ fn main() -> anyhow::Result<()> {
     Application::new().run(move |cx: &mut App| {
         gpui_component::init(cx);
         Theme::change(ThemeMode::Light, None, cx);
+        // Text field edges and their focused edge, at 3:1 or more on the studio ground.
+        let colors = Theme::global_mut(cx);
+        colors.input = rgb(theme::INPUT_EDGE).into();
+        colors.ring = rgb(theme::FOCUS_RING).into();
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(include_bytes!(
                 "../assets/LiberationSerif-Regular.ttf"

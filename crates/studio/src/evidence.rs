@@ -257,8 +257,7 @@ impl Player {
                     .unwrap_or_else(|| skill.clone());
                 let selected = id == draft.attempt.criterion_id;
                 choices = choices.child(
-                    self.link(SharedString::from(format!("criterion-{id}")), title)
-                        .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
+                    self.choice(SharedString::from(format!("criterion-{id}")), title, selected)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if let Some(draft) = &mut this.desk.draft {
                                 draft.attempt.criterion_id = id.clone();
@@ -287,9 +286,8 @@ impl Player {
             let title = source_name(&source);
             let selected = review.source == source;
             sources = sources.child(
-                self.link(SharedString::from(format!("review-source-{title}")), title)
+                self.choice(SharedString::from(format!("review-source-{title}")), title, selected)
                     .when(source == JudgmentSource::SelfReview, |el| el.track_focus(&review.first))
-                    .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if let Some(review) = &mut this.desk.review {
                             review.source = source.clone();
@@ -303,8 +301,7 @@ impl Player {
             let title = outcome_name(&outcome);
             let selected = review.outcome.as_ref() == Some(&outcome);
             outcomes = outcomes.child(
-                self.link(SharedString::from(format!("review-outcome-{title}")), title)
-                    .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
+                self.choice(SharedString::from(format!("review-outcome-{title}")), title, selected)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if let Some(review) = &mut this.desk.review {
                             review.outcome = Some(outcome.clone());

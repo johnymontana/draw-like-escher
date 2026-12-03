@@ -204,6 +204,56 @@ fn cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
     line(window, [p - down, p + down], color, 2.);
 }
 
+// Marks that differ by shape as well as colour (I-state-contrast): a ring for the start, a
+// square for the end, filled dots for the learner's ticks and diagonal crosses for the other
+// crossings. A dot shows whichever way the transect and the contour run, where an upright
+// cross hid its arms along them. The keyboard cursor is a 3 px cross over a light halo.
+
+fn ring(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32) {
+    let at = |i: i32| {
+        let a = i as f32 * std::f32::consts::TAU / 24.;
+        p + point(px(radius * a.cos()), px(radius * a.sin()))
+    };
+    line(window, (0..=25).map(at), color, 2.);
+}
+
+fn dot(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32) {
+    let mut path = PathBuilder::fill();
+    path.move_to(p + point(px(radius), px(0.)));
+    for i in 1..24 {
+        let a = i as f32 * std::f32::consts::TAU / 24.;
+        path.line_to(p + point(px(radius * a.cos()), px(radius * a.sin())));
+    }
+    path.close();
+    if let Ok(path) = path.build() {
+        window.paint_path(path, rgb(color))
+    }
+}
+
+fn square(window: &mut Window, p: Point<Pixels>, half: f32, color: u32) {
+    let corner = |x: f32, y: f32| p + point(px(x * half), px(y * half));
+    let corners = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.), (-1., -1.), (1., -1.)];
+    line(window, corners.map(|(x, y)| corner(x, y)), color, 2.);
+}
+
+fn diagonal_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+    let (a, b) = (point(px(size), px(size)), point(px(size), px(-size)));
+    line(window, [p - a, p + a], color, 2.);
+    line(window, [p - b, p + b], color, 2.);
+}
+
+fn cursor_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+    let stroke = crate::theme::CURSOR_STROKE;
+    let halo = stroke + 2. * crate::theme::CURSOR_HALO_WIDTH;
+    let strokes = [(halo, size + 1.5, crate::theme::FOCUS_HALO), (stroke, size, color)];
+    for (width, reach, color) in strokes {
+        let across = point(px(reach), px(0.));
+        let down = point(px(0.), px(reach));
+        line(window, [p - across, p + across], color, width);
+        line(window, [p - down, p + down], color, width);
+    }
+}
+
 #[derive(Default)]
 struct TerrainRecords(Vec<Profile>);
 impl Global for TerrainRecords {}
@@ -326,7 +376,7 @@ impl Terrain {
         {
             self.checked = true;
             self.message = format!(
-                "{} of {} survey marks placed. Green ticks are yours. Rust ticks show the others. {}",
+                "{} of {} survey marks placed. Green dots are yours. Rust diagonal crosses show the others. {}",
                 self.ticks.len(),
                 p.points.len(),
                 p.summary()
@@ -403,22 +453,19 @@ impl Terrain {
                 cross(win, f.screen(Site(515., CENTER_Y)), 3., INK);
                 if let Some(p) = &profile {
                     line(win, [f.screen(p.start), f.screen(p.end)], GREEN, 2.);
-                    cross(win, f.screen(p.end), 5., RUST);
+                    square(win, f.screen(p.end), 5., RUST);
                     for (i, c) in p.points.iter().enumerate() {
-                        if ticks.contains(&i) || checked {
-                            cross(
-                                win,
-                                f.screen(c.site),
-                                4.,
-                                if ticks.contains(&i) { GREEN } else { RUST },
-                            )
+                        if ticks.contains(&i) {
+                            dot(win, f.screen(c.site), 4.5, GREEN)
+                        } else if checked {
+                            diagonal_cross(win, f.screen(c.site), 3.5, RUST)
                         }
                     }
                 }
                 if let Some(s) = start {
-                    cross(win, f.screen(s), 5., GREEN);
+                    ring(win, f.screen(s), 6., GREEN);
                 }
-                cross(win, f.screen(cursor), 3., crate::theme::TERRAIN_CURSOR);
+                cursor_cross(win, f.screen(cursor), 5., crate::theme::TERRAIN_CURSOR);
             },
         )
         .size_full();
@@ -518,7 +565,7 @@ impl Render for Terrain {
             .child("Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps.")
             .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "West–east · W", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path · N", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings · Enter", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path · S", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))
-            .child(div().text_sm().child("Green cross = start   ·   Rust cross = end   ·   Arrow keys move the cursor   ·   Space marks its position"))
+            .child(div().text_sm().child("Green ring = start   ·   Rust square = end   ·   Arrow keys move the cursor   ·   Space marks its position"))
             .child(self.message.clone())
             .child(div().text_sm().child("Elevation profile • vertical range 100–145 m • horizontal distance along your transect"))
             .child(self.plot())
