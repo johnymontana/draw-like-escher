@@ -2,6 +2,7 @@ mod atlas_booklet;
 mod coach;
 mod guides;
 mod keymap;
+mod menus;
 mod paper_screens;
 mod player;
 mod printing;
@@ -30,6 +31,7 @@ fn main() -> anyhow::Result<()> {
             ))])
             .expect("load bundled studio typeface");
         keymap::bind(cx);
+        menus::install(cx);
         cx.on_action(|_: &QuitStudio, cx| cx.quit());
         cx.on_window_closed(|cx| {
             if cx.windows().is_empty() {
@@ -49,6 +51,11 @@ fn main() -> anyhow::Result<()> {
             },
             move |window, cx| {
                 let studio = cx.new(|cx| Player::new(pack, window, cx));
+                if menus::in_window() {
+                    let shell = menus::Shell::new(studio.into(), window, cx);
+                    let shell = cx.new(|_| shell);
+                    return cx.new(|cx| Root::new(shell, window, cx));
+                }
                 cx.new(|cx| Root::new(studio, window, cx))
             },
         )
