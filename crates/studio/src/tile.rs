@@ -1,6 +1,6 @@
 //! Build an exact lattice boundary and inspect it against its eight neighbors.
 use crate::keymap::{MarkPoint, MoveCursor};
-use crate::player::accessibility::StudioControl;
+use crate::player::accessibility::{StudioControl, WindowKeys};
 use gpui::{prelude::*, *};
 use std::collections::HashSet;
 
@@ -119,6 +119,8 @@ struct Tile {
     keyboard: FocusHandle,
     rotated: bool,
     zoom: bool,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
 pub(crate) fn open(cx: &mut App) {
@@ -137,12 +139,14 @@ pub(crate) fn open(cx: &mut App) {
     if let Err(err) = cx.open_window(options, |win, cx| {
         let keyboard = cx.focus_handle();
         keyboard.focus(win);
-        let tool = cx.new(|_| Tile {
+        let tool = cx.new(|cx| Tile {
             cursor: (0, 0),
             keyboard,
             points: EXAMPLE.to_vec(),
             rotated: false,
             zoom: false,
+            focus: cx.focus_handle(),
+            keys: WindowKeys::default(),
         });
         cx.new(|cx| gpui_component::Root::new(tool, win, cx))
     }) {
@@ -176,10 +180,14 @@ fn draw_line(
     }
 }
 
-fn control(name: &'static str) -> Stateful<Div> {
-    div()
-        .id(name)
-        .studio_control()
+/// `id` stays the same when a toggle changes its label, so the toggle keeps keyboard focus.
+fn control(
+    keys: &WindowKeys,
+    id: &'static str,
+    name: &'static str,
+    cx: &mut App,
+) -> Stateful<Div> {
+    keys.control(id, cx)
         .px_3()
         .py_2()
         .border_1()
@@ -274,6 +282,8 @@ impl Render for Tile {
             .id("outline-grid")
             .studio_control()
             .track_focus(&self.keyboard)
+            .relative()
+            .child(self.keys.follow(&self.keyboard))
             .flex()
             .flex_col()
             .key_context("TileGrid")
@@ -333,19 +343,19 @@ impl Render for Tile {
             .flex_wrap()
             .gap_2()
             .child(
-                control("New outline").on_click(cx.listener(|this, _, _, cx| {
+                control(&self.keys, "New outline", "New outline", cx).on_click(cx.listener(|this, _, _, cx| {
                     this.points.clear();
                     cx.notify();
                 })),
             )
             .child(
-                control("Undo point").on_click(cx.listener(|this, _, _, cx| {
+                control(&self.keys, "Undo point", "Undo point", cx).on_click(cx.listener(|this, _, _, cx| {
                     this.points.pop();
                     cx.notify();
                 })),
             )
             .child(
-                control("Load sample").on_click(cx.listener(|this, _, _, cx| {
+                control(&self.keys, "Load sample", "Load sample", cx).on_click(cx.listener(|this, _, _, cx| {
                     this.points = EXAMPLE.to_vec();
                     cx.notify();
                 })),
@@ -361,19 +371,22 @@ impl Render for Tile {
             "Inspect center seam"
         };
         let controls = controls
-            .child(control(rotation).on_click(cx.listener(|this, _, _, cx| {
+            .child(control(&self.keys, "rotation", rotation, cx).on_click(cx.listener(|this, _, _, cx| {
                 this.rotated = !this.rotated;
                 cx.notify();
             })))
             .child(
-                control(magnification).on_click(cx.listener(|this, _, _, cx| {
+                control(&self.keys, "magnification", magnification, cx).on_click(cx.listener(|this, _, _, cx| {
                     this.zoom = !this.zoom;
                     cx.notify();
                 })),
             )
-            .child(control("Return to study").on_click(|_, window, _| window.remove_window()));
+            .child(
+                control(&self.keys, "Return to study", "Return to study", cx)
+                    .on_click(|_, window, _| window.remove_window()),
+            );
         let preview = div().w(px(380.)).h(px(326.)).overflow_hidden().child(plot);
-        div().id("tile-tool").size_full().overflow_y_scroll().bg(rgb(PAPER)).text_color(rgb(INK)).p_5().flex().flex_col().gap_3()
+        self.keys.frame("tile-tool", &self.focus, None).size_full().bg(rgb(PAPER)).text_color(rgb(INK)).p_5().flex().flex_col().gap_3()
             .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Tile preview"))
             .child("Choose grid points in boundary order. Use the arrow keys to move the outlined point and Enter to add it. The shaded square sets the repeat distance. The cross marks the center pivot.")
             .child(controls)

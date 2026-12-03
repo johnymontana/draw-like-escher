@@ -1,10 +1,8 @@
 //! Rehearse a paper interface with the learner's own ordered study cards.
+use crate::player::accessibility::WindowKeys;
 use crate::printing::{document, escape_html, image_data, open_export};
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::{Input, InputState},
-};
+use gpui_component::{Root, input::InputState};
 use std::{collections::HashMap, path::PathBuf};
 use studio_library::{Attempt, Library, Uuid};
 
@@ -122,6 +120,8 @@ struct Screens {
     busy: bool,
     note_busy: bool,
     message: String,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
 pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
@@ -138,6 +138,8 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
         ..Default::default()
     };
     cx.open_window(options, move |window, cx| {
+        let focus = cx.focus_handle();
+        focus.focus(window);
         let tool = cx.new(|cx| {
             let editor = cx.new(|cx| {
                 InputState::new(window, cx).placeholder("Which action did the reader try?")
@@ -152,6 +154,8 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
                 busy: false,
                 note_busy: false,
                 message: "Looking up your edition…".into(),
+                focus,
+                keys: WindowKeys::default(),
             }
         });
         tool.update(cx, |this, cx| this.load(cx));
@@ -160,9 +164,13 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn button(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Stateful<Div> {
-    div()
-        .id(id.into())
+fn button(
+    keys: &WindowKeys,
+    id: impl Into<SharedString>,
+    label: impl Into<SharedString>,
+    cx: &mut App,
+) -> Stateful<Div> {
+    keys.control(id.into(), cx)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_SCREENS_CONTROL))
         .rounded_sm()
@@ -291,7 +299,7 @@ impl Screens {
         .detach();
     }
     fn turn(&self, label: &'static str, target: Frame, cx: &mut Context<Self>) -> Stateful<Div> {
-        button(label, label).on_click(cx.listener(move |this, _, _, cx| {
+        button(&self.keys, label, label, cx).on_click(cx.listener(move |this, _, _, cx| {
             this.frame = target;
             cx.notify();
         }))
@@ -344,10 +352,10 @@ impl Screens {
 }
 impl Render for Screens {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut body = div()
-            .id("screens-scroll")
+        let mut body = self
+            .keys
+            .frame("screens-scroll", &self.focus, None)
             .size_full()
-            .overflow_y_scroll()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_TOOL))
             .p_5()
@@ -366,7 +374,7 @@ impl Render for Screens {
                             .child("Paper screens"),
                     )
                     .child(
-                        button("back", "Back to portfolio")
+                        button(&self.keys, "back", "Back to portfolio", cx)
                             .on_click(|_, win, _| win.remove_window()),
                     ),
             );
@@ -389,12 +397,14 @@ impl Render for Screens {
             if !same {
                 body = body.child(
                     button(
+                        &self.keys,
                         "use-edition",
                         if replaces {
                             "Replace flow with this edition order"
                         } else {
                             "Save edition as a flow"
                         },
+                        cx,
                     )
                     .on_click(cx.listener(|this, _, _, cx| this.use_edition(cx))),
                 );
@@ -406,7 +416,7 @@ impl Render for Screens {
                 if let Some(first) = ids.first() {
                     let chosen = ids.clone();
                     list = list.child(
-                        button(format!("flow-{index}"), deck.caption(*first)).on_click(
+                        button(&self.keys, format!("flow-{index}"), deck.caption(*first), cx).on_click(
                             cx.listener(move |this, _, win, cx| {
                                 if this.selected != chosen {
                                     this.editor
@@ -431,7 +441,7 @@ impl Render for Screens {
             body = body
                 .child(self.render_test(deck, cx))
                 .child(
-                    button("print-cards", "Export cut cards").on_click(move |_, _, cx| {
+                    button(&self.keys, "print-cards", "Export cut cards", cx).on_click(move |_, _, cx| {
                         let cards = cards.clone();
                         open_export(
                             "Export screen cards",
@@ -452,8 +462,8 @@ impl Render for Screens {
                         .child(note.clone()),
                 );
             }
-            body = body.child(Input::new(&self.editor)).child(
-                button("save-note", "Save reader note")
+            body = body.child(self.keys.field(&self.editor, cx)).child(
+                button(&self.keys, "save-note", "Save reader note", cx)
                     .on_click(cx.listener(|this, _, win, cx| this.note(win, cx))),
             );
         }

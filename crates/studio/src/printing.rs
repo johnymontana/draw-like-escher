@@ -1,5 +1,6 @@
 //! Portable print documents keep the authored text and printable grayscale drawings in one file.
 use anyhow::{Context as _, Result, ensure};
+use crate::player::accessibility::WindowKeys;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{prelude::*, *};
 use gpui_component::{
@@ -255,6 +256,8 @@ struct Export {
     status: String,
     writing: bool,
     saved: Option<PathBuf>,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
 pub(crate) fn open_export(
@@ -277,6 +280,8 @@ pub(crate) fn open_export(
     let file = folder.join(name);
     let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
     if let Err(err)=cx.open_window(WindowOptions {window_bounds:Some(WindowBounds::Windowed(bounds)),titlebar:Some(TitlebarOptions{title:Some(title.clone().into()),..Default::default()}),..Default::default()},move|window,cx|{
+        let focus=cx.focus_handle();
+        focus.focus(window);
         let export=cx.new(|cx|{
             let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
             let output=cx.background_spawn(async move{render()});
@@ -290,7 +295,7 @@ pub(crate) fn open_export(
                     cx.notify();
                 });
             }).detach();
-            Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None}
+            Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None,focus,keys:WindowKeys::default()}
         });
         cx.new(|cx|Root::new(export,window,cx))
     }){eprintln!("Could not open print export: {err:#}");}
@@ -333,9 +338,9 @@ impl Export {
 
 impl Render for Export {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let button = |id: &'static str, label: &'static str| {
-            div()
-                .id(id)
+        let keys = self.keys.clone();
+        let button = |id: &'static str, label: &'static str, cx: &mut App| {
+            keys.control(id, cx)
                 .cursor_pointer()
                 .border_1()
                 .rounded_md()
@@ -343,7 +348,8 @@ impl Render for Export {
                 .py_2()
                 .child(label)
         };
-        div()
+        self.keys
+            .frame("print-export", &self.focus, None)
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT))
@@ -358,14 +364,19 @@ impl Render for Export {
                     .child(self.title.clone()),
             )
             .child("Save printable document as")
-            .child(Input::new(&self.path).disabled(self.writing))
+            .child(
+                div()
+                    .relative()
+                    .child(Input::new(&self.path).disabled(self.writing))
+                    .child(self.keys.follow(&self.path.focus_handle(cx))),
+            )
             .child(
                 div()
                     .flex()
                     .gap_2()
                     .flex_wrap()
                     .child(
-                        button("choose-location", "Choose location…").on_click(cx.listener(
+                        button("choose-location", "Choose location…", cx).on_click(cx.listener(
                             |this, _, window, cx| {
                                 let path = PathBuf::from(this.path.read(cx).value().as_ref());
                                 let picker = cx.prompt_for_new_path(
@@ -393,13 +404,13 @@ impl Render for Export {
                     )
                     .when(self.contents.is_some() && !self.writing, |row| {
                         row.child(
-                            button("save-print", "Save print document")
+                            button("save-print", "Save print document", cx)
                                 .on_click(cx.listener(|this, _, _, cx| this.save(cx))),
                         )
                     })
                     .when_some(self.saved.clone(), |row, path| {
                         row.child(
-                            button("show-file", "Show saved file")
+                            button("show-file", "Show saved file", cx)
                                 .on_click(move |_, _, cx| cx.reveal_path(&path)),
                         )
                     }),
