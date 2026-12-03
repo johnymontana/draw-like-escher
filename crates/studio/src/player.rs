@@ -387,7 +387,7 @@ impl Render for Player {
             el.child(self.display_controls(cx))
         });
         if self.desk.screen.is_some() {
-            return base.child(self.study_view(whole_page, cx));
+            return base.child(self.study_view(whole_page, window, cx));
         }
         if self.browser.is_some() {
             return base.child(self.catalog(window, cx));
@@ -427,7 +427,7 @@ impl Render for Player {
             .child(
                 div()
                     .mx_auto()
-                    .max_w(px(920.))
+                    .w(column_width(window, 920.))
                     .when_else(compact, |el| el.px_3(), |el| el.px_8())
                     .py_5()
                     .flex()
@@ -679,6 +679,16 @@ impl Render for Player {
         .child(stage)
         .child(footer)
     }
+}
+
+/// The width of a centred reading column: the window width, up to `max`.
+///
+/// Wrapping columns need a definite width. With only a maximum, the layout
+/// engine measures a paragraph at more than one width, and GPUI paints the
+/// lines from its last measurement, so text can overflow its box sideways or
+/// downward. A definite width makes every measurement agree.
+pub(crate) fn column_width(window: &Window, max: f32) -> Pixels {
+    px(f32::from(window.viewport_size().width).min(max))
 }
 
 fn stage_name(kind: &StepKind) -> &'static str {
