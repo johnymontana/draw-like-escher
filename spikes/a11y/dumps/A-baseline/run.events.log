@@ -1,0 +1,6 @@
+   0.008 AXIsProcessTrusted=true pid=71312
+   0.008 target bundle=- name=drawing-studio path=<evidence>/target-A/debug/drawing-studio
+   0.020 observer registered on app (+windows): 23 ok; failed: 
+   0.020 ---- press-menu-Previous-Step
+   0.040 press "Previous Step" on AXMenuItem "Previous Step" -> success
+   1.614 notifications received: 0

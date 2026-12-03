@@ -1,0 +1,19 @@
+   0.009 AXIsProcessTrusted=true pid=92423
+   0.010 target bundle=- name=a11y-spike-egui path=<evidence>/target-C/debug/a11y-spike-egui
+   0.023 observer registered on app (+windows): 23 ok; failed: 
+   0.028 front -> success
+   0.088 NOTIFY AXFocusedWindowChanged from AXWindow "Drawing Studio spike C (egui 0.38)"
+   0.089 NOTIFY AXMainWindowChanged from AXWindow "Drawing Studio spike C (egui 0.38)"
+   0.089 NOTIFY AXFocusedUIElementChanged from AXGroup ""
+   0.731 dump C-fg-0: 47 nodes -> C-fg-0.txt
+   0.731 ---- focus-Next
+   0.770 focus "Next" on AXButton "Next" -> success
+   0.771 NOTIFY AXFocusedUIElementChanged from AXButton "Next"
+   1.507 dump C-fg-1-next: 47 nodes -> C-fg-1-next.txt
+   1.507 ---- focus-page
+   1.537 focus "Notebook page" on AXTextField "Notebook page" value="7" -> success
+   1.554 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="7"
+   1.554 NOTIFY AXFocusedUIElementChanged from AXTextField "Notebook page" value="7"
+   2.286 dump C-fg-2-page: 47 nodes -> C-fg-2-page.txt
+   2.286 hide -> success
+   2.611 notifications received: 6

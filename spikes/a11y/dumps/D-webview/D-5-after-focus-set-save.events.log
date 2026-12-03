@@ -1,0 +1,77 @@
+   0.008 AXIsProcessTrusted=true pid=5167
+   0.008 target bundle=- name=a11y-spike-webview path=<evidence>/target-D/debug/a11y-spike-webview
+   0.019 observer registered (app=true windows=false): 23 app notifications ok; failed: 
+   0.557 ---- AXPress-Next
+   0.563 press "Next" on AXButton "Next" -> success
+   0.563 NOTIFY AXUIElementDestroyed from ? ""
+   0.563 NOTIFY AXUIElementDestroyed from ? ""
+   0.563 NOTIFY AXUIElementDestroyed from ? ""
+   0.564 NOTIFY AXFocusedUIElementChanged from AXButton "Next"
+   0.564 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   0.564 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   0.564 NOTIFY AXLiveRegionChanged from AXGroup ""
+   1.803 ---- AXPress-Back
+   1.808 press "Back" on AXButton "Back" -> success
+   1.808 NOTIFY AXUIElementDestroyed from ? ""
+   1.808 NOTIFY AXUIElementDestroyed from ? ""
+   1.808 NOTIFY AXUIElementDestroyed from ? ""
+   1.809 NOTIFY AXFocusedUIElementChanged from AXButton "Back"
+   1.809 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   1.809 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   1.809 NOTIFY AXLiveRegionChanged from AXGroup ""
+   3.040 ---- record form, focus then set
+   3.046 focus "Notebook page" on AXTextField "Notebook page" value="7" -> success
+   3.047 NOTIFY AXFocusedUIElementChanged from AXTextField "Notebook page" value="7"
+   3.047 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.047 NOTIFY AXSelectedTextChanged from AXWebArea "Drawing Studio spike D" info=AXTextSelectionDirection=5;AXTextStateChangeType=2;AXTextChangeElement=<AXUIElement 0xa2b044bd0> {pid=5173};AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a9bfe0 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac0ba40 [0x1f5e65208]>{length = 28, bytes = 
+   3.047 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="7" info=AXTextSelectionDirection=5;AXTextStateChangeType=2;AXTextChangeElement=<AXUIElement 0xa2b044c00> {pid=5173};AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a9bfe0 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac0ba80 [0x1f5e65208]>{length = 28, bytes = 
+   3.146 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="7"
+   3.376 set "Notebook page" on AXTextField "Notebook page" value="8" settable=true -> success; value now "8"
+   3.376 NOTIFY AXValueChanged from AXWebArea "Drawing Studio spike D" info=AXTextChangeElement=<AXUIElement 0xa2b044810> {pid=5173};AXTextStateChangeType=1;AXTextChangeValues=(
+        {
+        AXTextChangeValue = 8;
+        AXTextChangeValueStartMarker = "<AXTextMarker 0xa2ac0bd40 [0x1f5e6520
+   3.376 NOTIFY AXValueChanged from AXTextField "Notebook page" value="8" info=AXTextChangeElement=<AXUIElement 0xa2b044510> {pid=5173};AXTextStateChangeType=1;AXTextChangeValues=(
+        {
+        AXTextChangeValue = 8;
+        AXTextChangeValueStartMarker = "<AXTextMarker 0xa2ac0bd40 [0x1f5e6520
+   3.376 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.377 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.377 NOTIFY AXValueChanged from AXTextField "Notebook page" value="8"
+   3.378 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.378 NOTIFY AXValueChanged from AXTextField "Notebook page" value="8"
+   3.379 NOTIFY AXSelectedTextChanged from AXWebArea "Drawing Studio spike D" info=AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a97810 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac0bd40 [0x1f5e65208]>{length = 28, bytes = ;AXTextChangeElement=<AXUIElement 0xa2b0447b0> {pid=5173}
+   3.382 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="8" info=AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a97810 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac0bd80 [0x1f5e65208]>{length = 28, bytes = ;AXTextChangeElement=<AXUIElement 0xa2b044810> {pid=5173}
+   3.476 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="8"
+   3.917 focus "One thing you noticed (optional)" on AXTextField "One thing you noticed (optional)" -> success
+   3.917 NOTIFY AXFocusedUIElementChanged from AXTextField "One thing you noticed (optional)"
+   3.918 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.924 NOTIFY AXSelectedTextChanged from AXWebArea "Drawing Studio spike D" info=AXTextStateChangeType=2;AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a97810 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac60200 [0x1f5e65208]>{length = 28, bytes = ;AXTextSelectionChangedFocus=1;AXTextSelectionDirection=5;AXTextChangeElement=<AXUIElement 0xa2b044600> {pid=5173}
+   3.924 NOTIFY AXSelectedTextChanged from AXTextField "One thing you noticed (optional)" info=AXTextChangeElement=<AXUIElement 0xa2b044990> {pid=5173};AXTextStateChangeType=2;AXTextSelectionDirection=5;AXTextSelectionChangedFocus=1;AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a97810 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac60240 [0x1f5e65208]>{length = 28, bytes = 
+   4.024 NOTIFY AXSelectedTextChanged from AXTextField "One thing you noticed (optional)"
+   4.246 set "One thing you noticed (optional)" on AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid" settable=true -> success; value now "The opening is a trapezoid"
+   4.246 NOTIFY AXValueChanged from AXWebArea "Drawing Studio spike D" info=AXTextChangeElement=<AXUIElement 0xa2b044510> {pid=5173};AXTextChangeValues=(
+        {
+        AXTextChangeValue = "The opening is a trapezoid";
+        AXTextChangeValueStartMarker = "<AXTextMar;AXTextStateChangeType=1
+   4.246 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid" info=AXTextChangeElement=<AXUIElement 0xa2b044570> {pid=5173};AXTextChangeValues=(
+        {
+        AXTextChangeValue = "The opening is a trapezoid";
+        AXTextChangeValueStartMarker = "<AXTextMar;AXTextStateChangeType=1
+   4.246 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.247 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   4.247 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.247 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.247 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   4.247 NOTIFY AXSelectedTextChanged from AXWebArea "Drawing Studio spike D" info=AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a9c3d0 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac60500 [0x1f5e65208]>{length = 28, bytes = ;AXTextChangeElement=<AXUIElement 0xa2b044870> {pid=5173}
+   4.247 NOTIFY AXSelectedTextChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid" info=AXSelectedTextMarkerRange=<AXTextMarkerRange 0x100a9c3d0 [0x1f5e65208]>{startMarker:<AXTextMarker 0xa2ac60540 [0x1f5e65208]>{length = 28, bytes = ;AXTextChangeElement=<AXUIElement 0xa2b044510> {pid=5173}
+   4.346 NOTIFY AXSelectedTextChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   4.791 press "Save" on AXButton "Save" -> success
+   4.792 NOTIFY AXUIElementDestroyed from ? ""
+   4.792 NOTIFY AXFocusedUIElementChanged from AXButton "Save"
+   4.792 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.792 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.792 NOTIFY AXLiveRegionChanged from AXGroup ""
+   6.317 find "Saved": hit at /0/0/0/0/0/1/7/0: AXStaticText "" value="Saved The shape inside a handle, page 8, “The opening is a t"
+   6.352 dump D-5-after-focus-set-save: 38 nodes -> D-5-after-focus-set-save.txt
+   6.671 notifications received: 49

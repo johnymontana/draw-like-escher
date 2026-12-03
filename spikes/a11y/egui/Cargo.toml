@@ -1,0 +1,12 @@
+[package]
+name = "a11y-spike-egui"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Not part of the shipping workspace.
+[workspace]
+
+[dependencies]
+eframe = "=0.38.0"
+image = { version = "0.25", default-features = false, features = ["png"] }

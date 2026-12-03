@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Drawing Studio spike D</title>
+<style>
+  body { font: 16px -apple-system, sans-serif; background: #f6f3ee; color: #1f2a24; margin: 24px; display: flex; gap: 32px; }
+  section { width: 420px; display: flex; flex-direction: column; gap: 10px; }
+  h1 { font-size: 18px; font-weight: normal; margin: 0; }
+  h2 { font-size: 24px; margin: 0; }
+  .position { color: #3d6b4f; }
+  img { width: 420px; }
+  button { font: inherit; padding: 8px 16px; }
+  input { font: inherit; padding: 6px; }
+</style>
+</head>
+<body>
+<section aria-label="Lesson step">
+  <h1>The shape inside a handle</h1>
+  <p class="position" id="position" role="status" aria-live="polite"></p>
+  <h2 id="headline"></h2>
+  <p id="prompt"></p>
+  <img id="figure" src="data:image/png;base64,{{OBSERVE_PNG}}" alt="">
+  <div><button id="back">Back</button> <button id="next">Next</button></div>
+</section>
+<form aria-label="Record your drawing" onsubmit="return false">
+  <section>
+    <h2>Record your drawing</h2>
+    <label for="page">Notebook page</label>
+    <input id="page" value="1">
+    <label for="note">One thing you noticed (optional)</label>
+    <input id="note" placeholder="Optional">
+    <button type="button" id="photo">Choose photo…</button>
+    <button type="button" id="save">Save</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+</form>
+<script>
+const LESSON = "The shape inside a handle";
+const STEPS = [
+  ["Practice · 3 minutes", "Stand a mug on the table so you can see through the handle",
+   "Divide a page into four spaces. Draw the mug in the first space and keep that drawing.",
+   "Upright matte mug with a right-hand handle. The pale tabletop shows through its sloping handle opening."],
+  ["Worked example · 30 seconds", "Look at the small patch of tabletop you can see through the handle",
+   "Trace its boundary in the air. Pause here as long as you like.",
+   "The complete mug places the empty handle opening next to the right wall of the cup."],
+  ["Worked example · 1 minute", "On the second part of your page, mark the highest and lowest edges of the opening",
+   "Place a third dot at the side where the gap is widest. Use your own mug to choose their positions.",
+   "Three dark dots mark the highest edge, lowest edge and right side of the widest span."],
+];
+let step = 1;
+function show() {
+  const [kind, headline, prompt, alt] = STEPS[step];
+  document.getElementById("position").textContent = `Step ${step + 1} of 11 · ${kind}`;
+  document.getElementById("headline").textContent = headline;
+  document.getElementById("prompt").textContent = prompt;
+  document.getElementById("figure").alt = alt;
+  document.getElementById("back").disabled = step === 0;
+}
+document.getElementById("back").onclick = () => { if (step > 0) { step--; show(); } };
+document.getElementById("next").onclick = () => { step = Math.min(step + 1, STEPS.length - 1); show(); };
+document.getElementById("photo").onclick = () => {
+  document.getElementById("status").textContent = "The prototype does not open the file dialog.";
+};
+document.getElementById("save").onclick = () => {
+  const page = document.getElementById("page").value;
+  const raw = document.getElementById("note").value.trim();
+  const note = raw ? `“${raw}”` : "no observation";
+  document.getElementById("status").textContent = `Saved ${LESSON}, page ${page}, ${note}.`;
+};
+show();
+</script>
+</body>
+</html>

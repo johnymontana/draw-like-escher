@@ -1,0 +1,380 @@
+diff --color -ru <worktree>/crates/studio/src/accessibility.rs studio-port/crates/studio/src/accessibility.rs
+--- <worktree>/crates/studio/src/accessibility.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/accessibility.rs	2026-12-03 13:55:20
+@@ -46,8 +46,8 @@
+         let root = root.clone();
+         window.on_next_frame(move |window, cx| {
+             if window.focused(cx).is_none() {
+-                root.focus(window);
+-                window.focus_next();
++                root.focus(window, cx);
++                window.focus_next(cx);
+             }
+         });
+     })
+@@ -127,8 +127,8 @@
+             .focus(|style| style.border_color(rgb(crate::theme::FOCUS_RING)))
+             .on_action(|_: &Dismiss, window, _| window.remove_window())
+             .on_action(|_: &CloseWindow, window, _| window.remove_window())
+-            .on_action(|_: &FocusNext, window, _| window.focus_next())
+-            .on_action(|_: &FocusPrevious, window, _| window.focus_prev());
++            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
++            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx));
+         let frame = yield_to_button::<MarkPoint>(frame, &self.controls);
+         let frame = yield_to_button::<CheckWork>(frame, &self.controls);
+         let frame = yield_to_button::<OpenSuggested>(frame, &self.controls);
+@@ -152,7 +152,7 @@
+                             settled.set(true);
+                         } else if let Some((first, _)) = stops.first().filter(|_| !settled.get()) {
+                             settled.set(true);
+-                            first.focus(window);
++                            first.focus(window, cx);
+                         }
+                         return;
+                     }
+@@ -165,8 +165,8 @@
+                     settled.set(true);
+                     let corners = stops.iter().map(|(_, at)| *at).collect::<Vec<_>>();
+                     match place.get().and_then(|gone| successor(&corners, gone)) {
+-                        Some(next) => stops[next].0.focus(window),
+-                        None => root.focus(window),
++                        Some(next) => stops[next].0.focus(window, cx),
++                        None => root.focus(window, cx),
+                     }
+                 });
+             })
+@@ -211,7 +211,7 @@
+                 if !focus.is_focused(window) || shown.borrow().as_ref() == Some(&focus) {
+                     return;
+                 }
+-                let offset = revealed(scroll.bounds(), bounds, scroll.offset(), scroll.max_offset());
++                let offset = revealed(scroll.bounds(), bounds, scroll.offset(), Size::new(scroll.max_offset().x, scroll.max_offset().y));
+                 if let Some(offset) = offset {
+                     scroll.set_offset(offset);
+                     window.on_next_frame(|window, _| window.refresh());
+@@ -407,11 +407,11 @@
+         self.quiet = quiet;
+         if quiet {
+             self.presentation.lamp_origin = window.focused(cx);
+-            self.focus.focus(window);
++            self.focus.focus(window, cx);
+             return;
+         }
+         let origin = self.presentation.lamp_origin.take();
+-        origin.as_ref().unwrap_or(&self.focus).focus(window);
++        origin.as_ref().unwrap_or(&self.focus).focus(window, cx);
+         self.presentation.lamp_returning = true;
+     }
+ 
+@@ -425,7 +425,7 @@
+         // Runs after this frame is drawn, so it sees the lesson rather than the lamp.
+         window.on_next_frame(move |window, cx| {
+             if !root.contains_focused(window, cx) {
+-                root.focus(window);
++                root.focus(window, cx);
+             }
+         });
+     }
+@@ -527,14 +527,14 @@
+         self.presentation.controls_open = !self.presentation.controls_open;
+         if self.presentation.controls_open {
+             self.presentation.panel_origin = window.focused(cx);
+-            self.focus.focus(window);
+-            window.on_next_frame(|win, _| win.focus_next());
++            self.focus.focus(window, cx);
++            window.on_next_frame(|win, cx| win.focus_next(cx));
+         } else {
+             self.presentation
+                 .panel_origin
+                 .take()
+                 .unwrap_or_else(|| self.focus.clone())
+-                .focus(window);
++                .focus(window, cx);
+         }
+         cx.notify();
+     }
+diff --color -ru <worktree>/crates/studio/src/archive.rs studio-port/crates/studio/src/archive.rs
+--- <worktree>/crates/studio/src/archive.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/archive.rs	2026-12-03 13:55:20
+@@ -47,7 +47,7 @@
+         };
+         if let Err(error) = cx.open_window(options, move |window, cx| {
+             let focus = cx.focus_handle();
+-            focus.focus(window);
++            focus.focus(window, cx);
+             let archive = cx.new(|cx| Archives {
+                 source: library,
+                 player: owner,
+diff --color -ru <worktree>/crates/studio/src/coach.rs studio-port/crates/studio/src/coach.rs
+--- <worktree>/crates/studio/src/coach.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/coach.rs	2026-12-03 13:55:20
+@@ -81,7 +81,7 @@
+     };
+     if let Err(err) = cx.open_window(options, move |window, cx| {
+         let focus = cx.focus_handle();
+-        focus.focus(window);
++        focus.focus(window, cx);
+         let tool = cx.new(|cx| {
+             let mut field =
+                 |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
+diff --color -ru <worktree>/crates/studio/src/evidence.rs studio-port/crates/studio/src/evidence.rs
+--- <worktree>/crates/studio/src/evidence.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/evidence.rs	2026-12-03 13:55:20
+@@ -382,7 +382,7 @@
+                             InputState::new(window, cx).default_value(note.clone())
+                         });
+                         let first = cx.focus_handle().tab_stop(true);
+-                        first.focus(window);
++                        first.focus(window, cx);
+                         this.desk.review = Some(Review {
+                             id,
+                             side,
+diff --color -ru <worktree>/crates/studio/src/guides.rs studio-port/crates/studio/src/guides.rs
+--- <worktree>/crates/studio/src/guides.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/guides.rs	2026-12-03 13:55:20
+@@ -135,7 +135,7 @@
+         |win, cx| {
+             cx.new(|cx| {
+                 let focus = cx.focus_handle();
+-                focus.focus(win);
++                focus.focus(win, cx);
+                 Guide {
+                     focus,
+                     keys: WindowKeys::default(),
+diff --color -ru <worktree>/crates/studio/src/main.rs studio-port/crates/studio/src/main.rs
+--- <worktree>/crates/studio/src/main.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/main.rs	2026-12-03 13:55:20
+@@ -22,7 +22,7 @@
+ 
+ fn main() -> anyhow::Result<()> {
+     let pack = Pack::load(studio_resources()?)?;
+-    Application::new().run(move |cx: &mut App| {
++    gpui_platform::application().run(move |cx: &mut App| {
+         gpui_component::init(cx);
+         Theme::change(ThemeMode::Light, None, cx);
+         cx.text_system()
+@@ -33,7 +33,7 @@
+         keymap::bind(cx);
+         menus::install(cx);
+         cx.on_action(|_: &QuitStudio, cx| cx.quit());
+-        cx.on_window_closed(|cx| {
++        cx.on_window_closed(|cx, _| {
+             if cx.windows().is_empty() {
+                 cx.quit();
+             }
+diff --color -ru <worktree>/crates/studio/src/menus.rs studio-port/crates/studio/src/menus.rs
+--- <worktree>/crates/studio/src/menus.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/menus.rs	2026-12-03 13:55:43
+@@ -271,7 +271,7 @@
+ /// literal words, which the menu shows as "ENTER" and "TAB"; the return and tab glyphs show as
+ /// ↩ and ⇥. This keymap only labels the menu: the studio handles Enter and Tab before AppKit
+ /// looks at a menu's key equivalents.
+-fn native_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
++fn native_bindings(platform: Platform, cx: &App) -> Vec<gpui::KeyBinding> {
+     display_rows(platform)
+         .into_iter()
+         .map(|s| {
+@@ -285,7 +285,7 @@
+                     None,
+                     false,
+                     None,
+-                    &gpui::DummyKeyboardMapper,
++                    cx,
+                 )
+                 .unwrap_or(s.binding),
+                 None => s.binding,
+@@ -318,11 +318,11 @@
+             Entry::Item(label, action) => MenuItem::Action {
+                 name: label.into(),
+                 action,
+-                os_action: None,
++                os_action: None, checked: false, disabled: false,
+             },
+             Entry::Submenu(name, entries) => MenuItem::submenu(Menu {
+                 name: name.into(),
+-                items: gpui_items(entries),
++                items: gpui_items(entries), disabled: false,
+             }),
+             Entry::Separator => MenuItem::separator(),
+             Entry::Services => MenuItem::os_submenu("Services", SystemMenuType::Services),
+@@ -343,13 +343,13 @@
+         .into_iter()
+         .map(|s| Menu {
+             name: s.name.into(),
+-            items: gpui_items(s.entries),
++            items: gpui_items(s.entries), disabled: false,
+         })
+         .collect();
+     // The native menu shows the first binding it finds for an action, so build it against a
+     // keymap that holds only the binding each item should show, then restore the real one.
+     let keymap = cx.key_bindings();
+-    let live = keymap.replace(Keymap::new(native_bindings(platform)));
++    let live = keymap.replace(Keymap::new(native_bindings(platform, cx)));
+     cx.set_menus(bar);
+     keymap.replace(live);
+     if in_window() {
+@@ -490,7 +490,7 @@
+ 
+ impl Shell {
+     pub fn new(studio: AnyView, window: &mut Window, cx: &mut App) -> Self {
+-        let bar = in_window().then(|| AppMenuBar::new(window, cx));
++        let bar = in_window().then(|| AppMenuBar::new(cx));
+         Self { bar, studio }
+     }
+ }
+diff --color -ru <worktree>/crates/studio/src/paper_screens.rs studio-port/crates/studio/src/paper_screens.rs
+--- <worktree>/crates/studio/src/paper_screens.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/paper_screens.rs	2026-12-03 13:55:20
+@@ -139,7 +139,7 @@
+     };
+     cx.open_window(options, move |window, cx| {
+         let focus = cx.focus_handle();
+-        focus.focus(window);
++        focus.focus(window, cx);
+         let tool = cx.new(|cx| {
+             let editor = cx.new(|cx| {
+                 InputState::new(window, cx).placeholder("Which action did the reader try?")
+diff --color -ru <worktree>/crates/studio/src/player.rs studio-port/crates/studio/src/player.rs
+--- <worktree>/crates/studio/src/player.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/player.rs	2026-12-03 13:55:20
+@@ -53,7 +53,7 @@
+ impl Player {
+     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
+         let focus = cx.focus_handle();
+-        focus.focus(window);
++        focus.focus(window, cx);
+         let mut player = Self {
+             desk: StudyDesk::default(),
+             presentation: Presentation::load(cx),
+@@ -275,7 +275,7 @@
+ impl Render for Player {
+     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+         if std::mem::take(&mut self.refocus) {
+-            self.focus.focus(window);
++            self.focus.focus(window, cx);
+         }
+         self.settle_lamp_focus(window);
+         let size = window.viewport_size();
+@@ -443,7 +443,7 @@
+                         .flex_col()
+                         .gap_3()
+                         .child(self.reference(
+-                            div().w_full().h(px(plate_width / ratio)).flex_shrink().min_h_0(),
++                            div().w_full().h(px(plate_width / ratio)).flex_shrink(1.).min_h_0(),
+                         ))
+                         .children(caption.map(|c| c.flex_none()))
+                         .children(example_controls.map(|c| c.flex_none())),
+diff --color -ru <worktree>/crates/studio/src/printing.rs studio-port/crates/studio/src/printing.rs
+--- <worktree>/crates/studio/src/printing.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/printing.rs	2026-12-03 13:55:20
+@@ -281,7 +281,7 @@
+     let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
+     if let Err(err)=cx.open_window(WindowOptions {window_bounds:Some(WindowBounds::Windowed(bounds)),titlebar:Some(TitlebarOptions{title:Some(title.clone().into()),..Default::default()}),..Default::default()},move|window,cx|{
+         let focus=cx.focus_handle();
+-        focus.focus(window);
++        focus.focus(window, cx);
+         let export=cx.new(|cx|{
+             let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
+             let output=cx.background_spawn(async move{render()});
+diff --color -ru <worktree>/crates/studio/src/revision.rs studio-port/crates/studio/src/revision.rs
+--- <worktree>/crates/studio/src/revision.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/revision.rs	2026-12-03 13:55:20
+@@ -26,7 +26,7 @@
+     };
+     if let Err(error) = cx.open_window(options, move |win, cx| {
+         let focus = cx.focus_handle();
+-        focus.focus(win);
++        focus.focus(win, cx);
+         let view = cx.new(|cx| Comparison {
+             earlier,
+             later,
+diff --color -ru <worktree>/crates/studio/src/study.rs studio-port/crates/studio/src/study.rs
+--- <worktree>/crates/studio/src/study.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/study.rs	2026-12-03 13:55:20
+@@ -408,7 +408,7 @@
+         if let Some(draft) = &self.desk.draft
+             && draft.pending.is_none()
+         {
+-            draft.page.read(cx).focus_handle(cx).focus(window);
++            draft.page.read(cx).focus_handle(cx).focus(window, cx);
+         }
+         cx.notify();
+     }
+@@ -435,7 +435,7 @@
+             .desk_origin
+             .take()
+             .unwrap_or_else(|| self.focus.clone())
+-            .focus(window);
++            .focus(window, cx);
+         cx.notify();
+     }
+ 
+diff --color -ru <worktree>/crates/studio/src/suggestions.rs studio-port/crates/studio/src/suggestions.rs
+--- <worktree>/crates/studio/src/suggestions.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/suggestions.rs	2026-12-03 13:55:20
+@@ -128,7 +128,7 @@
+             ..Default::default()
+         };
+         let result=cx.open_window(options,|window,cx|cx.new(|cx|{
+-            let focus=cx.focus_handle();focus.focus(window);
++            let focus=cx.focus_handle();focus.focus(window, cx);
+             let loading=lib.is_some();
+             if let Some(lib)=lib{
+                 cx.spawn(async move |weak,cx|{
+diff --color -ru <worktree>/crates/studio/src/terrain.rs studio-port/crates/studio/src/terrain.rs
+--- <worktree>/crates/studio/src/terrain.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/terrain.rs	2026-12-03 13:55:20
+@@ -227,7 +227,7 @@
+     cx.open_window(options, |window, cx| {
+         cx.new(|cx| {
+             let focus = cx.focus_handle();
+-            focus.focus(window);
++            focus.focus(window, cx);
+             let mut terrain = Terrain {
+                 focus,
+                 keys: WindowKeys::default(),
+diff --color -ru <worktree>/crates/studio/src/tile.rs studio-port/crates/studio/src/tile.rs
+--- <worktree>/crates/studio/src/tile.rs	2026-12-03 13:29:25
++++ studio-port/crates/studio/src/tile.rs	2026-12-03 13:55:20
+@@ -138,7 +138,7 @@
+     };
+     if let Err(err) = cx.open_window(options, |win, cx| {
+         let keyboard = cx.focus_handle();
+-        keyboard.focus(win);
++        keyboard.focus(win, cx);
+         let tool = cx.new(|cx| Tile {
+             cursor: (0, 0),
+             keyboard,
+@@ -328,7 +328,7 @@
+                         .hover(|el| el.bg(rgb(crate::theme::GRID_HOVER)))
+                         .on_click(cx.listener(move |this, _, win, cx| {
+                             this.cursor = (x, y);
+-                            this.keyboard.focus(win);
++                            this.keyboard.focus(win, cx);
+                             if !this.points.contains(&(x, y)) {
+                                 this.points.push((x, y));
+                             }
+--- <worktree>/Cargo.toml	2026-12-03 13:29:24
++++ studio-port/Cargo.toml	2026-12-03 13:49:43
+@@ -9,7 +9,8 @@
+ publish = false
+ 
+ [workspace.dependencies]
+-gpui = "=0.2.2"
++gpui = { package = "gpui-pre", version = "=0.3.15" }
++gpui_platform = { package = "gpui-pre-platform", version = "=0.3.15", features = ["font-kit"] }
+ 
+ # GPUI's archive reader uses xattr 0.2.3, with the platform errno fix already
+ # carried by the separate tracker application.
+--- <worktree>/crates/studio/Cargo.toml	2026-12-03 13:29:25
++++ studio-port/crates/studio/Cargo.toml	2026-12-03 13:49:43
+@@ -17,7 +17,8 @@
+ studio-curriculum = { path = "../curriculum" }
+ gpui.workspace = true
+ image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+-gpui-component = "=0.5.1"
++gpui-component = "=0.12.0"
++gpui_platform.workspace = true
+ studio-library = { path = "../library" }
+ 
+ [build-dependencies]

@@ -1,0 +1,5 @@
+   0.008 AXIsProcessTrusted=true pid=5167
+   0.008 target bundle=- name=a11y-spike-webview path=<evidence>/target-D/debug/a11y-spike-webview
+   0.073 dump D-0-first-query: 37 nodes -> D-0-first-query.txt
+   1.616 dump D-1-launch: 38 nodes -> D-1-launch.txt
+   1.941 notifications received: 0

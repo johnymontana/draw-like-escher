@@ -1,0 +1,47 @@
+AXApplication title="a11y-spike-egui" enabled=- focused=-
+  AXWindow/AXStandardWindow title="Drawing Studio spike C (egui 0.38)" titledBy="Drawing Studio spike C (egui 0.38)" enabled=- focused=false actions=AXRaise
+    AXGroup enabled=true focused=false valueSettable
+      AXUnknown enabled=true focused=false valueSettable
+        Heading value="The shape inside a handle" enabled=true focused=false valueSettable actions=AXPress
+        AXStaticText value="Step 2 of 11 · Worked example · 30 seconds" enabled=true focused=false valueSettable actions=AXPress
+        Heading value="Look at the small patch of tabletop you can see through the handle" enabled=true focused=false valueSettable actions=AXPress
+        AXStaticText value="Trace its boundary in the air. Pause here as long as you like." enabled=true focused=false valueSettable actions=AXPress
+        AXImage title="The complete mug places the empty handle opening next to the right wall of the cup." enabled=true focused=false valueSettable
+        AXButton title="Back" enabled=true focused=false valueSettable actions=AXPress
+        AXButton title="Next" enabled=true focused=true valueSettable actions=AXPress
+        Heading value="Record your drawing" enabled=true focused=false valueSettable actions=AXPress
+        AXStaticText value="Notebook page" enabled=true focused=false valueSettable actions=AXPress
+        AXTextField title="Notebook page" value="7" enabled=true focused=false valueSettable actions=AXPress
+        AXStaticText value="One thing you noticed (optional)" enabled=true focused=false valueSettable actions=AXPress
+        AXTextField title="One thing you noticed (optional)" value="The opening is a trapezoid" enabled=true focused=false valueSettable actions=AXPress
+        AXButton title="Choose photo…" enabled=true focused=false valueSettable actions=AXPress
+        AXButton title="Save" enabled=true focused=false valueSettable actions=AXPress
+        AXStaticText value="Saved The shape inside a handle, page 7, “The opening is a trapezoid”." enabled=true focused=false valueSettable actions=AXPress
+    AXButton/AXCloseButton enabled=true focused=false actions=AXPress
+    AXButton/AXFullScreenButton help="this button also has an action to zoom the window" enabled=true focused=false actions=AXPress,AXZoomWindow
+      AXGroup enabled=- focused=false
+        AXGroup enabled=- focused=false
+    AXButton/AXMinimizeButton enabled=true focused=false actions=AXPress
+    AXStaticText value="Drawing Studio spike C (egui 0.38)" enabled=true focused=false
+  AXMenuBar enabled=true focused=false actions=AXCancel
+    AXMenuBarItem title="Apple" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Drawing Studio spike C (egui 0.38)" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Drawing Studio spike C (egui 0.38)" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="About a11y-spike-egui" id="orderFrontStandardAboutPanel:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Services" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+          AXMenu titledBy="Services" enabled=true focused=false actions=AXCancel
+            AXMenuItem title="Activity Monitor" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Allocations & Leaks" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="File Activity" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="System Trace" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Time Profile Active Application" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Time Profile App Under Mouse" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Time Profile Entire System" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Toggle Instruments Recording" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Services Settings…" id="_configureServicesMenu:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Hide a11y-spike-egui" id="hide:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Hide Others" id="hideOtherApplications:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Show All" id="unhideAllApplications:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Quit a11y-spike-egui" id="terminate:" enabled=true focused=false actions=AXCancel,AXPress,AXPick

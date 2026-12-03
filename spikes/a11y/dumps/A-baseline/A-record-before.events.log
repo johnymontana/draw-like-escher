@@ -1,0 +1,14 @@
+   0.008 AXIsProcessTrusted=true pid=71312
+   0.009 target bundle=- name=drawing-studio path=<evidence>/target-A/debug/drawing-studio
+   0.020 observer registered on app (+windows): 23 ok; failed: 
+   0.111 dump A-record-before: 170 nodes -> A-record-before.txt
+   0.131 set "Notebook page": NO element with that label
+   0.150 set "One thing you noticed (optional)": NO element with that label
+   0.172 press "Choose photo…": NO element with that label offers AXPress
+   0.196 press "Save drawing · ⌘ Enter": NO element with that label offers AXPress
+   0.196 ---- menu-Save-Drawing
+   0.206 press "Save Drawing" on AXMenuItem "Save Drawing" -> success
+   1.746 find "Saved": no element contains it
+   1.768 find "saved": no element contains it
+   1.852 dump A-record-after: 170 nodes -> A-record-after.txt
+   2.176 notifications received: 0

@@ -1,0 +1,37 @@
+AXApplication title="a11y-spike-webview" enabled=- focused=-
+  AXWindow/AXStandardWindow title="Drawing Studio spike D (wry 0.58 web view)" titledBy="Drawing Studio spike D (wry 0.58 web view)" enabled=- focused=false actions=AXRaise
+    AXGroup enabled=true focused=false
+      AXGroup enabled=- focused=false
+        AXScrollArea enabled=true focused=false
+          AXWebArea desc="Drawing Studio spike D" enabled=true focused=false
+            AXGroup/AXLandmarkRegion title="Lesson step" desc="Lesson step" enabled=true focused=false
+              AXHeading title="The shape inside a handle" value="1" enabled=true focused=false
+                AXStaticText value="The shape inside a handle" enabled=true focused=false
+              AXGroup/AXApplicationStatus enabled=true focused=false
+                AXStaticText value="Step 2 of 11 · Worked example · 30 seconds" enabled=true focused=false
+              AXHeading title="Look at the small patch of tabletop you can see through the handle" value="2" enabled=true focused=false
+                AXStaticText value="Look at the small patch of tabletop you can see through the handle" enabled=true focused=false
+              AXGroup enabled=true focused=false
+                AXStaticText value="Trace its boundary in the air. Pause here as long as you like." enabled=true focused=false
+              AXImage desc="The complete mug places the empty handle opening next to the right wall of the cup." enabled=true focused=false
+              AXGroup enabled=true focused=false
+                AXButton title="Back" enabled=true focused=false actions=AXPress
+                AXButton title="Next" enabled=true focused=false actions=AXPress
+            AXGroup/AXLandmarkForm title="Record your drawing" desc="Record your drawing" enabled=true focused=false
+              AXHeading title="Record your drawing" value="2" enabled=true focused=false
+                AXStaticText value="Record your drawing" enabled=true focused=false
+              AXStaticText value="Notebook page" enabled=true focused=false
+                AXStaticText value="Notebook page" enabled=true focused=false
+              AXTextField title="Notebook page" titledBy="Notebook page" value="1" enabled=true focused=false valueSettable actions=AXPress
+              AXStaticText value="One thing you noticed (optional)" enabled=true focused=false
+                AXStaticText value="One thing you noticed (optional)" enabled=true focused=false
+              AXTextField title="One thing you noticed (optional)" titledBy="One thing you noticed (optional)" placeholder="Optional" enabled=true focused=false valueSettable actions=AXPress
+                AXGroup/AXEmptyGroup enabled=true focused=false
+              AXButton title="Choose photo…" enabled=true focused=false actions=AXPress
+              AXButton title="Save" enabled=true focused=false actions=AXPress
+              AXGroup/AXEmptyGroup enabled=true focused=false
+    AXButton/AXCloseButton enabled=true focused=false actions=AXPress
+    AXButton/AXFullScreenButton help="this button also has an action to zoom the window" enabled=true focused=false actions=AXPress,AXZoomWindow
+      AXGroup enabled=- focused=false
+    AXButton/AXMinimizeButton enabled=true focused=false actions=AXPress
+    AXStaticText value="Drawing Studio spike D (wry 0.58 web view)" enabled=true focused=false

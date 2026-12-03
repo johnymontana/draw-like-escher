@@ -1,0 +1,4 @@
+   0.015 AXIsProcessTrusted=true pid=14218
+   0.016 target bundle=- name=drawing-studio path=<evidence>/studio-port/target/debug/drawing-studio
+   0.142 dump P-2-record: 176 nodes -> P-2-record.txt
+   0.465 notifications received: 0
