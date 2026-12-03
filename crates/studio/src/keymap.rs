@@ -1,0 +1,391 @@
+//! Every studio shortcut: named actions, the key contexts they apply in, and their bindings.
+//!
+//! Views declare a key context and handle these actions; none of them match key names.
+//! `qa/KEYBOARD_ACTIONS.md` is generated from [`shortcuts`] and checked by the tests below.
+use gpui::{Action, App, KeyBinding, actions};
+
+actions!(
+    studio,
+    [
+        QuitStudio,
+        ReadingView,
+        DisplayControls,
+        LargerText,
+        SmallerText,
+        DefaultText,
+        ScrollPageUp,
+        ScrollPageDown,
+        Dismiss,
+        SaveDrawing,
+        OpenSketchbook,
+        AllLessons,
+        Record,
+        OpenPortfolio,
+        OpenEvidence,
+        PreviousStage,
+        NextStage,
+        ToggleExample,
+        PlayStages,
+        ReferenceView,
+        ZoomIn,
+        ZoomOut,
+        UseThisSkill,
+        PrintExercise,
+        ComparisonGuides,
+        ReviewDrawing,
+        LessonTool,
+        SelectPrevious,
+        SelectNext,
+        OpenLesson,
+        IndependentPrompt,
+        WorkedExample,
+        PreviousSelection,
+        MarkPoint,
+        CheckWork,
+        RepeatUnaided,
+        StartAgain,
+        ToggleZoom,
+        UndoMark,
+        WestEast,
+        CopyProfiles,
+        NextChoice,
+        OpenSuggested,
+        OpenProject,
+        OpenEarlierStudy,
+        DelayedRevisit,
+        OpenOriginalStudy,
+    ]
+);
+
+/// Follow the numbered prerequisite of the selected catalog lesson, counting from zero.
+#[derive(Clone, Copy, PartialEq, Debug, Action)]
+#[action(namespace = studio, no_json)]
+pub struct FollowPrerequisite(pub usize);
+
+/// Choose one of the three comparison predictions, counting from zero.
+#[derive(Clone, Copy, PartialEq, Debug, Action)]
+#[action(namespace = studio, no_json)]
+pub struct Predict(pub usize);
+
+/// Move a tool cursor one step: -1, 0 or 1 on each axis, with y growing downward.
+#[derive(Clone, Copy, PartialEq, Debug, Action)]
+#[action(namespace = studio, no_json)]
+pub struct MoveCursor(pub i8, pub i8);
+
+/// Main studio window, all screens. Bindings here work even while a text field is focused.
+const STUDIO: &str = "Studio";
+/// Main studio window when no text field has focus: typed letters stay in the field.
+const STUDIO_KEYS: &str = "Studio && !Input";
+/// Sketchbook, record form, portfolio and skill evidence, outside text fields.
+const DESK: &str = "Desk && !Input";
+const LESSON: &str = "Lesson";
+const LESSON_OR_REFERENCE: &str = "Lesson || Reference";
+const LESSON_OR_CATALOG: &str = "Lesson || Catalog";
+const CATALOG: &str = "Catalog";
+const GUIDES: &str = "Guides";
+const TERRAIN: &str = "Terrain";
+const TILE: &str = "TileGrid";
+const CHOICES: &str = "Choices";
+
+/// One row of the keyboard table. The app reads only the binding; the table reads the rest.
+#[cfg_attr(not(test), allow(dead_code))]
+pub struct Shortcut {
+    pub keys: &'static str,
+    pub context: Option<&'static str>,
+    pub does: &'static str,
+    pub binding: KeyBinding,
+}
+
+fn row<A: Action>(
+    keys: &'static str,
+    action: A,
+    context: &'static str,
+    does: &'static str,
+) -> Shortcut {
+    let context = (!context.is_empty()).then_some(context);
+    Shortcut {
+        keys,
+        context,
+        does,
+        binding: KeyBinding::new(keys, action, context),
+    }
+}
+
+/// The complete keymap, in the order of the generated table.
+pub fn shortcuts() -> Vec<Shortcut> {
+    let mut rows = vec![
+        row("secondary-q", QuitStudio, "", "Quit the studio"),
+        row("f1", ReadingView, STUDIO, "Open the local screen-reader view in the browser"),
+        row("f2", DisplayControls, STUDIO, "Show or hide display controls"),
+        row("ctrl-=", LargerText, STUDIO, "Larger studio text"),
+        row("ctrl-+", LargerText, STUDIO, "Larger studio text"),
+        row("cmd-=", LargerText, STUDIO, "Larger studio text"),
+        row("cmd-+", LargerText, STUDIO, "Larger studio text"),
+        row("ctrl--", SmallerText, STUDIO, "Smaller studio text"),
+        row("cmd--", SmallerText, STUDIO, "Smaller studio text"),
+        row("ctrl-0", DefaultText, STUDIO, "Restore 100% text"),
+        row("cmd-0", DefaultText, STUDIO, "Restore 100% text"),
+        row("pageup", ScrollPageUp, STUDIO, "Scroll the lesson or desk up (not the catalog)"),
+        row("pagedown", ScrollPageDown, STUDIO, "Scroll the lesson or desk down (not the catalog)"),
+        row(
+            "escape",
+            Dismiss,
+            STUDIO,
+            "Close display controls; else leave the desk or catalog; else leave reference view; on the lesson, open the catalog",
+        ),
+        row("ctrl-enter", SaveDrawing, STUDIO, "Save the record form"),
+        row("cmd-enter", SaveDrawing, STUDIO, "Save the record form"),
+        row("b", OpenSketchbook, STUDIO_KEYS, "Open the sketchbook (not in reference view)"),
+        row("l", AllLessons, STUDIO_KEYS, "Open the lesson catalog, or close it (not in reference view)"),
+        row(
+            "s",
+            Record,
+            STUDIO_KEYS,
+            "Record a drawing for the current lesson (not in the catalog or reference view)",
+        ),
+        row("p", OpenPortfolio, DESK, "Open the portfolio"),
+        row("e", OpenEvidence, DESK, "Open skill evidence"),
+        row("left", PreviousStage, LESSON, "Previous stage"),
+        row("right", NextStage, LESSON, "Next stage"),
+        row("h", ToggleExample, LESSON, "Hide or show the example"),
+        row(
+            "space",
+            PlayStages,
+            LESSON,
+            "Play worked-example stages, or the next still with reduced motion (a focused button takes Space)",
+        ),
+        row("r", ReferenceView, LESSON_OR_REFERENCE, "Open or leave the quiet reference view"),
+        row("=", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
+        row("+", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
+        row("-", ZoomOut, LESSON_OR_REFERENCE, "Zoom the example out"),
+        row("g", UseThisSkill, LESSON_OR_CATALOG, "Show lessons that use this skill"),
+        row("k", PrintExercise, LESSON, "Print the exercise card"),
+        row("v", ComparisonGuides, LESSON, "Open the comparison guides"),
+        row("c", ReviewDrawing, LESSON, "Review the drawing (mug lesson)"),
+        row("t", LessonTool, LESSON, "Open the terrain profile or tile preview (map and tessellation lessons)"),
+        row("up", SelectPrevious, CATALOG, "Select the previous lesson"),
+        row("down", SelectNext, CATALOG, "Select the next lesson"),
+        row("enter", OpenLesson, CATALOG, "Open the selected lesson (a focused button takes Enter)"),
+        row("i", IndependentPrompt, CATALOG, "Open the selected lesson's independent prompt"),
+        row("e", WorkedExample, CATALOG, "Open the selected lesson's worked example"),
+        row("p", FollowPrerequisite(0), CATALOG, "Follow the first prerequisite"),
+    ];
+    const NUMBERED: [&str; 9] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    const PREREQUISITES: [&str; 9] = [
+        "Follow prerequisite 1",
+        "Follow prerequisite 2",
+        "Follow prerequisite 3",
+        "Follow prerequisite 4",
+        "Follow prerequisite 5",
+        "Follow prerequisite 6",
+        "Follow prerequisite 7",
+        "Follow prerequisite 8",
+        "Follow prerequisite 9",
+    ];
+    for (n, keys) in NUMBERED.into_iter().enumerate() {
+        rows.push(row(keys, FollowPrerequisite(n), CATALOG, PREREQUISITES[n]));
+    }
+    rows.push(row("backspace", PreviousSelection, CATALOG, "Return to the previous selection"));
+    rows.extend([
+        row("escape", Dismiss, GUIDES, "Close the comparison guides"),
+        row("left", MoveCursor(-1, 0), GUIDES, "Move the cursor left"),
+        row("right", MoveCursor(1, 0), GUIDES, "Move the cursor right"),
+        row("up", MoveCursor(0, -1), GUIDES, "Move the cursor up"),
+        row("down", MoveCursor(0, 1), GUIDES, "Move the cursor down"),
+        row("space", MarkPoint, GUIDES, "Mark the cursor position"),
+        row("1", Predict(0), GUIDES, "Predict: AC is shorter"),
+        row("2", Predict(1), GUIDES, "Predict: about equal"),
+        row("3", Predict(2), GUIDES, "Predict: AC is longer"),
+        row("backspace", UndoMark, GUIDES, "Undo the last mark"),
+        row("enter", CheckWork, GUIDES, "Reveal the check"),
+        row("h", RepeatUnaided, GUIDES, "Dismiss the check and repeat unaided"),
+        row("z", ToggleZoom, GUIDES, "Change zoom"),
+        row("n", StartAgain, GUIDES, "Start again"),
+        row("escape", Dismiss, TERRAIN, "Close the terrain profile"),
+        row("left", MoveCursor(-1, 0), TERRAIN, "Move the cursor left"),
+        row("right", MoveCursor(1, 0), TERRAIN, "Move the cursor right"),
+        row("up", MoveCursor(0, -1), TERRAIN, "Move the cursor up"),
+        row("down", MoveCursor(0, 1), TERRAIN, "Move the cursor down"),
+        row("space", MarkPoint, TERRAIN, "Mark the cursor position"),
+        row("w", WestEast, TERRAIN, "Use the west–east example path"),
+        row("n", StartAgain, TERRAIN, "Start a new path"),
+        row("enter", CheckWork, TERRAIN, "Check crossings"),
+        row("s", Record, TERRAIN, "Record the path"),
+        row("c", CopyProfiles, TERRAIN, "Copy recorded profiles"),
+        row("left", MoveCursor(-1, 0), TILE, "Move the outlined point left"),
+        row("right", MoveCursor(1, 0), TILE, "Move the outlined point right"),
+        row("up", MoveCursor(0, -1), TILE, "Move the outlined point up"),
+        row("down", MoveCursor(0, 1), TILE, "Move the outlined point down"),
+        row("enter", MarkPoint, TILE, "Add the outlined point"),
+        row("space", MarkPoint, TILE, "Add the outlined point"),
+        row("escape", Dismiss, CHOICES, "Close practice choices"),
+        row("down", NextChoice, CHOICES, "Show another choice"),
+        row("enter", OpenSuggested, CHOICES, "Try the short exercise, or open the foundation"),
+        row("p", OpenProject, CHOICES, "Open the project"),
+        row("e", OpenEarlierStudy, CHOICES, "Open the earlier study"),
+        row("d", DelayedRevisit, CHOICES, "Try a delayed revisit"),
+        row("o", OpenOriginalStudy, CHOICES, "Open the original study"),
+        row("l", AllLessons, CHOICES, "Choose any lesson in the catalog"),
+    ]);
+    rows
+}
+
+/// Register every studio shortcut with the application.
+pub fn bind(cx: &mut App) {
+    cx.bind_keys(shortcuts().into_iter().map(|s| s.binding));
+}
+
+#[cfg(test)]
+const PREAMBLE: &str = "# Keyboard actions
+
+<!-- Generated from crates/studio/src/keymap.rs. Regenerate with:
+     UPDATE_KEYBOARD_TABLE=1 cargo test --locked --offline -p drawing-studio keyboard_table -->
+
+Every studio shortcut is a named GPUI action bound in a key context. Each view declares its context and handles the actions; no view matches key names. `secondary` means Command on macOS and Control on Linux. Where both `ctrl` and `cmd` rows appear, either modifier works on either system.
+
+| Context | Where it applies |
+| --- | --- |
+| `Studio` | The main studio window on every screen, including while a text field has focus |
+| `Studio && !Input` | The main studio window when no text field has focus, so typed letters stay in the field |
+| `Lesson` | The lesson stage |
+| `Reference` | The quiet full-screen reference view |
+| `Catalog` | The lesson catalog |
+| `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
+| `Guides` | The comparison guides window |
+| `Terrain` | The terrain profile window |
+| `TileGrid` | The tile preview's outline grid |
+| `Choices` | The practice choices window |
+
+A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
+
+";
+
+/// The Markdown table checked in as `qa/KEYBOARD_ACTIONS.md`.
+#[cfg(test)]
+pub fn keyboard_table() -> String {
+    let mut out = String::from(PREAMBLE);
+    out.push_str("| Keys | Action | Context | What it does |\n| --- | --- | --- | --- |\n");
+    for s in shortcuts() {
+        let name = s.binding.action().name();
+        out.push_str(&format!(
+            "| `{}` | `{}` | {} | {} |\n",
+            s.keys,
+            name,
+            s.context.map(|c| format!("`{c}`")).unwrap_or_else(|| "global".into()),
+            s.does
+        ));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::{KeyContext, Keymap, Keystroke};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    fn keymap() -> Keymap {
+        Keymap::new(shortcuts().into_iter().map(|s| s.binding).collect())
+    }
+
+    /// Actions a keystroke dispatches in a context stack, highest precedence first.
+    fn dispatched(keys: &str, stack: &[&str]) -> Vec<&'static str> {
+        let stack: Vec<KeyContext> = stack.iter().map(|c| KeyContext::parse(c).unwrap()).collect();
+        let keystroke = Keystroke::parse(keys).unwrap();
+        keymap()
+            .bindings_for_input(&[keystroke], &stack)
+            .0
+            .iter()
+            .map(|b| b.action().name())
+            .collect()
+    }
+
+    #[test]
+    fn keyboard_table_matches_the_checked_in_document() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../qa/KEYBOARD_ACTIONS.md");
+        let table = keyboard_table();
+        if std::env::var_os("UPDATE_KEYBOARD_TABLE").is_some() {
+            std::fs::write(path, &table).unwrap();
+        }
+        let checked_in = std::fs::read_to_string(path).unwrap_or_default();
+        assert!(
+            checked_in == table,
+            "qa/KEYBOARD_ACTIONS.md is stale; regenerate it with UPDATE_KEYBOARD_TABLE=1 cargo test -p drawing-studio keyboard_table"
+        );
+    }
+
+    #[test]
+    fn reserved_keys_name_one_action_everywhere() {
+        let mut meanings: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for s in shortcuts() {
+            meanings.entry(s.keys).or_default().insert(s.binding.action().name());
+        }
+        for keys in ["b", "l", "s", "r", "escape", "f1", "f2"] {
+            assert_eq!(meanings[keys].len(), 1, "{keys} means {:?}", meanings[keys]);
+        }
+    }
+
+    #[test]
+    fn desk_screens_answer_the_lesson_global_keys() {
+        for keys in ["b", "l", "s", "escape", "f1", "f2", "cmd-=", "ctrl--", "cmd-0", "pagedown"] {
+            let lesson = dispatched(keys, &["Root", "Studio Lesson"]);
+            assert!(!lesson.is_empty(), "{keys} does nothing on the lesson");
+            assert_eq!(lesson, dispatched(keys, &["Root", "Studio Desk"]), "{keys}");
+        }
+        assert_eq!(dispatched("p", &["Root", "Studio Desk"]), ["studio::OpenPortfolio"]);
+        assert_eq!(dispatched("e", &["Root", "Studio Desk"]), ["studio::OpenEvidence"]);
+    }
+
+    #[test]
+    fn text_fields_keep_typed_letters_but_not_studio_commands() {
+        for keys in ["b", "l", "s", "p", "e"] {
+            assert!(dispatched(keys, &["Root", "Studio Desk", "Input"]).is_empty(), "{keys}");
+        }
+        assert_eq!(dispatched("cmd-enter", &["Root", "Studio Desk", "Input"]), ["studio::SaveDrawing"]);
+        assert_eq!(dispatched("escape", &["Root", "Studio Desk", "Input"]), ["studio::Dismiss"]);
+        assert_eq!(dispatched("f2", &["Root", "Studio Desk", "Input"]), ["studio::DisplayControls"]);
+    }
+
+    #[test]
+    fn lesson_keys_stay_on_the_lesson() {
+        assert_eq!(dispatched("right", &["Root", "Studio Lesson"]), ["studio::NextStage"]);
+        assert!(dispatched("right", &["Root", "Studio Desk"]).is_empty());
+        assert_eq!(dispatched("r", &["Root", "Studio Reference"]), ["studio::ReferenceView"]);
+        assert!(dispatched("h", &["Root", "Studio Reference"]).is_empty());
+        assert_eq!(dispatched("e", &["Root", "Studio Catalog"]), ["studio::WorkedExample"]);
+        assert_eq!(dispatched("3", &["Root", "Studio Catalog"]), ["studio::FollowPrerequisite"]);
+    }
+
+    #[test]
+    fn tool_windows_moved_check_and_choices_off_r_s_and_b() {
+        assert!(dispatched("r", &["Root", "Guides"]).is_empty());
+        assert!(dispatched("r", &["Root", "Terrain"]).is_empty());
+        assert_eq!(dispatched("enter", &["Root", "Guides"]), ["studio::CheckWork"]);
+        assert_eq!(dispatched("enter", &["Root", "Terrain"]), ["studio::CheckWork"]);
+        assert_eq!(dispatched("s", &["Root", "Terrain"]), ["studio::Record"]);
+        assert!(dispatched("r", &["Root", "Choices"]).is_empty());
+        assert!(dispatched("s", &["Root", "Choices"]).is_empty());
+        assert!(dispatched("b", &["Root", "Choices"]).is_empty());
+        assert_eq!(dispatched("down", &["Root", "Choices"]), ["studio::NextChoice"]);
+        assert_eq!(dispatched("l", &["Root", "Choices"]), ["studio::AllLessons"]);
+    }
+
+    #[test]
+    fn no_view_matches_key_names() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.ends_with("keymap.rs") {
+                continue;
+            }
+            let source = std::fs::read_to_string(&path).unwrap();
+            for pattern in ["on_key_down", "KeyDownEvent", "keystroke.key", ".key.as_str()", "key == \""] {
+                assert!(
+                    !source.contains(pattern),
+                    "{} still matches keys with {pattern}",
+                    path.display()
+                );
+            }
+        }
+    }
+}

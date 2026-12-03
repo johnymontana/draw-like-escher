@@ -1,0 +1,113 @@
+# Keyboard actions
+
+<!-- Generated from crates/studio/src/keymap.rs. Regenerate with:
+     UPDATE_KEYBOARD_TABLE=1 cargo test --locked --offline -p drawing-studio keyboard_table -->
+
+Every studio shortcut is a named GPUI action bound in a key context. Each view declares its context and handles the actions; no view matches key names. `secondary` means Command on macOS and Control on Linux. Where both `ctrl` and `cmd` rows appear, either modifier works on either system.
+
+| Context | Where it applies |
+| --- | --- |
+| `Studio` | The main studio window on every screen, including while a text field has focus |
+| `Studio && !Input` | The main studio window when no text field has focus, so typed letters stay in the field |
+| `Lesson` | The lesson stage |
+| `Reference` | The quiet full-screen reference view |
+| `Catalog` | The lesson catalog |
+| `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
+| `Guides` | The comparison guides window |
+| `Terrain` | The terrain profile window |
+| `TileGrid` | The tile preview's outline grid |
+| `Choices` | The practice choices window |
+
+A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
+
+| Keys | Action | Context | What it does |
+| --- | --- | --- | --- |
+| `secondary-q` | `studio::QuitStudio` | global | Quit the studio |
+| `f1` | `studio::ReadingView` | `Studio` | Open the local screen-reader view in the browser |
+| `f2` | `studio::DisplayControls` | `Studio` | Show or hide display controls |
+| `ctrl-=` | `studio::LargerText` | `Studio` | Larger studio text |
+| `ctrl-+` | `studio::LargerText` | `Studio` | Larger studio text |
+| `cmd-=` | `studio::LargerText` | `Studio` | Larger studio text |
+| `cmd-+` | `studio::LargerText` | `Studio` | Larger studio text |
+| `ctrl--` | `studio::SmallerText` | `Studio` | Smaller studio text |
+| `cmd--` | `studio::SmallerText` | `Studio` | Smaller studio text |
+| `ctrl-0` | `studio::DefaultText` | `Studio` | Restore 100% text |
+| `cmd-0` | `studio::DefaultText` | `Studio` | Restore 100% text |
+| `pageup` | `studio::ScrollPageUp` | `Studio` | Scroll the lesson or desk up (not the catalog) |
+| `pagedown` | `studio::ScrollPageDown` | `Studio` | Scroll the lesson or desk down (not the catalog) |
+| `escape` | `studio::Dismiss` | `Studio` | Close display controls; else leave the desk or catalog; else leave reference view; on the lesson, open the catalog |
+| `ctrl-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
+| `cmd-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
+| `b` | `studio::OpenSketchbook` | `Studio && !Input` | Open the sketchbook (not in reference view) |
+| `l` | `studio::AllLessons` | `Studio && !Input` | Open the lesson catalog, or close it (not in reference view) |
+| `s` | `studio::Record` | `Studio && !Input` | Record a drawing for the current lesson (not in the catalog or reference view) |
+| `p` | `studio::OpenPortfolio` | `Desk && !Input` | Open the portfolio |
+| `e` | `studio::OpenEvidence` | `Desk && !Input` | Open skill evidence |
+| `left` | `studio::PreviousStage` | `Lesson` | Previous stage |
+| `right` | `studio::NextStage` | `Lesson` | Next stage |
+| `h` | `studio::ToggleExample` | `Lesson` | Hide or show the example |
+| `space` | `studio::PlayStages` | `Lesson` | Play worked-example stages, or the next still with reduced motion (a focused button takes Space) |
+| `r` | `studio::ReferenceView` | `Lesson || Reference` | Open or leave the quiet reference view |
+| `=` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |
+| `+` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |
+| `-` | `studio::ZoomOut` | `Lesson || Reference` | Zoom the example out |
+| `g` | `studio::UseThisSkill` | `Lesson || Catalog` | Show lessons that use this skill |
+| `k` | `studio::PrintExercise` | `Lesson` | Print the exercise card |
+| `v` | `studio::ComparisonGuides` | `Lesson` | Open the comparison guides |
+| `c` | `studio::ReviewDrawing` | `Lesson` | Review the drawing (mug lesson) |
+| `t` | `studio::LessonTool` | `Lesson` | Open the terrain profile or tile preview (map and tessellation lessons) |
+| `up` | `studio::SelectPrevious` | `Catalog` | Select the previous lesson |
+| `down` | `studio::SelectNext` | `Catalog` | Select the next lesson |
+| `enter` | `studio::OpenLesson` | `Catalog` | Open the selected lesson (a focused button takes Enter) |
+| `i` | `studio::IndependentPrompt` | `Catalog` | Open the selected lesson's independent prompt |
+| `e` | `studio::WorkedExample` | `Catalog` | Open the selected lesson's worked example |
+| `p` | `studio::FollowPrerequisite` | `Catalog` | Follow the first prerequisite |
+| `1` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 1 |
+| `2` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 2 |
+| `3` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 3 |
+| `4` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 4 |
+| `5` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 5 |
+| `6` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 6 |
+| `7` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 7 |
+| `8` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 8 |
+| `9` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 9 |
+| `backspace` | `studio::PreviousSelection` | `Catalog` | Return to the previous selection |
+| `escape` | `studio::Dismiss` | `Guides` | Close the comparison guides |
+| `left` | `studio::MoveCursor` | `Guides` | Move the cursor left |
+| `right` | `studio::MoveCursor` | `Guides` | Move the cursor right |
+| `up` | `studio::MoveCursor` | `Guides` | Move the cursor up |
+| `down` | `studio::MoveCursor` | `Guides` | Move the cursor down |
+| `space` | `studio::MarkPoint` | `Guides` | Mark the cursor position |
+| `1` | `studio::Predict` | `Guides` | Predict: AC is shorter |
+| `2` | `studio::Predict` | `Guides` | Predict: about equal |
+| `3` | `studio::Predict` | `Guides` | Predict: AC is longer |
+| `backspace` | `studio::UndoMark` | `Guides` | Undo the last mark |
+| `enter` | `studio::CheckWork` | `Guides` | Reveal the check |
+| `h` | `studio::RepeatUnaided` | `Guides` | Dismiss the check and repeat unaided |
+| `z` | `studio::ToggleZoom` | `Guides` | Change zoom |
+| `n` | `studio::StartAgain` | `Guides` | Start again |
+| `escape` | `studio::Dismiss` | `Terrain` | Close the terrain profile |
+| `left` | `studio::MoveCursor` | `Terrain` | Move the cursor left |
+| `right` | `studio::MoveCursor` | `Terrain` | Move the cursor right |
+| `up` | `studio::MoveCursor` | `Terrain` | Move the cursor up |
+| `down` | `studio::MoveCursor` | `Terrain` | Move the cursor down |
+| `space` | `studio::MarkPoint` | `Terrain` | Mark the cursor position |
+| `w` | `studio::WestEast` | `Terrain` | Use the west–east example path |
+| `n` | `studio::StartAgain` | `Terrain` | Start a new path |
+| `enter` | `studio::CheckWork` | `Terrain` | Check crossings |
+| `s` | `studio::Record` | `Terrain` | Record the path |
+| `c` | `studio::CopyProfiles` | `Terrain` | Copy recorded profiles |
+| `left` | `studio::MoveCursor` | `TileGrid` | Move the outlined point left |
+| `right` | `studio::MoveCursor` | `TileGrid` | Move the outlined point right |
+| `up` | `studio::MoveCursor` | `TileGrid` | Move the outlined point up |
+| `down` | `studio::MoveCursor` | `TileGrid` | Move the outlined point down |
+| `enter` | `studio::MarkPoint` | `TileGrid` | Add the outlined point |
+| `space` | `studio::MarkPoint` | `TileGrid` | Add the outlined point |
+| `escape` | `studio::Dismiss` | `Choices` | Close practice choices |
+| `down` | `studio::NextChoice` | `Choices` | Show another choice |
+| `enter` | `studio::OpenSuggested` | `Choices` | Try the short exercise, or open the foundation |
+| `p` | `studio::OpenProject` | `Choices` | Open the project |
+| `e` | `studio::OpenEarlierStudy` | `Choices` | Open the earlier study |
+| `d` | `studio::DelayedRevisit` | `Choices` | Try a delayed revisit |
+| `o` | `studio::OpenOriginalStudy` | `Choices` | Open the original study |
+| `l` | `studio::AllLessons` | `Choices` | Choose any lesson in the catalog |

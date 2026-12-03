@@ -1,6 +1,7 @@
 mod atlas_booklet;
 mod coach;
 mod guides;
+mod keymap;
 mod paper_screens;
 mod player;
 mod printing;
@@ -10,15 +11,13 @@ mod theme;
 mod tile;
 
 use gpui::{
-    App, Application, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions, actions,
-    prelude::*, px, size,
+    App, Application, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 use gpui_component::{Root, Theme, ThemeMode};
+use keymap::QuitStudio;
 use player::Player;
 use std::borrow::Cow;
 use studio_curriculum::{Pack, studio_resources};
-
-actions!(studio, [QuitStudio]);
 
 fn main() -> anyhow::Result<()> {
     let pack = Pack::load(studio_resources()?)?;
@@ -30,12 +29,7 @@ fn main() -> anyhow::Result<()> {
                 "../assets/LiberationSerif-Regular.ttf"
             ))])
             .expect("load bundled studio typeface");
-        let modifier = if cfg!(target_os = "macos") {
-            "cmd-q"
-        } else {
-            "ctrl-q"
-        };
-        cx.bind_keys([KeyBinding::new(modifier, QuitStudio, None)]);
+        keymap::bind(cx);
         cx.on_action(|_: &QuitStudio, cx| cx.quit());
         cx.on_window_closed(|cx| {
             if cx.windows().is_empty() {

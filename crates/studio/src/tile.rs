@@ -1,4 +1,5 @@
 //! Build an exact lattice boundary and inspect it against its eight neighbors.
+use crate::keymap::{MarkPoint, MoveCursor};
 use crate::player::accessibility::StudioControl;
 use gpui::{prelude::*, *};
 use std::collections::HashSet;
@@ -275,20 +276,16 @@ impl Render for Tile {
             .track_focus(&self.keyboard)
             .flex()
             .flex_col()
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                match event.keystroke.key.as_str() {
-                    "left" => this.cursor.0 = (this.cursor.0 - 1).max(-2),
-                    "right" => this.cursor.0 = (this.cursor.0 + 1).min(10),
-                    "up" => this.cursor.1 = (this.cursor.1 - 1).max(-2),
-                    "down" => this.cursor.1 = (this.cursor.1 + 1).min(10),
-                    "enter" | "space" => {
-                        if !this.points.contains(&this.cursor) {
-                            this.points.push(this.cursor);
-                        }
-                    }
-                    _ => return,
+            .key_context("TileGrid")
+            .on_action(cx.listener(|this, step: &MoveCursor, _, cx| {
+                this.cursor.0 = (this.cursor.0 + i32::from(step.0)).clamp(-2, 10);
+                this.cursor.1 = (this.cursor.1 + i32::from(step.1)).clamp(-2, 10);
+                cx.notify();
+            }))
+            .on_action(cx.listener(|this, _: &MarkPoint, _, cx| {
+                if !this.points.contains(&this.cursor) {
+                    this.points.push(this.cursor);
                 }
-                cx.stop_propagation();
                 cx.notify();
             }));
         for y in -2..=10 {

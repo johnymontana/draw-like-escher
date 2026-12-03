@@ -1,0 +1,179 @@
+//! The studio window's key context and its handlers for the actions in `crate::keymap`.
+use super::browser::CatalogCommand;
+use super::study::Screen;
+use super::{Command, Player};
+use crate::keymap::{
+    AllLessons, ComparisonGuides, DefaultText, Dismiss, DisplayControls, FollowPrerequisite,
+    IndependentPrompt, LargerText, LessonTool, NextStage, OpenEvidence, OpenLesson, OpenPortfolio,
+    OpenSketchbook, PlayStages, PreviousSelection, PreviousStage, PrintExercise, ReadingView,
+    Record, ReferenceView, ReviewDrawing, SaveDrawing, ScrollPageDown, ScrollPageUp, SelectNext,
+    SelectPrevious, SmallerText, ToggleExample, UseThisSkill, WorkedExample, ZoomIn, ZoomOut,
+};
+use gpui::{prelude::*, *};
+
+impl Player {
+    /// `Studio` plus the screen on show: `Desk`, `Catalog`, `Reference` or `Lesson`.
+    pub(super) fn key_context(&self) -> &'static str {
+        if self.desk.screen.is_some() {
+            "Studio Desk"
+        } else if self.browser.is_some() {
+            "Studio Catalog"
+        } else if self.quiet {
+            "Studio Reference"
+        } else {
+            "Studio Lesson"
+        }
+    }
+
+    pub(super) fn studio_actions(
+        &self,
+        el: Stateful<Div>,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        el.on_action(cx.listener(|this, _: &ReadingView, _, cx| this.open_reader(cx)))
+            .on_action(cx.listener(|this, _: &DisplayControls, window, cx| {
+                this.toggle_presentation(window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &LargerText, _, cx| this.font(1, cx)))
+            .on_action(cx.listener(|this, _: &SmallerText, _, cx| this.font(-1, cx)))
+            .on_action(cx.listener(|this, _: &DefaultText, _, cx| this.default_text(cx)))
+            .on_action(cx.listener(|this, _: &ScrollPageUp, window, cx| {
+                this.scroll_page(false, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &ScrollPageDown, window, cx| {
+                this.scroll_page(true, window, cx)
+            }))
+            .on_action(cx.listener(Self::dismiss))
+            .on_action(cx.listener(|this, _: &SaveDrawing, _, cx| {
+                if this.desk.screen == Some(Screen::Capture) {
+                    this.save_drawing(cx);
+                } else {
+                    cx.propagate();
+                }
+            }))
+            .on_action(cx.listener(|this, _: &OpenSketchbook, _, cx| {
+                if this.quiet {
+                    return cx.propagate();
+                }
+                this.open_sketchbook(cx);
+            }))
+            .on_action(cx.listener(|this, _: &AllLessons, _, cx| {
+                if this.quiet {
+                    return cx.propagate();
+                }
+                if this.browser.is_some() {
+                    this.catalog_command(CatalogCommand::Close, cx);
+                } else {
+                    this.desk.screen = None;
+                    this.show_browser(cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &Record, window, cx| {
+                if this.quiet || this.browser.is_some() {
+                    return cx.propagate();
+                }
+                this.open_capture(window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &OpenPortfolio, _, cx| this.open_portfolio(cx)))
+            .on_action(cx.listener(|this, _: &OpenEvidence, _, cx| this.open_evidence(cx)))
+            .on_action(cx.listener(|this, _: &PreviousStage, window, cx| {
+                this.apply(Command::Back, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &NextStage, window, cx| {
+                this.apply(Command::Next, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &ToggleExample, window, cx| {
+                this.apply(Command::Reveal, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &ReferenceView, window, cx| {
+                this.apply(Command::Reference, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &ZoomIn, window, cx| {
+                this.apply(Command::Enlarge, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &ZoomOut, window, cx| {
+                this.apply(Command::Reduce, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &PlayStages, window, cx| {
+                // A focused button takes Space on key-up.
+                if !this.focus.is_focused(window) {
+                    return cx.propagate();
+                }
+                this.apply(Command::Play, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &UseThisSkill, _, cx| {
+                if this.browser.is_none() && this.next_lessons(this.lesson).is_empty() {
+                    return cx.propagate();
+                }
+                this.show_next_lessons(cx);
+            }))
+            .on_action(cx.listener(|this, _: &PrintExercise, _, cx| {
+                crate::printing::open_lesson(this.lesson(), this.stage, cx)
+            }))
+            .on_action(cx.listener(|this, _: &ComparisonGuides, _, cx| this.open_guides(cx)))
+            .on_action(cx.listener(|this, _: &ReviewDrawing, _, cx| {
+                if this.lesson().id != "mug" {
+                    return cx.propagate();
+                }
+                this.playback.take();
+                crate::coach::lesson(this.lesson(), cx);
+            }))
+            .on_action(cx.listener(|this, _: &LessonTool, _, cx| {
+                if this.terrain_lesson() {
+                    this.open_terrain(cx);
+                } else if this.tile_lesson() {
+                    this.playback.take();
+                    crate::tile::open(cx);
+                } else {
+                    cx.propagate();
+                }
+            }))
+            .on_action(cx.listener(|this, _: &SelectPrevious, _, cx| {
+                this.catalog_command(CatalogCommand::Previous, cx)
+            }))
+            .on_action(cx.listener(|this, _: &SelectNext, _, cx| {
+                this.catalog_command(CatalogCommand::Next, cx)
+            }))
+            .on_action(cx.listener(|this, _: &OpenLesson, window, cx| {
+                // A focused button takes Enter on key-up.
+                if !this.focus.is_focused(window) {
+                    return cx.propagate();
+                }
+                this.catalog_command(CatalogCommand::Open, cx)
+            }))
+            .on_action(cx.listener(|this, _: &IndependentPrompt, _, cx| {
+                this.catalog_command(CatalogCommand::Independent, cx)
+            }))
+            .on_action(cx.listener(|this, _: &WorkedExample, _, cx| {
+                this.catalog_command(CatalogCommand::WorkedExample, cx)
+            }))
+            .on_action(cx.listener(|this, action: &FollowPrerequisite, _, cx| {
+                this.catalog_command(CatalogCommand::Prerequisite(action.0), cx)
+            }))
+            .on_action(cx.listener(|this, _: &PreviousSelection, _, cx| {
+                this.catalog_command(CatalogCommand::Back, cx)
+            }))
+    }
+
+    /// Escape backs out one layer at a time.
+    fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
+        if self.presentation.controls_open {
+            self.toggle_presentation(window, cx);
+        } else if self.desk.screen.is_some() {
+            self.leave_desk(window, cx);
+        } else if self.browser.is_some() {
+            self.catalog_command(CatalogCommand::Close, cx);
+        } else if self.quiet {
+            self.apply(Command::Return, window, cx);
+        } else {
+            self.show_browser(cx);
+        }
+    }
+
+    fn scroll_page(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.browser.is_some() {
+            return cx.propagate();
+        }
+        self.page(down, window, cx);
+    }
+}

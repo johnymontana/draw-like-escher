@@ -3,6 +3,8 @@ pub(crate) mod accessibility;
 use accessibility::{Presentation, StudioControl};
 #[path = "browser.rs"]
 mod browser;
+#[path = "commands.rs"]
+mod commands;
 #[path = "study.rs"]
 mod study;
 use browser::Browser;
@@ -180,120 +182,6 @@ impl Player {
         cx.notify();
     }
 
-    fn key_pressed(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let keys = &event.keystroke;
-        if self.presentation_key(keys, window, cx) {
-            cx.stop_propagation();
-            return;
-        }
-        // Focused buttons handle Enter and Space on key-up.
-        if matches!(keys.key.as_str(), "space" | "enter")
-            && !keys.modifiers.modified()
-            && !self.focus.is_focused(window)
-        {
-            return;
-        }
-        if self.desk.screen == Some(study::Screen::Capture)
-            && keys.key == "enter"
-            && (keys.modifiers.control || keys.modifiers.platform)
-        {
-            self.save_drawing(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.modifiers.control || keys.modifiers.platform || keys.modifiers.alt {
-            return;
-        }
-        if let Some(screen) = self.desk.screen {
-            if screen == study::Screen::Sketchbook && keys.key == "p" {
-                self.open_portfolio(cx);
-                cx.stop_propagation();
-                return;
-            }
-            if screen == study::Screen::Sketchbook && keys.key == "e" {
-                self.open_evidence(cx);
-                cx.stop_propagation();
-                return;
-            }
-            if matches!(screen, study::Screen::Evidence | study::Screen::Portfolio)
-                && keys.key == "b"
-                && self.focus.is_focused(window)
-            {
-                self.open_sketchbook(cx);
-                cx.stop_propagation();
-                return;
-            }
-            if keys.key == "escape" {
-                self.leave_desk(window, cx);
-            }
-            return;
-        }
-        if !self.quiet && (keys.key == "b" || (keys.key == "s" && self.browser.is_none())) {
-            if keys.key == "b" {
-                self.open_sketchbook(cx);
-            } else {
-                self.open_capture(window, cx);
-            }
-            cx.stop_propagation();
-            return;
-        }
-        if self.browser.is_some() {
-            self.browser_key(&keys.key, cx);
-            cx.stop_propagation();
-            return;
-        }
-        if !self.quiet && matches!(keys.key.as_str(), "l" | "escape") {
-            self.show_browser(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "g" && !self.quiet && !self.next_lessons(self.lesson).is_empty() {
-            self.show_next_lessons(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "k" && !self.quiet {
-            crate::printing::open_lesson(self.lesson(), self.stage, cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "v" && !self.quiet {
-            self.open_guides(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "c" && self.lesson().id == "mug" && !self.quiet {
-            self.playback.take();
-            crate::coach::lesson(self.lesson(), cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "t" && self.terrain_lesson() && !self.quiet {
-            self.open_terrain(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "t" && self.tile_lesson() && !self.quiet {
-            self.playback.take();
-            crate::tile::open(cx);
-            cx.stop_propagation();
-            return;
-        }
-        let command = match keys.key.as_str() {
-            "left" => Command::Back,
-            "right" => Command::Next,
-            "h" => Command::Reveal,
-            "r" => Command::Reference,
-            "escape" => Command::Return,
-            "+" | "=" => Command::Enlarge,
-            "-" => Command::Reduce,
-            "space" => Command::Play,
-            _ => return,
-        };
-        self.apply(command, window, cx);
-        cx.stop_propagation();
-    }
-
     fn button(
         &self,
         label: &'static str,
@@ -367,7 +255,8 @@ impl Render for Player {
             .id("paper-practice")
             .track_focus(&self.focus)
             .tab_group()
-            .on_key_down(cx.listener(Self::key_pressed))
+            .key_context(self.key_context())
+            .map(|el| self.studio_actions(el, cx))
             .size_full()
             .flex()
             .flex_col()

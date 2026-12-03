@@ -185,7 +185,7 @@ impl Player {
         cx.refresh_windows();
         cx.notify();
     }
-    fn font(&mut self, direction: isize, cx: &mut Context<Self>) {
+    pub(super) fn font(&mut self, direction: isize, cx: &mut Context<Self>) {
         self.presentation.prefs.size = self
             .presentation
             .prefs
@@ -199,7 +199,7 @@ impl Player {
         self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
         self.save_preferences(cx);
     }
-    fn open_reader(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
         self.playback.take();
         let result: Result<()> = (|| {
             let (title, body, fragment) = if self.desk.screen.is_some() {
@@ -250,46 +250,27 @@ impl Player {
         }
         cx.notify();
     }
-    pub(super) fn presentation_key(
-        &mut self,
-        k: &Keystroke,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> bool {
-        let command = k.modifiers.control || k.modifiers.platform;
-        match (command, k.key.as_str()) {
-            (true, "+" | "=") => self.font(1, cx),
-            (true, "-") => self.font(-1, cx),
-            (true, "0") => {
-                self.presentation.prefs.size = 0;
-                self.save_preferences(cx);
-            }
-            (false, "f1") => self.open_reader(cx),
-            (false, "f2") => self.toggle_presentation(window, cx),
-            (false, "escape") if self.presentation.controls_open => {
-                self.toggle_presentation(window, cx)
-            }
-            (false, "pagedown" | "pageup") if self.browser.is_none() => {
-                let scroll = if self.desk.screen.is_some() {
-                    &self.desk.scroll
-                } else {
-                    &self.scroll
-                };
-                let mut offset = scroll.offset();
-                let delta = window.viewport_size().height * 0.68;
-                offset.y = if k.key == "pageup" {
-                    offset.y + delta
-                } else {
-                    offset.y - delta
-                };
-                scroll.set_offset(offset);
-                cx.notify();
-            }
-            _ => return false,
-        }
-        true
+    pub(super) fn default_text(&mut self, cx: &mut Context<Self>) {
+        self.presentation.prefs.size = 0;
+        self.save_preferences(cx);
     }
-    fn toggle_presentation(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn page(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let scroll = if self.desk.screen.is_some() {
+            &self.desk.scroll
+        } else {
+            &self.scroll
+        };
+        let mut offset = scroll.offset();
+        let delta = window.viewport_size().height * 0.68;
+        offset.y = if down {
+            offset.y - delta
+        } else {
+            offset.y + delta
+        };
+        scroll.set_offset(offset);
+        cx.notify();
+    }
+    pub(super) fn toggle_presentation(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.presentation.controls_open = !self.presentation.controls_open;
         if self.presentation.controls_open {
             self.presentation.panel_origin = window.focused(cx);
