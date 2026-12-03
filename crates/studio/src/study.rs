@@ -1,5 +1,7 @@
 #[path = "archive.rs"]
 mod archive;
+#[path = "closing.rs"]
+mod closing;
 #[path = "evidence.rs"]
 mod evidence;
 #[path = "portfolio.rs"]
@@ -111,6 +113,8 @@ pub(super) struct StudyDesk {
     details: bool,
     /// Self-checks shown in full: `"form"` on the record form, or a sketchbook card's side.
     open_checks: Vec<&'static str>,
+    /// The close shown after a lesson's last step.
+    close: closing::LessonClose,
     review: Option<Review>,
     evidence: evidence::EvidenceView,
     portfolio: portfolio::Portfolio,
@@ -351,6 +355,10 @@ impl Player {
 
     pub(super) fn leave_desk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.desk.screen = None;
+        // A drawing saved from the lesson close appears there on return.
+        if self.closing() {
+            self.load_close(cx);
+        }
         self.presentation
             .desk_origin
             .take()

@@ -130,6 +130,7 @@ impl Player {
 
     fn go_to(&mut self, stage: usize) {
         self.stage = stage.min(self.lesson().steps.len());
+        self.leave_close();
         self.tool_error = None;
         self.hidden = false;
         self.zoom = 0;
@@ -142,6 +143,12 @@ impl Player {
         let origin = self.stage;
         let was_playing = self.playback.take().is_some();
         match command {
+            // After the last step, Next opens the lesson close; Back leaves it for that step.
+            Command::Back if self.closing() => self.leave_close(),
+            Command::Next if self.closing() => {}
+            Command::Next if !self.quiet && self.stage == self.lesson().steps.len() => {
+                self.open_close(cx)
+            }
             Command::Back if !self.quiet => self.go_to(self.stage.saturating_sub(1)),
             Command::Next if !self.quiet => self.go_to(self.stage + 1),
             Command::Reveal if !self.quiet && self.asset().is_some() => self.hidden = !self.hidden,
@@ -622,7 +629,16 @@ impl Render for Player {
             })
             .when(self.stage < lesson.steps.len(), |row| {
                 row.child(self.button("Next →", Command::Next, true, cx))
+            })
+            .when(self.stage == lesson.steps.len(), |row| {
+                row.child(self.button("Finish lesson →", Command::Next, true, cx))
             });
+        // After the last step the lesson close takes the place of the stage and its footer.
+        let (stage, footer, check_card) = if self.closing() {
+            (self.lesson_close(whole_page, window, cx), self.close_footer(cx), None)
+        } else {
+            (stage.into_any_element(), footer.into_any_element(), check_card)
+        };
         base.child(
             div()
                 .flex()
