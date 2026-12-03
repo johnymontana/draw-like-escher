@@ -1,9 +1,6 @@
-use crate::player::accessibility::StudioControl;
+use crate::player::accessibility::WindowKeys;
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::{Input, InputState},
-};
+use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
 use studio_coach::{Cancel, Request, Review};
 use studio_curriculum::Lesson;
@@ -28,6 +25,8 @@ struct SecondLook {
     attached: std::collections::HashMap<Uuid, Vec<Uuid>>,
     status: String,
     linked: Option<(Attempt, Library)>,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 impl Drop for SecondLook {
     fn drop(&mut self) {
@@ -81,6 +80,8 @@ fn open(
         ..Default::default()
     };
     if let Err(err) = cx.open_window(options, move |window, cx| {
+        let focus = cx.focus_handle();
+        focus.focus(window);
         let tool = cx.new(|cx| {
             let mut field =
                 |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
@@ -103,6 +104,8 @@ fn open(
                 attached: Default::default(),
                 status: String::new(),
                 linked,
+                focus,
+                keys: WindowKeys::default(),
             }
         });
         tool.update(cx, |tool, cx| tool.load_kept(cx));
@@ -111,10 +114,17 @@ fn open(
         eprintln!("Open drawing review: {err}")
     }
 }
-fn button(name: &'static str) -> Stateful<Div> {
-    div()
-        .id(name)
-        .studio_control()
+fn button(keys: &WindowKeys, name: &'static str, cx: &mut App) -> Stateful<Div> {
+    button_with_id(keys, name, name, cx)
+}
+/// `id` stays the same when the review button changes its label, so it keeps keyboard focus.
+fn button_with_id(
+    keys: &WindowKeys,
+    id: &'static str,
+    name: &'static str,
+    cx: &mut App,
+) -> Stateful<Div> {
+    keys.control(id, cx)
         .px_3()
         .py_2()
         .border_1()
@@ -164,8 +174,8 @@ impl SecondLook {
                 .flex()
                 .items_center()
                 .gap_2()
-                .child(div().flex_1().child(Input::new(&field)))
-                .child(button(picker).on_click(
+                .child(div().flex_1().child(self.keys.field(&field, cx)))
+                .child(button(&self.keys, picker, cx).on_click(
                     cx.listener(move |this, _, win, cx| this.choose(field.clone(), win, cx)),
                 )),
         )
@@ -371,7 +381,7 @@ impl Render for SecondLook {
             .child(
                 div()
                     .child("What were you trying to show?")
-                    .child(Input::new(&self.intent)),
+                    .child(self.keys.field(&self.intent, cx)),
             )
             .child(self.file_row(
                 "Local vision pack (vision-pack.json)",
@@ -380,15 +390,17 @@ impl Render for SecondLook {
                 cx,
             ))
             .child(if self.pending.is_some() {
-                button("Cancel review").on_click(cx.listener(|this, _, _, cx| {
-                    if let Some(job) = &this.pending {
-                        job.cancel()
-                    }
-                    this.status = "Cancelling…".into();
-                    cx.notify()
-                }))
+                button_with_id(&self.keys, "review", "Cancel review", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        if let Some(job) = &this.pending {
+                            job.cancel()
+                        }
+                        this.status = "Cancelling…".into();
+                        cx.notify()
+                    },
+                ))
             } else {
-                button("Try experimental review")
+                button_with_id(&self.keys, "review", "Try experimental review", cx)
                     .on_click(cx.listener(|this, _, _, cx| this.start(cx)))
             });
         if !self.status.is_empty() {
@@ -416,12 +428,12 @@ impl Render for SecondLook {
             && !self.saving
         {
             body = body.child(
-                button("Keep with this drawing")
+                button(&self.keys, "Keep with this drawing", cx)
                     .on_click(cx.listener(|this, _, _, cx| this.keep(cx))),
             );
         }
         if self.result.is_some() {
-            body = body.child(button("Dismiss suggestion").on_click(cx.listener(
+            body = body.child(button(&self.keys, "Dismiss suggestion", cx).on_click(cx.listener(
                 |this, _, _, cx| {
                     this.result = None;
                     this.status.clear();
@@ -472,9 +484,8 @@ impl Render for SecondLook {
                 }
                 let action = format!("Attach revision · {caption}");
                 card = card.child(
-                    div()
-                        .id(SharedString::from(format!("{rid}-{aid}")))
-                        .studio_control()
+                    self.keys
+                        .control(SharedString::from(format!("{rid}-{aid}")), cx)
                         .cursor_pointer()
                         .text_color(rgb(crate::theme::ACCENT_REVIEW_LINK))
                         .child(action)
@@ -483,15 +494,15 @@ impl Render for SecondLook {
             }
             body = body.child(card);
         }
-        div()
-            .id("review-scroll")
+        self.keys
+            .frame("review-scroll", &self.focus, None)
             .size_full()
-            .overflow_y_scroll()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
                 body.child(
-                    button("Return to drawing").on_click(|_, window, _| window.remove_window()),
+                    button(&self.keys, "Return to drawing", cx)
+                        .on_click(|_, window, _| window.remove_window()),
                 ),
             )
     }

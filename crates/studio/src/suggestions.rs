@@ -1,9 +1,10 @@
 //! Optional practice choices derived from the installed curriculum and local page evidence.
 use super::super::Player;
 use crate::keymap::{
-    AllLessons, DelayedRevisit, Dismiss, NextChoice, OpenEarlierStudy, OpenOriginalStudy,
-    OpenProject, OpenSuggested,
+    AllLessons, DelayedRevisit, NextChoice, OpenEarlierStudy, OpenOriginalStudy, OpenProject,
+    OpenSuggested,
 };
+use crate::player::accessibility::WindowKeys;
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},
@@ -32,6 +33,7 @@ enum Destination {
 struct Choices {
     player: WeakEntity<Player>,
     focus: FocusHandle,
+    keys: WindowKeys,
     lessons: HashMap<String, LessonChoice>,
     skills: HashMap<String, String>,
     starter: String,
@@ -153,7 +155,7 @@ impl Player {
                     });
                 }).detach();
             }
-            Choices{player:parent,focus,lessons,skills,starter,loading,options:Vec::new(),current:0,revisit:None,
+            Choices{player:parent,focus,keys:WindowKeys::default(),lessons,skills,starter,loading,options:Vec::new(),current:0,revisit:None,
                 message:if loading{String::new()}else{"The local library is unavailable. You can still choose a foundation or another lesson.".into()}}
         }));
         if let Err(err) = result {
@@ -201,7 +203,7 @@ impl Choices {
         dest: Destination,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        control(id, label.into())
+        control(&self.keys, id, label.into(), cx)
             .on_click(cx.listener(move |this, _, window, cx| this.open(dest.clone(), window, cx)))
     }
 
@@ -232,9 +234,7 @@ impl Choices {
     }
 
     fn choice_actions(&self, el: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
-        el.key_context("Choices")
-            .on_action(cx.listener(|_, _: &Dismiss, window, _| window.remove_window()))
-            .on_action(cx.listener(|this, _: &NextChoice, _, cx| this.next_choice(cx)))
+        el.on_action(cx.listener(|this, _: &NextChoice, _, cx| this.next_choice(cx)))
             .on_action(cx.listener(|this, _: &AllLessons, window, cx| {
                 this.go(|_| Some(Destination::Catalog), window, cx)
             }))
@@ -320,9 +320,13 @@ impl Choices {
     }
 }
 
-fn control(id: &'static str, label: SharedString) -> Stateful<Div> {
-    div()
-        .id(id)
+fn control(
+    keys: &WindowKeys,
+    id: &'static str,
+    label: SharedString,
+    cx: &mut App,
+) -> Stateful<Div> {
+    keys.control(id, cx)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_SUGGESTIONS_CONTROL))
         .rounded_md()
@@ -335,11 +339,10 @@ fn control(id: &'static str, label: SharedString) -> Stateful<Div> {
 
 impl Render for Choices {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut content = div()
-            .id("practice-choices")
-            .track_focus(&self.focus)
+        let mut content = self
+            .keys
+            .frame("practice-choices", &self.focus, Some("Choices"))
             .size_full()
-            .overflow_y_scroll()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_SUGGESTIONS))
             .p_5()
@@ -358,13 +361,13 @@ impl Render for Choices {
                             .child("Choose a practice"),
                     )
                     .child(
-                        control("return", "Return · Esc".into())
+                        control(&self.keys, "return", "Return · Esc".into(), cx)
                             .on_click(|_, w, _| w.remove_window()),
                     ),
             )
             .child(self.body(cx));
         if !self.options.is_empty() {
-            content = content.child(control("skip", "Show another choice · ↓".into()).on_click(
+            content = content.child(control(&self.keys, "skip", "Show another choice · ↓".into(), cx).on_click(
                 cx.listener(|this, _, _, cx| {
                     this.current = (this.current + 1) % (this.options.len() + 1);
                     cx.notify();

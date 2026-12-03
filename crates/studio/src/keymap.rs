@@ -57,6 +57,9 @@ actions!(
     ]
 );
 
+// Secondary windows: Esc and the platform close shortcut close them; Tab moves focus.
+actions!(studio, [CloseWindow, FocusNext, FocusPrevious]);
+
 /// Follow the numbered prerequisite of the selected catalog lesson, counting from zero.
 #[derive(Clone, Copy, PartialEq, Debug, Action)]
 #[action(namespace = studio, no_json)]
@@ -86,6 +89,8 @@ const GUIDES: &str = "Guides";
 const TERRAIN: &str = "Terrain";
 const TILE: &str = "TileGrid";
 const CHOICES: &str = "Choices";
+/// Every window other than the main studio window.
+pub(crate) const SECONDARY_WINDOW: &str = "SecondaryWindow";
 
 /// One row of the keyboard table. The app reads only the binding; the table reads the rest.
 #[cfg_attr(not(test), allow(dead_code))]
@@ -227,6 +232,12 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("o", OpenOriginalStudy, CHOICES, "Open the original study"),
         row("l", AllLessons, CHOICES, "Choose any lesson in the catalog"),
     ]);
+    rows.extend([
+        row("escape", Dismiss, SECONDARY_WINDOW, "Close this window"),
+        row("secondary-w", CloseWindow, SECONDARY_WINDOW, "Close this window"),
+        row("tab", FocusNext, SECONDARY_WINDOW, "Move focus to the next control"),
+        row("shift-tab", FocusPrevious, SECONDARY_WINDOW, "Move focus to the previous control"),
+    ]);
     rows
 }
 
@@ -255,6 +266,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Terrain` | The terrain profile window |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | The practice choices window |
+| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
@@ -368,6 +380,26 @@ mod tests {
         assert!(dispatched("b", &["Root", "Choices"]).is_empty());
         assert_eq!(dispatched("down", &["Root", "Choices"]), ["studio::NextChoice"]);
         assert_eq!(dispatched("l", &["Root", "Choices"]), ["studio::AllLessons"]);
+    }
+
+    #[test]
+    fn every_secondary_window_closes_and_moves_focus_from_the_keyboard() {
+        let close = if cfg!(target_os = "macos") { "cmd-w" } else { "ctrl-w" };
+        for stack in [
+            &["Root", "SecondaryWindow"][..],
+            &["Root", "SecondaryWindow", "Input"],
+            &["Root", "SecondaryWindow", "TileGrid"],
+            &["Guides SecondaryWindow"],
+            &["Terrain SecondaryWindow"],
+            &["Choices SecondaryWindow"],
+        ] {
+            assert_eq!(dispatched("escape", stack)[0], "studio::Dismiss", "{stack:?}");
+            assert_eq!(dispatched(close, stack), ["studio::CloseWindow"], "{stack:?}");
+            assert_eq!(dispatched("tab", stack), ["studio::FocusNext"], "{stack:?}");
+            assert_eq!(dispatched("shift-tab", stack), ["studio::FocusPrevious"], "{stack:?}");
+        }
+        assert!(dispatched(close, &["Root", "Studio Lesson"]).is_empty());
+        assert!(dispatched("tab", &["Root", "Studio Desk"]).is_empty());
     }
 
     #[test]

@@ -17,6 +17,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Terrain` | The terrain profile window |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | The practice choices window |
+| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
@@ -111,3 +112,7 @@ A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 eac
 | `d` | `studio::DelayedRevisit` | `Choices` | Try a delayed revisit |
 | `o` | `studio::OpenOriginalStudy` | `Choices` | Open the original study |
 | `l` | `studio::AllLessons` | `Choices` | Choose any lesson in the catalog |
+| `escape` | `studio::Dismiss` | `SecondaryWindow` | Close this window |
+| `secondary-w` | `studio::CloseWindow` | `SecondaryWindow` | Close this window |
+| `tab` | `studio::FocusNext` | `SecondaryWindow` | Move focus to the next control |
+| `shift-tab` | `studio::FocusPrevious` | `SecondaryWindow` | Move focus to the previous control |

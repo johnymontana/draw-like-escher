@@ -1,9 +1,6 @@
-use crate::player::accessibility::StudioControl;
+use crate::player::accessibility::WindowKeys;
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::{Input, InputState},
-};
+use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
 use studio_coach::{Cancel, ImageRole, Request, Review};
 use studio_library::{Attempt, Library, RevisionNote, Uuid};
@@ -21,6 +18,8 @@ pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App)
         ..Default::default()
     };
     if let Err(error) = cx.open_window(options, move |win, cx| {
+        let focus = cx.focus_handle();
+        focus.focus(win);
         let view = cx.new(|cx| Comparison {
             earlier,
             later,
@@ -35,6 +34,8 @@ pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App)
             pending: None,
             saving: false,
             message: String::new(),
+            focus,
+            keys: WindowKeys::default(),
         });
         view.update(cx, |view, cx| view.history(cx));
         cx.new(|cx| Root::new(view, win, cx))
@@ -54,6 +55,8 @@ struct Comparison {
     pending: Option<Cancel>,
     saving: bool,
     message: String,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
 impl Drop for Comparison {
@@ -215,10 +218,8 @@ impl Comparison {
     }
 }
 
-fn action(label: &'static str) -> Stateful<Div> {
-    div()
-        .id(label)
-        .studio_control()
+fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
+    keys.control(label, cx)
         .px_3()
         .py_2()
         .rounded_md()
@@ -292,7 +293,7 @@ impl Render for Comparison {
         if let Some(note) = &self.result {
             body = body.child(note_view(note));
             if self.pending.is_some() {
-                body = body.child(action("Cancel image comparison").on_click(cx.listener(
+                body = body.child(action(&self.keys, "Cancel image comparison", cx).on_click(cx.listener(
                     |view, _, _, _| {
                         if let Some(c) = &view.pending {
                             c.cancel();
@@ -303,9 +304,9 @@ impl Render for Comparison {
                 if self.earlier.1.is_some() && self.later.1.is_some() && note.model.is_none() {
                     body = body
                         .child("Local vision pack path (optional)")
-                        .child(Input::new(&self.manifest))
+                        .child(self.keys.field(&self.manifest, cx))
                         .child(
-                            action("Compare photographs with local model")
+                            action(&self.keys, "Compare photographs with local model", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.model(cx))),
                         );
                 }
@@ -314,10 +315,10 @@ impl Render for Comparison {
                         .flex()
                         .gap_2()
                         .child(
-                            action("Keep this note")
+                            action(&self.keys, "Keep this note", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.keep(cx))),
                         )
-                        .child(action("Dismiss").on_click(cx.listener(|view, _, _, cx| {
+                        .child(action(&self.keys, "Dismiss", cx).on_click(cx.listener(|view, _, _, cx| {
                             view.result = None;
                             view.message = "Comparison dismissed.".into();
                             cx.notify();
@@ -327,9 +328,9 @@ impl Render for Comparison {
         } else {
             body = body
                 .child("What do you notice when you look from the earlier study to the later one?")
-                .child(Input::new(&self.reflection))
+                .child(self.keys.field(&self.reflection, cx))
                 .child(
-                    action("Reveal comparison")
+                    action(&self.keys, "Reveal comparison", cx)
                         .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
                 );
         }
@@ -347,15 +348,15 @@ impl Render for Comparison {
                     .border_color(rgb(crate::theme::BORDER_REVIEW)),
             );
         }
-        div()
-            .id("revision-scroll")
+        self.keys
+            .frame("revision-scroll", &self.focus, None)
             .size_full()
-            .overflow_y_scroll()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
                 body.child(
-                    action("Return to sketchbook").on_click(|_, win, _| win.remove_window()),
+                    action(&self.keys, "Return to sketchbook", cx)
+                        .on_click(|_, win, _| win.remove_window()),
                 ),
             )
     }

@@ -1,10 +1,11 @@
 //! Local sketchbook backup, restore and startup selection.
 use super::super::Player;
+use crate::player::accessibility::WindowKeys;
 use anyhow::{Result, ensure};
 use gpui::{prelude::*, *};
 use gpui_component::{
     Root,
-    input::{Input, InputState},
+    input::InputState,
 };
 use std::path::PathBuf;
 use studio_curriculum::{Pack, studio_resources};
@@ -23,6 +24,8 @@ struct Archives {
     restored: Option<PathBuf>,
     busy: bool,
     status: String,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
 impl Player {
@@ -44,6 +47,8 @@ impl Player {
             ..Default::default()
         };
         if let Err(error) = cx.open_window(options, move |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window);
             let archive = cx.new(|cx| Archives {
                 source: library,
                 player: owner,
@@ -58,6 +63,8 @@ impl Player {
                 restored: None,
                 busy: false,
                 status: String::new(),
+                focus,
+                keys: WindowKeys::default(),
             });
             cx.new(|cx| Root::new(archive, window, cx))
         }) {
@@ -67,9 +74,8 @@ impl Player {
     }
 }
 
-fn button(label: &'static str) -> Stateful<Div> {
-    div()
-        .id(label)
+fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
+    keys.control(label, cx)
         .px_3()
         .py_1()
         .border_1()
@@ -231,25 +237,25 @@ impl Archives {
 
 impl Render for Archives {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p_6()
+        self.keys.frame("archives", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p_6()
             .flex().flex_col().gap_3()
             .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Sketchbook archives"))
             .child("A backup includes your studies, page photos, reader notes, and editions.")
             .child("Archive file")
-            .child(Input::new(&self.zip))
+            .child(self.keys.field(&self.zip, cx))
             .child(div().flex().flex_wrap().gap_2()
-                .child(button("Choose new ZIP").on_click(cx.listener(|this,_,win,cx| this.pick_new(win,cx))))
-                .child(button("Choose existing ZIP").on_click(cx.listener(|this,_,win,cx|this.pick(false,win,cx))))
-                .when(self.source.is_some(), |row|row.child(button("Export backup").on_click(cx.listener(|this,_,_,cx|this.process(true,cx))))))
+                .child(button(&self.keys, "Choose new ZIP", cx).on_click(cx.listener(|this,_,win,cx| this.pick_new(win,cx))))
+                .child(button(&self.keys, "Choose existing ZIP", cx).on_click(cx.listener(|this,_,win,cx|this.pick(false,win,cx))))
+                .when(self.source.is_some(), |row|row.child(button(&self.keys, "Export backup", cx).on_click(cx.listener(|this,_,_,cx|this.process(true,cx))))))
             .child("Restore destination")
-            .child(Input::new(&self.directory))
+            .child(self.keys.field(&self.directory, cx))
             .child(div().flex().flex_wrap().gap_2()
-                .child(button("Choose folder").on_click(cx.listener(|this,_,win,cx|this.pick(true,win,cx))))
-                .child(button("Restore backup").on_click(cx.listener(|this,_,_,cx|this.process(false,cx))))
-                .when(self.restored.is_some(), |row|row.child(button("Open restored library").on_click(cx.listener(|this,_,_,cx|this.activate(cx))))))
+                .child(button(&self.keys, "Choose folder", cx).on_click(cx.listener(|this,_,win,cx|this.pick(true,win,cx))))
+                .child(button(&self.keys, "Restore backup", cx).on_click(cx.listener(|this,_,_,cx|this.process(false,cx))))
+                .when(self.restored.is_some(), |row|row.child(button(&self.keys, "Open restored library", cx).on_click(cx.listener(|this,_,_,cx|this.activate(cx))))))
             .child(div().text_sm().child(self.status.clone()))
             .child(div().flex_1())
-            .child(div().child(button("Use original library on next launch").on_click(cx.listener(|this,_,_,cx| {
+            .child(div().child(button(&self.keys, "Use original library on next launch", cx).on_click(cx.listener(|this,_,_,cx| {
                 if this.busy {return}
                 this.status=match Library::use_original_on_startup() {
                     Ok(())=>"Original sketchbook selected. Quit and reopen Drawing Studio to use it.".into(),

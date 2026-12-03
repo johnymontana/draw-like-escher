@@ -1,12 +1,19 @@
 //! Presentation preferences, keyboard controls, and a local semantic reading view.
 use super::{Player, stage_name};
+use crate::keymap::{CloseWindow, Dismiss, FocusNext, FocusPrevious};
 use crate::printing::escape_html as html;
 use anyhow::{Context as _, Result};
 use gpui::{prelude::*, *};
-use gpui_component::Theme;
+use gpui_component::{
+    Theme,
+    input::{Input, InputState},
+};
 use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use studio_curriculum::Lesson;
 use tempfile::NamedTempFile;
 use url::Url;
@@ -25,6 +32,134 @@ impl StudioControl for Stateful<Div> {
                 .underline()
         })
     }
+}
+
+/// Keyboard operation for one secondary window, until the one-window shell replaces them.
+///
+/// [`WindowKeys::frame`] is the window's outer element: it declares the `SecondaryWindow` key
+/// context, so Esc and the platform close shortcut close the window and Tab moves through its
+/// controls. Each [`WindowKeys::control`] is a tab stop with the studio focus style, and a
+/// control or text field that takes focus scrolls into view.
+#[derive(Clone, Default)]
+pub(crate) struct WindowKeys {
+    scroll: ScrollHandle,
+    controls: Rc<RefCell<HashMap<ElementId, FocusHandle>>>,
+    /// Focus as of the last painted frame; a control scrolls into view when focus moves to it.
+    shown: Rc<RefCell<Option<FocusHandle>>>,
+}
+
+impl WindowKeys {
+    /// The scrolling outer element. `root` holds focus while no control does; focus it when
+    /// the window opens. `tool` names the window's own key context, if it has one.
+    pub(crate) fn frame(
+        &self,
+        id: impl Into<ElementId>,
+        root: &FocusHandle,
+        tool: Option<&'static str>,
+    ) -> Stateful<Div> {
+        let mut context = KeyContext::default();
+        context.add(crate::keymap::SECONDARY_WINDOW);
+        if let Some(tool) = tool {
+            context.add(tool);
+        }
+        let (shown, root_focus) = (self.shown.clone(), root.clone());
+        div()
+            .id(id)
+            .key_context(context)
+            .track_focus(root)
+            .track_scroll(&self.scroll)
+            .overflow_y_scroll()
+            .on_action(|_: &Dismiss, window, _| window.remove_window())
+            .on_action(|_: &CloseWindow, window, _| window.remove_window())
+            .on_action(|_: &FocusNext, window, _| window.focus_next())
+            .on_action(|_: &FocusPrevious, window, _| window.focus_prev())
+            .child(
+                canvas(|_, _, _| {}, move |_, _, window, cx| {
+                    *shown.borrow_mut() = window.focused(cx);
+                    // A control that removes itself would leave focus nowhere, and with it
+                    // Esc and Tab: hand focus back to the window.
+                    let root = root_focus.clone();
+                    window.on_next_frame(move |window, cx| {
+                        if !root.contains_focused(window, cx) {
+                            root.focus(window);
+                        }
+                    });
+                })
+                .absolute()
+                .size_0(),
+            )
+    }
+
+    /// A button: a tab stop with the studio focus style that scrolls into view on focus.
+    pub(crate) fn control(&self, id: impl Into<ElementId>, cx: &mut App) -> Stateful<Div> {
+        let id = id.into();
+        let focus = self
+            .controls
+            .borrow_mut()
+            .entry(id.clone())
+            .or_insert_with(|| cx.focus_handle().tab_stop(true))
+            .clone();
+        div()
+            .id(id)
+            .track_focus(&focus)
+            .studio_control()
+            .relative()
+            .child(self.follow(&focus))
+    }
+
+    /// A text field that scrolls into view when it takes focus.
+    pub(crate) fn field(&self, state: &Entity<InputState>, cx: &App) -> Div {
+        div()
+            .relative()
+            .child(Input::new(state))
+            .child(self.follow(&state.focus_handle(cx)))
+    }
+
+    /// An invisible overlay that scrolls its parent into view when `focus` newly takes focus.
+    /// The parent must be `relative`.
+    pub(crate) fn follow(&self, focus: &FocusHandle) -> impl IntoElement {
+        let (focus, scroll, shown) = (focus.clone(), self.scroll.clone(), self.shown.clone());
+        canvas(
+            move |bounds, window, _| {
+                if !focus.is_focused(window) || shown.borrow().as_ref() == Some(&focus) {
+                    return;
+                }
+                let offset = revealed(scroll.bounds(), bounds, scroll.offset(), scroll.max_offset());
+                if let Some(offset) = offset {
+                    scroll.set_offset(offset);
+                    window.on_next_frame(|window, _| window.refresh());
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+    }
+}
+
+/// The scroll offset that brings `item` fully into `view` with a small margin, or `None`
+/// when it is already visible. Offsets grow more negative as the content scrolls down.
+fn revealed(
+    view: Bounds<Pixels>,
+    item: Bounds<Pixels>,
+    offset: Point<Pixels>,
+    max: Size<Pixels>,
+) -> Option<Point<Pixels>> {
+    let margin = px(12.);
+    if view.size.height <= px(0.) {
+        return None;
+    }
+    let y = if item.top() < view.top() {
+        offset.y + (view.top() - item.top()) + margin
+    } else if item.bottom() > view.bottom() {
+        let below = item.bottom() - view.bottom() + margin;
+        offset.y - below.min(item.top() - view.top())
+    } else {
+        return None;
+    };
+    Some(point(offset.x, y.clamp(-max.height, px(0.))))
 }
 
 const FONT_SIZES: [f32; 5] = crate::theme::TEXT_SIZE_STEPS;
@@ -342,5 +477,54 @@ impl Player {
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
             )
             .when_some(self.presentation.status.clone(), |row, msg| row.child(msg))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::revealed;
+    use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn focus_scrolls_the_least_distance_into_view() {
+        let view = Bounds::new(point(px(0.), px(100.)), size(px(600.), px(400.)));
+        let max = size(px(0.), px(900.));
+        let at = |y: f32, h: f32| Bounds::new(point(px(20.), px(y)), size(px(120.), px(h)));
+        let still = point(px(0.), px(-200.));
+        assert_eq!(revealed(view, at(300., 40.), still, max), None);
+        // Below the fold: scroll down until the bottom edge clears the margin.
+        assert_eq!(revealed(view, at(520., 40.), still, max), Some(point(px(0.), px(-272.))));
+        // Above the top: scroll up until the top edge clears the margin.
+        assert_eq!(revealed(view, at(60., 40.), still, max), Some(point(px(0.), px(-148.))));
+        // Never past either end, and a control taller than the view shows its top.
+        assert_eq!(revealed(view, at(90., 40.), point(px(0.), px(-5.)), max), Some(point(px(0.), px(0.))));
+        assert_eq!(revealed(view, at(450., 600.), still, max), Some(point(px(0.), px(-550.))));
+        assert_eq!(revealed(view, at(1400., 40.), still, max), Some(point(px(0.), px(-900.))));
+        // Nothing to do before the first layout.
+        assert_eq!(revealed(Bounds::default(), at(520., 40.), still, max), None);
+    }
+
+    #[test]
+    fn every_secondary_window_is_framed_for_the_keyboard() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        let mut windows = 0;
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.ends_with("main.rs") || path.ends_with("accessibility.rs") {
+                continue;
+            }
+            let source = std::fs::read_to_string(&path).unwrap();
+            if !source.contains("open_window(") {
+                continue;
+            }
+            windows += 1;
+            assert!(
+                source.contains(".frame(")
+                    && (source.contains(".focus(win)") || source.contains(".focus(window)")),
+                "{} opens a window without a keyboard frame that takes focus on open",
+                path.display()
+            );
+        }
+        assert_eq!(windows, 9, "secondary window modules");
     }
 }
