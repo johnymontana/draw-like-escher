@@ -8,10 +8,9 @@
 //!   the same coordinates the paint used.
 //! - [`ribbon_triangles`] builds a stroke whose width follows pressure from raw triangles.
 //!
-//! GPUI 0.2.2 rasterizes every triangle of one path into the same coverage pass, and a solid
-//! triangle (all `st` at `(0, 1)`) has full coverage. Overlapping triangles in one ribbon are
-//! therefore invisible for an opaque colour; a translucent colour would darken where a sharp
-//! turn folds the inner edge back over itself.
+//! A ribbon's triangles are filled as one path under the non-zero rule, each wound the same
+//! way, so where a sharp turn folds the inner edge back over itself the overlap is covered
+//! once and does not darken, whether the colour is opaque or translucent.
 use gpui::{prelude::*, *};
 use std::{cell::Cell, path::PathBuf, rc::Rc};
 
@@ -181,7 +180,7 @@ pub(crate) fn overlay(
     tracked(bounds, paint).absolute().inset_0()
 }
 
-fn outline(points: &[Point<Pixels>], closed: bool, width: Option<f32>) -> Option<Path<Pixels>> {
+fn outline(points: &[Point<Pixels>], closed: bool, width: Option<f32>) -> Option<Path> {
     let (&first, rest) = points.split_first()?;
     let mut path = match width {
         Some(width) => PathBuilder::stroke(px(width)),
@@ -279,7 +278,7 @@ fn enclose(points: impl IntoIterator<Item = Point<Pixels>>, margin: f32) -> Opti
 }
 
 struct Finished {
-    path: Path<Pixels>,
+    path: Path,
     color: Rgba,
     bounds: Bounds<Pixels>,
 }
@@ -290,7 +289,7 @@ pub(crate) struct Layer {
     items: Vec<Finished>,
 }
 impl Layer {
-    fn push(&mut self, path: Option<Path<Pixels>>, color: u32, bounds: Option<Bounds<Pixels>>) {
+    fn push(&mut self, path: Option<Path>, color: u32, bounds: Option<Bounds<Pixels>>) {
         if let (Some(path), Some(bounds)) = (path, bounds) {
             self.items.push(Finished {
                 path,
@@ -465,14 +464,23 @@ pub(crate) fn ribbon_triangles(
 
 /// A GPUI path made directly from solid triangles; `None` when there are none.
 #[allow(dead_code)]
-pub(crate) fn triangle_path(triangles: &[Triangle]) -> Option<Path<Pixels>> {
+pub(crate) fn triangle_path(triangles: &[Triangle]) -> Option<Path> {
+    triangles.first()?;
     let at = |(x, y): (f32, f32)| point(px(x), px(y));
-    let solid = (point(0., 1.), point(0., 1.), point(0., 1.));
-    let mut path = Path::new(at(triangles.first()?[0]));
-    for t in triangles {
-        path.push_triangle((at(t[0]), at(t[1]), at(t[2])), solid);
+    // Each triangle is its own contour, all wound the same way, so under the non-zero rule
+    // overlapping triangles add up rather than cancel: the path covers their union.
+    let mut path = PathBuilder::fill().with_style(PathStyle::Fill(FillOptions {
+        fill_rule: FillRule::NonZero,
+    }));
+    for &[a, b, c] in triangles {
+        let clockwise = (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0) >= 0.;
+        let (b, c) = if clockwise { (b, c) } else { (c, b) };
+        path.move_to(at(a));
+        path.line_to(at(b));
+        path.line_to(at(c));
+        path.close();
     }
-    Some(path)
+    path.build().ok()
 }
 
 #[cfg(test)]

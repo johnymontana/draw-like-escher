@@ -44,7 +44,7 @@ impl Player {
         };
         if let Err(error) = cx.open_window(options, move |window, cx| {
             let focus = cx.focus_handle();
-            focus.focus(window);
+            focus.focus(window, cx);
             let archive = cx.new(|cx| Archives {
                 source: library,
                 player: owner,

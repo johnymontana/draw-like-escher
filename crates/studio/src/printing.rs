@@ -281,7 +281,7 @@ pub(crate) fn open_export(
     let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
     if let Err(err)=cx.open_window(WindowOptions {window_bounds:Some(WindowBounds::Windowed(bounds)),titlebar:Some(TitlebarOptions{title:Some(title.clone().into()),..Default::default()}),..Default::default()},move|window,cx|{
         let focus=cx.focus_handle();
-        focus.focus(window);
+        focus.focus(window, cx);
         let export=cx.new(|cx|{
             let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
             let output=cx.background_spawn(async move{render()});
@@ -367,7 +367,11 @@ impl Render for Export {
             .child(
                 div()
                     .relative()
-                    .child(Input::new(&self.path).disabled(self.writing))
+                    .child(
+                        Input::new(&self.path)
+                            .disabled(self.writing)
+                            .px(px(crate::theme::INPUT_INSET)),
+                    )
                     .child(self.keys.follow(&self.path.focus_handle(cx))),
             )
             .child(

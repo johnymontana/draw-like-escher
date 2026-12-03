@@ -110,7 +110,7 @@ impl Player {
         }
         self.tray = true;
         if let Some(&first) = self.overflow().first() {
-            self.overflow_focus(first, cx).focus(window);
+            self.overflow_focus(first, cx).focus(window, cx);
         }
         cx.notify();
     }
@@ -124,7 +124,7 @@ impl Player {
         });
         self.tray = false;
         if inside {
-            self.presentation.handle(MORE, cx).focus(window);
+            self.presentation.handle(MORE, cx).focus(window, cx);
         }
         cx.notify();
     }

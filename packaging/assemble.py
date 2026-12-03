@@ -105,6 +105,8 @@ def assemble(args):
         notices.mkdir()
         shutil.copy2(ROOT / "packaging/Relate-LICENSE.txt", notices)
         shutil.copy2(ROOT / "crates/studio/assets/Liberation-OFL.txt", notices)
+        # gpui-component compiles a few Lucide icons, such as the field chevron, into the studio.
+        shutil.copy2(ROOT / "packaging/Lucide-LICENSE.txt", notices)
         if mac:
             with (ROOT / "crates/studio/Cargo.toml").open("rb") as f:
                 version = tomllib.load(f)["package"]["version"]

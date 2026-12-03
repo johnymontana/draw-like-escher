@@ -202,7 +202,7 @@ pub fn open(cx: &mut App) -> anyhow::Result<()> {
     cx.open_window(options, |window, cx| {
         cx.new(|cx| {
             let focus = cx.focus_handle();
-            focus.focus(window);
+            focus.focus(window, cx);
             let mut terrain = Terrain {
                 focus,
                 keys: WindowKeys::default(),

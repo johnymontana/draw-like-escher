@@ -141,7 +141,7 @@ pub(crate) fn open(cx: &mut App) {
     };
     if let Err(err) = cx.open_window(options, |win, cx| {
         let keyboard = cx.focus_handle();
-        keyboard.focus(win);
+        keyboard.focus(win, cx);
         let tool = cx.new(|cx| Tile {
             cursor: (0, 0),
             keyboard,
@@ -335,7 +335,7 @@ impl Render for Tile {
                         .hover(|el| el.bg(rgb(crate::theme::GRID_HOVER)))
                         .on_click(cx.listener(move |this, _, win, cx| {
                             this.cursor = (x, y);
-                            this.keyboard.focus(win);
+                            this.keyboard.focus(win, cx);
                             if !this.points.contains(&(x, y)) {
                                 this.points.push((x, y));
                             }

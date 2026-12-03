@@ -62,7 +62,7 @@ pub struct Player {
 impl Player {
     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
-        focus.focus(window);
+        focus.focus(window, cx);
         let mut player = Self {
             desk: StudyDesk::default(),
             presentation: Presentation::load(cx),
@@ -333,10 +333,10 @@ impl Render for Player {
 impl Player {
     fn studio(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
         if std::mem::take(&mut self.refocus) {
-            self.focus.focus(window);
+            self.focus.focus(window, cx);
         }
         if let Some(focus) = self.restore_focus.take() {
-            focus.focus(window);
+            focus.focus(window, cx);
         }
         self.settle_lamp_focus(window);
         if self.desk.screen.is_some() || self.browser.is_some() {
@@ -544,7 +544,7 @@ impl Player {
                                 div()
                                     .w_full()
                                     .h(px(plate_width / ratio))
-                                    .flex_shrink()
+                                    .flex_shrink(1.)
                                     .min_h_0(),
                             ),
                         )

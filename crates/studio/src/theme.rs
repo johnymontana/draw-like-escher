@@ -129,6 +129,9 @@ pub const CURSOR_STROKE: f32 = 3.;
 pub const CURSOR_HALO_WIDTH: f32 = 1.5;
 /// Fill behind the photo drop area while a file is held over it.
 pub const FOCUS_FILL: u32 = 0xd9e9ff;
+/// Space between a text field's edge and its text, in pixels: gpui-component 0.5's inset,
+/// which 0.12 narrowed to 10.
+pub const INPUT_INSET: f32 = 12.;
 
 // Comparison guides
 

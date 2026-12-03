@@ -26,7 +26,7 @@ pub(crate) fn open(
     };
     if let Err(error) = cx.open_window(options, move |win, cx| {
         let focus = cx.focus_handle();
-        focus.focus(win);
+        focus.focus(win, cx);
         let view = cx.new(|cx| Comparison {
             earlier,
             later,

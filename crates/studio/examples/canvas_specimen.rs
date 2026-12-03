@@ -108,7 +108,7 @@ impl Render for Specimen {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions {
                 title: Some("Canvas toolkit specimen".into()),
@@ -123,7 +123,7 @@ fn main() {
         };
         cx.open_window(options, |_, cx| cx.new(|_| Specimen))
             .expect("open the specimen window");
-        cx.on_window_closed(|cx| cx.quit()).detach();
+        cx.on_window_closed(|cx, _| cx.quit()).detach();
         cx.activate(true);
     });
 }

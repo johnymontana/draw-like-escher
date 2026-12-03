@@ -139,7 +139,7 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
     };
     cx.open_window(options, move |window, cx| {
         let focus = cx.focus_handle();
-        focus.focus(window);
+        focus.focus(window, cx);
         let tool = cx.new(|cx| {
             let editor = cx.new(|cx| {
                 InputState::new(window, cx).placeholder("Which action did the reader try?")
