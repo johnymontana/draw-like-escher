@@ -1,10 +1,21 @@
 ---
 type: ADR
+decided_by: Project owner
+decided_on: 2026-12-03
+decision_ref: Owner's answer to the planning coordinator on 2026-12-03, recorded on issue I-shell-decision
+issue_ids:
+  - I-shell-decision
+  - I-shell-frame
+  - I-desk-home
+  - I-easel-layout
+  - I-easel-tools
+  - I-bench-tools
+  - I-sheets
+  - I-flat-file
 name: ADR-single-window-shell-c273288f
-title: "Hold the studio in one window with four rooms"
-status: proposed
-proposed_on: "2026-12-03"
-issue_ids: ["I-shell-decision", "I-shell-frame", "I-desk-home", "I-easel-layout", "I-easel-tools", "I-bench-tools", "I-sheets", "I-flat-file"]
+proposed_on: 2026-12-03
+status: accepted
+title: Hold the studio in one window with four rooms
 REFINES:
   - "[[ADR/ADR-offline-studio-5cb7ce60]]"
 ---
@@ -43,3 +54,5 @@ Focus and key routing currently assume one window per tool, so the action layer 
 The shell also depends on the accessibility decision, because the choice of toolkit determines what the frame is built from.
 
 Verify on macOS, Wayland and X11 that no feature opens a second OS window, that Esc returns one level from everywhere, that a pointer-free pass reaches every command, and that the Mac qualification script passes with updated prompts. Revisit if learners in the pilot ask to see a reference and a tool side by side in separate windows.
+
+Outcome (2026-12-03): accepted by the project owner. Building the shell waits for the GPUI upgrade selected under ADR-accessibility-architecture-e60c29ea, so that the frame is built once, on the framework that exposes an accessibility tree.

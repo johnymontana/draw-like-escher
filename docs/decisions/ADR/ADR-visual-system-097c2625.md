@@ -1,10 +1,16 @@
 ---
 type: ADR
+issue_ids:
+  - I-design-tokens
+  - I-visual-identity-decision
+  - I-visual-identity
+  - I-state-contrast
+  - I-themes
+  - I-app-icon
 name: ADR-visual-system-097c2625
-title: "Adopt design tokens with a bench, paper, graphite, blue and sanguine identity"
+proposed_on: 2026-12-03
 status: proposed
-proposed_on: "2026-12-03"
-issue_ids: ["I-design-tokens", "I-visual-identity-decision", "I-visual-identity", "I-state-contrast", "I-themes", "I-app-icon"]
+title: Adopt design tokens with a bench, paper, graphite, blue and sanguine identity
 REFINES:
   - "[[ADR/ADR-offline-studio-5cb7ce60]]"
 ---

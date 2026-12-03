@@ -2,7 +2,7 @@
 
 Issue `I-a11y-spike`, branch `issue/a11y-spike`, run on 2026-12-03 on one Mac (Apple M4 Max, 16 cores, macOS 26 / Darwin 25.6, Xcode Swift 6.4.2). Everything below was built and read on that machine. **Observed** marks what a dump, log or capture shows. **Inferred** marks a reading of source code or a conclusion drawn from what was observed.
 
-Decision note: [ADR-accessibility-architecture-e60c29ea](../ADR/ADR-accessibility-architecture-e60c29ea.md). Prototypes, probe and raw dumps: [`spikes/a11y/`](../../../spikes/a11y/).
+Decision note: [ADR-accessibility-architecture-e60c29ea](../decisions/ADR/ADR-accessibility-architecture-e60c29ea.md). Prototypes, probe and raw dumps: [`spikes/a11y/`](../../spikes/a11y/).
 
 ## What was built
 

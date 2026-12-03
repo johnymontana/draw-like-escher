@@ -1,10 +1,17 @@
 ---
 type: ADR
+issue_ids:
+  - I-graphite-prototype
+  - I-demo-format-decision
+  - I-lesson-format-2
+  - I-stroke-converter
+  - I-demo-player
+  - I-studio-clock
+  - I-hand-photos
 name: ADR-lesson-format-2-194173ff
-title: "Add stroke-data demonstrations in lesson format 2, under the learner's control"
+proposed_on: 2026-12-03
 status: proposed
-proposed_on: "2026-12-03"
-issue_ids: ["I-graphite-prototype", "I-demo-format-decision", "I-lesson-format-2", "I-stroke-converter", "I-demo-player", "I-studio-clock", "I-hand-photos"]
+title: Add stroke-data demonstrations in lesson format 2, under the learner's control
 REFINES:
   - "[[ADR/ADR-offline-studio-5cb7ce60]]"
 ---
