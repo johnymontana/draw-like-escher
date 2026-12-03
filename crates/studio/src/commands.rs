@@ -11,6 +11,30 @@ use crate::keymap::{
 };
 use gpui::{prelude::*, *};
 
+/// Register a handler only in the key contexts where `crate::keymap` binds its action, so the
+/// menu bar disables the action elsewhere.
+trait OnActionIn {
+    fn on_action_in<A: Action>(
+        self,
+        context: &'static str,
+        listener: impl Fn(&A, &mut Window, &mut App) + 'static,
+    ) -> Self;
+}
+
+impl OnActionIn for Stateful<Div> {
+    fn on_action_in<A: Action>(
+        self,
+        context: &'static str,
+        listener: impl Fn(&A, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        if crate::keymap::applies(A::name_for_type(), context) {
+            self.on_action(listener)
+        } else {
+            self
+        }
+    }
+}
+
 impl Player {
     /// `Studio` plus the screen on show: `Desk`, `Catalog`, `Reference` or `Lesson`.
     pub(super) fn key_context(&self) -> &'static str {
@@ -30,34 +54,35 @@ impl Player {
         el: Stateful<Div>,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        el.on_action(cx.listener(|this, _: &ReadingView, _, cx| this.open_reader(cx)))
-            .on_action(cx.listener(|this, _: &DisplayControls, window, cx| {
+        let ctx = self.key_context();
+        el.on_action_in(ctx, cx.listener(|this, _: &ReadingView, _, cx| this.open_reader(cx)))
+            .on_action_in(ctx, cx.listener(|this, _: &DisplayControls, window, cx| {
                 this.toggle_presentation(window, cx)
             }))
-            .on_action(cx.listener(|this, _: &LargerText, _, cx| this.font(1, cx)))
-            .on_action(cx.listener(|this, _: &SmallerText, _, cx| this.font(-1, cx)))
-            .on_action(cx.listener(|this, _: &DefaultText, _, cx| this.default_text(cx)))
-            .on_action(cx.listener(|this, _: &ScrollPageUp, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &LargerText, _, cx| this.font(1, cx)))
+            .on_action_in(ctx, cx.listener(|this, _: &SmallerText, _, cx| this.font(-1, cx)))
+            .on_action_in(ctx, cx.listener(|this, _: &DefaultText, _, cx| this.default_text(cx)))
+            .on_action_in(ctx, cx.listener(|this, _: &ScrollPageUp, window, cx| {
                 this.scroll_page(false, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &ScrollPageDown, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &ScrollPageDown, window, cx| {
                 this.scroll_page(true, window, cx)
             }))
-            .on_action(cx.listener(Self::dismiss))
-            .on_action(cx.listener(|this, _: &SaveDrawing, _, cx| {
+            .on_action_in(ctx, cx.listener(Self::dismiss))
+            .on_action_in(ctx, cx.listener(|this, _: &SaveDrawing, _, cx| {
                 if this.desk.screen == Some(Screen::Capture) {
                     this.save_drawing(cx);
                 } else {
                     cx.propagate();
                 }
             }))
-            .on_action(cx.listener(|this, _: &OpenSketchbook, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &OpenSketchbook, _, cx| {
                 if this.quiet {
                     return cx.propagate();
                 }
                 this.open_sketchbook(cx);
             }))
-            .on_action(cx.listener(|this, _: &AllLessons, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &AllLessons, _, cx| {
                 if this.quiet {
                     return cx.propagate();
                 }
@@ -68,57 +93,57 @@ impl Player {
                     this.show_browser(cx);
                 }
             }))
-            .on_action(cx.listener(|this, _: &Record, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &Record, window, cx| {
                 if this.quiet || this.browser.is_some() {
                     return cx.propagate();
                 }
                 this.open_capture(window, cx);
             }))
-            .on_action(cx.listener(|this, _: &OpenPortfolio, _, cx| this.open_portfolio(cx)))
-            .on_action(cx.listener(|this, _: &OpenEvidence, _, cx| this.open_evidence(cx)))
-            .on_action(cx.listener(|this, _: &PreviousStage, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &OpenPortfolio, _, cx| this.open_portfolio(cx)))
+            .on_action_in(ctx, cx.listener(|this, _: &OpenEvidence, _, cx| this.open_evidence(cx)))
+            .on_action_in(ctx, cx.listener(|this, _: &PreviousStage, window, cx| {
                 this.apply(Command::Back, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &NextStage, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &NextStage, window, cx| {
                 this.apply(Command::Next, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &ToggleExample, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &ToggleExample, window, cx| {
                 this.apply(Command::Reveal, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &ReferenceView, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &ReferenceView, window, cx| {
                 this.apply(Command::Reference, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &ZoomIn, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &ZoomIn, window, cx| {
                 this.apply(Command::Enlarge, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &ZoomOut, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &ZoomOut, window, cx| {
                 this.apply(Command::Reduce, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &PlayStages, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &PlayStages, window, cx| {
                 // A focused button takes Space on key-up.
                 if !this.focus.is_focused(window) {
                     return cx.propagate();
                 }
                 this.apply(Command::Play, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &UseThisSkill, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &UseThisSkill, _, cx| {
                 if this.browser.is_none() && this.next_lessons(this.lesson).is_empty() {
                     return cx.propagate();
                 }
                 this.show_next_lessons(cx);
             }))
-            .on_action(cx.listener(|this, _: &PrintExercise, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &PrintExercise, _, cx| {
                 crate::printing::open_lesson(this.lesson(), this.stage, cx)
             }))
-            .on_action(cx.listener(|this, _: &ComparisonGuides, _, cx| this.open_guides(cx)))
-            .on_action(cx.listener(|this, _: &ReviewDrawing, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &ComparisonGuides, _, cx| this.open_guides(cx)))
+            .on_action_in(ctx, cx.listener(|this, _: &ReviewDrawing, _, cx| {
                 if this.lesson().id != "mug" {
                     return cx.propagate();
                 }
                 this.playback.take();
                 crate::coach::lesson(this.lesson(), cx);
             }))
-            .on_action(cx.listener(|this, _: &LessonTool, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &LessonTool, _, cx| {
                 if this.terrain_lesson() {
                     this.open_terrain(cx);
                 } else if this.tile_lesson() {
@@ -128,30 +153,33 @@ impl Player {
                     cx.propagate();
                 }
             }))
-            .on_action(cx.listener(|this, _: &SelectPrevious, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &SelectPrevious, _, cx| {
                 this.catalog_command(CatalogCommand::Previous, cx)
             }))
-            .on_action(cx.listener(|this, _: &SelectNext, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &SelectNext, _, cx| {
                 this.catalog_command(CatalogCommand::Next, cx)
             }))
-            .on_action(cx.listener(|this, _: &OpenLesson, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &OpenLesson, window, cx| {
                 // A focused button takes Enter on key-up.
                 if !this.focus.is_focused(window) {
                     return cx.propagate();
                 }
                 this.catalog_command(CatalogCommand::Open, cx)
             }))
-            .on_action(cx.listener(|this, _: &IndependentPrompt, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &IndependentPrompt, _, cx| {
                 this.catalog_command(CatalogCommand::Independent, cx)
             }))
-            .on_action(cx.listener(|this, _: &WorkedExample, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &WorkedExample, _, cx| {
                 this.catalog_command(CatalogCommand::WorkedExample, cx)
             }))
-            .on_action(cx.listener(|this, action: &FollowPrerequisite, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, action: &FollowPrerequisite, _, cx| {
                 this.catalog_command(CatalogCommand::Prerequisite(action.0), cx)
             }))
-            .on_action(cx.listener(|this, _: &PreviousSelection, _, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &PreviousSelection, _, cx| {
                 this.catalog_command(CatalogCommand::Back, cx)
+            }))
+            .on_action_in(ctx, cx.listener(|this, _: &crate::keymap::SketchbookArchives, window, cx| {
+                this.open_archive(window, cx)
             }))
     }
 

@@ -111,3 +111,9 @@ A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 eac
 | `d` | `studio::DelayedRevisit` | `Choices` | Try a delayed revisit |
 | `o` | `studio::OpenOriginalStudy` | `Choices` | Open the original study |
 | `l` | `studio::AllLessons` | `Choices` | Choose any lesson in the catalog |
+| `secondary-w` | `studio::CloseWindow` | global | Close the front window |
+| `ctrl-cmd-f` | `studio::ToggleFullScreen` | global | Enter or leave full screen (macOS) |
+| `f11` | `studio::ToggleFullScreen` | global | Enter or leave full screen (Linux) |
+| `cmd-m` | `studio::MinimizeWindow` | global | Minimize the front window (macOS) |
+| `cmd-h` | `studio::HideStudio` | global | Hide the studio (macOS) |
+| `alt-cmd-h` | `studio::HideOtherApps` | global | Hide other applications (macOS) |

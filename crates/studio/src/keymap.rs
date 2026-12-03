@@ -227,7 +227,66 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("o", OpenOriginalStudy, CHOICES, "Open the original study"),
         row("l", AllLessons, CHOICES, "Choose any lesson in the catalog"),
     ]);
+    rows.extend(menu_bar_rows());
     rows
+}
+
+// Menu bar commands (I-menu-bar). These act on whichever window is in front, so they are
+// global; `crate::menus` places every action in this file in the menu bar.
+actions!(
+    studio,
+    [
+        CloseWindow,
+        ToggleFullScreen,
+        MinimizeWindow,
+        HideStudio,
+        HideOtherApps,
+        ShowAllApps,
+        SketchbookArchives,
+        KeyboardShortcuts,
+    ]
+);
+
+/// Window and application shortcuts that follow each platform's conventions. `secondary` is
+/// Command on macOS and Control on Linux; the menus show only the row for their platform.
+fn menu_bar_rows() -> Vec<Shortcut> {
+    vec![
+        row("secondary-w", CloseWindow, "", "Close the front window"),
+        row("ctrl-cmd-f", ToggleFullScreen, "", "Enter or leave full screen (macOS)"),
+        row("f11", ToggleFullScreen, "", "Enter or leave full screen (Linux)"),
+        row("cmd-m", MinimizeWindow, "", "Minimize the front window (macOS)"),
+        row("cmd-h", HideStudio, "", "Hide the studio (macOS)"),
+        row("alt-cmd-h", HideOtherApps, "", "Hide other applications (macOS)"),
+    ]
+}
+
+/// Whether a window in key context `context` (such as `Studio Desk`) should handle the action
+/// named `action`: some binding of it applies there, or it has none (a menu-only command).
+/// Views register handlers this way so that a menu offers an action only where its shortcut
+/// works; macOS also gives unhandled arrow and Return keys to the menu, which then stays inert.
+pub fn applies(action: &'static str, context: &'static str) -> bool {
+    use std::cell::RefCell;
+    use std::collections::{HashMap, HashSet};
+    type Names = HashSet<&'static str>;
+    thread_local! {
+        static CONTEXTS: RefCell<HashMap<&'static str, (Names, Names)>> = Default::default();
+    }
+    CONTEXTS.with(|contexts| {
+        let mut contexts = contexts.borrow_mut();
+        let (bound, here) = contexts.entry(context).or_insert_with(|| {
+            let stack = [gpui::KeyContext::parse(context).unwrap_or_default()];
+            let (mut bound, mut here) = (Names::new(), Names::new());
+            for s in shortcuts() {
+                let name = s.binding.action().name();
+                bound.insert(name);
+                if s.binding.predicate().is_none_or(|p| p.depth_of(&stack).is_some()) {
+                    here.insert(name);
+                }
+            }
+            (bound, here)
+        });
+        !bound.contains(action) || here.contains(action)
+    })
 }
 
 /// Register every studio shortcut with the application.
