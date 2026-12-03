@@ -1,28 +1,15 @@
 //! Pencil checks on landmarks chosen by the learner on an unmodified local image.
+use crate::canvas::{CachedBounds, Coord as Pixel, ImageFrame};
 use crate::keymap::{
     CheckWork, MarkPoint, MoveCursor, Predict, RepeatUnaided, StartAgain, ToggleZoom, UndoMark,
 };
 use crate::player::accessibility::WindowKeys;
 use gpui::{prelude::*, *};
-use std::{cell::Cell, path::PathBuf, rc::Rc};
+use std::path::PathBuf;
 
 const GREEN: u32 = crate::theme::GUIDE_CONSTRUCTION;
 const RUST: u32 = crate::theme::GUIDE_REFERENCE;
 const PAPER: u32 = crate::theme::SURFACE;
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct Pixel {
-    x: f64,
-    y: f64,
-}
-impl Pixel {
-    fn new(x: f64, y: f64) -> Self {
-        Self { x, y }
-    }
-    fn distance(self, other: Self) -> f64 {
-        (self.x - other.x).hypot(self.y - other.y)
-    }
-}
 
 struct Measurement {
     ab: f64,
@@ -47,45 +34,6 @@ fn measure(marks: &[Pixel]) -> Option<Measurement> {
     })
 }
 
-#[derive(Clone, Copy)]
-struct ImageFrame {
-    origin: Pixel,
-    scale: f64,
-}
-impl ImageFrame {
-    fn fit(image: Pixel, panel: Pixel, zoom: bool, anchor: Pixel) -> Self {
-        let scale = (panel.x / image.x).min(panel.y / image.y) * if zoom { 2. } else { 1. };
-        // Keep the chosen spot near the center at 2× while preventing empty panning margins.
-        let offset = |length: f64, space: f64, anchor: f64| {
-            let size = length * scale;
-            if size <= space {
-                (space - size) / 2.
-            } else {
-                (space / 2. - anchor * scale).clamp(space - size, 0.)
-            }
-        };
-        Self {
-            scale,
-            origin: Pixel::new(
-                offset(image.x, panel.x, anchor.x),
-                offset(image.y, panel.y, anchor.y),
-            ),
-        }
-    }
-    fn view(self, p: Pixel) -> Pixel {
-        Pixel::new(
-            self.origin.x + p.x * self.scale,
-            self.origin.y + p.y * self.scale,
-        )
-    }
-    fn original(self, p: Pixel) -> Pixel {
-        Pixel::new(
-            (p.x - self.origin.x) / self.scale,
-            (p.y - self.origin.y) / self.scale,
-        )
-    }
-}
-
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
     Mark,
@@ -104,7 +52,7 @@ struct Guide {
     zoom: bool,
     anchor: Pixel,
     cursor: Pixel,
-    screen_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
+    screen_bounds: CachedBounds,
     message: String,
 }
 
@@ -148,7 +96,7 @@ pub fn open(cx: &mut App, image: Option<PathBuf>, title: String) -> anyhow::Resu
                     zoom: false,
                     anchor: Pixel::new(dimensions.x / 2., dimensions.y / 2.),
                     cursor: Pixel::new(dimensions.x / 2., dimensions.y / 2.),
-                    screen_bounds: Rc::new(Cell::new(None)),
+                    screen_bounds: CachedBounds::default(),
                     message,
                 }
             })
@@ -250,16 +198,13 @@ impl Guide {
         let phase = self.phase;
         let cursor = self.cursor;
         let dims = self.dimensions;
-        let drawing = canvas(
-            move |b, _, _| bounds.set(Some(b)),
-            move |b, _, win, _| {
+        let drawing = crate::canvas::overlay(
+            bounds,
+            move |b, win| {
                 if phase == Phase::Unaided {
                     return;
                 }
-                let screen = |p: Pixel| {
-                    let p = frame.view(p);
-                    point(b.left() + px(p.x as f32), b.top() + px(p.y as f32))
-                };
+                let screen = |p: Pixel| frame.screen(b, p);
                 if phase == Phase::Shown
                     && let [a, b, c] = marks.as_slice()
                 {
@@ -291,28 +236,16 @@ impl Guide {
                     stroke(win, &[p - point(px(0.), d), p + point(px(0.), d)], RUST, 1.);
                 }
             },
+        );
+        let mut surface = crate::canvas::image_stage(
+            "landmark-image",
+            path,
+            dims,
+            panel,
+            frame,
+            crate::theme::SURFACE_GUIDE_IMAGE,
         )
-        .absolute()
-        .inset_0();
-        let mut surface = div()
-            .id("landmark-image")
-            .w(px(panel.x as f32))
-            .h(px(panel.y as f32))
-            .flex_shrink_0()
-            .relative()
-            .overflow_hidden()
-            .bg(rgb(crate::theme::SURFACE_GUIDE_IMAGE))
-            .cursor(CursorStyle::Crosshair)
-            .child(
-                img(path)
-                    .absolute()
-                    .left(px(frame.origin.x as f32))
-                    .top(px(frame.origin.y as f32))
-                    .w(px((dims.x * frame.scale) as f32))
-                    .h(px((dims.y * frame.scale) as f32))
-                    .object_fit(ObjectFit::Contain),
-            )
-            .child(drawing);
+        .child(drawing);
         if phase != Phase::Unaided {
             for (i, &p) in self.marks.iter().enumerate() {
                 let pos = frame.view(p);
@@ -332,11 +265,7 @@ impl Guide {
         surface.on_mouse_down(
             MouseButton::Left,
             cx.listener(move |this, event: &MouseDownEvent, _, cx| {
-                if let Some(b) = this.screen_bounds.get() {
-                    let p = Pixel::new(
-                        f64::from(f32::from(event.position.x - b.left())),
-                        f64::from(f32::from(event.position.y - b.top())),
-                    );
+                if let Some(p) = this.screen_bounds.offset(event.position) {
                     this.place(frame.original(p));
                     cx.notify();
                 }
@@ -346,17 +275,7 @@ impl Guide {
 }
 
 fn stroke(win: &mut Window, points: &[Point<Pixels>], color: u32, width: f32) {
-    let Some((&first, rest)) = points.split_first() else {
-        return;
-    };
-    let mut path = PathBuilder::stroke(px(width));
-    path.move_to(first);
-    for &p in rest {
-        path.line_to(p)
-    }
-    if let Ok(p) = path.build() {
-        win.paint_path(p, rgb(color))
-    }
+    crate::canvas::stroke(win, points, color, width)
 }
 
 fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
