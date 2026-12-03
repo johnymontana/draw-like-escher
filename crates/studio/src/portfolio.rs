@@ -376,7 +376,11 @@ impl Player {
                         .pl_3()
                         .child(text.clone())
                 }))
-                .child(Input::new(editor).disabled(self.desk.portfolio.submitting_note))
+                .child(
+                    Input::new(editor)
+                        .disabled(self.desk.portfolio.submitting_note)
+                        .px(px(crate::theme::INPUT_INSET)),
+                )
                 .child(
                     self.link("save-reader-note", "Save reader note")
                         .on_click(cx.listener(|this, _, win, cx| this.save_note(win, cx))),

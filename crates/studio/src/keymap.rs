@@ -115,7 +115,22 @@ fn row<A: Action>(
         keys,
         context,
         does,
-        binding: KeyBinding::new(keys, action, context),
+        binding: KeyBinding::new(host_keys(keys), action, context),
+    }
+}
+
+/// `keys` with `secondary-` written as this system's modifier: Command on macOS, Control
+/// elsewhere. This GPUI reads `secondary-` only when given the host system, which
+/// `KeyBinding::new` is not, so the table's two `secondary-` rows are resolved here.
+pub(crate) fn host_keys(keys: &'static str) -> &'static str {
+    const MAC: bool = cfg!(target_os = "macos");
+    match keys {
+        "secondary-q" if MAC => "cmd-q",
+        "secondary-q" => "ctrl-q",
+        "secondary-w" if MAC => "cmd-w",
+        "secondary-w" => "ctrl-w",
+        other if other.contains("secondary-") => panic!("resolve {other} in host_keys"),
+        other => other,
     }
 }
 
@@ -514,7 +529,7 @@ mod tests {
     }
 
     /// Actions a keystroke dispatches in a context stack, highest precedence first.
-    fn dispatched(keys: &str, stack: &[&str]) -> Vec<&'static str> {
+    fn dispatched(keys: &'static str, stack: &[&str]) -> Vec<&'static str> {
         let stack: Vec<KeyContext> = stack
             .iter()
             .map(|c| KeyContext::parse(c).unwrap())

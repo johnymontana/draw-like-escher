@@ -105,7 +105,7 @@ fn paint_ring_later(edge: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
         );
     let mut ring = ring.into_any_element();
     ring.layout_as_root(outer.size.map(AvailableSpace::Definite), window, cx);
-    window.defer_draw(ring, outer.origin, 1);
+    window.defer_draw(ring, outer.origin, 1, None);
 }
 
 /// Where focus goes in the main window when no control of the screen on show holds it.
@@ -207,12 +207,7 @@ impl MainFocus {
                 if !newly || placed.borrow().as_ref() == Some(&focus) {
                     return;
                 }
-                let offset = revealed(
-                    scroll.bounds(),
-                    bounds,
-                    scroll.offset(),
-                    scroll.max_offset(),
-                );
+                let offset = revealed(scroll.bounds(), bounds, scroll.offset(), max_offset(scroll));
                 if let Some(offset) = offset {
                     scroll.set_offset(offset);
                     window.on_next_frame(|window, _| window.refresh());
@@ -240,10 +235,17 @@ impl MainFocus {
                 if placed.borrow().as_ref() != focused.as_ref() {
                     *placed.borrow_mut() = None;
                 }
-                *shown.borrow_mut() = focused;
+                *shown.borrow_mut() = focused.clone();
+                let painted = focused;
                 // Once this frame is the rendered one, focus queries see what it shows.
                 window.on_next_frame(move |window, cx| {
                     let focused = window.focused(cx);
+                    // A key handled since this frame was painted, such as Escape from a desk
+                    // screen, moved focus on purpose: the frame it causes settles focus instead.
+                    // GPUI may run this before drawing that frame, while this one still shows.
+                    if focused != painted {
+                        return;
+                    }
                     let gone = match &focused {
                         None => true,
                         Some(focus) => mine.contains(focus) && !root.contains_focused(window, cx),
@@ -251,18 +253,18 @@ impl MainFocus {
                     let idle = focused.as_ref() == Some(&root);
                     match target {
                         Settle::Lost if gone => {
-                            root.focus(window);
-                            window.focus_next();
+                            root.focus(window, cx);
+                            window.focus_next(cx);
                         }
                         _ if !gone && !idle => {}
                         Settle::Lost => {}
                         Settle::Control(focus) => {
-                            focus.focus(window);
+                            focus.focus(window, cx);
                             *placed.borrow_mut() = Some(focus);
                         }
                         Settle::First => {
-                            root.focus(window);
-                            window.focus_next();
+                            root.focus(window, cx);
+                            window.focus_next(cx);
                             *placed.borrow_mut() = window.focused(cx);
                         }
                     }
@@ -346,8 +348,8 @@ impl WindowKeys {
             .focus(|style| style.border_color(rgb(crate::theme::FOCUS_RING)))
             .on_action(|_: &Dismiss, window, _| window.remove_window())
             .on_action(|_: &CloseWindow, window, _| window.remove_window())
-            .on_action(|_: &FocusNext, window, _| window.focus_next())
-            .on_action(|_: &FocusPrevious, window, _| window.focus_prev());
+            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
+            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx));
         let frame = yield_to_button::<MarkPoint>(frame, &self.controls);
         let frame = yield_to_button::<CheckWork>(frame, &self.controls);
         let frame = yield_to_button::<OpenSuggested>(frame, &self.controls);
@@ -381,7 +383,7 @@ impl WindowKeys {
                                 stops.first().filter(|_| !settled.get())
                             {
                                 settled.set(true);
-                                first.focus(window);
+                                first.focus(window, cx);
                             }
                             return;
                         }
@@ -394,8 +396,8 @@ impl WindowKeys {
                         settled.set(true);
                         let corners = stops.iter().map(|(_, at)| *at).collect::<Vec<_>>();
                         match place.get().and_then(|gone| successor(&corners, gone)) {
-                            Some(next) => stops[next].0.focus(window),
-                            None => root.focus(window),
+                            Some(next) => stops[next].0.focus(window, cx),
+                            None => root.focus(window, cx),
                         }
                     });
                 },
@@ -429,7 +431,7 @@ impl WindowKeys {
         let ring = focus.clone();
         div()
             .relative()
-            .child(Input::new(state))
+            .child(Input::new(state).px(px(crate::theme::INPUT_INSET)))
             .child(self.follow(&focus))
             .child(
                 canvas(
@@ -464,7 +466,7 @@ impl WindowKeys {
                     scroll.bounds(),
                     bounds,
                     scroll.offset(),
-                    scroll.max_offset(),
+                    max_offset(&scroll),
                 );
                 if let Some(offset) = offset {
                     scroll.set_offset(offset);
@@ -489,6 +491,12 @@ fn successor(stops: &[Point<Pixels>], gone: Point<Pixels>) -> Option<usize> {
         .iter()
         .position(|at| at.y >= gone.y - slack && (at.y > gone.y + slack || at.x >= gone.x - slack))
         .or(stops.len().checked_sub(1))
+}
+
+/// How far the content can scroll on each axis. GPUI gives the amounts as a point.
+fn max_offset(scroll: &ScrollHandle) -> Size<Pixels> {
+    let max = scroll.max_offset();
+    size(max.x, max.y)
 }
 
 /// The scroll offset that brings `item` fully into `view` with a small margin, or `None`
@@ -675,11 +683,11 @@ impl Player {
         self.quiet = quiet;
         if quiet {
             self.presentation.lamp_origin = window.focused(cx);
-            self.focus.focus(window);
+            self.focus.focus(window, cx);
             return;
         }
         let origin = self.presentation.lamp_origin.take();
-        origin.as_ref().unwrap_or(&self.focus).focus(window);
+        origin.as_ref().unwrap_or(&self.focus).focus(window, cx);
         self.presentation.lamp_returning = true;
     }
 
@@ -693,7 +701,7 @@ impl Player {
         // Runs after this frame is drawn, so it sees the lesson rather than the lamp.
         window.on_next_frame(move |window, cx| {
             if !root.contains_focused(window, cx) {
-                root.focus(window);
+                root.focus(window, cx);
             }
         });
     }
@@ -795,14 +803,14 @@ impl Player {
         self.presentation.controls_open = !self.presentation.controls_open;
         if self.presentation.controls_open {
             self.presentation.panel_origin = window.focused(cx);
-            self.focus.focus(window);
-            window.on_next_frame(|win, _| win.focus_next());
+            self.focus.focus(window, cx);
+            window.on_next_frame(|win, cx| win.focus_next(cx));
         } else {
             self.presentation
                 .panel_origin
                 .take()
                 .unwrap_or_else(|| self.focus.clone())
-                .focus(window);
+                .focus(window, cx);
         }
         cx.notify();
     }
@@ -961,7 +969,8 @@ mod tests {
             windows += 1;
             assert!(
                 source.contains(".frame(")
-                    && (source.contains(".focus(win)") || source.contains(".focus(window)")),
+                    && (source.contains(".focus(win, cx)")
+                        || source.contains(".focus(window, cx)")),
                 "{} opens a window without a keyboard frame that takes focus on open",
                 path.display()
             );

@@ -422,7 +422,7 @@ impl Player {
         if let Some(draft) = &self.desk.draft
             && draft.pending.is_none()
         {
-            draft.page.read(cx).focus_handle(cx).focus(window);
+            draft.page.read(cx).focus_handle(cx).focus(window, cx);
         }
         cx.notify();
     }
@@ -449,7 +449,7 @@ impl Player {
             .desk_origin
             .take()
             .unwrap_or_else(|| self.focus.clone())
-            .focus(window);
+            .focus(window, cx);
         cx.notify();
     }
 
@@ -865,7 +865,11 @@ impl Player {
                 .flex_col()
                 .gap_1()
                 .child(div().text_sm().child(label))
-                .child(Input::new(input).disabled(frozen))
+                .child(
+                    Input::new(input)
+                        .disabled(frozen)
+                        .px(px(crate::theme::INPUT_INSET)),
+                )
         };
         // The title this drawing will carry in the sketchbook, with the page as typed.
         let mut titled = draft.attempt.clone();

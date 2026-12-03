@@ -6,7 +6,7 @@ The full catalog has 30 units, including eight foundations and four workshops. E
 
 ## Build and launch
 
-Start from the repository root with Cargo, the pinned Rust 1.99.1 toolchain, Python 3.11+, and npm. Linux needs GPUI’s native build dependencies and a Vulkan-capable graphical session. macOS needs full Xcode with the Metal tools. [Linux build prerequisites](https://zed.dev/docs/development/linux)
+Start from the repository root with Cargo, the pinned Rust 1.100.1 toolchain, Python 3.11+, and npm. Linux needs GPUI’s native build dependencies and a Vulkan-capable graphical session. macOS needs full Xcode with the Metal tools. [Linux build prerequisites](https://zed.dev/docs/development/linux)
 
 Fetch the Rust dependencies and the official Relate 1.5.0 engine for your build machine once. On Linux and macOS, the following commands select the native package for Intel/AMD or ARM64.
 

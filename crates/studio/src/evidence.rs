@@ -336,7 +336,7 @@ impl Player {
             .child(div().text_sm().child("What did you find?"))
             .child(outcomes)
             .child(div().text_sm().child("What you observed"))
-            .child(Input::new(&review.observation))
+            .child(Input::new(&review.observation).px(px(crate::theme::INPUT_INSET)))
             .child(
                 div()
                     .flex()
@@ -395,7 +395,7 @@ impl Player {
                     let observation =
                         cx.new(|cx| InputState::new(window, cx).default_value(note.clone()));
                     let first = cx.focus_handle().tab_stop(true);
-                    first.focus(window);
+                    first.focus(window, cx);
                     this.desk.review = Some(Review {
                         id,
                         side,

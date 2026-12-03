@@ -83,7 +83,7 @@ pub fn open(cx: &mut App, image: Option<PathBuf>, title: String) -> anyhow::Resu
         |win, cx| {
             cx.new(|cx| {
                 let focus = cx.focus_handle();
-                focus.focus(win);
+                focus.focus(win, cx);
                 Guide {
                     focus,
                     keys: WindowKeys::default(),

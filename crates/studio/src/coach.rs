@@ -81,7 +81,7 @@ fn open(
     };
     if let Err(err) = cx.open_window(options, move |window, cx| {
         let focus = cx.focus_handle();
-        focus.focus(window);
+        focus.focus(window, cx);
         let tool = cx.new(|cx| {
             let mut field =
                 |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));

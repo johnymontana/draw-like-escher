@@ -15,7 +15,7 @@ use gpui::{
     Action, AnyView, App, Entity, IntoElement, Keymap, Menu, MenuItem, ParentElement, Render,
     Styled, SystemMenuType, Window, div, prelude::FluentBuilder, px, rgb,
 };
-use gpui_component::menu::AppMenuBar;
+use gpui_component::{GlobalState, menu::AppMenuBar};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Platform {
@@ -272,11 +272,11 @@ fn display_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
         .collect()
 }
 
-/// The bindings the native macOS menu reads. gpui 0.2.2 hands `enter` and `tab` to AppKit as the
+/// The bindings the native macOS menu reads. GPUI hands `enter` and `tab` to AppKit as the
 /// literal words, which the menu shows as "ENTER" and "TAB"; the return and tab glyphs show as
 /// ↩ and ⇥. This keymap only labels the menu: the studio handles Enter and Tab before AppKit
 /// looks at a menu's key equivalents.
-fn native_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
+fn native_bindings(platform: Platform, cx: &App) -> Vec<gpui::KeyBinding> {
     display_rows(platform)
         .into_iter()
         .map(|s| {
@@ -290,7 +290,7 @@ fn native_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
                     None,
                     false,
                     None,
-                    &gpui::DummyKeyboardMapper,
+                    cx,
                 )
                 .unwrap_or(s.binding),
                 None => s.binding,
@@ -324,10 +324,13 @@ fn gpui_items(entries: Vec<Entry>) -> Vec<MenuItem> {
                 name: label.into(),
                 action,
                 os_action: None,
+                checked: false,
+                disabled: false,
             },
             Entry::Submenu(name, entries) => MenuItem::submenu(Menu {
                 name: name.into(),
                 items: gpui_items(entries),
+                disabled: false,
             }),
             Entry::Separator => MenuItem::separator(),
             Entry::Services => MenuItem::os_submenu("Services", SystemMenuType::Services),
@@ -344,20 +347,26 @@ pub fn in_window() -> bool {
 /// `keymap::bind`.
 pub fn install(cx: &mut App) {
     let platform = Platform::current();
-    let bar: Vec<Menu> = menus(platform)
-        .into_iter()
-        .map(|s| Menu {
-            name: s.name.into(),
-            items: gpui_items(s.entries),
-        })
-        .collect();
+    let bar = || -> Vec<Menu> {
+        menus(platform)
+            .into_iter()
+            .map(|s| Menu {
+                name: s.name.into(),
+                items: gpui_items(s.entries),
+                disabled: false,
+            })
+            .collect()
+    };
     // The native menu shows the first binding it finds for an action, so build it against a
     // keymap that holds only the binding each item should show, then restore the real one.
     let keymap = cx.key_bindings();
-    let live = keymap.replace(Keymap::new(native_bindings(platform)));
-    cx.set_menus(bar);
+    let live = keymap.replace(Keymap::new(native_bindings(platform, cx)));
+    cx.set_menus(bar());
     keymap.replace(live);
     if in_window() {
+        // The in-window bar reads its menus from gpui-component's state, not the platform's.
+        let owned = bar().into_iter().map(Menu::owned).collect();
+        GlobalState::global_mut(cx).set_app_menus(owned);
         // The in-window menu shows the highest-precedence binding, which is the latest added.
         cx.bind_keys(display_bindings(platform));
     }
@@ -504,8 +513,8 @@ pub struct Shell {
 }
 
 impl Shell {
-    pub fn new(studio: AnyView, window: &mut Window, cx: &mut App) -> Self {
-        let bar = in_window().then(|| AppMenuBar::new(window, cx));
+    pub fn new(studio: AnyView, cx: &mut App) -> Self {
+        let bar = in_window().then(|| AppMenuBar::new(cx));
         Self { bar, studio }
     }
 }
@@ -787,9 +796,10 @@ mod tests {
                 let Some(keys) = shortcut_for(action, platform) else {
                     return;
                 };
-                let expected = gpui::KeyBinding::new(keys, NextStage, None);
+                let expected =
+                    gpui::KeyBinding::new(crate::keymap::host_keys(keys), NextStage, None);
                 let shown = keymap.bindings_for_action(action).last().unwrap();
-                let text = |b: &gpui::KeyBinding| format!("{}", b.keystrokes()[0]);
+                let text = |b: &gpui::KeyBinding| b.keystrokes()[0].inner().clone();
                 assert_eq!(text(shown), text(&expected), "{platform:?} {label}");
             });
         }

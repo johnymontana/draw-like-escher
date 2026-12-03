@@ -12,10 +12,7 @@ mod terrain;
 mod theme;
 mod tile;
 
-use gpui::{
-    App, Application, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, rgb,
-    size,
-};
+use gpui::{App, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, rgb, size};
 use gpui_component::{Root, Theme, ThemeMode};
 use keymap::QuitStudio;
 use player::Player;
@@ -24,13 +21,16 @@ use studio_curriculum::{Pack, studio_resources};
 
 fn main() -> anyhow::Result<()> {
     let pack = Pack::load(studio_resources()?)?;
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         gpui_component::init(cx);
         Theme::change(ThemeMode::Light, None, cx);
         // Text field edges and their focused edge, at 3:1 or more on the studio ground.
         let colors = Theme::global_mut(cx);
         colors.input = rgb(theme::INPUT_EDGE).into();
         colors.ring = rgb(theme::FOCUS_RING).into();
+        // A focused field shows only its edge in the ring colour, without gpui-component's
+        // outer ring.
+        colors.focus_ring = false;
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(include_bytes!(
                 "../assets/LiberationSerif-Regular.ttf"
@@ -39,7 +39,7 @@ fn main() -> anyhow::Result<()> {
         keymap::bind(cx);
         menus::install(cx);
         cx.on_action(|_: &QuitStudio, cx| cx.quit());
-        cx.on_window_closed(|cx| {
+        cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
             }
@@ -58,7 +58,7 @@ fn main() -> anyhow::Result<()> {
             move |window, cx| {
                 let studio = cx.new(|cx| Player::new(pack, window, cx));
                 if menus::in_window() {
-                    let shell = menus::Shell::new(studio.into(), window, cx);
+                    let shell = menus::Shell::new(studio.into(), cx);
                     let shell = cx.new(|_| shell);
                     return cx.new(|cx| Root::new(shell, window, cx));
                 }

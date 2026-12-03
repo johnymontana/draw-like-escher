@@ -128,7 +128,7 @@ impl Player {
             ..Default::default()
         };
         let result=cx.open_window(options,|window,cx|cx.new(|cx|{
-            let focus=cx.focus_handle();focus.focus(window);
+            let focus=cx.focus_handle();focus.focus(window, cx);
             let loading=lib.is_some();
             if let Some(lib)=lib{
                 cx.spawn(async move |weak,cx|{
