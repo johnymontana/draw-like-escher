@@ -1,6 +1,6 @@
 {
   "id": "escher-edge",
-  "version": 2,
+  "version": 3,
   "title": "Two shapes, one edge",
   "skills": [
     "figure-ground",
@@ -18,6 +18,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "The same green and light rectangle appears with and without eye marks. A peak, two beak-like points and a chin cut back along one shared line."
+    },
+    {
+      "id": "sliver",
+      "path": "art/sliver.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/sliver.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: the bird and the light shape share one edge. Right: each shape was outlined separately. Behind the head their edges part, and a thin strip of bare paper runs between them over the crown, past the beak and down to the chin. A green ring marks where they stop sharing a boundary."
     }
   ],
   "criteria": [
@@ -53,7 +62,8 @@
     {
       "id": "sliver",
       "kind": "error",
-      "prompt": "Draw two separate outlines on scrap. A thin strip of background opens between them. Run your finger along it to find where the two drawings stopped sharing a boundary."
+      "prompt": "Draw two separate outlines on scrap. A thin strip of background opens between them. Run your finger along it to find where the two drawings stopped sharing a boundary.",
+      "asset": "sliver"
     },
     {
       "id": "edit",

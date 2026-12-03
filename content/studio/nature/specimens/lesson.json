@@ -1,6 +1,6 @@
 {
   "id": "nature-specimens",
-  "version": 1,
+  "version": 2,
   "title": "Compare two specimens at one scale",
   "skills": [
     "matched-scale"
@@ -74,6 +74,7 @@
       "id": "restore",
       "kind": "revision",
       "prompt": "Choose the scale from your A drawing. Transfer it to the space for B, replot B’s two landmarks and redraw its outline. Keep any earlier mismatched thumbnail beside the correction.",
+      "asset": "realign",
       "criterion": "same-scale"
     },
     {

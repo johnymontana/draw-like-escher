@@ -1,6 +1,6 @@
 {
   "id": "escher-stairs",
-  "version": 1,
+  "version": 2,
   "title": "Find the impossible junction",
   "skills": [
     "spatial-continuity"
@@ -17,6 +17,33 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "Left, four shaded risers lead to a landing. At right a green return walkway folds behind the flight in perspective. Trace its two level turns to the circled joint that appears to meet the bottom again."
+    },
+    {
+      "id": "levels",
+      "path": "art/levels.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/levels.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "The impossible stair from the junction example, drawn larger. The four treads are numbered 0, 1, 2 and 3 from the bottom and the top landing is numbered 4. Two red circles mark the junctions of the green return passage: where it leaves the top landing and where it meets the bottom tread again."
+    },
+    {
+      "id": "steps-down",
+      "path": "art/steps-down.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/steps-down.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "The junction stair drawn larger, but with three small descending steps added to the green return passage. Each step is circled in red: together they give back the height the four rises gained, so the route resolves into an ordinary stair and the impossible level join disappears."
+    },
+    {
+      "id": "level-join",
+      "path": "art/level-join.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/level-join.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two close-ups of the lower junction, where the green return passage meets the bottom tread. Before: the passage sits lower and a circled riser and a stepped rail explain the drop. After: the riser is removed, the passage meets the tread flush, and green marks show its width and its rail carried straight across the joint."
     }
   ],
   "criteria": [
@@ -42,17 +69,20 @@
     {
       "id": "walk",
       "kind": "practice",
-      "prompt": "Trace the route with your pencil and say your floor level at each tread. Assign the bottom zero and the top four. Mark the two junctions of the passage."
+      "prompt": "Trace the route with your pencil and say your floor level at each tread. Assign the bottom zero and the top four. Mark the two junctions of the passage.",
+      "asset": "levels"
     },
     {
       "id": "mistake",
       "kind": "error",
-      "prompt": "If you quietly draw descending steps in the return passage, the puzzle resolves into an ordinary stair. Cover the route halfway and check each local join."
+      "prompt": "If you quietly draw descending steps in the return passage, the puzzle resolves into an ordinary stair. Cover the route halfway and check each local join.",
+      "asset": "steps-down"
     },
     {
       "id": "alter",
       "kind": "revision",
       "prompt": "Change just the lower junction into an apparently level meeting. Carry the width of the passage and one rail across it. Remove any riser that would explain the drop.",
+      "asset": "level-join",
       "criterion": "check-stairs"
     },
     {

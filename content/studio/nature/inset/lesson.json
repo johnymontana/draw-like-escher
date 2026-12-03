@@ -1,6 +1,6 @@
 {
   "id": "nature-inset",
-  "version": 1,
+  "version": 2,
   "title": "Point from a leaf to its detail",
   "skills": [
     "scale-inset"
@@ -73,6 +73,7 @@
       "id": "connect",
       "kind": "revision",
       "prompt": "Run two leader lines from the boxed patch to the enlarged drawing. Copy one measured interval into the enlargement at its own scale. With no marked ruler, use a folded paper unit and preserve the physical strip on the page.",
+      "asset": "inset",
       "criterion": "locate-inset"
     },
     {

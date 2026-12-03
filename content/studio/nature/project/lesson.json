@@ -1,6 +1,6 @@
 {
   "id": "nature-project",
-  "version": 1,
+  "version": 2,
   "title": "Two visits, one field spread",
   "skills": [
     "field-evidence"
@@ -38,6 +38,24 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project; photographs by Amada44 (public domain).",
       "description": "Printable text brief with the dated photograph pair, paper directions, reader test and worked rubric."
+    },
+    {
+      "id": "claim",
+      "path": "art/claim.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/claim.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "A two-page field spread: on 19 December 2009 the seed shows a pale bump, on 6 February 2010 a long bent projection and a shoot. Under each drawing a red note says watering is not recorded. Below the spread the caption claim “More water made this grow” carries a red question mark, because nothing on either page supports it."
+    },
+    {
+      "id": "leaders",
+      "path": "art/leaders.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/leaders.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "The two-page spread dated 19 December 2009 and 6 February 2010. A green dot marks the same landmark, the seed coat, on both pages. Green leaders run from each observation to what it describes: a pale bump at the tip on the first page and a bent projection nearly as long as the coat on the second. A dashed box below holds a separately labeled hypothesis and a way to check it."
     }
   ],
   "criteria": [
@@ -63,18 +81,21 @@
     {
       "id": "measure",
       "kind": "practice",
-      "prompt": "On your real specimen, measure the same endpoints on each date with one paper strip or ruler. On the photographs, use a count or measure each projection compared with the coat in its own view. Label that unit and any uncertainty. Absolute length in millimeters cannot be recovered from these images."
+      "prompt": "On your real specimen, measure the same endpoints on each date with one paper strip or ruler. On the photographs, use a count or measure each projection compared with the coat in its own view. Label that unit and any uncertainty. Absolute length in millimeters cannot be recovered from these images.",
+      "asset": "dated-seed"
     },
     {
       "id": "cause",
       "kind": "error",
       "prompt": "Read the claim “More water made this grow.” Show where either drawing recorded watering. If you cannot, relabel it as a question or possible explanation. Light, viewpoint and magnification can also change what appears visible.",
+      "asset": "claim",
       "criterion": "find-the-evidence"
     },
     {
       "id": "revise",
       "kind": "revision",
       "prompt": "Use the same landmark on both pages and add leaders from the observation to its evidence. Test the worked rubric: two dates and matching pointers support a visible change; a caption saying only “it grew” still needs a named feature and unit. Add one separately labeled hypothesis and a way to check it.",
+      "asset": "leaders",
       "criterion": "find-the-evidence"
     },
     {

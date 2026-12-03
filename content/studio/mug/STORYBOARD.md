@@ -21,5 +21,8 @@ Stand a mug on the table with its handle facing sideways so you can see through 
 | art/opening.png | Third pause. The isolated opening shows the sloping side and the short lower edge. |
 | art/rebuild.png | Fourth pause. The mug appears around the preserved opening. |
 | art/compare.png | Side-by-side drawings of the observed opening and a plausible oval of the same height. Dashed lines show where each is widest. |
+| art/one-edge.png | Revision. The earlier opening beside a redrawn one in which only the right edge changed; the old edge stays dashed. |
+| art/record.png | Self-check. A four-space page with the sentence “I moved ___ because I saw ___.” under the corrected opening. |
+| art/next-study.png | Next study. Four small frames: a shared tile boundary, a gap between buttons, the wedge at a route fork and daylight between twigs. |
 
-Original teaching diagrams, editable SVG sources and text by the Draw Like Escher project. The studio reference image was generated for this lesson using OpenAI ImageGen. All assets are bundled for display, redistribution with the studio, and use in its printable paper exercises. No third-party mug photograph was used.
+Original teaching diagrams, editable SVG sources and text by the Draw Like Escher project. The studio reference image was generated for this lesson using OpenAI ImageGen. All assets are bundled for display, redistribution with the studio, and use in its printable paper exercises. No third-party mug photograph was used. The three diagrams for the revision, self-check and next-study steps (one-edge, record and next-study) were drawn by an AI agent (Claude) for this project on 2026-12-03 and await an illustrator’s review; their editable SVG sources sit beside the rasters. The rotation step has no picture on purpose: it asks the learner to hide the example and let the turned mug decide where the landmarks go.

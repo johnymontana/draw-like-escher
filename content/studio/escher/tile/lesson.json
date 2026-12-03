@@ -1,6 +1,6 @@
 {
   "id": "escher-tile",
-  "version": 1,
+  "version": 2,
   "title": "A tile that travels in a straight line",
   "skills": [
     "translation-tiling"
@@ -26,6 +26,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "Nine tiles meet along matching teeth and bites. Interior seams form a continuous grid with a kink at the same height in each row."
+    },
+    {
+      "id": "flip",
+      "path": "art/flip.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/flip.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: a slid copy sits beside the first tile and its bite takes the tooth exactly. Right: the copy was flipped over, so its tooth now sticks out of the near side, the two teeth overlap where they meet and nothing fills the bite; the overlap is circled."
     }
   ],
   "criteria": [
@@ -57,7 +66,8 @@
     {
       "id": "flip",
       "kind": "error",
-      "prompt": "Try flipping the template on scrap. Look at the first tooth. Does the neighboring cut still accept it? Mark the first gap or overlap you find."
+      "prompt": "Try flipping the template on scrap. Look at the first tooth. Does the neighboring cut still accept it? Mark the first gap or overlap you find.",
+      "asset": "flip"
     },
     {
       "id": "repair",

@@ -1,6 +1,6 @@
 {
   "id": "maps-scale",
-  "version": 1,
+  "version": 2,
   "title": "Fit a walk on a pocket sheet",
   "skills": [
     "map-scale"
@@ -26,6 +26,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "description": "The measured legs keep their two-to-one lengths. At the fork the dashed right branch reaches the bridge. Its roughly 100-metre length is labeled as an estimate."
+    },
+    {
+      "id": "compress",
+      "path": "art/compress.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/compress.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: the gate-to-bench leg spans two scale bars and the bench-to-fork leg one, matching their 200 and 100 metre labels. Right: both legs are drawn one bar long. Green ticks along the gate leg show a single bar where its label says 200 metres, so a stranger would underestimate that leg."
     }
   ],
   "criteria": [
@@ -51,17 +60,20 @@
     {
       "id": "lay-out",
       "kind": "practice",
-      "prompt": "Fold a page in half for a pocket map. Choose a comfortable 100-metre bar and draw it at the foot. Draw two bar lengths east to the bench, then one north to the fork. Add the bridge branch as an estimate. Label the endpoints."
+      "prompt": "Fold a page in half for a pocket map. Choose a comfortable 100-metre bar and draw it at the foot. Draw two bar lengths east to the bench, then one north to the fork. Add the bridge branch as an estimate. Label the endpoints.",
+      "asset": "estimate"
     },
     {
       "id": "compress",
       "kind": "error",
-      "prompt": "In a thumbnail give both measured legs one bar of space. Use your scrap gauge and read their labels. Which leg would a stranger underestimate?"
+      "prompt": "In a thumbnail give both measured legs one bar of space. Use your scrap gauge and read their labels. Which leg would a stranger underestimate?",
+      "asset": "compress"
     },
     {
       "id": "repair",
       "kind": "revision",
-      "prompt": "Keep the turn at the bench and lengthen the gate leg to two bars. If the revised route no longer fits, choose a shorter bar and redraw both measured legs together."
+      "prompt": "Keep the turn at the bench and lengthen the gate leg to two bars. If the revised route no longer fits, choose a shorter bar and redraw both measured legs together.",
+      "asset": "compress"
     },
     {
       "id": "verify",

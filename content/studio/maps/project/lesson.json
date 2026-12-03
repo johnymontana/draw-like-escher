@@ -1,6 +1,6 @@
 {
   "id": "maps-project",
-  "version": 1,
+  "version": 2,
   "title": "A pocket map for someone else",
   "skills": [
     "landmark-selection",
@@ -41,6 +41,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original field card",
       "description": "Print-ready pocket-map brief with fictional terrain, written reconstruction, reader rubric and selection prompt."
+    },
+    {
+      "id": "wrong-turn",
+      "path": "art/wrong-turn.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/wrong-turn.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two pocket-size copies of the fork above the footbridge. Left: the route to the overlook and the quarry branch have the same weight, so a reader at the fork has no reason to choose either. Right: the overlook route is dark and heavy and the quarry branch is thin and dashed."
     }
   ],
   "criteria": [
@@ -77,12 +86,14 @@
     {
       "id": "wrong-turn",
       "kind": "error",
-      "prompt": "Copy the fork alone at pocket size. Give the quarry branch and the chosen route equal weight. Ask someone to trace from the bridge. Keep this fork if they hesitate; it is your before example."
+      "prompt": "Copy the fork alone at pocket size. Give the quarry branch and the chosen route equal weight. Ask someone to trace from the bridge. Keep this fork if they hesitate; it is your before example.",
+      "asset": "wrong-turn"
     },
     {
       "id": "repair",
       "kind": "revision",
-      "prompt": "Darken the intended route and thin the secondary branch. Move a name if it hides a decision. Return the folded map and a fresh pencil to the reader."
+      "prompt": "Darken the intended route and thin the secondary branch. Move a name if it hides a decision. Return the folded map and a fresh pencil to the reader.",
+      "asset": "wrong-turn"
     },
     {
       "id": "read-route",

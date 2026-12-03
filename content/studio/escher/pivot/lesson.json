@@ -1,6 +1,6 @@
 {
   "id": "escher-pivot",
-  "version": 1,
+  "version": 2,
   "title": "Predict a quarter turn",
   "skills": [
     "rotational-repeat"
@@ -17,6 +17,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "Crosses mark the fixed centers. At left an empty circle predicts the tip after a clockwise quarter turn. At right a small dark dot lies inside the circle at the tip of the rotated leaf."
+    },
+    {
+      "id": "drift",
+      "path": "art/drift.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/drift.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: with the cross held still, the turned leaf's tip lands inside the predicted circle. Right: the tracing slid sideways before turning. Its dashed copy turns around a second cross beside the first, and its tip lands to the right of the circle by the same gap that separates the two crosses."
     }
   ],
   "criteria": [
@@ -42,17 +51,20 @@
     {
       "id": "trace",
       "kind": "practice",
-      "prompt": "On thin scrap trace the leaf and cross. Turn the scrap around the fixed cross. Trace the new leaf and put a solid dot at its actual tip. Repeat twice."
+      "prompt": "On thin scrap trace the leaf and cross. Turn the scrap around the fixed cross. Trace the new leaf and put a solid dot at its actual tip. Repeat twice.",
+      "asset": "pivot"
     },
     {
       "id": "drift",
       "kind": "error",
-      "prompt": "Allow the cross to drift sideways on a spare tracing. Compare the tip to the predicted circle and look for the gap at the center."
+      "prompt": "Allow the cross to drift sideways on a spare tracing. Compare the tip to the predicted circle and look for the gap at the center.",
+      "asset": "drift"
     },
     {
       "id": "correct",
       "kind": "revision",
       "prompt": "Set the cross back on the original pivot. Match the sheet edges to a right angle. Trace again and compare the distance between your marks with the pencil width.",
+      "asset": "drift",
       "criterion": "check-pivot"
     },
     {

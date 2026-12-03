@@ -1,6 +1,6 @@
 {
   "id": "ui-reader",
-  "version": 1,
+  "version": 2,
   "title": "Test a paper interface with a reader",
   "skills": [
     "paper-testing"
@@ -17,6 +17,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "The reader sees Yesterday and an Open control. The next card offers Edit location. A separate observer sheet records the first touch and a pause."
+    },
+    {
+      "id": "sibling",
+      "path": "art/sibling.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/sibling.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: the first card lists Window fern and Finch on the sill, each with only a small unlabeled arrow; the first arrow is circled where the reader paused. Right: a sibling card groups the note under Yesterday and gives it a labeled dark Open this note action. The retest uses a different note from the first trial."
     }
   ],
   "criteria": [
@@ -53,6 +62,7 @@
       "id": "change",
       "kind": "revision",
       "prompt": "Draw a sibling card with a clearer label, grouping or target. Retest using a different note so memory alone cannot solve the task.",
+      "asset": "sibling",
       "criterion": "check-reader"
     },
     {

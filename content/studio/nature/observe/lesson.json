@@ -1,6 +1,6 @@
 {
   "id": "nature-observe",
-  "version": 1,
+  "version": 2,
   "title": "Look twice at one leaf",
   "skills": [
     "close-observation"
@@ -17,6 +17,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "A broad leaf leans to the upper right. Three secondary veins branch toward its lower right edge. A leader line singles out the middle of those three veins."
+    },
+    {
+      "id": "guess",
+      "path": "art/guess.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/guess.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "The leaf drawing has a strip of its lower edge rolled over, showing the paler underside. A leader runs from that curl to the note “Curled edge, lower side”, which is underlined because it can be found on the leaf now. Below it, set apart, the cause is rewritten as “I wonder: is the plant thirsty?”"
     }
   ],
   "criteria": [
@@ -47,7 +56,8 @@
     {
       "id": "guess",
       "kind": "error",
-      "prompt": "“The plant is thirsty” proposes a cause. Underline only a mark you can locate now, such as a curled edge. Write “I wonder” beside a possible explanation."
+      "prompt": "“The plant is thirsty” proposes a cause. Underline only a mark you can locate now, such as a curled edge. Write “I wonder” beside a possible explanation.",
+      "asset": "guess"
     },
     {
       "id": "rewrite",
