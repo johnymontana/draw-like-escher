@@ -101,10 +101,8 @@ pub const HOVER_DESK_CONTROL: u32 = 0xe5e7de;
 pub const HOVER_SCREENS_CONTROL: u32 = 0xe6eee3;
 /// Keyboard focus ring; also the tile grid cursor.
 pub const FOCUS_RING: u32 = 0x193e73;
-/// Fill behind a focused control.
+/// Fill behind the photo drop area while a file is held over it.
 pub const FOCUS_FILL: u32 = 0xd9e9ff;
-/// Text in a focused control.
-pub const FOCUS_TEXT: u32 = 0x142c48;
 
 // Comparison guides
 

@@ -286,7 +286,8 @@ impl Render for Player {
             .flex()
             .flex_col()
             .bg(rgb(PAPER))
-            .text_color(rgb(INK));
+            .text_color(rgb(INK))
+            .child(accessibility::keep_focus(&self.focus));
         let whole_page = compact && self.browser.is_none() && !self.quiet;
         let base = base.when(whole_page, |el| {
             el.block()
