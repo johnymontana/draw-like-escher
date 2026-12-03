@@ -1,0 +1,6017 @@
+{
+  "name" : "P-0",
+  "nodeCount" : 173,
+  "nodes" : [
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXRole" : "AXApplication",
+        "AXRoleDescription" : "application",
+        "AXTitle" : "drawing-studio"
+      },
+      "depth" : 0,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFunctionRowTopLevelElements",
+        "AXFrame",
+        "AXFocusedUIElement",
+        "AXFrontmost",
+        "AXExtrasMenuBar",
+        "AXMainWindow",
+        "AXFocusedWindow",
+        "AXChildrenInNavigationOrder",
+        "AXEnhancedUserInterface",
+        "AXPreferredLanguage",
+        "AXHidden",
+        "AXMenuBar",
+        "AXWindows"
+      ],
+      "path" : "",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXRaise"
+      ],
+      "attributes" : {
+        "AXFocused" : "true",
+        "AXPosition" : "point(790,360)",
+        "AXRole" : "AXWindow",
+        "AXRoleDescription" : "standard window",
+        "AXSize" : "size(980,752)",
+        "AXSubrole" : "AXStandardWindow",
+        "AXTitle" : "Drawing Studio",
+        "AXTitleUIElement.value" : "Drawing Studio"
+      },
+      "depth" : 1,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFullScreen",
+        "AXChildrenInNavigationOrder",
+        "AXFrame",
+        "AXGrowArea",
+        "AXMinimizeButton",
+        "AXDocument",
+        "AXSections",
+        "AXCloseButton",
+        "AXMain",
+        "AXActivationPoint",
+        "AXFullScreenButton",
+        "AXProxy",
+        "AXDefaultButton",
+        "AXMinimized",
+        "AXParent",
+        "AXTitleUIElement",
+        "AXCancelButton",
+        "AXModal",
+        "AXZoomButton",
+        "AXToolbarButton"
+      ],
+      "path" : "\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(790,392)",
+        "AXRequired" : "false",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(980,720)"
+      },
+      "depth" : 2,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXFrame",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXMaxValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(798,368)",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "close button",
+        "AXSize" : "size(16,16)",
+        "AXSubrole" : "AXCloseButton"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXWindow",
+        "AXEdited"
+      ],
+      "path" : "\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXPress",
+        "AXZoomWindow",
+        "AXShowMenu"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXHelp" : "this button also has an action to zoom the window",
+        "AXPosition" : "point(844,368)",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "full screen button",
+        "AXSize" : "size(16,16)",
+        "AXSubrole" : "AXFullScreenButton"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXWindow"
+      ],
+      "path" : "\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXFocused" : "false",
+        "AXPosition" : "point(845,369)",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(14,14)"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXChildrenInNavigationOrder",
+        "AXWindow",
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement"
+      ],
+      "path" : "\/0\/2\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(821,368)",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "minimize button",
+        "AXSize" : "size(16,16)",
+        "AXSubrole" : "AXMinimizeButton"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXWindow"
+      ],
+      "path" : "\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(872,368)",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(103,16)",
+        "AXValue" : "Drawing Studio"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedText",
+        "AXInsertionPointLineNumber",
+        "AXNumberOfCharacters",
+        "AXSelectedTextRange",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXVisibleCharacterRange",
+        "AXWindow"
+      ],
+      "path" : "\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBar",
+        "AXRoleDescription" : "menu bar",
+        "AXSelected" : "false",
+        "AXSize" : "size(2560,30)"
+      },
+      "depth" : 1,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(10,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(34,30)",
+        "AXTitle" : "Apple"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(44,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(120,30)",
+        "AXTitle" : "drawing-studio"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "drawing-studio"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/1\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Services"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Services"
+      },
+      "depth" : 5,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/1\/0\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Activity Monitor"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Allocations & Leaks"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "File Activity"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "System Trace"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Time Profile Active Application"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Time Profile App Under Mouse"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Time Profile Entire System"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_processRequest:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Toggle Instruments Recording"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_configureServicesMenu:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Services Settings…"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/0\/0\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Hide Drawing Studio"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Hide Others"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Show All"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Quit Drawing Studio"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/1\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(164,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(42,30)",
+        "AXTitle" : "File"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "File"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/2\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Record Drawing…"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Save Drawing"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Print Exercise Card…"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Back Up or Restore Sketchbook…"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Close Window"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/2\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(206,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(50,30)",
+        "AXTitle" : "View"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "View"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/3\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Display Settings…"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Larger Text"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Smaller Text"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Default Text Size"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Reference View"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Scroll Up a Page"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Scroll Down a Page"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/9",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/10",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "toggleFullScreen:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Enter Full Screen"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/3\/0\/11",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(256,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(38,30)",
+        "AXTitle" : "Go"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Go"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/4\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "All Lessons"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Sketchbook"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Portfolio"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Skill Evidence"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Back"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Next Control"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Previous Control"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/4\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(294,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(63,30)",
+        "AXTitle" : "Lesson"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Lesson"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/5\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Previous Step"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Next Step"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Previous Stage of Example"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Next Stage of Example"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Hide or Show Example"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Zoom Example In"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Zoom Example Out"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Lessons Using This Skill"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/9",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Comparison Guides…"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/10",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Review Drawing…"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/11",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Terrain Profile or Tile Preview…"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/5\/0\/12",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(357,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(67,30)",
+        "AXTitle" : "Catalog"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Catalog"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/6\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Previous Lesson"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Next Lesson"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Open Lesson"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Independent Prompt"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Worked Example"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Follow Prerequisite"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Follow Prerequisite"
+      },
+      "depth" : 5,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/6\/0\/5\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 1"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 2"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 3"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 4"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 5"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 6"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 7"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 8"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Prerequisite 9"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/5\/0\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Previous Selection"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/6\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(424,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(53,30)",
+        "AXTitle" : "Tools"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Tools"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/7\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Move Cursor"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Move Cursor"
+      },
+      "depth" : 5,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/7\/0\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Left"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/0\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Right"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/0\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Up"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/0\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Down"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/0\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Mark Point"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Undo Mark"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Check"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Predict"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Predict"
+      },
+      "depth" : 5,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/7\/0\/4\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "AC Is Shorter"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/4\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "About Equal"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/4\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "AC Is Longer"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/4\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Repeat Unaided"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Change Zoom"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Start Again"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "West–East Example Path"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/9",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Copy Recorded Profiles"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/7\/0\/10",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(477,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(70,30)",
+        "AXTitle" : "Practice"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Practice"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/8\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Show Another Choice"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/8\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Open Suggestion"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/8\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Open Project"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/8\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Open Earlier Study"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/8\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Try a Delayed Revisit"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/8\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Open Original Study"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/8\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(547,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(69,30)",
+        "AXTitle" : "Window"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Window"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/9\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomFill:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Fill"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomCenter:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Center"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Move & Resize"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Move & Resize"
+      },
+      "depth" : 5,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/9\/0\/3\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Halves"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomLeft:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Left"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomRight:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Right"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomTop:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Top"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomBottom:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Bottom"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Quarters"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomTopLeft:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Top Left"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomTopRight:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Top Right"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomBottomLeft:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Bottom Left"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/9",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomBottomRight:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Bottom Right"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/10",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/11",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Arrange"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/12",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomLeftAndRight:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Left & Right"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/13",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomLeftThreeUp:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Left & Quarters"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/14",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomRightAndLeft:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Right & Left"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/15",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomRightThreeUp:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Right & Quarters"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/16",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomTopAndBottom:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Top & Bottom"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/17",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomTopThreeUp:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Top & Quarters"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/18",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomBottomAndTop:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Bottom & Top"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/19",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomBottomThreeUp:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Bottom & Quarters"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/20",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomQuarters:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Quarters"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/21",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/22",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_zoomUntile:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Return to Previous Size"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/3\/0\/23",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Full Screen Tile"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/4",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Full Screen Tile"
+      },
+      "depth" : 5,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/9\/0\/4\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_tileLeft:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Left of Screen"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/4\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_tileRight:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Right of Screen"
+      },
+      "depth" : 6,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/4\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/5",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_removeWindowFromStageManagerSet:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Remove Window from Set"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/6",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/7",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_moveToDisplay:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Move to Built-in Retina Display"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/8",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "_moveToDisplay:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Move to Studio Display (1)"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/9",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Minimize"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/10",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "false",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : ""
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/11",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "makeKeyAndOrderFront:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Drawing Studio"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/9\/0\/12",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(616,0)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuBarItem",
+        "AXRoleDescription" : "menu bar item",
+        "AXSelected" : "false",
+        "AXSize" : "size(48,30)",
+        "AXTitle" : "Help"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/10",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenu",
+        "AXRoleDescription" : "menu",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitleUIElement.value" : "Help"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXTopLevelUIElement",
+        "AXVisibleChildren",
+        "AXFrame",
+        "AXSelectedChildren",
+        "AXTitleUIElement",
+        "AXParent"
+      ],
+      "path" : "\/1\/10\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Keyboard Shortcuts"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/10\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXCancel",
+        "AXPress",
+        "AXPick"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXExpanded" : "false",
+        "AXFocused" : "false",
+        "AXIdentifier" : "handleGPUIMenuItem:",
+        "AXPosition" : "point(0,1440)",
+        "AXRequired" : "false",
+        "AXRole" : "AXMenuItem",
+        "AXRoleDescription" : "menu item",
+        "AXSelected" : "false",
+        "AXSize" : "size(0,0)",
+        "AXTitle" : "Screen-Reader View"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXMenuItemCmdGlyph",
+        "AXMenuItemPrimaryUIElement",
+        "AXTopLevelUIElement",
+        "AXServesAsTitleForUIElements",
+        "AXMenuItemCmdModifiers",
+        "AXMenuItemCmdVirtualKey",
+        "AXMenuItemCmdChar",
+        "AXMenuItemMarkChar"
+      ],
+      "path" : "\/1\/10\/0\/1",
+      "valueSettable" : false
+    }
+  ],
+  "pid" : 14218
+}

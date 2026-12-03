@@ -1,0 +1,24 @@
+   0.007 AXIsProcessTrusted=true pid=5167
+   0.007 target bundle=- name=a11y-spike-webview path=<evidence>/target-D/debug/a11y-spike-webview
+   0.018 observer registered (app=true windows=false): 23 app notifications ok; failed: 
+   0.039 focus "Notebook page" on AXTextField "Notebook page" value="1" -> success
+   0.137 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="1"
+   0.595 set "Notebook page" on AXTextField "Notebook page" value="7" settable=true -> success; value now "7"
+   0.595 NOTIFY AXValueChanged from AXWebArea "Drawing Studio spike D" info=AXTextStateChangeType=1;AXTextChangeElement=<AXUIElement 0xb6b078900> {pid=5173};AXTextChangeValues=(
+        {
+        AXTextChangeValue = 7;
+        AXTextChangeValueStartMarker = "<AXTextMarker 0xb6ac0a380 [0x1f5e6520
+   0.595 NOTIFY AXValueChanged from AXTextField "Notebook page" value="7" info=AXTextStateChangeType=1;AXTextChangeElement=<AXUIElement 0xb6b078a50> {pid=5173};AXTextChangeValues=(
+        {
+        AXTextChangeValue = 7;
+        AXTextChangeValueStartMarker = "<AXTextMarker 0xb6ac0a380 [0x1f5e6520
+   0.595 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   0.596 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   0.596 NOTIFY AXValueChanged from AXTextField "Notebook page" value="7"
+   0.596 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   0.596 NOTIFY AXValueChanged from AXTextField "Notebook page" value="7"
+   0.596 NOTIFY AXSelectedTextChanged from AXWebArea "Drawing Studio spike D" info=AXSelectedTextMarkerRange=<AXTextMarkerRange 0x102fde320 [0x1f5e65208]>{startMarker:<AXTextMarker 0xb6ac0a380 [0x1f5e65208]>{length = 28, bytes = ;AXTextChangeElement=<AXUIElement 0xb6b078b10> {pid=5173}
+   0.597 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="7" info=AXSelectedTextMarkerRange=<AXTextMarkerRange 0x102fde320 [0x1f5e65208]>{startMarker:<AXTextMarker 0xb6ac0a440 [0x1f5e65208]>{length = 28, bytes = ;AXTextChangeElement=<AXUIElement 0xb6b078900> {pid=5173}
+   0.695 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="7"
+   1.417 find "7": hit at /0/0/0/0/0/1/2: AXTextField "Notebook page" value="7"
+   1.752 notifications received: 11

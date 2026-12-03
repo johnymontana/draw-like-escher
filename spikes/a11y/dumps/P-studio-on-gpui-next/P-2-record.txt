@@ -1,0 +1,176 @@
+AXApplication title="drawing-studio" enabled=- focused=-
+  AXWindow/AXStandardWindow title="Drawing Studio" titledBy="Drawing Studio" enabled=- focused=true actions=AXRaise
+    AXGroup enabled=true focused=false valueSettable
+      AXTextField value="1" enabled=true focused=true valueSettable
+      AXTextField enabled=true focused=false valueSettable
+    AXButton/AXCloseButton enabled=true focused=false actions=AXPress
+    AXButton/AXFullScreenButton help="this button also has an action to zoom the window" enabled=true focused=false actions=AXPress,AXZoomWindow
+      AXGroup enabled=- focused=false
+        AXGroup enabled=- focused=false
+    AXButton/AXMinimizeButton enabled=true focused=false actions=AXPress
+    AXStaticText value="Drawing Studio" enabled=true focused=false
+  AXMenuBar enabled=true focused=false actions=AXCancel
+    AXMenuBarItem title="Apple" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="drawing-studio" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="drawing-studio" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Services" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+          AXMenu titledBy="Services" enabled=true focused=false actions=AXCancel
+            AXMenuItem title="Activity Monitor" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Allocations & Leaks" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="File Activity" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="System Trace" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Time Profile Active Application" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Time Profile App Under Mouse" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Time Profile Entire System" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Toggle Instruments Recording" id="_processRequest:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Services Settings…" id="_configureServicesMenu:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Hide Drawing Studio" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Hide Others" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Show All" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Quit Drawing Studio" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="File" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="File" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Record Drawing…" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Save Drawing" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Print Exercise Card…" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Back Up or Restore Sketchbook…" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Close Window" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="View" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="View" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Display Settings…" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Larger Text" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Smaller Text" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Default Text Size" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Reference View" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Scroll Up a Page" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Scroll Down a Page" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Enter Full Screen" id="toggleFullScreen:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Go" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Go" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="All Lessons" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Sketchbook" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Portfolio" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Skill Evidence" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Back" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Next Control" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Previous Control" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Lesson" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Lesson" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Previous Step" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Next Step" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Previous Stage of Example" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Next Stage of Example" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Hide or Show Example" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Zoom Example In" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Zoom Example Out" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Lessons Using This Skill" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Comparison Guides…" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Review Drawing…" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Terrain Profile or Tile Preview…" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Catalog" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Catalog" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Previous Lesson" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Next Lesson" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Open Lesson" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Independent Prompt" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Worked Example" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Follow Prerequisite" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+          AXMenu titledBy="Follow Prerequisite" enabled=true focused=false actions=AXCancel
+            AXMenuItem title="Prerequisite 1" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 2" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 3" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 4" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 5" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 6" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 7" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 8" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Prerequisite 9" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Previous Selection" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Tools" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Tools" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Move Cursor" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+          AXMenu titledBy="Move Cursor" enabled=true focused=false actions=AXCancel
+            AXMenuItem title="Left" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Right" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Up" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Down" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Mark Point" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Undo Mark" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Check" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Predict" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+          AXMenu titledBy="Predict" enabled=true focused=false actions=AXCancel
+            AXMenuItem title="AC Is Shorter" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="About Equal" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="AC Is Longer" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Repeat Unaided" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Change Zoom" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Start Again" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="West–East Example Path" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Copy Recorded Profiles" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Practice" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Practice" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Show Another Choice" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Open Suggestion" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Open Project" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Open Earlier Study" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Try a Delayed Revisit" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Open Original Study" id="handleGPUIMenuItem:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Window" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Window" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Fill" id="_zoomFill:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Center" id="_zoomCenter:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Move & Resize" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+          AXMenu titledBy="Move & Resize" enabled=true focused=false actions=AXCancel
+            AXMenuItem title="Halves" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Left" id="_zoomLeft:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Right" id="_zoomRight:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Top" id="_zoomTop:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Bottom" id="_zoomBottom:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Quarters" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Top Left" id="_zoomTopLeft:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Top Right" id="_zoomTopRight:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Bottom Left" id="_zoomBottomLeft:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Bottom Right" id="_zoomBottomRight:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Arrange" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Left & Right" id="_zoomLeftAndRight:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Left & Quarters" id="_zoomLeftThreeUp:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Right & Left" id="_zoomRightAndLeft:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Right & Quarters" id="_zoomRightThreeUp:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Top & Bottom" id="_zoomTopAndBottom:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Top & Quarters" id="_zoomTopThreeUp:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Bottom & Top" id="_zoomBottomAndTop:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Bottom & Quarters" id="_zoomBottomThreeUp:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Quarters" id="_zoomQuarters:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Return to Previous Size" id="_zoomUntile:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Full Screen Tile" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+          AXMenu titledBy="Full Screen Tile" enabled=true focused=false actions=AXCancel
+            AXMenuItem title="Left of Screen" id="_tileLeft:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+            AXMenuItem title="Right of Screen" id="_tileRight:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Remove Window from Set" id="_removeWindowFromStageManagerSet:" enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Move to Built-in Retina Display" id="_moveToDisplay:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Move to Studio Display (1)" id="_moveToDisplay:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Minimize" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem enabled=false focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Drawing Studio" id="makeKeyAndOrderFront:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+    AXMenuBarItem title="Help" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+      AXMenu titledBy="Help" enabled=true focused=false actions=AXCancel
+        AXMenuItem title="Keyboard Shortcuts" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick
+        AXMenuItem title="Screen-Reader View" id="handleGPUIMenuItem:" enabled=true focused=false actions=AXCancel,AXPress,AXPick

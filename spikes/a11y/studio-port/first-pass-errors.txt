@@ -1,0 +1,36 @@
+crates/studio/src/accessibility.rs:49:22: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:50:24: error[E0061]: this method takes 1 argument but 0 arguments were supplied
+crates/studio/src/accessibility.rs:214:81: error[E0308]: mismatched types: expected `Size<Pixels>`, found `Point<Pixels>`
+crates/studio/src/player.rs:278:24: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/player.rs:446:71: error[E0061]: this method takes 1 argument but 0 arguments were supplied
+crates/studio/src/tile.rs:331:43: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/coach.rs:84:15: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/guides.rs:138:23: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/menus.rs:288:21: error[E0308]: mismatched types: expected `&App`, found `&DummyKeyboardMapper`
+crates/studio/src/menus.rs:318:43: error[E0063]: missing fields `checked` and `disabled` in initializer of `gpui::MenuItem`: missing `checked` and `disabled`
+crates/studio/src/menus.rs:323:64: error[E0063]: missing field `disabled` in initializer of `gpui::Menu`: missing `disabled`
+crates/studio/src/menus.rs:344:18: error[E0063]: missing field `disabled` in initializer of `gpui::Menu`: missing `disabled`
+crates/studio/src/menus.rs:493:39: error[E0061]: this function takes 1 argument but 2 arguments were supplied
+crates/studio/src/paper_screens.rs:142:15: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:130:58: error[E0061]: this method takes 1 argument but 0 arguments were supplied
+crates/studio/src/accessibility.rs:131:62: error[E0061]: this method takes 1 argument but 0 arguments were supplied
+crates/studio/src/accessibility.rs:155:35: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:168:53: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:169:38: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:410:24: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:414:48: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:428:22: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:530:24: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/accessibility.rs:531:47: error[E0061]: this method takes 1 argument but 0 arguments were supplied
+crates/studio/src/accessibility.rs:537:18: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/archive.rs:50:19: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/evidence.rs:385:31: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/suggestions.rs:131:47: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/study.rs:411:50: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/study.rs:438:14: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/player.rs:56:15: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/printing.rs:284:15: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/revision.rs:29:15: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/terrain.rs:230:19: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/tile.rs:141:18: error[E0061]: this method takes 2 arguments but 1 argument was supplied
+crates/studio/src/main.rs:36:12: error[E0593]: closure is expected to take 2 arguments, but it takes 1 argument: expected closure that takes 2 arguments

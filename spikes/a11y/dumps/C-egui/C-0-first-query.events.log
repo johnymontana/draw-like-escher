@@ -1,0 +1,5 @@
+   0.007 AXIsProcessTrusted=true pid=92423
+   0.008 target bundle=- name=a11y-spike-egui path=<evidence>/target-C/debug/a11y-spike-egui
+   0.086 dump C-0-first-query: 46 nodes -> C-0-first-query.txt
+   1.658 dump C-1-launch: 47 nodes -> C-1-launch.txt
+   1.982 notifications received: 0

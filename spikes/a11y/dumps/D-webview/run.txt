@@ -1,0 +1,49 @@
+   0.020 observer registered (app=true windows=false): 23 app notifications ok; failed: 
+   0.020 ---- AXPress-Next
+   0.041 press "Next" on AXButton "Next" -> success
+   1.578 dump D-2-after-next: 38 nodes -> D-2-after-next.txt
+   1.578 ---- AXPress-Back
+   1.583 press "Back" on AXButton "Back" -> success
+   1.583 NOTIFY AXUIElementDestroyed from ? ""
+   1.583 NOTIFY AXUIElementDestroyed from ? ""
+   1.583 NOTIFY AXUIElementDestroyed from ? ""
+   1.583 NOTIFY AXFocusedUIElementChanged from AXButton "Back"
+   1.584 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   1.584 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   1.584 NOTIFY AXLiveRegionChanged from AXGroup ""
+   2.609 ---- AXPress-Back-again
+   2.615 press "Back" on AXButton "Back" -> success
+   2.615 NOTIFY AXUIElementDestroyed from ? ""
+   2.615 NOTIFY AXUIElementDestroyed from ? ""
+   2.615 NOTIFY AXUIElementDestroyed from ? ""
+   2.615 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   2.615 NOTIFY AXFocusedUIElementChanged from AXWebArea "Drawing Studio spike D"
+   2.615 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   2.616 NOTIFY AXLiveRegionChanged from AXGroup ""
+   4.147 dump D-3-step1: 38 nodes -> D-3-step1.txt
+   4.147 ---- AXPress-Next
+   4.151 press "Next" on AXButton "Next" -> success
+   4.152 NOTIFY AXUIElementDestroyed from ? ""
+   4.152 NOTIFY AXUIElementDestroyed from ? ""
+   4.152 NOTIFY AXUIElementDestroyed from ? ""
+   4.152 NOTIFY AXFocusedUIElementChanged from AXButton "Next"
+   4.152 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.152 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.152 NOTIFY AXLiveRegionChanged from AXGroup ""
+   5.175 ---- record form
+   5.179 set "Notebook page" on AXTextField "Notebook page" value="1" settable=true -> success; value now "1"
+   5.722 set "One thing you noticed (optional)" on AXTextField "One thing you noticed (optional)" settable=true -> success; value now ""
+   6.269 press "Choose photo…" on AXButton "Choose photo…" -> success
+   6.269 NOTIFY AXFocusedUIElementChanged from AXButton "Choose photo…"
+   6.269 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   6.269 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   6.269 NOTIFY AXLiveRegionChanged from AXGroup ""
+   6.929 press "Save" on AXButton "Save" -> success
+   6.930 NOTIFY AXUIElementDestroyed from ? ""
+   6.930 NOTIFY AXFocusedUIElementChanged from AXButton "Save"
+   6.930 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   6.931 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   6.931 NOTIFY AXLiveRegionChanged from AXGroup ""
+   8.437 find "Saved": hit at /0/0/0/0/0/1/7/0: AXStaticText "" value="Saved The shape inside a handle, page 1, no observation."
+   8.461 dump D-4-after-save: 39 nodes -> D-4-after-save.txt
+   8.788 notifications received: 30

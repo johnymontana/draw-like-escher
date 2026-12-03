@@ -1,0 +1,2 @@
+crates/studio/src/menus.rs:722:65: error[E0277]: `KeybindingKeystroke` doesn't implement `std::fmt::Display`: `KeybindingKeystroke` cannot be formatted with the default formatter
+crates/studio/src/keymap.rs:379:25: error[E0521]: borrowed data escapes outside of function: `keys` escapes the function body here, argument requires that `'1` must outlive `'static`

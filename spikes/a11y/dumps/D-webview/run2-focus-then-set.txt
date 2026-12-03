@@ -1,0 +1,51 @@
+   0.019 observer registered (app=true windows=false): 23 app notifications ok; failed: 
+   0.557 ---- AXPress-Next
+   0.563 press "Next" on AXButton "Next" -> success
+   0.563 NOTIFY AXUIElementDestroyed from ? ""
+   0.563 NOTIFY AXUIElementDestroyed from ? ""
+   0.563 NOTIFY AXUIElementDestroyed from ? ""
+   0.564 NOTIFY AXFocusedUIElementChanged from AXButton "Next"
+   0.564 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   0.564 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   0.564 NOTIFY AXLiveRegionChanged from AXGroup ""
+   1.803 ---- AXPress-Back
+   1.808 press "Back" on AXButton "Back" -> success
+   1.808 NOTIFY AXUIElementDestroyed from ? ""
+   1.808 NOTIFY AXUIElementDestroyed from ? ""
+   1.808 NOTIFY AXUIElementDestroyed from ? ""
+   1.809 NOTIFY AXFocusedUIElementChanged from AXButton "Back"
+   1.809 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   1.809 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   1.809 NOTIFY AXLiveRegionChanged from AXGroup ""
+   3.040 ---- record form, focus then set
+   3.046 focus "Notebook page" on AXTextField "Notebook page" value="7" -> success
+   3.047 NOTIFY AXFocusedUIElementChanged from AXTextField "Notebook page" value="7"
+   3.047 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.146 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="7"
+   3.376 set "Notebook page" on AXTextField "Notebook page" value="8" settable=true -> success; value now "8"
+   3.376 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.377 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.377 NOTIFY AXValueChanged from AXTextField "Notebook page" value="8"
+   3.378 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   3.378 NOTIFY AXValueChanged from AXTextField "Notebook page" value="8"
+   3.476 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="8"
+   3.917 focus "One thing you noticed (optional)" on AXTextField "One thing you noticed (optional)" -> success
+   3.917 NOTIFY AXFocusedUIElementChanged from AXTextField "One thing you noticed (optional)"
+   3.918 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.024 NOTIFY AXSelectedTextChanged from AXTextField "One thing you noticed (optional)"
+   4.246 set "One thing you noticed (optional)" on AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid" settable=true -> success; value now "The opening is a trapezoid"
+   4.246 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.247 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   4.247 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.247 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.247 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   4.346 NOTIFY AXSelectedTextChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   4.791 press "Save" on AXButton "Save" -> success
+   4.792 NOTIFY AXUIElementDestroyed from ? ""
+   4.792 NOTIFY AXFocusedUIElementChanged from AXButton "Save"
+   4.792 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.792 NOTIFY AXLayoutComplete from AXWebArea "Drawing Studio spike D"
+   4.792 NOTIFY AXLiveRegionChanged from AXGroup ""
+   6.317 find "Saved": hit at /0/0/0/0/0/1/7/0: AXStaticText "" value="Saved The shape inside a handle, page 8, “The opening is a t"
+   6.352 dump D-5-after-focus-set-save: 38 nodes -> D-5-after-focus-set-save.txt
+   6.671 notifications received: 49

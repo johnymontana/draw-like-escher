@@ -1,0 +1,22 @@
+   0.011 AXIsProcessTrusted=true pid=92423
+   0.012 target bundle=- name=a11y-spike-egui path=<evidence>/target-C/debug/a11y-spike-egui
+   0.027 observer registered (app=true windows=true): 23 app notifications ok; failed: 
+   0.073 press "Next" on AXButton "Next" -> success
+   0.074 NOTIFY AXValueChanged from AXStaticText "" value="Step 3 of 11 · Worked example · 1 minute"
+   0.074 NOTIFY AXValueChanged from AXStaticText "" value="Place a third dot at the side where the gap is widest. Use y"
+   0.075 NOTIFY AXValueChanged from AXStaticText "" value="Step 3 of 11 · Worked example · 1 minute"
+   0.075 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 3 of 11 · Worked example · 1 minute;AXPriorityKey=50
+   0.076 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 3 of 11 · Worked example · 1 minute;AXPriorityKey=50
+   0.076 NOTIFY AXTitleChanged from AXImage "Three dark dots mark the highest edge, lowest edge and right side of the widest span."
+   0.076 NOTIFY AXValueChanged from Heading "" value="On the second part of your page, mark the highest and lowest"
+   0.076 NOTIFY AXValueChanged from AXStaticText "" value="Place a third dot at the side where the gap is widest. Use y"
+   1.123 press "Back" on AXButton "Back" -> success
+   1.124 NOTIFY AXValueChanged from AXStaticText "" value="Step 2 of 11 · Worked example · 30 seconds"
+   1.124 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   1.124 NOTIFY AXTitleChanged from AXImage "The complete mug places the empty handle opening next to the right wall of the cup."
+   1.125 NOTIFY AXValueChanged from AXStaticText "" value="Step 2 of 11 · Worked example · 30 seconds"
+   1.125 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   1.126 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   1.126 NOTIFY AXValueChanged from Heading "" value="Look at the small patch of tabletop you can see through the "
+   1.126 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   2.470 notifications received: 16
