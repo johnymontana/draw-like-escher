@@ -8,7 +8,7 @@ One storage worker serializes learner writes in a platform data directory. Its g
 | CriterionVersion | `lesson_id/version/criterion_id` | The exact criterion prompt and skill used at capture |
 | Skill, Project | Stable curriculum slug in each namespace | A project brief links to each required skill with USES |
 | Attempt | UUID minted when the learner starts recording the drawing | Capture time in Unix milliseconds, guided/independent mode, caption, optional notebook/page text, canonical input for retries |
-| Judgment | Attempt UUID, one initial judgment per saved drawing | Source (self-review, reader-test, geometric-check), outcome (observed, uncertain, unreviewed), and learner observation |
+| Judgment | Attempt UUID, one judgment per saved drawing | Source (self-review, reader-test, geometric-check), outcome (observed, uncertain, unreviewed), and learner observation. A quick save records an unreviewed self-review with the learner's note; a later review may answer it once |
 | Media | Lowercase SHA-256 of the imported bytes | Library-relative path shared by attempts using the same file |
 
 Slugs follow the [lesson contract](../../content/schema/README.md). The slash delimiter is outside the slug alphabet. A new drawing always gets a new attempt UUID. An uncertain check is preserved. Skill evidence follows the attempt's HAS_EVIDENCE edge through a dated judgment and the versioned criterion to the assessed skill. Caption and page are free text and may be used with or without an image.
@@ -16,6 +16,8 @@ Slugs follow the [lesson contract](../../content/schema/README.md). The slash de
 ## Worker commands
 
 - **SaveAttempt.** Before opening a transaction, validate input and finish any media import. In one explicit transaction, run `find_attempt`. If the UUID already exists, compare its canonical input to the incoming input. An identical replay returns the original UUID. A mismatched replay returns a conflict. Otherwise execute `exercise`, `create_attempt`, and the optional `attach_project` and `attach_media`. Require one matching result per write. Roll back on an empty result, conflict, or engine error. A successful commit is the first point where the UI may mark an attempt saved. Retries reuse the original timestamp, UUID and media digest.
+- **NextPage.** Read the page reference of the latest saved drawing with `last_page` and offer the same reference with its last number increased by one, or `1` for a sketchbook without a numbered page. The record form pre-fills it, so a second save needs only the save key.
+- **ReviewJudgment.** Answer an unreviewed judgment once with an observed or uncertain outcome. Refuse while the same drawing has a pending save. `review_judgment` matches the attempt, its unchanged canonical input and the unreviewed judgment, then updates the judgment's source, outcome and observation and the attempt's canonical input in one statement. The Judgment node and its HAS_EVIDENCE and AGAINST edges stay as saved. A later retry of the original input is therefore a conflict.
 - **RegisterProjectSkill.** Use `project_skill` for the authored brief, even before the learner has attempted it. A drawing's project membership and the brief's required skills are independent.
 - **PriorStudies.** Follow the project, skill, criterion and judgment graph with `prior_studies`. It returns the page, criterion, and source for an observed study outside the selected project. Reserve uncertain and unreviewed entries for the learner's full history.
 - **History.** Read attempts with their pinned exercise version, judgment, optional project, and optional image reference. Historical reads require no installed lesson or original photo.
@@ -26,7 +28,7 @@ The files under [queries](queries/) contain parameterized openCypher. The worker
 
 The Rust worker opens the native Relate engine in-process over its version 2 ABI. A Linux bundle places `librelate_ffi.so` beside the executable. A macOS bundle places `librelate_ffi.dylib` under `Contents/Frameworks`. In a development checkout, set `RELATE_LIB` to the absolute path of the matching official library. The `@relate/relate-linux-x64` and `@relate/relate-darwin-arm64` platform packages ship it, as do the other platform variants. The Rust process loads the binary directly. See the [Relate ABI](https://relatedb.ai/docs/reference/api/c/).
 
-Run `cargo test -p studio-library --test embedded -- --ignored` to verify two concurrent submissions, restart, duplicate/conflicting retries and a failed transaction against the packaged engine. This test uses a disposable library and the Relate CLI to independently inspect the graph after the worker releases its writer.
+Run `cargo test -p studio-library --test embedded -- --ignored` to verify two concurrent submissions, restart, duplicate/conflicting retries, a failed transaction, page numbering and a later review of an unreviewed judgment against the packaged engine. This test uses a disposable library and the Relate CLI to independently inspect the graph after the worker releases its writer.
 
 For a Linux x86-64 development host, these commands download the official prebuilt engine once and run the embedded tests. The installed CLI is a separate executable. The test uses it only for independent inspection. Run from the project root.
 

@@ -122,14 +122,14 @@ def run(destination, check_print=False):
                 raise RuntimeError(f"Expected {expected} {label} records, found {actual}")
 
         running = launch()
-        checkpoint("saved_two", "In the mug lesson step through the demonstration. Use Record drawing twice with different page numbers and captions. Quit with Cmd-Q. Did both saves succeed?")
+        checkpoint("saved_two", "In the mug lesson step through the demonstration. Press S to record a drawing and save the offered page 1 with Cmd-Return. Press Esc, press S again and save the offered page 2 with Cmd-Return alone. Quit with Cmd-Q. Did both saves succeed?")
         if running.wait(timeout=30) != 0:
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("initial_attempts", "Attempt", 2)
         running = launch()
         checkpoint("comparison_after_restart", "Open Sketchbook (B), place the two drawings on opposite sides and read both page numbers. Do both match?")
         missing = work / "arriving.png"
-        print(f"Record a third drawing with this exact photo path before the file exists:\n{missing}")
+        print(f"Record a third drawing. Open More details and enter this exact photo path before the file exists:\n{missing}")
         checkpoint("failed_import_visible", "Click Save and leave the retry message visible. Ready to force-stop this test instance?")
         if running.poll() is not None:
             raise RuntimeError("The test application has already exited")

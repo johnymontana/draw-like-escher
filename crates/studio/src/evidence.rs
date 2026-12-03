@@ -1,5 +1,6 @@
-use super::{Draft, GREEN, Player, RULE, SavedDrawing, Screen};
+use super::{Draft, GREEN, Player, RULE, Review, SavedDrawing, Screen};
 use gpui::{prelude::*, *};
+use gpui_component::input::{Input, InputState};
 use studio_library::{Attempt, JudgmentSource, Outcome, SkillEvidence};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -223,7 +224,8 @@ impl Player {
         }))
     }
 
-    pub(super) fn judgment_controls(&self, draft: &Draft, cx: &mut Context<Self>) -> Div {
+    /// The record form's choice of skill, when the lesson checks more than one.
+    pub(super) fn criterion_choices(&self, draft: &Draft, cx: &mut Context<Self>) -> Div {
         if draft.pending.is_some() {
             return div().text_sm().child(format!(
                 "{} · {}",
@@ -271,6 +273,11 @@ impl Player {
                 .child(div().text_sm().child("Skill to check"))
                 .child(choices);
         }
+        panel
+    }
+
+    /// The questions a quick save leaves for later, asked on a saved drawing.
+    pub(super) fn review_controls(&self, review: &Review, cx: &mut Context<Self>) -> Div {
         let mut sources = div().flex().gap_2().flex_wrap();
         for source in [
             JudgmentSource::SelfReview,
@@ -278,38 +285,115 @@ impl Player {
             JudgmentSource::GeometricCheck,
         ] {
             let title = source_name(&source);
-            let selected = draft.attempt.judgment.source == source;
+            let selected = review.source == source;
             sources = sources.child(
-                self.link(title, title)
+                self.link(SharedString::from(format!("review-source-{title}")), title)
+                    .when(source == JudgmentSource::SelfReview, |el| el.track_focus(&review.first))
                     .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        if let Some(draft) = &mut this.desk.draft {
-                            draft.attempt.judgment.source = source.clone();
+                        if let Some(review) = &mut this.desk.review {
+                            review.source = source.clone();
                         }
                         cx.notify();
                     })),
             );
         }
         let mut outcomes = div().flex().gap_2().flex_wrap();
-        for outcome in [Outcome::Unreviewed, Outcome::Observed, Outcome::Uncertain] {
+        for outcome in [Outcome::Observed, Outcome::Uncertain] {
             let title = outcome_name(&outcome);
-            let selected = draft.attempt.judgment.outcome == outcome;
+            let selected = review.outcome.as_ref() == Some(&outcome);
             outcomes = outcomes.child(
-                self.link(title, title)
+                self.link(SharedString::from(format!("review-outcome-{title}")), title)
                     .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        if let Some(draft) = &mut this.desk.draft {
-                            draft.attempt.judgment.outcome = outcome.clone();
+                        if let Some(review) = &mut this.desk.review {
+                            review.outcome = Some(outcome.clone());
                         }
                         cx.notify();
                     })),
             );
         }
-        panel
-            .child(div().text_sm().child("Source of check"))
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .border_l_2()
+            .border_color(rgb(GREEN))
+            .pl_3()
+            .child(div().text_sm().child("Who checked it?"))
             .child(sources)
-            .child(div().text_sm().child("Result"))
+            .child(div().text_sm().child("What did you find?"))
             .child(outcomes)
+            .child(div().text_sm().child("What you observed"))
+            .child(Input::new(&review.observation))
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap_2()
+                    .child(
+                        self.link("keep-review", "Keep answer")
+                            .on_click(cx.listener(|this, _, _, cx| this.keep_review(cx))),
+                    )
+                    .child(self.link("cancel-review", "Not now").on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.desk.review = None;
+                            this.refocus = true;
+                            cx.notify();
+                        },
+                    ))),
+            )
+    }
+
+    /// A saved drawing's check: its answer, or the way to give one.
+    pub(super) fn check_status(
+        &self,
+        saved: &SavedDrawing,
+        side: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let judgment = &saved.attempt.judgment;
+        if judgment.outcome != Outcome::Unreviewed {
+            return div().text_sm().child(format!(
+                "{} · {}",
+                source_name(&judgment.source),
+                outcome_name(&judgment.outcome)
+            ));
+        }
+        if let Some(review) = self
+            .desk
+            .review
+            .as_ref()
+            .filter(|r| r.id == saved.attempt.id && r.side == side)
+        {
+            return self.review_controls(review, cx);
+        }
+        let (id, note) = (saved.attempt.id, judgment.observation.clone());
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_2()
+            .child(div().text_sm().child("Not checked yet"))
+            .child(
+                self.link(SharedString::from(format!("answer-{side}")), "Answer the check")
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        let observation = cx.new(|cx| {
+                            InputState::new(window, cx).default_value(note.clone())
+                        });
+                        let first = cx.focus_handle().tab_stop(true);
+                        first.focus(window);
+                        this.desk.review = Some(Review {
+                            id,
+                            side,
+                            source: JudgmentSource::SelfReview,
+                            outcome: None,
+                            observation,
+                            first,
+                        });
+                        cx.notify();
+                    })),
+            )
     }
 }
 

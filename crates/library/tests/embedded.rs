@@ -238,6 +238,118 @@ fn evidence_requires_an_observed_check_and_distinct_projects() -> anyhow::Result
     })
 }
 
+fn graph_rows(path: &std::path::Path, query: &str) -> anyhow::Result<serde_json::Value> {
+    let out = std::process::Command::new("relate")
+        .args(["query", "--read-only", "--mode", "envelope", "--database"])
+        .arg(path.join("learner"))
+        .arg(query)
+        .output()?;
+    anyhow::ensure!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    Ok(serde_json::from_slice::<serde_json::Value>(&out.stdout)?["rows"].clone())
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB; run with --ignored"]
+fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path().to_owned();
+        let lib = Library::open(root.clone()).await?;
+        assert_eq!(lib.next_page().await?, "1");
+        // The quick form: the offered page and one note, no questions answered yet.
+        let mut first = example();
+        first.paper_page = Some(lib.next_page().await?);
+        first.judgment = Judgment {
+            source: JudgmentSource::SelfReview,
+            outcome: Outcome::Unreviewed,
+            observation: "Handle too thin".into(),
+        };
+        lib.save(first.clone()).await?;
+        let mut second = first.clone();
+        second.id = Uuid::new_v4();
+        second.captured_at_ms += 1;
+        second.paper_page = Some(lib.next_page().await?);
+        second.judgment.observation.clear();
+        lib.save(second.clone()).await?;
+        assert_eq!(second.paper_page.as_deref(), Some("2"));
+        let mut paper_only = second.clone();
+        paper_only.id = Uuid::new_v4();
+        paper_only.captured_at_ms += 1;
+        paper_only.paper_page = None;
+        lib.save(paper_only).await?;
+        assert_eq!(lib.next_page().await?, "3");
+        assert!(lib.progress().await?[0].pending.contains(&second));
+        // The later review answers the check once and only for a known drawing.
+        let unanswered = Judgment {
+            source: JudgmentSource::ReaderTest,
+            outcome: Outcome::Unreviewed,
+            observation: String::new(),
+        };
+        assert!(lib.review_judgment(second.id, unanswered).await.is_err());
+        let empty_observed = Judgment {
+            source: JudgmentSource::SelfReview,
+            outcome: Outcome::Observed,
+            observation: " ".into(),
+        };
+        assert!(lib.review_judgment(second.id, empty_observed).await.is_err());
+        assert!(lib.review_judgment(Uuid::new_v4(), first.judgment.clone()).await.is_err());
+        let answer = Judgment {
+            source: JudgmentSource::ReaderTest,
+            outcome: Outcome::Observed,
+            observation: "The reader found the handle".into(),
+        };
+        let reviewed = lib.review_judgment(second.id, answer.clone()).await?;
+        assert_eq!(reviewed.judgment, answer);
+        assert_eq!(lib.attempt(second.id).await?, Some(reviewed.clone()));
+        assert!(lib.review_judgment(second.id, answer.clone()).await.is_err());
+        // Retrying the original save of a reviewed drawing is a conflict, not a second attempt.
+        assert!(lib.save(second.clone()).await.is_err());
+        let progress = lib.progress().await?;
+        assert!(progress[0].practiced.contains(&reviewed));
+        assert!(!progress[0].pending.iter().any(|a| a.id == second.id));
+        // A review waits while the same drawing has an interrupted save.
+        let mut interrupted = first.clone();
+        interrupted.id = Uuid::new_v4();
+        interrupted.captured_at_ms += 10;
+        lib.prepare_save(PendingSave { attempt: interrupted.clone(), photo: None }).await?;
+        lib.save(interrupted.clone()).await?;
+        assert!(lib.review_judgment(interrupted.id, answer.clone()).await.is_err());
+        lib.clear_pending(interrupted.id).await?;
+        lib.review_judgment(interrupted.id, answer).await?;
+        lib.close().await?;
+        // A second client sees the same attempt, judgment and skill shape for each drawing.
+        let shape = graph_rows(
+            &root,
+            "MATCH (a:Attempt)-[:HAS_EVIDENCE]->(j:Judgment)-[:AGAINST]->(c:CriterionVersion)-[:ASSESSES]->(s:Skill),
+                   (a)-[:TRIED]->(e:ExerciseVersion)-[:CHECKS]->(c)
+             WHERE j.id = a.id
+             RETURN a.paper_page AS page, j.outcome AS outcome, j.source AS source,
+                    j.observation AS observation, s.id AS skill, e.exercise_id AS exercise
+             ORDER BY a.captured_at_ms",
+        )?;
+        let row = |page: serde_json::Value, outcome: &str, source: &str, observation: &str| {
+            serde_json::json!({"page": page, "outcome": outcome, "source": source,
+                "observation": observation, "skill": "negative-space", "exercise": "revision"})
+        };
+        assert_eq!(
+            shape,
+            serde_json::json!([
+                row("1".into(), "unreviewed", "self-review", "Handle too thin"),
+                row("2".into(), "observed", "reader-test", "The reader found the handle"),
+                row(serde_json::Value::Null, "unreviewed", "self-review", ""),
+                row("1".into(), "observed", "reader-test", "The reader found the handle"),
+            ])
+        );
+        let counts = graph_rows(
+            &root,
+            "MATCH (a:Attempt) OPTIONAL MATCH (a)-[r:HAS_EVIDENCE]->(:Judgment)
+             WITH a, count(r) AS judgments RETURN min(judgments) AS least, max(judgments) AS most, count(a) AS drawings",
+        )?;
+        assert_eq!(counts, serde_json::json!([{"least": 1, "most": 1, "drawings": 4}]));
+        Ok(())
+    })
+}
+
 #[test]
 #[ignore = "requires packaged librelate_ffi or RELATE_LIB; run with --ignored"]
 fn portable_graph_and_media_round_trip_and_corruption_is_isolated() -> anyhow::Result<()> {
