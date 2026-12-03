@@ -1,0 +1,45 @@
+---
+type: ADR
+name: ADR-single-window-shell-c273288f
+title: "Hold the studio in one window with four rooms"
+status: proposed
+proposed_on: "2026-12-03"
+issue_ids: ["I-shell-decision", "I-shell-frame", "I-desk-home", "I-easel-layout", "I-easel-tools", "I-bench-tools", "I-sheets", "I-flat-file"]
+REFINES:
+  - "[[ADR/ADR-offline-studio-5cb7ce60]]"
+---
+
+## Context
+
+The studio opens directly on step 1 of the first lesson and has no home screen. Nine features open their own OS window through `open_window`: backup and restore, drawing review, comparison guides, paper screens, print, revision comparison, terrain, practice suggestions and the tile tool. Each window has its own size, keys and exit. One of them could not be closed from the keyboard during the review. The reference view takes over the whole display through OS full screen.
+
+A learner holds a pencil and glances at the screen. Hunting for a second window, or losing the lesson to a full-screen transition, breaks the session. The project plan names a Desk that the app never built. [Current experience](../../../STUDIO_REDESIGN_PLAN.md#current-experience-screen-by-screen) · [Design direction](../../../STUDIO_REDESIGN_PLAN.md#design-direction-lit-sheets-on-a-studio-bench)
+
+## Options considered
+
+Keep a window per feature and repair each one. This is the smallest change. It keeps nine sets of focus and key handling, and it keeps the learner managing windows.
+
+Use a dock of tabs and panels, as an editor would. gpui-component provides the parts. It suits people who arrange a workspace and is more interface than a paper-first learner needs.
+
+Use one window with a small number of rooms. A rail switches between them, tools come to the work as panels and sheets, and Esc always goes back one level.
+
+## Decision and rationale
+
+We propose one window with four rooms on a left rail.
+
+- **Desk** is home: a resume card, a suggested study with its duration and reason, and the last three pages. It absorbs the practice-suggestions window.
+- **Easel** is the lesson: a stage plate and an instruction column. Comparison guides, drawing review and the light table are modes of its stage.
+- **Flat file** is the sketchbook: dated sheets, with portfolio and skill evidence as views.
+- **Bench** holds the tile, terrain and paper-screen tools on the same stage.
+
+Backup, restore and print become sheets opened from a menu bar. The reference view becomes an in-window lamp mode. The first launch opens straight into the mug session, as the project plan promises; later launches open on the Desk.
+
+One spatial model gives one focus order, one set of keys and one way back. It fits a learner whose attention belongs on the paper, and it gives a returning learner a place to resume. It affects every view in `crates/studio/src` and the prompts in the packaging checks that describe the interface.
+
+## Consequences and verification
+
+Focus and key routing currently assume one window per tool, so the action layer lands first and the tools move one at a time behind the same shortcuts. gpui-component's sidebar, resizable panels, sheets and dialogs are used for the first time. Linux has no native menu bar, so it uses the in-window menu component.
+
+The shell also depends on the accessibility decision, because the choice of toolkit determines what the frame is built from.
+
+Verify on macOS, Wayland and X11 that no feature opens a second OS window, that Esc returns one level from everywhere, that a pointer-free pass reaches every command, and that the Mac qualification script passes with updated prompts. Revisit if learners in the pilot ask to see a reference and a tool side by side in separate windows.

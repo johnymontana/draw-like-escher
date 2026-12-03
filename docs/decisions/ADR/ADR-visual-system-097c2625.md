@@ -1,0 +1,43 @@
+---
+type: ADR
+name: ADR-visual-system-097c2625
+title: "Adopt design tokens with a bench, paper, graphite, blue and sanguine identity"
+status: proposed
+proposed_on: "2026-12-03"
+issue_ids: ["I-design-tokens", "I-visual-identity-decision", "I-visual-identity", "I-state-contrast", "I-themes", "I-app-icon"]
+REFINES:
+  - "[[ADR/ADR-offline-studio-5cb7ce60]]"
+---
+
+## Context
+
+The studio's views hold 43 distinct hard-coded hex colours, including three greens and three inks defined per file. The only bundled typeface is Liberation Serif, paired with the system sans. There is one light theme. Body text has good contrast, at 12.68:1, but state and boundaries do not: button borders are 1.59:1 on the paper background, input edges 1.10:1 and selected chips 1.16:1. Start and end marks in the tile and terrain tools differ by hue alone. Captions at 14 px are too small to read from the drawing position.
+
+The redesign plan asks for a studio that reads as lit sheets on a bench, with daylight, dim and high-contrast themes. [Palette and materials](../../../STUDIO_REDESIGN_PLAN.md#palette-and-materials) · [Type](../../../STUDIO_REDESIGN_PLAN.md#type)
+
+## Options considered
+
+Keep the sage green and Liberation Serif, and move them into tokens. This preserves the current look and fixes the scattered literals. It leaves colour without a stated meaning and keeps a text face that was not chosen for reading at a distance.
+
+Adopt a new identity built from tokens, in which each accent has one meaning and each typeface has one job.
+
+## Decision and rationale
+
+We propose two steps. The first needs no decision about appearance: move colour, type, spacing and radii into one token module with today's values, so that no view holds a literal.
+
+The second sets the token values to a new identity.
+
+- **Grounds.** A mid-tone bench (`#C9C6BE`, dim `#171614`) with paper sheets on it (`#FBF8F1`, dim `#E6DFCF`). Paper on bench is only 1.61:1, so every sheet has a graphite hairline edge.
+- **Graphite scale** for text and rules. `#1E1E1D` and `#3B3A38` reach 15.73:1 and 10.71:1 on paper. `#5F5E5A` reaches 6.12:1 for secondary text. `#8A8883` is 3.34:1 and is for rules only.
+- **Construction blue** (`#1F6FA8`, dim `#7DB9E0`) means the studio is showing something: guides, overlays, focus. It is 5.08:1 on paper.
+- **Sanguine** (`#B5432A`, dim `#E0714F`) means the learner did it: their marks, revisions and time. It is 5.21:1 on paper.
+- **Type.** Newsreader Display for lesson and plate titles, Atkinson Hyperlegible for instructions and controls, IBM Plex Mono for dates, page references, timers and keycaps. All are published under the SIL Open Font License.
+- **Rules.** Accent-coloured text appears only on paper, because both accents fall to about 3.2:1 on the bench. State is never colour alone. Text meets 4.5:1 and every boundary, selection and focus indicator meets 3:1 in every theme.
+
+The contrast ratios above were computed from these hex values. Giving each accent one meaning lets colour teach: blue is the studio, sanguine is the learner. Atkinson Hyperlegible is designed for letter differentiation, which suits a screen read from the paper. The choice affects every view, the package notices, and the app icon.
+
+## Consequences and verification
+
+The sage green and Liberation Serif are retired, which discards the only identity the app has. Three font families and their licence files are added to the bundle, and the package assembler must ship each notice. Lesson art has a baked paper colour, so plates remain lit sheets in the dim theme, and the dim theme needs darker accents for marks drawn on a sheet: the daylight accents fall to about 4.1:1 on dim paper.
+
+Verify with a contrast table computed from the tokens for all three themes, a greyscale capture in which every state remains distinguishable, and an offline launch of the installed bundle on both platforms with the fonts present. Confirm each font's licence file when bundling. Revisit if learners in the pilot find the bench ground tiring, or if the project owner prefers to keep the current identity, in which case only the token step and the contrast repairs proceed.

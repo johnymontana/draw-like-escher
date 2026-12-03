@@ -1,0 +1,46 @@
+---
+type: ADR
+name: ADR-lesson-format-2-194173ff
+title: "Add stroke-data demonstrations in lesson format 2, under the learner's control"
+status: proposed
+proposed_on: "2026-12-03"
+issue_ids: ["I-graphite-prototype", "I-demo-format-decision", "I-lesson-format-2", "I-stroke-converter", "I-demo-player", "I-studio-clock", "I-hand-photos"]
+REFINES:
+  - "[[ADR/ADR-offline-studio-5cb7ce60]]"
+---
+
+## Context
+
+The project plan promises to animate where an illustrator looks, chooses a segment and checks its angle. The studio shows only stills. Its "Play stages" control cuts between stills every five seconds. The marks lesson tells the learner to pull the pencil and let it rise from the paper, beside a picture of a finished taper. Across 30 lessons, 79 of 193 steps have an illustration, and none shows a mark being made.
+
+The lesson loader rejects unknown fields and requires `format_version == 1`, so a demonstration cannot be referenced from a lesson today. The pinned GPUI has no video decoder, renders an SVG file as one monochrome mask, and advances animated images on its own clock. It does provide per-frame animation requests and vector paths on a canvas, which the tile, terrain and guides tools already draw statically. The plan also commits to reduced motion and to an installer that works offline. [Animated technique demonstrations](../../../STUDIO_REDESIGN_PLAN.md#animated-technique-demonstrations)
+
+## Options considered
+
+Stroke data drawn on a canvas. Each demonstration is a small file of strokes with timing, pressure and captions. It is kilobytes in size and can be paused, stepped, scrubbed and slowed. It is strong for line, taper and hatching and weak for smudging and for real hands.
+
+GIF or WebP frame sequences. Any look is possible. Files are megabytes, all frames decode to memory, and the learner cannot pause or scrub.
+
+Video of a real hand. This is the most faithful. There is no decoder, the video surface is macOS-only, and a player would have to be written.
+
+Animated SVG, path by path. This is not feasible with the current renderer.
+
+## Decision and rationale
+
+We propose stroke-data demonstrations, referenced from a new lesson format.
+
+- **Format 2** adds a `demos` list to a lesson, and an optional `demo` reference, `headline` and `minutes` on a step, plus a repetition target for drill steps. Demonstration files are validated like assets. Format 1 packs keep loading unchanged.
+- **The player** owns a playhead and requests frames only while playing. It offers play and pause, step by stroke, a scrubber, and speeds from 0.25x to 1x.
+- **Real hands** are photographed as sequences of 6 to 12 stills and stepped by the same player. This covers grip, sharpening, measuring and lifting without video.
+- **Motion belongs to the learner.** Nothing plays until asked. Nothing repeats unless the learner turns repeat on. Every demonstration declares 4 to 8 stills with a text step each, and reduced motion shows those stills. A lesson must be completable from the stills alone.
+- **Pace belongs to the learner.** A studio clock may show a step's suggested time. It is silent, can be hidden, paused and extended, never advances the lesson, and never records lateness.
+
+Stroke data is the only option that is small, offline, identical on both platforms and fully controllable by the learner. Lessons stay editable as data, which the project plan requires. Authors, the curriculum loader, the packaging profiles and the print and reading views are affected.
+
+## Consequences and verification
+
+Format 2 is a change to the pack contract, so the loader and its tests must accept both versions and the three packaging profiles must still assemble. Authoring becomes the long task: a converter from the existing SVG sources and a written guide are needed so that content does not depend on Rust changes.
+
+The graphite look relies on overlapping translucent paths building up tone. That behaviour was inferred from the renderer source and has not been tested, and nothing is retained between frames. Issue `I-graphite-prototype` therefore measures the look and the frame time on macOS and on Linux with Intel and AMD graphics before this proposal is decided.
+
+Verify that a format 1 pack loads, that a malformed demonstration file is rejected with a clear message, that every demonstration can be operated by keyboard, and that reduced motion shows stills. Revisit if the prototype cannot hold a steady frame rate, or if a later framework release adds a video decoder that works on both platforms.
