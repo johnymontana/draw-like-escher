@@ -8,9 +8,9 @@ Statuses:
 - **exception**: the step deliberately has no picture, for the reason given.
 - **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
 
-Totals: 193 steps; 129 illustrated, 59 exceptions, 5 pending. Every pending row is a line-weight warm-up step: I-line-weight-art is drawing those five pictures in its own lane, and that lesson is the only one still text-only.
+Totals: 193 steps; 134 illustrated, 59 exceptions, 0 pending. Every lesson has at least one illustrated step.
 
-Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide. They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
+Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide, or 4000 pixels wide for the mug, marks and line-weight lessons, whose art is checked on a full-screen stage (I-art-resolution; `tools/render-art`). They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
 
 ## `mug` · The shape inside a handle
 
@@ -35,11 +35,11 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `look` | example | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
-| 2 | `draw` | practice | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
-| 3 | `reverse` | error | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
-| 4 | `repair` | revision | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
-| 5 | `check` | self-check | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
+| 1 | `look` | example | illustrated | `look` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
+| 2 | `draw` | practice | illustrated | `draw` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
+| 3 | `reverse` | error | illustrated | `reverse` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
+| 4 | `repair` | revision | illustrated | `repair` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
+| 5 | `check` | self-check | illustrated | `check` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
 
 ## `marks` · Four marks from one HB pencil
 
