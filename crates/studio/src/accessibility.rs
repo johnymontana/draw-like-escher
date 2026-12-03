@@ -1,6 +1,8 @@
 //! Presentation preferences, keyboard controls, and a local semantic reading view.
 use super::{Player, stage_name};
-use crate::keymap::{CloseWindow, Dismiss, FocusNext, FocusPrevious};
+use crate::keymap::{
+    CheckWork, CloseWindow, Dismiss, FocusNext, FocusPrevious, MarkPoint, OpenSuggested,
+};
 use crate::printing::escape_html as html;
 use anyhow::{Context as _, Result};
 use gpui::{prelude::*, *};
@@ -9,7 +11,7 @@ use gpui_component::{
     input::{Input, InputState},
 };
 use serde::{Deserialize, Serialize};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -23,15 +25,34 @@ pub(crate) trait StudioControl {
 }
 impl StudioControl for Stateful<Div> {
     fn studio_control(self) -> Self {
+        // A 2 px ring that grows outward over a 1 px margin, so a bordered control keeps its
+        // size and its label stays still. The focus style sets no text property: in this GPUI
+        // a focus text style replaces the control's own, which resized `text_sm` labels.
         self.tab_index(0).focus(|style| {
             style
                 .border_2()
+                .m(px(-1.))
                 .border_color(rgb(crate::theme::FOCUS_RING))
-                .bg(rgb(crate::theme::FOCUS_FILL))
-                .text_color(rgb(crate::theme::FOCUS_TEXT))
-                .underline()
         })
     }
+}
+
+/// For the main window's root: when the focused control disappears with the screen that held
+/// it (a header link that opens another screen), focus moves to the first control of the
+/// screen that replaced it, so a control is outlined and Tab, Esc and the letter keys work.
+pub(crate) fn keep_focus(root: &FocusHandle) -> impl IntoElement {
+    let root = root.clone();
+    canvas(|_, _, _| {}, move |_, _, window, _| {
+        let root = root.clone();
+        window.on_next_frame(move |window, cx| {
+            if window.focused(cx).is_none() {
+                root.focus(window);
+                window.focus_next();
+            }
+        });
+    })
+    .absolute()
+    .size_0()
 }
 
 /// Keyboard operation for one secondary window, until the one-window shell replaces them.
@@ -40,12 +61,40 @@ impl StudioControl for Stateful<Div> {
 /// context, so Esc and the platform close shortcut close the window and Tab moves through its
 /// controls. Each [`WindowKeys::control`] is a tab stop with the studio focus style, and a
 /// control or text field that takes focus scrolls into view.
+///
+/// Focus is always visible. A window without a tool context opens with its first control
+/// focused; a tool window (comparison guides, terrain, practice choices) opens with the window
+/// itself focused, outlined at its edge, so its arrow, Space and Enter keys work at once. When
+/// the focused control removes itself, focus moves to the control that took its place.
 #[derive(Clone, Default)]
 pub(crate) struct WindowKeys {
     scroll: ScrollHandle,
     controls: Rc<RefCell<HashMap<ElementId, FocusHandle>>>,
     /// Focus as of the last painted frame; a control scrolls into view when focus moves to it.
     shown: Rc<RefCell<Option<FocusHandle>>>,
+    /// Controls and fields in the order the last frame painted them, which is the tab order,
+    /// each with its top-left corner in the scrolled content.
+    stops: Rc<RefCell<Vec<(FocusHandle, Point<Pixels>)>>>,
+    /// Where the focused stop was, kept for when it disappears.
+    place: Rc<Cell<Option<Point<Pixels>>>>,
+    /// Whether focus has settled since the window opened.
+    settled: Rc<Cell<bool>>,
+}
+
+/// Withholds the action `A` while one of the frame's buttons has focus. A focused button takes
+/// Enter and Space on key-up, so the frame does this for every action that a tool window binds
+/// to Enter or Space (a test below lists them).
+fn yield_to_button<A: Action>(
+    frame: Stateful<Div>,
+    controls: &Rc<RefCell<HashMap<ElementId, FocusHandle>>>,
+) -> Stateful<Div> {
+    let controls = controls.clone();
+    frame.capture_action(move |_: &A, window, cx| {
+        let focused = window.focused(cx);
+        if focused.is_some_and(|f| controls.borrow().values().any(|c| *c == f)) {
+            cx.stop_propagation();
+        }
+    })
 }
 
 impl WindowKeys {
@@ -63,31 +112,67 @@ impl WindowKeys {
             context.add(tool);
         }
         let (shown, root_focus) = (self.shown.clone(), root.clone());
-        div()
+        let (stops, place, settled) =
+            (self.stops.clone(), self.place.clone(), self.settled.clone());
+        let clear = self.stops.clone();
+        let frame = div()
             .id(id)
             .key_context(context)
             .track_focus(root)
             .track_scroll(&self.scroll)
             .overflow_y_scroll()
+            // The window's own outline while it holds focus; the space is always reserved.
+            .border_2()
+            .border_color(transparent_black())
+            .focus(|style| style.border_color(rgb(crate::theme::FOCUS_RING)))
             .on_action(|_: &Dismiss, window, _| window.remove_window())
             .on_action(|_: &CloseWindow, window, _| window.remove_window())
             .on_action(|_: &FocusNext, window, _| window.focus_next())
-            .on_action(|_: &FocusPrevious, window, _| window.focus_prev())
-            .child(
-                canvas(|_, _, _| {}, move |_, _, window, cx| {
-                    *shown.borrow_mut() = window.focused(cx);
-                    // A control that removes itself would leave focus nowhere, and with it
-                    // Esc and Tab: hand focus back to the window.
-                    let root = root_focus.clone();
-                    window.on_next_frame(move |window, cx| {
-                        if !root.contains_focused(window, cx) {
-                            root.focus(window);
+            .on_action(|_: &FocusPrevious, window, _| window.focus_prev());
+        let frame = yield_to_button::<MarkPoint>(frame, &self.controls);
+        let frame = yield_to_button::<CheckWork>(frame, &self.controls);
+        let frame = yield_to_button::<OpenSuggested>(frame, &self.controls);
+        frame.child(
+            // The first child: it clears the tab order before the controls' overlays record it.
+            canvas(move |_, _, _| clear.borrow_mut().clear(), move |_, _, window, cx| {
+                *shown.borrow_mut() = window.focused(cx);
+                let (root, stops, place, settled) =
+                    (root_focus.clone(), stops.clone(), place.clone(), settled.clone());
+                // Once this frame is the rendered one, focus queries see what it shows.
+                window.on_next_frame(move |window, cx| {
+                    let stops = stops.borrow().clone();
+                    let focused = window.focused(cx);
+                    if let Some((_, at)) = stops.iter().find(|(s, _)| Some(s) == focused.as_ref()) {
+                        place.set(Some(*at));
+                        settled.set(true);
+                        return;
+                    }
+                    if root.is_focused(window) {
+                        if !settled.get() && tool.is_some() {
+                            settled.set(true);
+                        } else if let Some((first, _)) = stops.first().filter(|_| !settled.get()) {
+                            settled.set(true);
+                            first.focus(window);
                         }
-                    });
-                })
-                .absolute()
-                .size_0(),
-            )
+                        return;
+                    }
+                    if root.contains_focused(window, cx) {
+                        settled.set(true);
+                        return;
+                    }
+                    // The focused control removed itself, which would leave focus nowhere, and
+                    // with it Esc and Tab: focus the control that took its place.
+                    settled.set(true);
+                    let corners = stops.iter().map(|(_, at)| *at).collect::<Vec<_>>();
+                    match place.get().and_then(|gone| successor(&corners, gone)) {
+                        Some(next) => stops[next].0.focus(window),
+                        None => root.focus(window),
+                    }
+                });
+            })
+            .absolute()
+            .size_0(),
+        )
     }
 
     /// A button: a tab stop with the studio focus style that scrolls into view on focus.
@@ -119,8 +204,10 @@ impl WindowKeys {
     /// The parent must be `relative`.
     pub(crate) fn follow(&self, focus: &FocusHandle) -> impl IntoElement {
         let (focus, scroll, shown) = (focus.clone(), self.scroll.clone(), self.shown.clone());
+        let stops = self.stops.clone();
         canvas(
             move |bounds, window, _| {
+                stops.borrow_mut().push((focus.clone(), bounds.origin - scroll.offset()));
                 if !focus.is_focused(window) || shown.borrow().as_ref() == Some(&focus) {
                     return;
                 }
@@ -137,6 +224,19 @@ impl WindowKeys {
         .left_0()
         .size_full()
     }
+}
+
+/// Which of the window's tab stops, given by their top-left corners in tab order, took the place
+/// of a control that was at `gone`: the first one at or after it in reading order, or else the
+/// last one.
+fn successor(stops: &[Point<Pixels>], gone: Point<Pixels>) -> Option<usize> {
+    let slack = px(1.);
+    stops
+        .iter()
+        .position(|at| {
+            at.y >= gone.y - slack && (at.y > gone.y + slack || at.x >= gone.x - slack)
+        })
+        .or(stops.len().checked_sub(1))
 }
 
 /// The scroll offset that brings `item` fully into `view` with a small margin, or `None`
@@ -482,7 +582,7 @@ impl Player {
 
 #[cfg(test)]
 mod tests {
-    use super::revealed;
+    use super::{revealed, successor};
     use gpui::{Bounds, point, px, size};
 
     #[test]
@@ -502,6 +602,34 @@ mod tests {
         assert_eq!(revealed(view, at(1400., 40.), still, max), Some(point(px(0.), px(-900.))));
         // Nothing to do before the first layout.
         assert_eq!(revealed(Bounds::default(), at(520., 40.), still, max), None);
+    }
+
+    #[test]
+    fn focus_moves_to_the_control_that_took_the_removed_ones_place() {
+        let at = |x: f32, y: f32| point(px(x), px(y));
+        // "Reveal comparison" below its field gives way to "Keep this note" and "Dismiss".
+        let after_reveal = [at(560., 10.), at(37., 666.), at(150., 666.), at(37., 760.)];
+        assert_eq!(successor(&after_reveal, at(37., 553.)), Some(1));
+        // A button in a row: the one that followed it slides into its place.
+        assert_eq!(successor(&[at(0., 40.), at(100., 40.)], at(100., 40.)), Some(1));
+        // The last control: focus stays on the new last one.
+        assert_eq!(successor(&[at(37., 10.), at(37., 100.)], at(37., 900.)), Some(1));
+        assert_eq!(successor(&[], at(37., 100.)), None);
+    }
+
+    #[test]
+    fn a_focused_button_keeps_enter_and_space_in_tool_windows() {
+        use crate::keymap::{CheckWork, MarkPoint, OpenSuggested};
+        use gpui::Action as _;
+        let withheld = [MarkPoint.name(), CheckWork.name(), OpenSuggested.name()];
+        for s in crate::keymap::shortcuts() {
+            if matches!(s.keys, "enter" | "space")
+                && matches!(s.context, Some("Guides" | "Terrain" | "Choices"))
+            {
+                let action = s.binding.action().name();
+                assert!(withheld.contains(&action), "WindowKeys::frame must withhold {action}");
+            }
+        }
     }
 
     #[test]
