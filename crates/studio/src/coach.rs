@@ -342,10 +342,10 @@ impl SecondLook {
     }
 }
 impl Render for SecondLook {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div()
             .mx_auto()
-            .max_w(px(740.))
+            .w(crate::player::column_width(window, 740.))
             .p_5()
             .flex()
             .flex_col()

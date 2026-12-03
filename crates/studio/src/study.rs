@@ -773,7 +773,12 @@ impl Player {
             }))
     }
 
-    pub(super) fn study_view(&self, compact: bool, cx: &mut Context<Self>) -> Div {
+    pub(super) fn study_view(
+        &self,
+        compact: bool,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let capture = self.desk.screen == Some(Screen::Capture);
         let title = match self.desk.screen {
             Some(Screen::Capture) => "Record your drawing",
@@ -850,8 +855,7 @@ impl Player {
             self.sketchbook(compact, cx)
         };
         let body = div()
-            .w_full()
-            .max_w(px(960.))
+            .w(super::column_width(window, 960.))
             .mx_auto()
             .px_6()
             .py_4()
