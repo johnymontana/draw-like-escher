@@ -6,8 +6,8 @@ publish = false
 description = "Render lesson-art SVG sources to the PNG rasters the studio shows, offline."
 
 # A standalone authoring tool with its own lockfile, outside the studio workspace. It pins
-# the resvg release that the studio's lockfile already carries through GPUI, so it builds
-# offline from the same registry cache.
+# resvg 0.45.1, the release GPUI 0.2.2 carried when the lesson art was rendered (the studio
+# now carries 0.49 through gpui-pre), so it builds offline from the local registry cache.
 [workspace]
 
 [dependencies]
