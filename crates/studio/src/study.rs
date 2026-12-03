@@ -525,7 +525,7 @@ impl Player {
             .text_sm()
             .bg(rgb(PAPER))
             .text_color(rgb(GREEN))
-            .hover(|e| e.bg(rgb(0xe5e7de)))
+            .hover(|e| e.bg(rgb(crate::theme::HOVER_DESK_CONTROL)))
             .child(label)
     }
 
@@ -674,7 +674,7 @@ impl Player {
                     cx.notify();
                 }
             }));
-        card.child(guides).when_some(review,|el,button|el.child(button)).child(div().font_family("Liberation Serif").text_xl().child(a.caption.clone()))
+        card.child(guides).when_some(review,|el,button|el.child(button)).child(div().font_family(crate::theme::DISPLAY_FAMILY).text_xl().child(a.caption.clone()))
             .child(div().text_sm().child(format!("{} · version {} · {}",a.lesson_id,a.version,a.exercise_id)))
             .when_some(a.paper_page.as_ref(),|el,page|el.child(format!("Notebook · {page}")))
             .when_some(saved.image.as_ref(),|el,image|el.child(img(image.clone()).w_full().h(px(190.)).object_fit(ObjectFit::Contain)))
@@ -793,7 +793,7 @@ impl Player {
                 .border_color(rgb(RULE))
                 .child(
                     div()
-                        .font_family("Liberation Serif")
+                        .font_family(crate::theme::DISPLAY_FAMILY)
                         .text_2xl()
                         .child(title),
                 )

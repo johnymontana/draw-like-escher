@@ -118,7 +118,7 @@ fn button(name: &'static str) -> Stateful<Div> {
         .px_3()
         .py_2()
         .border_1()
-        .border_color(rgb(0xb9c6bb))
+        .border_color(rgb(crate::theme::BORDER_REVIEW_CONTROL))
         .rounded_md()
         .cursor_pointer()
         .child(name)
@@ -352,7 +352,7 @@ impl Render for SecondLook {
             .gap_3()
             .child(
                 div()
-                    .font_family("Liberation Serif")
+                    .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_3xl()
                     .child("Review a drawing"),
             )
@@ -433,7 +433,7 @@ impl Render for SecondLook {
             .child(
                 div()
                     .border_t_1()
-                    .border_color(rgb(0xb7c5be))
+                    .border_color(rgb(crate::theme::BORDER_REVIEW))
                     .pt_3()
                     .font_weight(FontWeight::BOLD)
                     .child("Authored self-check"),
@@ -450,7 +450,7 @@ impl Render for SecondLook {
         for review in &self.kept {
             let mut card = div()
                 .border_t_1()
-                .border_color(rgb(0xb7c5be))
+                .border_color(rgb(crate::theme::BORDER_REVIEW))
                 .py_3()
                 .flex()
                 .flex_col()
@@ -476,7 +476,7 @@ impl Render for SecondLook {
                         .id(SharedString::from(format!("{rid}-{aid}")))
                         .studio_control()
                         .cursor_pointer()
-                        .text_color(rgb(0x356353))
+                        .text_color(rgb(crate::theme::ACCENT_REVIEW_LINK))
                         .child(action)
                         .on_click(cx.listener(move |this, _, _, cx| this.attach(rid, aid, cx))),
                 );
@@ -487,8 +487,8 @@ impl Render for SecondLook {
             .id("review-scroll")
             .size_full()
             .overflow_y_scroll()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x303c35))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
                 body.child(
                     button("Return to drawing").on_click(|_, window, _| window.remove_window()),

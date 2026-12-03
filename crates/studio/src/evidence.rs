@@ -149,7 +149,7 @@ impl Player {
                 .pb_4()
                 .child(
                     div()
-                        .font_family("Liberation Serif")
+                        .font_family(crate::theme::DISPLAY_FAMILY)
                         .text_xl()
                         .child(name.clone()),
                 );
@@ -256,7 +256,7 @@ impl Player {
                 let selected = id == draft.attempt.criterion_id;
                 choices = choices.child(
                     self.link(SharedString::from(format!("criterion-{id}")), title)
-                        .when(selected, |el| el.bg(rgb(0xdde6dc)))
+                        .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if let Some(draft) = &mut this.desk.draft {
                                 draft.attempt.criterion_id = id.clone();
@@ -281,7 +281,7 @@ impl Player {
             let selected = draft.attempt.judgment.source == source;
             sources = sources.child(
                 self.link(title, title)
-                    .when(selected, |el| el.bg(rgb(0xdde6dc)))
+                    .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if let Some(draft) = &mut this.desk.draft {
                             draft.attempt.judgment.source = source.clone();
@@ -296,7 +296,7 @@ impl Player {
             let selected = draft.attempt.judgment.outcome == outcome;
             outcomes = outcomes.child(
                 self.link(title, title)
-                    .when(selected, |el| el.bg(rgb(0xdde6dc)))
+                    .when(selected, |el| el.bg(rgb(crate::theme::SELECTED)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if let Some(draft) = &mut this.desk.draft {
                             draft.attempt.judgment.outcome = outcome.clone();

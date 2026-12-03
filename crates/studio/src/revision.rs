@@ -223,7 +223,7 @@ fn action(label: &'static str) -> Stateful<Div> {
         .py_2()
         .rounded_md()
         .border_1()
-        .border_color(rgb(0xb7c5be))
+        .border_color(rgb(crate::theme::BORDER_REVIEW))
         .cursor_pointer()
         .child(label)
 }
@@ -278,7 +278,7 @@ impl Render for Comparison {
             .child(
                 div()
                     .text_3xl()
-                    .font_family("Liberation Serif")
+                    .font_family(crate::theme::DISPLAY_FAMILY)
                     .child("Compare two studies"),
             )
             .child(format!("Shared skill · {}", self.later.0.skill_id))
@@ -344,15 +344,15 @@ impl Render for Comparison {
                 note_view(note)
                     .pt_2()
                     .border_t_1()
-                    .border_color(rgb(0xb7c5be)),
+                    .border_color(rgb(crate::theme::BORDER_REVIEW)),
             );
         }
         div()
             .id("revision-scroll")
             .size_full()
             .overflow_y_scroll()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x303c35))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
                 body.child(
                     action("Return to sketchbook").on_click(|_, win, _| win.remove_window()),

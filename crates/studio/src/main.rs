@@ -6,6 +6,7 @@ mod player;
 mod printing;
 mod revision;
 mod terrain;
+mod theme;
 mod tile;
 
 use gpui::{

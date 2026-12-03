@@ -60,15 +60,9 @@ fn photo(path: &Path, description: &str, max_width: u32, max_height: u32) -> Res
 
 pub(crate) fn document(title: &str, body: &str) -> String {
     format!(
-        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>
-@page {{ margin: 16mm; }}
-* {{ box-sizing:border-box; }} body {{ margin: 12mm auto; max-width: 185mm; color:#202421; background:white; font:11pt/1.42 Arial,sans-serif; overflow-wrap:anywhere; }}
-h1,h2 {{font-family:Georgia,serif; font-weight:normal; page-break-after:avoid;}} h1 {{font-size:22pt;margin:0 0 4mm}} h2 {{font-size:15pt;margin:4mm 0 2mm}}
-p {{margin:1.5mm 0 3mm}} figure {{margin:3mm 0;break-inside:avoid}} img {{max-width:100%;object-fit:contain}} figcaption,.meta {{font-size:9pt;color:#373b38}}
-table {{width:100%;table-layout:fixed;border-collapse:collapse}} td {{width:50%;vertical-align:top;padding:3mm;border:1px solid #89918b}} .blank {{height:42mm;border:1px dashed #788078;padding:3mm}}
-@media print {{body {{margin:0;max-width:none}} .page {{page-break-before:always;break-before:page}}}}
-</style></head><body>{body}</body></html>"#,
-        escape_html(title)
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>{}</style></head><body>{body}</body></html>"#,
+        escape_html(title),
+        crate::theme::PRINT_SHEET
     )
 }
 
@@ -351,15 +345,15 @@ impl Render for Export {
         };
         div()
             .size_full()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x262e2a))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT))
             .p_5()
             .flex()
             .flex_col()
             .gap_3()
             .child(
                 div()
-                    .font_family("Liberation Serif")
+                    .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_2xl()
                     .child(self.title.clone()),
             )

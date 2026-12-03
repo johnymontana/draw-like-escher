@@ -18,8 +18,8 @@ const EXAMPLE: &[Site] = &[
     (2, 4),
     (0, 2),
 ];
-const INK: u32 = 0x35423b;
-const PAPER: u32 = 0xf7f4ec;
+const INK: u32 = crate::theme::TEXT_TILE;
+const PAPER: u32 = crate::theme::SURFACE;
 
 fn translate(p: Site, column: i32, row: i32, rotate: bool) -> Site {
     let mut p = p;
@@ -182,7 +182,7 @@ fn control(name: &'static str) -> Stateful<Div> {
         .px_3()
         .py_2()
         .border_1()
-        .border_color(rgb(0xb6c0b8))
+        .border_color(rgb(crate::theme::BORDER_TILE_CONTROL))
         .rounded_md()
         .cursor_pointer()
         .text_sm()
@@ -236,9 +236,9 @@ impl Render for Tile {
                                 true,
                                 true,
                                 if (row + col) % 2 == 0 {
-                                    0xc4d5c2
+                                    crate::theme::TILE_FILL_EVEN
                                 } else {
-                                    0xe4e9da
+                                    crate::theme::TILE_FILL_ODD
                                 },
                                 1.,
                             );
@@ -247,7 +247,7 @@ impl Render for Tile {
                     }
                 }
                 for &(a, b) in &missing {
-                    draw_line(window, &[pos(a), pos(b)], false, false, 0x9e442c, 3.)
+                    draw_line(window, &[pos(a), pos(b)], false, false, crate::theme::TILE_SEAM_ERROR, 3.)
                 }
                 let c = pos((4, 4));
                 draw_line(
@@ -304,21 +304,21 @@ impl Render for Tile {
                         .w(px(18.))
                         .h(px(18.))
                         .border_1()
-                        .border_color(rgb(0xd4d9d0))
+                        .border_color(rgb(crate::theme::GRID_CELL_BORDER))
                         .bg(rgb(if first {
-                            0xa95339
+                            crate::theme::GRID_FIRST_POINT
                         } else if marked {
-                            0x466c5b
+                            crate::theme::GRID_POINT
                         } else if border {
-                            0xb6c7ae
+                            crate::theme::GRID_REPEAT
                         } else {
-                            0xf8f6ee
+                            crate::theme::GRID_CELL
                         }))
                         .when(self.cursor == (x, y), |cell| {
-                            cell.border_2().border_color(rgb(0x193e73))
+                            cell.border_2().border_color(rgb(crate::theme::FOCUS_RING))
                         })
                         .cursor_pointer()
-                        .hover(|el| el.bg(rgb(0x9eb6a6)))
+                        .hover(|el| el.bg(rgb(crate::theme::GRID_HOVER)))
                         .on_click(cx.listener(move |this, _, win, cx| {
                             this.cursor = (x, y);
                             this.keyboard.focus(win);
@@ -377,7 +377,7 @@ impl Render for Tile {
             .child(control("Return to study").on_click(|_, window, _| window.remove_window()));
         let preview = div().w(px(380.)).h(px(326.)).overflow_hidden().child(plot);
         div().id("tile-tool").size_full().overflow_y_scroll().bg(rgb(PAPER)).text_color(rgb(INK)).p_5().flex().flex_col().gap_3()
-            .child(div().font_family("Liberation Serif").text_3xl().child("Tile preview"))
+            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Tile preview"))
             .child("Choose grid points in boundary order. Use the arrow keys to move the outlined point and Enter to add it. The shaded square sets the repeat distance. The cross marks the center pivot.")
             .child(controls)
             .child(div().flex().flex_wrap().gap_4().child(grid).child(preview))

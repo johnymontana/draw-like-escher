@@ -176,7 +176,7 @@ impl Player {
             .text_sm()
             .border_color(rgb(if primary { GREEN } else { RULE }))
             .bg(rgb(if primary { GREEN } else { PAPER }))
-            .text_color(rgb(if primary { 0xffffff } else { INK }))
+            .text_color(rgb(if primary { crate::theme::ON_ACCENT } else { INK }))
             .hover(|el| el.opacity(0.8))
             .child(label)
     }
@@ -215,8 +215,8 @@ impl Player {
                     .py_3()
                     .border_b_1()
                     .border_color(rgb(RULE))
-                    .when(active, |el| el.bg(rgb(0xdde6dc)).text_color(rgb(GREEN)))
-                    .hover(|el| el.bg(rgb(0xe4e8df)))
+                    .when(active, |el| el.bg(rgb(crate::theme::SELECTED)).text_color(rgb(GREEN)))
+                    .hover(|el| el.bg(rgb(crate::theme::HOVER_ROW)))
                     .on_click(cx.listener(move |this, _, _, cx| this.select_catalog(index, cx)))
                     .child(item.title.clone())
             }));
@@ -236,8 +236,8 @@ impl Player {
                     .child(div().text_sm().text_color(rgb(GREEN)).child(skills))
                     .child(
                         div()
-                            .font_family("Liberation Serif")
-                            .text_size(rems(2.))
+                            .font_family(crate::theme::DISPLAY_FAMILY)
+                            .text_size(crate::theme::CATALOG_TITLE_SIZE)
                             .child(lesson.title.clone()),
                     )
                     .child(div().w_full().child(lesson.steps[0].prompt.clone()))
@@ -336,7 +336,7 @@ impl Player {
                     .items_center()
                     .justify_between()
                     .child(
-                        div().font_family("Liberation Serif").text_2xl().child(
+                        div().font_family(crate::theme::DISPLAY_FAMILY).text_2xl().child(
                             browser
                                 .source
                                 .map(|source| format!("From {}", self.pack.lessons[source].title))

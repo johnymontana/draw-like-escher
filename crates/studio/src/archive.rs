@@ -73,7 +73,7 @@ fn button(label: &'static str) -> Stateful<Div> {
         .px_3()
         .py_1()
         .border_1()
-        .border_color(rgb(0xb7c3b9))
+        .border_color(rgb(crate::theme::BORDER_ARCHIVE))
         .rounded_md()
         .cursor_pointer()
         .child(label)
@@ -231,9 +231,9 @@ impl Archives {
 
 impl Render for Archives {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().bg(rgb(0xfaf8f2)).text_color(rgb(0x253b30)).p_6()
+        div().size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p_6()
             .flex().flex_col().gap_3()
-            .child(div().font_family("Liberation Serif").text_3xl().child("Sketchbook archives"))
+            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Sketchbook archives"))
             .child("A backup includes your studies, page photos, reader notes, and editions.")
             .child("Archive file")
             .child(Input::new(&self.zip))

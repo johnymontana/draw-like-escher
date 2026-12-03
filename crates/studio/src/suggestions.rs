@@ -266,7 +266,7 @@ impl Choices {
             .unwrap_or_default();
         base.child(div().text_xl().child(target.title.clone()))
             .child(format!("Your study “{}{page}” records {}. This exercise uses the same skill in preparation for “{}”.",earlier.caption,skill.to_lowercase(),project.title))
-            .child(div().border_l_2().border_color(rgb(0x607b62)).pl_3().child(earlier.judgment.observation.clone()))
+            .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl_3().child(earlier.judgment.observation.clone()))
             .child(self.action("earlier","Open earlier study · E",Destination::Earlier(earlier.id),cx))
             .child(self.action("short-drill","Try the short exercise · Enter",self.short_exercise(found),cx))
             .child(self.action("related-project","Open the project · P",Destination::Lesson(found.route.project.clone(),0),cx))
@@ -277,7 +277,7 @@ fn control(id: &'static str, label: SharedString) -> Stateful<Div> {
     div()
         .id(id)
         .border_1()
-        .border_color(rgb(0xb9bdaa))
+        .border_color(rgb(crate::theme::BORDER_SUGGESTIONS_CONTROL))
         .rounded_md()
         .px_3()
         .py_2()
@@ -293,8 +293,8 @@ impl Render for Choices {
             .track_focus(&self.focus)
             .size_full()
             .overflow_y_scroll()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x303b33))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_SUGGESTIONS))
             .p_5()
             .flex()
             .flex_col()
@@ -306,7 +306,7 @@ impl Render for Choices {
                     .justify_between()
                     .child(
                         div()
-                            .font_family("Liberation Serif")
+                            .font_family(crate::theme::DISPLAY_FAMILY)
                             .text_3xl()
                             .child("Choose a practice"),
                     )
@@ -326,7 +326,7 @@ impl Render for Choices {
         }
         if let Some(older) = &self.revisit {
             let lesson = &self.lessons[&older.lesson_id];
-            content=content.child(div().border_t_1().border_color(rgb(0xc4c8ba)).pt_3().flex().flex_col().gap_1()
+            content=content.child(div().border_t_1().border_color(rgb(crate::theme::RULE_SUGGESTIONS)).pt_3().flex().flex_col().gap_1()
                 .child(format!("Revisit “{}” after a week or more. Try the current independent prompt, then compare with that page.",older.caption))
                 .child(self.action("delayed","Try a delayed revisit · R",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
                 .child(self.action("old-page","Open the original study · O",Destination::Earlier(older.id),cx)));
