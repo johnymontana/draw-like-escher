@@ -2,6 +2,8 @@
 mod archive;
 #[path = "attempt_labels.rs"]
 mod labels;
+#[path = "closing.rs"]
+mod closing;
 #[path = "evidence.rs"]
 mod evidence;
 #[path = "portfolio.rs"]
@@ -153,6 +155,10 @@ pub(super) struct StudyDesk {
     next_page: Option<String>,
     /// Caption, skill and typed photo path, hidden behind "More details".
     details: bool,
+    /// Self-checks shown in full: `"form"` on the record form, or a sketchbook card's side.
+    open_checks: Vec<&'static str>,
+    /// The close shown after a lesson's last step.
+    close: closing::LessonClose,
     review: Option<Review>,
     evidence: evidence::EvidenceView,
     portfolio: portfolio::Portfolio,
@@ -424,6 +430,10 @@ impl Player {
     pub(super) fn leave_desk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.desk.screen = None;
         self.desk.message = None;
+        // A drawing saved from the lesson close appears there on return.
+        if self.closing() {
+            self.load_close(cx);
+        }
         self.presentation
             .desk_origin
             .take()
@@ -750,6 +760,65 @@ impl Player {
             .child(label)
     }
 
+    /// The title of skill `id` from the lesson pack, or the slug in plain words.
+    pub(super) fn skill_title(&self, id: &str) -> String {
+        match self.pack.skills.iter().find(|skill| skill.id == id) {
+            Some(skill) => skill.title.clone(),
+            None => {
+                let words = id.replace('-', " ");
+                let mut chars = words.chars();
+                chars
+                    .next()
+                    .map(|first| first.to_uppercase().chain(chars).collect())
+                    .unwrap_or_default()
+            }
+        }
+    }
+
+    /// A self-check named by its skill, as on the lesson's card. Choosing the name shows the
+    /// full question under it, and choosing it again hides the question. `key` names the place.
+    /// While the check on a sketchbook card is being answered, its question stays in view.
+    fn check_disclosure(
+        &self,
+        key: &'static str,
+        skill: &str,
+        prompt: &str,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let open = self.desk.open_checks.contains(&key)
+            || self.desk.review.as_ref().is_some_and(|review| review.side == key);
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                div().flex().child(
+                    self.link(
+                        SharedString::from(format!("self-check-{key}")),
+                        format!("Self-check · {}", self.skill_title(skill)),
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        let checks = &mut this.desk.open_checks;
+                        match checks.iter().position(|&k| k == key) {
+                            Some(at) => drop(checks.remove(at)),
+                            None => checks.push(key),
+                        }
+                        cx.notify();
+                    })),
+                ),
+            )
+            .when(open, |el| {
+                el.child(
+                    div()
+                        .w_full()
+                        .border_l_2()
+                        .border_color(rgb(GREEN))
+                        .pl_3()
+                        .child(prompt.to_owned()),
+                )
+            })
+    }
+
     fn capture_form(&self, cx: &mut Context<Self>) -> Div {
         let draft = self.desk.draft.as_ref().unwrap();
         let frozen = draft.pending.is_some();
@@ -773,13 +842,12 @@ impl Player {
             .gap_3()
             .child(div().text_sm().text_color(rgb(GREEN)).child(self.attempt_title(&titled)))
             .child(field("Notebook page", &draft.page))
-            .child(
-                div()
-                    .border_l_2()
-                    .border_color(rgb(GREEN))
-                    .pl_3()
-                    .child(draft.attempt.criterion_prompt.clone()),
-            )
+            .child(self.check_disclosure(
+                "form",
+                &draft.attempt.skill_id,
+                &draft.attempt.criterion_prompt,
+                cx,
+            ))
             .child(field("One thing you noticed (optional)", &draft.observation))
             .child(self.photo_row(draft, cx))
             .when(!frozen, |el| {
@@ -997,7 +1065,7 @@ impl Player {
             .when_some(saved.image.as_ref(),|el,image|el.child(img(image.clone()).w_full().h(px(190.)).object_fit(ObjectFit::Contain)))
             .when_some(saved.image_error.as_ref(),|el,error|el.child(format!("Photo unavailable. {error}")))
             .when(!a.judgment.observation.is_empty(),|el|el.child(a.judgment.observation.clone()))
-            .child(div().text_sm().child(a.criterion_prompt.clone()))
+            .child(self.check_disclosure(side, &a.skill_id, &a.criterion_prompt, cx))
             .child(self.check_status(saved, side, cx))
             .child(self.link(SharedString::from(format!("open-study-{side}")),"Revisit lesson").on_click(cx.listener(move|this,_,win,cx|{
                 if this.restore_position(&point){this.leave_desk(win,cx);this.checkpoint(cx);}

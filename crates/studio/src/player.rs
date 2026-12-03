@@ -130,6 +130,7 @@ impl Player {
 
     fn go_to(&mut self, stage: usize) {
         self.stage = stage.min(self.lesson().steps.len());
+        self.leave_close();
         self.tool_error = None;
         self.hidden = false;
         self.zoom = 0;
@@ -142,6 +143,12 @@ impl Player {
         let origin = self.stage;
         let was_playing = self.playback.take().is_some();
         match command {
+            // After the last step, Next opens the lesson close; Back leaves it for that step.
+            Command::Back if self.closing() => self.leave_close(),
+            Command::Next if self.closing() => {}
+            Command::Next if !self.quiet && self.stage == self.lesson().steps.len() => {
+                self.open_close(cx)
+            }
             Command::Back if !self.quiet => self.go_to(self.stage.saturating_sub(1)),
             Command::Next if !self.quiet => self.go_to(self.stage + 1),
             Command::Reveal if !self.quiet && self.asset().is_some() => self.hidden = !self.hidden,
@@ -374,16 +381,16 @@ impl Render for Player {
             )
             .when(!words.body.is_empty(), |el| {
                 el.child(div().text_xl().child(words.body.to_string()))
-            })
-            .when_some(criterion.and_then(|id| lesson.criterion(id)), |el, c| {
-                el.child(
-                    div()
-                        .pl_4()
-                        .border_l_2()
-                        .border_color(rgb(GREEN))
-                        .child(c.prompt.clone()),
-                )
             });
+        let check_card = criterion.and_then(|id| lesson.criterion(id)).map(|c| {
+            self_check_card(
+                self.skill_title(&c.skill),
+                c.prompt.clone(),
+                f32::from(size.width),
+                text,
+                compact,
+            )
+        });
         let caption = active_reference
             .then(|| div().text_sm().child(self.asset().unwrap().description.clone()));
         let example_controls = self.asset().is_some().then(|| {
@@ -623,7 +630,16 @@ impl Render for Player {
             })
             .when(self.stage < lesson.steps.len(), |row| {
                 row.child(self.button("Next →", Command::Next, true, cx))
+            })
+            .when(self.stage == lesson.steps.len(), |row| {
+                row.child(self.button("Finish lesson →", Command::Next, true, cx))
             });
+        // After the last step the lesson close takes the place of the stage and its footer.
+        let (stage, footer, check_card) = if self.closing() {
+            (self.lesson_close(whole_page, window, cx), self.close_footer(cx), None)
+        } else {
+            (stage.into_any_element(), footer.into_any_element(), check_card)
+        };
         base.child(
             div()
                 .flex()
@@ -664,8 +680,63 @@ impl Render for Player {
             el.child(div().px_8().text_sm().child(error.clone()))
         })
         .child(stage)
+        .children(check_card)
         .child(footer)
     }
+}
+
+/// The gutters either side of the self-check card (`px_8`), in multiples of the base text size.
+const CHECK_MARGINS_REMS: f32 = 4.;
+/// Width of the card's label column, in multiples of the base text size.
+const CHECK_LABEL_REMS: f32 = 8.;
+/// The card's padding (`p_3`), left border and the gap after its label (`gap_4`), together,
+/// in multiples of the base text size, with a little to spare for the border.
+const CHECK_INSET_REMS: f32 = 2.75;
+
+/// The lesson's self-check as one card, pinned between the stage and the footer on every step
+/// that uses it. It keeps the same place and width whether the step shows art or only text, so
+/// it reads as a card that stays put from step to step, and it never takes the art's place.
+///
+/// The question gets a definite width so it wraps once, at the width it is painted: with only a
+/// maximum, this GPUI version can wrap a closing "?" onto a line of its own.
+fn self_check_card(skill: String, prompt: String, window_width: f32, rem: f32, compact: bool) -> Div {
+    let width = (window_width - CHECK_MARGINS_REMS * rem).max(rem);
+    // A narrow window stacks the label over the question, so no gap sits beside the label.
+    let (label_width, question) = if compact {
+        let inner = width - (CHECK_INSET_REMS - 1.) * rem;
+        (inner, inner)
+    } else {
+        let label = CHECK_LABEL_REMS * rem;
+        (label, width - label - CHECK_INSET_REMS * rem)
+    };
+    div().flex_none().px_8().pb_3().child(
+        div()
+            .w(px(width))
+            .flex()
+            .when(compact, |card| card.flex_col())
+            .gap_4()
+            .p_3()
+            .rounded_md()
+            .border_l_2()
+            .border_color(rgb(GREEN))
+            .bg(rgb(crate::theme::SURFACE_STAGE))
+            .child(
+                div()
+                    .flex_none()
+                    .w(px(label_width.max(0.)))
+                    .flex()
+                    .flex_col()
+                    .text_sm()
+                    .child(
+                        div()
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(rgb(GREEN))
+                            .child("Self-check"),
+                    )
+                    .child(skill),
+            )
+            .child(div().w(px(question.max(rem))).child(prompt)),
+    )
 }
 
 /// A step prompt read as a headline and the text that supports it.
@@ -815,6 +886,23 @@ mod tests {
         let first = step_text(&mug.steps[0].prompt);
         assert_eq!(first.duration, Some("3 minutes"));
         assert_eq!(first.headline, "Stand a mug on the table so you can see through the handle");
+    }
+
+    #[test]
+    fn every_self_check_has_a_short_label() {
+        // The record form and sketchbook cards name a self-check by its skill's title, so each
+        // criterion's skill needs one, and within a lesson the titles must tell criteria apart.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        for lesson in &pack.lessons {
+            let mut labels = std::collections::HashSet::new();
+            for criterion in &lesson.criteria {
+                let skill = pack.skills.iter().find(|s| s.id == criterion.skill);
+                let title = skill.map(|s| s.title.as_str()).unwrap_or_default();
+                assert!(!title.is_empty(), "{} {} has no skill title", lesson.id, criterion.id);
+                assert!(labels.insert(title), "{} has two checks named {title}", lesson.id);
+            }
+        }
     }
 
     #[test]
