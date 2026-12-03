@@ -2,8 +2,12 @@
 //!
 //! ```sh
 //! cargo run --release --offline --locked --manifest-path tools/render-art/Cargo.toml -- \
-//!     --width 3000 content/studio/mug/art/observe.svg
+//!     --width 4000 content/studio/mug/art/*.svg
 //! ```
+//!
+//! The mug, marks and line-weight rasters are drawn 4000 px wide. Full screen on a
+//! 2560 by 1440 point display at 2x, the lesson stage gives the art about 1994 points, or
+//! 3988 device pixels, so a 4000 px raster is never enlarged there.
 //!
 //! Each `name.svg` is drawn at the given pixel width, its height following the SVG's own
 //! aspect ratio, and written to `name.png` in the same folder. Text uses the host's system
