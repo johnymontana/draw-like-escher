@@ -1,6 +1,6 @@
 {
   "id": "maps-landmarks",
-  "version": 1,
+  "version": 2,
   "title": "Three marks for a stranger",
   "skills": [
     "landmark-selection"
@@ -26,6 +26,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "description": "The floor plan has been lifted away. Follow the thick path past the fountain, clock and arch in that order. The unused balcony branch stays as a thin dashed line."
+    },
+    {
+      "id": "clock-fork",
+      "path": "art/clock-fork.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/clock-fork.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: the spare thumbnail, with a chair at the fork like the chairs elsewhere on the route, circled because it cannot tell a stranger to turn. Right: the clock is restored at the fork and drawn larger, with a heavy rim, hour marks and hands. In both, the route stays thick down the used branch and the unused branch is a thin dashed line."
     }
   ],
   "criteria": [
@@ -62,7 +71,8 @@
     {
       "id": "swap",
       "kind": "revision",
-      "prompt": "Restore one distinctive landmark at the fork. Exaggerate the one visible feature that lets a stranger recognize it. Keep a thin line for the unused branch."
+      "prompt": "Restore one distinctive landmark at the fork. Exaggerate the one visible feature that lets a stranger recognize it. Keep a thin line for the unused branch.",
+      "asset": "clock-fork"
     },
     {
       "id": "reader",

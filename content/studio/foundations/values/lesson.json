@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 1,
+  "version": 2,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -35,6 +35,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "Small patches break the turning face on the left. On the right the same face reads as one middle-value mass beside the dark cast shadow."
+    },
+    {
+      "id": "lamp-plan",
+      "path": "art/lamp-plan.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/lamp-plan.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Seen from above: a folded paper tent stands on a table with its ridge running left to right. A lamp at the upper left shines on one face; the other face is turned away, and a dashed outline shows where the cast shadow falls on the table. A green arrow shows the tent being turned, and an eye at the bottom marks the viewpoint that stays still. No tones are drawn: find them on the real tent."
     }
   ],
   "criteria": [
@@ -48,7 +57,8 @@
     {
       "id": "set-light",
       "kind": "practice",
-      "prompt": "Fold a white sheet into a tent. Put a lamp or window at one side. Turn the paper until the two faces and its cast shadow have distinct tones. Keep your viewpoint still."
+      "prompt": "Fold a white sheet into a tent. Put a lamp or window at one side. Turn the paper until the two faces and its cast shadow have distinct tones. Keep your viewpoint still.",
+      "asset": "lamp-plan"
     },
     {
       "id": "scale",

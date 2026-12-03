@@ -27,6 +27,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Left: a field-note card where only Save observation is dark; the title, field border and the optional Add location action stay light. Right: the same card on scrap with a heavy title, heavy borders around the card and the note field, and Add location filled as dark as Save, so several marks compete for the first look."
+    },
+    {
+      "id": "weights",
+      "path": "art/weights.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/weights.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two tracings of the same field-note card with identical wording, positions and spacing. Left: Save observation and Add location both have thin outlines. Right: the Save observation boundary is one pencil pass heavier and the outline around Add location is lifted, leaving only its label."
     }
   ],
   "criteria": [
@@ -75,6 +84,7 @@
       "id": "weight-study",
       "kind": "practice",
       "prompt": "Trace the same interface twice. Keep the wording, button positions and whitespace fixed. In the second drawing make the Save boundary one pencil pass heavier and lift the outline around the secondary control. Point to the stroke that changes what you see first.",
+      "asset": "weights",
       "criterion": "read-line-weight"
     },
     {

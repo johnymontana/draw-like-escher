@@ -8,7 +8,7 @@ Statuses:
 - **exception**: the step deliberately has no picture, for the reason given.
 - **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
 
-Totals: 193 steps; 113 illustrated, 59 exceptions, 21 pending. No lesson is text-only except the line-weight warm-up, whose five pictures are being drawn under I-line-weight-art.
+Totals: 193 steps; 129 illustrated, 59 exceptions, 5 pending. Every pending row is a line-weight warm-up step: I-line-weight-art is drawing those five pictures in its own lane, and that lesson is the only one still text-only.
 
 Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide. They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
 
@@ -52,7 +52,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 3 | `repeat` | example | illustrated | `families` |
 | 4 | `compare` | error | illustrated | `match` |
 | 5 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
-| 6 | `inspect` | self-check | pending | A diagram of the page folded so the new band meets the target edge to edge would help. Best drawn from real graphite (P5-6). |
+| 6 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
 
 ## `measure` · Measure the bottle before its label
 
@@ -91,8 +91,8 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 2 | `variants` | example | illustrated | `eight` |
 | 3 | `eight` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
 | 4 | `copies` | error | illustrated | `copies` · new, AI-drawn, awaiting illustrator review |
-| 5 | `regroup` | revision | pending | A before-and-after of the duplicate with Save moved beside the observation would help. |
-| 6 | `space-study` | practice | pending | Two thumbnails with the gaps around Save drawn narrow and wide would help. |
+| 5 | `regroup` | revision | illustrated | `regroup` · new, AI-drawn, awaiting illustrator review |
+| 6 | `space-study` | practice | illustrated | `gaps` · new, AI-drawn, awaiting illustrator review |
 | 7 | `compare` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `nature-observe` · Look twice at one leaf
@@ -114,7 +114,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `set-light` | practice | pending | A set-up diagram (lamp at one side of a paper tent, viewpoint fixed) would help without showing the tones to find. |
+| 1 | `set-light` | practice | illustrated | `lamp-plan` · new, AI-drawn, awaiting illustrator review |
 | 2 | `scale` | example | illustrated | `scale` |
 | 3 | `three-planes` | example | illustrated | `planes` |
 | 4 | `spotty` | error | illustrated | `masses` |
@@ -127,7 +127,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `set-up` | practice | pending | A set-up diagram (can, side light, rim and sides lightly drawn, dot on the bright side) would help. |
+| 1 | `set-up` | practice | illustrated | `can-setup` · new, AI-drawn, awaiting illustrator review |
 | 2 | `wrap` | example | illustrated | `wrap` |
 | 3 | `cross` | example | illustrated | `cross` |
 | 4 | `flat` | error | illustrated | `flat` |
@@ -140,7 +140,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `level` | practice | pending | A side diagram of eye level and a box below it would help locate the near corner and its two edges. |
+| 1 | `level` | practice | illustrated | `eye-level` · new, AI-drawn, awaiting illustrator review |
 | 2 | `box` | example | illustrated | `box` |
 | 3 | `ellipses` | example | illustrated | `cup` |
 | 4 | `diverge` | error | illustrated | `edges` |
@@ -157,7 +157,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 2 | `strip` | example | illustrated | `route` |
 | 3 | `route` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
 | 4 | `repeated-chair` | error | illustrated | `survey` |
-| 5 | `swap` | revision | pending | The fork with one exaggerated landmark restored and the unused branch kept thin would help. |
+| 5 | `swap` | revision | illustrated | `clock-fork` · new, AI-drawn, awaiting illustrator review |
 | 6 | `reader` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `texture` · Describe three surfaces with fewer marks
@@ -220,9 +220,9 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | --- | --- | --- | --- | --- |
 | 1 | `build` | example | illustrated | `junction` |
 | 2 | `bridge` | example | illustrated | `junction` |
-| 3 | `walk` | practice | pending | The junction drawing with floor numbers 0 to 4 written at each tread would help. |
-| 4 | `mistake` | error | pending | A copy of the stair whose return passage quietly steps down would show the error to avoid. |
-| 5 | `alter` | revision | pending | A before-and-after of the lower junction made level would help. |
+| 3 | `walk` | practice | illustrated | `levels` · new, AI-drawn, awaiting illustrator review |
+| 4 | `mistake` | error | illustrated | `steps-down` · new, AI-drawn, awaiting illustrator review |
+| 5 | `alter` | revision | illustrated | `level-join` · new, AI-drawn, awaiting illustrator review |
 | 6 | `follow` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `ui-hierarchy` · Make the first action visible
@@ -236,7 +236,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 3 | `point` | practice | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 | 4 | `competition` | error | illustrated | `competition` · new, AI-drawn, awaiting illustrator review |
 | 5 | `change` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`competition`, left card) |
-| 6 | `weight-study` | practice | pending | The same card traced twice, the second with a heavier Save boundary and a lighter secondary outline, would help. |
+| 6 | `weight-study` | practice | illustrated | `weights` · new, AI-drawn, awaiting illustrator review |
 | 7 | `retest` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `ui-flow` · Show what happens after a tap
@@ -262,7 +262,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 2 | `notes` | example | illustrated | `reader` |
 | 3 | `quiet` | practice | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 | 4 | `leading` | error | exception | Behaviour of a person during a test (what the facilitator says); a drawn scene would be decorative. |
-| 5 | `change` | revision | pending | A card and its clearer sibling side by side would help. |
+| 5 | `change` | revision | illustrated | `sibling` · new, AI-drawn, awaiting illustrator review |
 | 6 | `alone` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `maps-scale` · Fit a walk on a pocket sheet
@@ -303,7 +303,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 3 | `letter` | practice | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`pocket-key` shows the four-item key and clear lettering) |
 | 4 | `confuse` | error | illustrated | `collision` · existing picture, now also shown at this step |
 | 5 | `clear` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`pocket-key`) |
-| 6 | `weight-study` | practice | pending | The fork drawn twice, the second with a heavier route and lighter contours, would help. |
+| 6 | `weight-study` | practice | illustrated | `route-weight` · new, AI-drawn, awaiting illustrator review |
 | 7 | `audit` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `nature-inset` · Point from a leaf to its detail
@@ -354,8 +354,8 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 1 | `brief` | practice | illustrated | `spread` |
 | 2 | `evidence` | example | illustrated | `dated-seed` |
 | 3 | `measure` | practice | illustrated | `dated-seed` · existing picture, now also shown at this step |
-| 4 | `cause` | error | pending | A caption claim beside the two drawings, with nothing on either page about watering, would help. |
-| 5 | `revise` | revision | pending | The spread with leaders from each observation to its evidence would help. |
+| 4 | `cause` | error | illustrated | `claim` · new, AI-drawn, awaiting illustrator review |
+| 5 | `revise` | revision | illustrated | `leaders` · new, AI-drawn, awaiting illustrator review |
 | 6 | `curate` | self-check | exception | Selection and captioning of the learner's own pages; there is nothing to see beyond them. |
 
 ## `maps-project` · A pocket map for someone else
@@ -410,7 +410,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 2 | `specimen` | example | illustrated | `study` |
 | 3 | `tile` | example | illustrated | `repeat` |
 | 4 | `retrieval` | example | illustrated | `lookup` |
-| 5 | `assemble` | practice | pending | An accordion-fold diagram of the four numbered panels would help; the printable fold guide is not shown on the stage. |
+| 5 | `assemble` | practice | illustrated | `accordion` · new, AI-drawn, awaiting illustrator review |
 | 6 | `broken-link` | error | illustrated | `broken-link` · new, AI-drawn, awaiting illustrator review |
 | 7 | `repair` | revision | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 | 8 | `reader-test` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |

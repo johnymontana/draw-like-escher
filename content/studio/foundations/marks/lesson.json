@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 1,
+  "version": 2,
   "title": "Four marks from one HB pencil",
   "skills": [
     "mark-control"
@@ -35,6 +35,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "The target band at left and lighter retry at right have similar thickness and tone. The heavy copy in the middle is wider and darker."
+    },
+    {
+      "id": "pleat",
+      "path": "art/pleat.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/pleat.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: a page with the target band near the top and the new band lower down, and two dashed fold lines between them. Right: the page folded along those lines so the strip between them tucks behind and the new band's top edge touches the target's lower edge. A green bar marks where the two widths match; a red circle marks the point toward the right where the new band grows wider. A schematic diagram, not a graphite scan."
     }
   ],
   "criteria": [
@@ -79,6 +88,7 @@
       "id": "inspect",
       "kind": "self_check",
       "prompt": "Fold the page so the new band touches the target edge to edge. Mark the point where the width diverges and name one pressure change that worked.",
+      "asset": "pleat",
       "criterion": "match-strip"
     }
   ],

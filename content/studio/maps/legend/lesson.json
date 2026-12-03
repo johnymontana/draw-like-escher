@@ -27,6 +27,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "description": "The route stays thick and solid through the lower fork. A dashed alternative climbs toward fine closed contours. A short leader connects Pine shelter to its triangle. The key shows each of the four marks."
+    },
+    {
+      "id": "route-weight",
+      "path": "art/route-weight.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/route-weight.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "The same fork drawn twice with the paths in the same places. Left: the route, the dashed other path and the contour rings all have similar weight. Right: the route is a heavy continuous stroke and the nearby contours are thin and pale, so the route reads first."
     }
   ],
   "criteria": [
@@ -74,6 +83,7 @@
       "id": "weight-study",
       "kind": "practice",
       "prompt": "Draw the fork twice. Keep the paths in the same places. In the second version use a heavier continuous stroke for the intended route and a lighter one for nearby contours. Fold to pocket size and point to the stroke that keeps a reader on the route.",
+      "asset": "route-weight",
       "criterion": "read-line-weight"
     },
     {

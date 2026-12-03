@@ -44,6 +44,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "The near vertical edge of a box face stays fixed. Its top edge, extended lightly across a scrap of paper, runs to a meeting point. The old bottom edge sloped downward and spread away; a redrawn green bottom edge leaves the same near corner and its dashed extension reaches the same point."
+    },
+    {
+      "id": "eye-level",
+      "path": "art/eye-level.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/eye-level.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left, seen from the side: an eye at the left with a green dashed eye-level line running across, and a small box on a table well below that line; a dashed sight line runs down to the box's near top corner. Right: the first line of the drawing, the box's nearest vertical edge, placed below the eye-level line, with question marks beside its top corner where the two receding edges will start."
     }
   ],
   "criteria": [
@@ -57,7 +66,8 @@
     {
       "id": "level",
       "kind": "practice",
-      "prompt": "Place a small box below your eye with a corner facing you. Draw its nearest vertical edge. Where have the two edges leaving that corner moved relative to your eye level?"
+      "prompt": "Place a small box below your eye with a corner facing you. Draw its nearest vertical edge. Where have the two edges leaving that corner moved relative to your eye level?",
+      "asset": "eye-level"
     },
     {
       "id": "box",

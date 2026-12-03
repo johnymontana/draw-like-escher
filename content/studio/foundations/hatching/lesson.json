@@ -35,6 +35,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "Straight parallel marks occupy the left panel. On the right bowed lines turn and cross a narrower second family on the shadow side."
+    },
+    {
+      "id": "can-setup",
+      "path": "art/can-setup.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/can-setup.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: a lamp at the left shines on an upright can; dashed lines show the light reaching its left side. Right: the first thumbnail in light strokes: the rim ellipse, the two sides and the base, with the hidden back of the base dashed and a small dark dot just outside the left side to mark the bright side. No hatching yet."
     }
   ],
   "criteria": [
@@ -48,7 +57,8 @@
     {
       "id": "set-up",
       "kind": "practice",
-      "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly. Mark the bright side with a tiny dot outside the outline."
+      "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly. Mark the bright side with a tiny dot outside the outline.",
+      "asset": "can-setup"
     },
     {
       "id": "wrap",
