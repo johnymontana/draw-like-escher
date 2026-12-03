@@ -9,6 +9,8 @@ mod commands;
 mod study;
 use browser::Browser;
 use gpui::{prelude::*, *};
+use std::collections::HashMap;
+use std::path::PathBuf;
 use std::time::Duration;
 use studio_curriculum::{Asset, Lesson, Pack, StepKind};
 use study::StudyDesk;
@@ -45,6 +47,8 @@ pub struct Player {
     focus: FocusHandle,
     refocus: bool,
     scroll: ScrollHandle,
+    /// Width-to-height ratio of each piece of lesson art, read once from its file header.
+    art_ratios: HashMap<PathBuf, f32>,
 }
 
 impl Player {
@@ -66,6 +70,7 @@ impl Player {
             focus,
             refocus: false,
             scroll: ScrollHandle::new(),
+            art_ratios: HashMap::new(),
         };
         player.open_library(window, cx);
         player
@@ -206,20 +211,40 @@ impl Player {
             .child(label)
     }
 
-    fn reference(&self, height: f32) -> impl IntoElement {
+    /// The width-to-height ratio of the current step's art, or `None` without art.
+    fn art_ratio(&mut self) -> Option<f32> {
+        let file = self.asset()?.file.clone();
+        Some(*self.art_ratios.entry(file).or_insert_with_key(|file| {
+            image::image_dimensions(file)
+                .ok()
+                .filter(|&(w, h)| w > 0 && h > 0)
+                .map_or(crate::theme::ART_FALLBACK_RATIO, |(w, h)| w as f32 / h as f32)
+        }))
+    }
+
+    /// The current step's art on its plate. `plate` gives the plate its size; the art scales
+    /// to fit inside it with its aspect ratio kept, so nothing is cropped, and zoom enlarges
+    /// it within the plate's scroll area.
+    ///
+    /// The image is positioned absolutely so both of its percentage sizes resolve against the
+    /// plate. In normal flow the layout engine lets the image's own aspect ratio override its
+    /// height, and the art overflows the plate and is cut off.
+    fn reference(&self, plate: Div) -> impl IntoElement {
         let asset = self.asset().expect("visible reference has an asset");
         let scale = 1. + self.zoom as f32 * 0.5;
         let caption = asset.description.clone();
-        div()
+        plate
             .id("reference-scroll")
-            .w_full()
-            .h(px(height))
+            .relative()
             .overflow_scroll()
             .bg(rgb(crate::theme::SURFACE_STAGE))
             .child(
                 img(asset.file.clone())
+                    .absolute()
+                    .top_0()
+                    .left_0()
                     .w(relative(scale))
-                    .h(px(height * scale))
+                    .h(relative(scale))
                     .object_fit(ObjectFit::Contain)
                     .with_fallback(move || div().p_4().child(caption.clone()).into_any_element()),
             )
@@ -285,7 +310,7 @@ impl Render for Player {
             return base
                 .p_4()
                 .gap_2()
-                .child(self.reference((f32::from(window.viewport_size().height) - 90.).max(140.)))
+                .child(self.reference(div().w_full().flex_1().min_h_0()))
                 .child(
                     div()
                         .flex()
@@ -294,6 +319,7 @@ impl Render for Player {
                         .child(self.reference_controls(cx)),
                 );
         }
+        let art_ratio = self.art_ratio();
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
         let (phase, prompt, criterion) = match step {
@@ -305,73 +331,144 @@ impl Render for Player {
             ),
         };
         let active_reference = self.asset().is_some() && !self.hidden;
-        let stage = div()
-            .id("stage-scroll")
-            .when(!whole_page, |el| {
-                el.flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .track_scroll(&self.scroll)
-            })
+        let beside = active_reference
+            .then(|| instruction_column(f32::from(size.width), text, compact))
+            .flatten();
+        // The lesson title leads only the opening step; afterwards it is a small breadcrumb and
+        // the step's own instruction is the largest text on screen.
+        let opening = self.stage == 0;
+        let words = step_text(prompt);
+        let mut position = format!(
+            "{phase}    ·    Step {} of {}",
+            self.stage + 1,
+            lesson.steps.len() + 1
+        );
+        if let Some(duration) = words.duration {
+            position.push_str("    ·    ");
+            position.push_str(duration);
+        }
+        let instructions = div()
+            .flex()
+            .flex_col()
+            .gap_3()
             .child(
                 div()
-                    .mx_auto()
-                    .w(column_width(window, 920.))
-                    .when_else(compact, |el| el.px_3(), |el| el.px_8())
-                    .py_5()
-                    .flex()
-                    .flex_col()
-                    .gap_3()
-                    .child(div().text_sm().text_color(rgb(GREEN)).child(format!(
-                        "{phase}    ·    Step {} of {}",
-                        self.stage + 1,
-                        lesson.steps.len() + 1
-                    )))
-                    .child(
-                        div()
-                            .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_size(crate::theme::LESSON_TITLE_SIZE)
-                            .child(lesson.title.clone()),
+                    .when_else(
+                        opening,
+                        |el| {
+                            el.font_family(crate::theme::DISPLAY_FAMILY)
+                                .text_size(crate::theme::LESSON_TITLE_SIZE)
+                        },
+                        |el| el.text_sm(),
                     )
-                    .child(div().text_xl().child(prompt.clone()))
-                    .when_some(criterion.and_then(|id| lesson.criterion(id)), |el, c| {
-                        el.child(
-                            div()
-                                .pl_4()
-                                .border_l_2()
-                                .border_color(rgb(GREEN))
-                                .child(c.prompt.clone()),
-                        )
-                    })
-                    .when(active_reference, |el| {
-                        el.child(self.reference(280.)).child(
-                            div()
-                                .text_sm()
-                                .child(self.asset().unwrap().description.clone()),
-                        )
-                    })
-                    .when(self.asset().is_some(), |el| {
-                        el.child(
-                            div()
-                                .flex()
-                                .gap_2()
-                                .flex_wrap()
-                                .child(self.button(
-                                    if self.hidden {
-                                        "Show example · H"
-                                    } else {
-                                        "Hide example · H"
-                                    },
-                                    Command::Reveal,
-                                    false,
-                                    cx,
-                                ))
-                                .when(active_reference, |row| {
-                                    row.child(self.reference_controls(cx))
-                                }),
-                        )
-                    }),
-            );
+                    .child(lesson.title.clone()),
+            )
+            .child(div().text_sm().text_color(rgb(GREEN)).child(position))
+            .child(
+                div()
+                    .font_weight(FontWeight::BOLD)
+                    .text_size(crate::theme::STEP_HEADLINE_SIZE)
+                    .line_height(relative(crate::theme::STEP_HEADLINE_LEADING))
+                    .child(words.headline.to_string()),
+            )
+            .when(!words.body.is_empty(), |el| {
+                el.child(div().text_xl().child(words.body.to_string()))
+            })
+            .when_some(criterion.and_then(|id| lesson.criterion(id)), |el, c| {
+                el.child(
+                    div()
+                        .pl_4()
+                        .border_l_2()
+                        .border_color(rgb(GREEN))
+                        .child(c.prompt.clone()),
+                )
+            });
+        let caption = active_reference
+            .then(|| div().text_sm().child(self.asset().unwrap().description.clone()));
+        let example_controls = self.asset().is_some().then(|| {
+            div()
+                .flex()
+                .gap_2()
+                .flex_wrap()
+                .child(self.button(
+                    if self.hidden {
+                        "Show example · H"
+                    } else {
+                        "Hide example · H"
+                    },
+                    Command::Reveal,
+                    false,
+                    cx,
+                ))
+                .when(active_reference, |row| row.child(self.reference_controls(cx)))
+        });
+        let stage = if let Some(instruction_width) = beside {
+            // The plate starts at the art's own height at the plate's width and gives up height
+            // first when the stage is short, so the caption and example controls under it stay
+            // in view. The instruction column beside it scrolls on its own.
+            let plate_width = f32::from(size.width) - STAGE_MARGINS_REMS * text - instruction_width;
+            let ratio = art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO);
+            div()
+                .id("lesson-stage")
+                .flex_1()
+                .min_h_0()
+                .flex()
+                .gap_8()
+                .px_8()
+                .py_5()
+                .child(
+                    div()
+                        .id("stage-scroll")
+                        .flex_none()
+                        .w(px(instruction_width))
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                        .child(instructions.w(px(instruction_width))),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_col()
+                        .gap_3()
+                        .child(self.reference(
+                            div().w_full().h(px(plate_width / ratio)).flex_shrink().min_h_0(),
+                        ))
+                        .children(caption.map(|c| c.flex_none()))
+                        .children(example_controls.map(|c| c.flex_none())),
+                )
+        } else {
+            let column = column_width(window, 920.);
+            let gutters = if compact { 1.5 } else { 4. } * text;
+            let art_width = f32::from(column) - gutters;
+            let art_height = (art_width / art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO))
+                .min(f32::from(size.height) * crate::theme::STACKED_ART_HEIGHT_SHARE);
+            div()
+                .id("stage-scroll")
+                .when(!whole_page, |el| {
+                    el.flex_1()
+                        .min_h_0()
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                })
+                .child(
+                    div()
+                        .mx_auto()
+                        .w(column)
+                        .when_else(compact, |el| el.px_3(), |el| el.px_8())
+                        .py_5()
+                        .flex()
+                        .flex_col()
+                        .gap_3()
+                        .child(instructions)
+                        .when(active_reference, |el| {
+                            el.child(self.reference(div().w_full().h(px(art_height.max(0.)))))
+                        })
+                        .children(caption)
+                        .children(example_controls),
+                )
+        };
         let footer = div()
             .flex()
             .gap_2()
@@ -570,6 +667,82 @@ impl Render for Player {
     }
 }
 
+/// A step prompt read as a headline and the text that supports it.
+#[derive(Debug, PartialEq)]
+struct StepText<'a> {
+    /// How long the step takes, such as "30 seconds", when the prompt opens with it.
+    duration: Option<&'a str>,
+    /// The instruction to act on, shown as the step's headline.
+    headline: &'a str,
+    /// The rest of the prompt, which may be empty.
+    body: &'a str,
+}
+
+/// Split a lesson format 1 prompt into its headline and supporting text.
+///
+/// Format 1 has no headline field, so the headline is the prompt's first sentence without its
+/// closing full stop. Some prompts open with a duration, as in "30 seconds · Look at ...". The
+/// duration is not the instruction: it is lifted out and shown beside the phase and step
+/// position, so the headline begins with the action. Any other lead-in before a " · ", such as
+/// "Panel 1", stays part of the headline. Authored headlines replace this rule when lessons
+/// gain a headline field.
+fn step_text(prompt: &str) -> StepText<'_> {
+    let prompt = prompt.trim();
+    let (duration, rest) = match prompt.split_once(" · ") {
+        Some((lead, rest)) if is_duration(lead) => (Some(lead), rest.trim_start()),
+        _ => (None, prompt),
+    };
+    let (headline, body) = rest.split_at(first_sentence_end(rest));
+    let headline = headline.trim_end();
+    StepText {
+        duration,
+        headline: headline.strip_suffix('.').unwrap_or(headline),
+        body: body.trim(),
+    }
+}
+
+/// Whether `text` is a whole number of seconds, minutes or hours, such as "1 minute".
+fn is_duration(text: &str) -> bool {
+    text.split_once(' ').is_some_and(|(count, unit)| {
+        !count.is_empty()
+            && count.bytes().all(|b| b.is_ascii_digit())
+            && matches!(unit, "second" | "seconds" | "minute" | "minutes" | "hour" | "hours")
+    })
+}
+
+/// The byte offset just past the first sentence of `text`: after the first full stop,
+/// question mark or exclamation mark, with any closing quotation marks, that ends the text or
+/// is followed by white space. Without one the whole text is a single sentence.
+fn first_sentence_end(text: &str) -> usize {
+    let mut chars = text.char_indices().peekable();
+    while let Some((_, c)) = chars.next() {
+        if !matches!(c, '.' | '?' | '!') {
+            continue;
+        }
+        while chars.next_if(|&(_, q)| matches!(q, '”' | '’' | '"' | '\'')).is_some() {}
+        match chars.peek() {
+            None => return text.len(),
+            Some(&(at, next)) if next.is_whitespace() => return at,
+            Some(_) => {}
+        }
+    }
+    text.len()
+}
+
+/// The gutters either side of the lesson stage (`px_8`) and the gap between its columns
+/// (`gap_8`), together, in multiples of the base text size.
+const STAGE_MARGINS_REMS: f32 = 6.;
+
+/// How the lesson stage divides a window `window_width` wide at base text size `rem`: the
+/// instruction column's width when the art stands on its own plate beside it, or `None` when
+/// the window cannot spare a readable column and the art stacks under the instructions.
+fn instruction_column(window_width: f32, rem: f32, compact: bool) -> Option<f32> {
+    let stage = window_width - STAGE_MARGINS_REMS * rem;
+    let width = (stage * (1. - crate::theme::STAGE_PLATE_SHARE))
+        .min(crate::theme::INSTRUCTION_MEASURE_REMS * rem);
+    (!compact && width >= crate::theme::INSTRUCTION_MIN_REMS * rem).then_some(width)
+}
+
 /// The width of a centred reading column: the window width, up to `max`.
 ///
 /// Wrapping columns need a definite width. With only a maximum, the layout
@@ -588,5 +761,75 @@ fn stage_name(kind: &StepKind) -> &'static str {
         StepKind::Revision => "Revise",
         StepKind::SelfCheck => "Check your drawing",
         StepKind::Reflection => "Reflect",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{STAGE_MARGINS_REMS, StepText, instruction_column, step_text};
+    use studio_curriculum::Pack;
+
+    #[test]
+    fn a_leading_duration_moves_out_of_the_headline() {
+        assert_eq!(
+            step_text("30 seconds · Look at the small patch. Trace its boundary in the air."),
+            StepText {
+                duration: Some("30 seconds"),
+                headline: "Look at the small patch",
+                body: "Trace its boundary in the air.",
+            }
+        );
+        assert_eq!(step_text("1 minute · Draw only the opening.").duration, Some("1 minute"));
+        let panel = step_text("Panel 1 · Route. Open your walking-map project.");
+        assert_eq!((panel.duration, panel.headline), (None, "Panel 1 · Route"));
+    }
+
+    #[test]
+    fn the_headline_is_the_first_whole_sentence() {
+        let one = step_text("Draw four thumb-length boxes");
+        assert_eq!((one.headline, one.body), ("Draw four thumb-length boxes", ""));
+        let question = step_text("Where does it turn? Mark the point.");
+        assert_eq!((question.headline, question.body), ("Where does it turn?", "Mark the point."));
+        let quoted = step_text("Write “I moved it.” Keep both drawings. Scale is 1.5 cm.");
+        assert_eq!(quoted.headline, "Write “I moved it.”");
+        let decimal = step_text("Mark 1.5 cm from the edge. Then stop.");
+        assert_eq!(decimal.headline, "Mark 1.5 cm from the edge");
+    }
+
+    #[test]
+    fn every_step_leads_with_its_own_headline() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        for lesson in &pack.lessons {
+            let prompts = lesson.steps.iter().map(|s| &s.prompt).chain([&lesson.transfer.prompt]);
+            let headlines: Vec<_> = prompts.map(|p| step_text(p).headline).collect();
+            for (n, headline) in headlines.iter().enumerate() {
+                assert!(!headline.is_empty(), "{} step {} has no headline", lesson.id, n + 1);
+            }
+            for (n, pair) in headlines.windows(2).enumerate() {
+                assert_ne!(pair[0], pair[1], "{} steps {} and {}", lesson.id, n + 1, n + 2);
+            }
+        }
+        let mug = pack.lesson("mug").unwrap();
+        let first = step_text(&mug.steps[0].prompt);
+        assert_eq!(first.duration, Some("3 minutes"));
+        assert_eq!(first.headline, "Stand a mug on the table so you can see through the handle");
+    }
+
+    #[test]
+    fn art_takes_more_than_half_a_small_window() {
+        let column = instruction_column(980., 16., false).expect("art beside the text at 980 px");
+        let plate = 980. - STAGE_MARGINS_REMS * 16. - column;
+        assert!(plate >= 490., "the plate is {plate} px of 980");
+        assert!(column >= crate::theme::INSTRUCTION_MIN_REMS * 16.);
+    }
+
+    #[test]
+    fn instructions_keep_a_reading_measure() {
+        let widest = crate::theme::INSTRUCTION_MEASURE_REMS * 16.;
+        assert_eq!(instruction_column(2560., 16., false), Some(widest));
+        assert_eq!(instruction_column(980., 16., true), None);
+        assert_eq!(instruction_column(800., 16., false), None);
+        assert_eq!(instruction_column(980., 24., false), None);
     }
 }

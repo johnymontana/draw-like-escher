@@ -153,14 +153,35 @@ pub const GRID_HOVER: u32 = 0x9eb6a6;
 
 /// Display face for window, lesson and plate titles.
 pub const DISPLAY_FAMILY: &str = "Liberation Serif";
-/// Lesson title on the lesson screen.
-pub const LESSON_TITLE_SIZE: Rems = Rems(2.25);
+/// Lesson title on the lesson screen. It is shown at this size only on the lesson's opening
+/// step, and stays smaller than the step headline so the instruction is the largest text.
+pub const LESSON_TITLE_SIZE: Rems = Rems(1.5);
+/// Step headline on the lesson screen: the instruction, and the largest text on every step.
+pub const STEP_HEADLINE_SIZE: Rems = Rems(1.875);
+/// Line height of the step headline, as a multiple of its size.
+pub const STEP_HEADLINE_LEADING: f32 = 1.2;
 /// Lesson title in the catalogue detail.
 pub const CATALOG_TITLE_SIZE: Rems = Rems(2.);
 /// Base text sizes, in pixels, offered by the display controls.
 pub const TEXT_SIZE_STEPS: [f32; 5] = [16., 20., 24., 28., 32.];
 /// The base text size, in pixels, shown as 100%.
 pub const TEXT_SIZE_REFERENCE: f32 = 16.;
+
+// Lesson stage
+
+/// Share of the lesson stage's width that the art plate takes when the instructions sit
+/// beside it. The plate runs the full height of the stage and the art scales to fit inside it.
+pub const STAGE_PLATE_SHARE: f32 = 0.6;
+/// Widest instruction column beside the art plate, in multiples of the base text size
+/// (about 46 characters of step text).
+pub const INSTRUCTION_MEASURE_REMS: f32 = 30.;
+/// Narrowest instruction column beside the art plate, in multiples of the base text size.
+/// When the window cannot spare this much, the art stacks under the instructions instead.
+pub const INSTRUCTION_MIN_REMS: f32 = 18.;
+/// Tallest that stacked art may be, as a share of the window height.
+pub const STACKED_ART_HEIGHT_SHARE: f32 = 0.55;
+/// Width-to-height ratio assumed for art whose own size cannot be read.
+pub const ART_FALLBACK_RATIO: f32 = 5. / 3.;
 
 // Print and export stylesheets
 
