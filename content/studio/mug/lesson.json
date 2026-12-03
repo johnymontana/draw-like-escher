@@ -1,6 +1,6 @@
 {
   "id": "mug",
-  "version": 1,
+  "version": 2,
   "title": "The shape inside a handle",
   "skills": [
     "negative-space"
@@ -60,6 +60,33 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "description": "Two openings of equal height. The sloping one on the left is widest high up. The oval on the right is widest at mid-height. Horizontal guides mark the two levels."
+    },
+    {
+      "id": "one-edge",
+      "path": "art/one-edge.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/one-edge.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: an earlier opening whose right side drops almost straight down. Right: the same opening drawn again with only that right side changed so it slants inward. The old edge stays as a dashed line and a small arrow shows the move."
+    },
+    {
+      "id": "record",
+      "path": "art/record.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/record.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "A page divided into four spaces. The first holds the first mug drawing, with an oval guessed for the opening. The second holds the guided mug with its green opening. The third holds the corrected opening with “I moved ___ because I saw ___.” written underneath. The fourth space is still empty, and the page number sits in the lower corner."
+    },
+    {
+      "id": "next-study",
+      "path": "art/next-study.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/next-study.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Four small frames. Top left: a dark tile and a light tile share one zigzag boundary, so each has a distinct beak and notch. Top right: two buttons sit close together, a narrow green gap joining them, while a wide green gap sets a third button apart. Bottom left: a route forks toward two stops and the green wedge between its paths shows the split. Bottom right: two twigs cross above a branch and enclose a green patch of daylight."
     }
   ],
   "criteria": [
@@ -111,12 +138,14 @@
       "id": "one-edge",
       "kind": "revision",
       "prompt": "2 minutes · Point to one edge whose angle or length differs from what you see. On a third part of the page draw the gap again and change just that edge. Keep your earlier version.",
+      "asset": "one-edge",
       "criterion": "opening-landmarks"
     },
     {
       "id": "record",
       "kind": "self_check",
       "prompt": "1 minute · Compare the drawings with the subject. Under your corrected version write “I moved ___ because I saw ___.” Keep both drawings and their page number. A pencil note is enough.",
+      "asset": "record",
       "criterion": "opening-landmarks"
     },
     {
@@ -128,7 +157,8 @@
     {
       "id": "next-study",
       "kind": "reflection",
-      "prompt": "30 seconds · Pick an optional next study. For Escher, draw one boundary that gives a dark tile and the empty tile beside it a distinctive shape. For interface design, sketch two buttons and use the gap between them to show which belong together. For cartography, map a fork in a route using the space between its paths. For nature journaling, draw the daylight between two twigs. Mark the one you want to revisit."
+      "prompt": "30 seconds · Pick an optional next study. For Escher, draw one boundary that gives a dark tile and the empty tile beside it a distinctive shape. For interface design, sketch two buttons and use the gap between them to show which belong together. For cartography, map a fork in a route using the space between its paths. For nature journaling, draw the daylight between two twigs. Mark the one you want to revisit.",
+      "asset": "next-study"
     }
   ],
   "transfer": {

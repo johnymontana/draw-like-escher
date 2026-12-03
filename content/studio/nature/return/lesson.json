@@ -1,6 +1,6 @@
 {
   "id": "nature-return",
-  "version": 1,
+  "version": 2,
   "title": "Revisit the same subject",
   "skills": [
     "dated-observation"
@@ -89,6 +89,7 @@
       "id": "distinguish",
       "kind": "self_check",
       "prompt": "Point between the two drawings as you read a statement of change. Write a separate possible explanation beginning “I wonder whether…” and one observation that could help you check it.",
+      "asset": "evidence",
       "criterion": "change-evidence"
     }
   ],

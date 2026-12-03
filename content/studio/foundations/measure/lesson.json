@@ -1,6 +1,6 @@
 {
   "id": "measure",
-  "version": 1,
+  "version": 2,
   "title": "Measure the bottle before its label",
   "skills": [
     "sight-measurement"
@@ -79,6 +79,7 @@
       "id": "resight",
       "kind": "self_check",
       "prompt": "Repeat the sighting from the same seat and arm length. Write the observed ratio and drawn ratio beside the revised envelope. Mark the edge that still needs moving, if any.",
+      "asset": "sight",
       "criterion": "envelope-ratio"
     }
   ],

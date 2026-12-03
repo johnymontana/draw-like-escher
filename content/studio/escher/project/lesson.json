@@ -1,6 +1,6 @@
 {
   "id": "escher-project",
-  "version": 1,
+  "version": 2,
   "title": "A key becomes a landscape",
   "skills": [
     "motif-transformation"
@@ -38,6 +38,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher",
       "description": "Printable paper brief with worked rubric, reader test and portfolio selection."
+    },
+    {
+      "id": "reject",
+      "path": "art/reject.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/reject.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two three-by-three repeats. Left: each tooth fills the bite of its neighbour exactly. Right: the bite sits lower than the tooth, so along every upright seam a sliver of bare paper opens below each tooth and the outlines cross above it. The joint on the right side of the center tile is circled."
     }
   ],
   "criteria": [
@@ -63,7 +72,8 @@
     {
       "id": "reject",
       "kind": "error",
-      "prompt": "Look closely at the center copy of each repeat. If a tooth leaves a gap or overlaps its neighbor, circle the joint on the unsuccessful construction and keep it."
+      "prompt": "Look closely at the center copy of each repeat. If a tooth leaves a gap or overlaps its neighbor, circle the joint on the unsuccessful construction and keep it.",
+      "asset": "reject"
     },
     {
       "id": "sequence",

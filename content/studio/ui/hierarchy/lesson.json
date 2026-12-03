@@ -1,6 +1,6 @@
 {
   "id": "ui-hierarchy",
-  "version": 2,
+  "version": 3,
   "title": "Make the first action visible",
   "skills": [
     "visual-hierarchy",
@@ -18,6 +18,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "Two field-note cards use a dark Save observation block in different positions. A weaker optional location label sits below the second action."
+    },
+    {
+      "id": "competition",
+      "path": "art/competition.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/competition.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: a field-note card where only Save observation is dark; the title, field border and the optional Add location action stay light. Right: the same card on scrap with a heavy title, heavy borders around the card and the note field, and Add location filled as dark as Save, so several marks compete for the first look."
     }
   ],
   "criteria": [
@@ -53,7 +62,8 @@
     {
       "id": "competition",
       "kind": "error",
-      "prompt": "On scrap darken the title, every border and the optional action equally. What still draws the eye to the primary action?"
+      "prompt": "On scrap darken the title, every border and the optional action equally. What still draws the eye to the primary action?",
+      "asset": "competition"
     },
     {
       "id": "change",

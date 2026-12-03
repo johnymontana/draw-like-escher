@@ -1,6 +1,6 @@
 {
   "id": "ui-alternatives",
-  "version": 2,
+  "version": 3,
   "title": "Eight ways to save a field note",
   "skills": [
     "interface-alternatives",
@@ -18,6 +18,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "Eight pencil frames in two rows. Dark blocks denote actions, narrow strokes content. The examples vary top and bottom actions, split panels, grouped controls and an action inside a card."
+    },
+    {
+      "id": "copies",
+      "path": "art/copies.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/copies.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Four thumbnail frames. The first has two content strokes at the top and a dark action at the lower right. The second puts the action at the top, the third adds a side panel. The fourth has rounded corners, a tinted header and a small leaf icon, but its two strokes and its action sit in the same places as the first, so it is circled as a duplicate."
     }
   ],
   "criteria": [
@@ -53,7 +62,8 @@
     {
       "id": "copies",
       "kind": "error",
-      "prompt": "Look for two boxes that differ only in decoration. Cover the text. If the same regions remain in the same positions, circle the duplicate."
+      "prompt": "Look for two boxes that differ only in decoration. Cover the text. If the same regions remain in the same positions, circle the duplicate.",
+      "asset": "copies"
     },
     {
       "id": "regroup",

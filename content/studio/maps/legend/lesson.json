@@ -1,6 +1,6 @@
 {
   "id": "maps-legend",
-  "version": 2,
+  "version": 3,
   "title": "Letter a map that fits in a pocket",
   "skills": [
     "map-symbols",
@@ -62,7 +62,8 @@
     {
       "id": "confuse",
       "kind": "error",
-      "prompt": "Cover the key and name the marks by touch with a pencil tip. On a copy move the shelter label onto the fork. Trace the trail again and mark where the label interrupts it."
+      "prompt": "Cover the key and name the marks by touch with a pencil tip. On a copy move the shelter label onto the fork. Trace the trail again and mark where the label interrupts it.",
+      "asset": "collision"
     },
     {
       "id": "clear",

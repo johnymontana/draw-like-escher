@@ -1,6 +1,6 @@
 {
   "id": "nature-project",
-  "version": 1,
+  "version": 2,
   "title": "Two visits, one field spread",
   "skills": [
     "field-evidence"
@@ -63,7 +63,8 @@
     {
       "id": "measure",
       "kind": "practice",
-      "prompt": "On your real specimen, measure the same endpoints on each date with one paper strip or ruler. On the photographs, use a count or measure each projection compared with the coat in its own view. Label that unit and any uncertainty. Absolute length in millimeters cannot be recovered from these images."
+      "prompt": "On your real specimen, measure the same endpoints on each date with one paper strip or ruler. On the photographs, use a count or measure each projection compared with the coat in its own view. Label that unit and any uncertainty. Absolute length in millimeters cannot be recovered from these images.",
+      "asset": "dated-seed"
     },
     {
       "id": "cause",

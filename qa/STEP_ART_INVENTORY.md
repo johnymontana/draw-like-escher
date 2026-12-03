@@ -1,0 +1,416 @@
+# Step illustration inventory
+
+Every step of every lesson in `content/studio`, in pack order, with its picture or the reason it has none. A test in `crates/curriculum/tests/step_art_inventory.rs` fails when a step is missing from this file, when a row names a step that does not exist, when a row marked illustrated names a picture the step does not show, or when a step marked as an exception has a picture.
+
+Statuses:
+
+- **illustrated**: the step shows the named picture.
+- **exception**: the step deliberately has no picture, for the reason given.
+- **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
+
+Totals: 193 steps; 113 illustrated, 59 exceptions, 21 pending. No lesson is text-only except the line-weight warm-up, whose five pictures are being drawn under I-line-weight-art.
+
+Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide. They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
+
+## `mug` · The shape inside a handle
+
+`content/studio/mug/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `first-draft` | practice | illustrated | `study` |
+| 2 | `see-table` | example | illustrated | `observe` |
+| 3 | `locate` | example | illustrated | `landmarks` |
+| 4 | `connect` | example | illustrated | `opening` |
+| 5 | `surround` | example | illustrated | `rebuild` |
+| 6 | `remembered-oval` | error | illustrated | `compare` |
+| 7 | `one-edge` | revision | illustrated | `one-edge` · new, AI-drawn, awaiting illustrator review |
+| 8 | `record` | self-check | illustrated | `record` · new, AI-drawn, awaiting illustrator review |
+| 9 | `quarter-turn` | practice | exception | The step opens “Hide the example”: the turned mug, not a picture, must decide where the new landmarks go. A drawn plan of the turn was made and withdrawn for this reason. |
+| 10 | `next-study` | reflection | illustrated | `next-study` · new, AI-drawn, awaiting illustrator review |
+
+## `line-weight-warmup` · Line-weight warm-up
+
+`content/studio/line-weight/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `look` | example | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
+| 2 | `draw` | practice | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
+| 3 | `reverse` | error | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
+| 4 | `repair` | revision | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
+| 5 | `check` | self-check | pending | Pending: owned by I-line-weight-art, which is drawing all five line-weight steps in its own lane. |
+
+## `marks` · Four marks from one HB pencil
+
+`content/studio/foundations/marks/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `sample` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. P5-6 plans real graphite plates for this lesson; those are for a person, not an agent. |
+| 2 | `lift` | example | illustrated | `taper` |
+| 3 | `repeat` | example | illustrated | `families` |
+| 4 | `compare` | error | illustrated | `match` |
+| 5 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
+| 6 | `inspect` | self-check | pending | A diagram of the page folded so the new band meets the target edge to edge would help. Best drawn from real graphite (P5-6). |
+
+## `measure` · Measure the bottle before its label
+
+`content/studio/foundations/measure/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `guess` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. |
+| 2 | `sight` | example | illustrated | `sight` |
+| 3 | `block` | example | illustrated | `envelope` |
+| 4 | `wide` | error | illustrated | `broad` |
+| 5 | `reblock` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`broad`) |
+| 6 | `resight` | self-check | illustrated | `sight` · existing picture, now also shown at this step |
+
+## `escher-edge` · Two shapes, one edge
+
+`content/studio/escher/edge/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `rectangle` | example | illustrated | `silhouettes` |
+| 2 | `recognize` | example | illustrated | `silhouettes` |
+| 3 | `draw` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 4 | `sliver` | error | illustrated | `sliver` · new, AI-drawn, awaiting illustrator review |
+| 5 | `edit` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`sliver`, left panel) |
+| 6 | `space-study` | practice | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`silhouettes`, right panel) |
+| 7 | `read` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `ui-alternatives` · Eight ways to save a field note
+
+`content/studio/ui/alternatives/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `task` | example | illustrated | `eight` |
+| 2 | `variants` | example | illustrated | `eight` |
+| 3 | `eight` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 4 | `copies` | error | illustrated | `copies` · new, AI-drawn, awaiting illustrator review |
+| 5 | `regroup` | revision | pending | A before-and-after of the duplicate with Save moved beside the observation would help. |
+| 6 | `space-study` | practice | pending | Two thumbnails with the gaps around Save drawn narrow and wide would help. |
+| 7 | `compare` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `nature-observe` · Look twice at one leaf
+
+`content/studio/nature/observe/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `choose` | example | illustrated | `leaf` |
+| 2 | `detail` | example | illustrated | `leaf` |
+| 3 | `record` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 4 | `guess` | error | illustrated | `guess` · new, AI-drawn, awaiting illustrator review |
+| 5 | `rewrite` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`guess` shows a located note with its leader) |
+| 6 | `test` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `values` · Group light and shadow
+
+`content/studio/foundations/values/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `set-light` | practice | pending | A set-up diagram (lamp at one side of a paper tent, viewpoint fixed) would help without showing the tones to find. |
+| 2 | `scale` | example | illustrated | `scale` |
+| 3 | `three-planes` | example | illustrated | `planes` |
+| 4 | `spotty` | error | illustrated | `masses` |
+| 5 | `join` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`masses`) |
+| 6 | `squint` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `hatching` · Turn a cylinder with hatching
+
+`content/studio/foundations/hatching/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `set-up` | practice | pending | A set-up diagram (can, side light, rim and sides lightly drawn, dot on the bright side) would help. |
+| 2 | `wrap` | example | illustrated | `wrap` |
+| 3 | `cross` | example | illustrated | `cross` |
+| 4 | `flat` | error | illustrated | `flat` |
+| 5 | `reshape` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`flat`) |
+| 6 | `mask` | self-check | illustrated | `cross` · existing picture, now also shown at this step |
+
+## `space` · A box and a cup at eye level
+
+`content/studio/foundations/space/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `level` | practice | pending | A side diagram of eye level and a box below it would help locate the near corner and its two edges. |
+| 2 | `box` | example | illustrated | `box` |
+| 3 | `ellipses` | example | illustrated | `cup` |
+| 4 | `diverge` | error | illustrated | `edges` |
+| 5 | `align` | revision | illustrated | `align` · new, AI-drawn, awaiting illustrator review |
+| 6 | `compare` | self-check | illustrated | `cup` · existing picture, now also shown at this step |
+
+## `maps-landmarks` · Three marks for a stranger
+
+`content/studio/maps/landmarks/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `survey` | example | illustrated | `survey` |
+| 2 | `strip` | example | illustrated | `route` |
+| 3 | `route` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 4 | `repeated-chair` | error | illustrated | `survey` |
+| 5 | `swap` | revision | pending | The fork with one exaggerated landmark restored and the unused branch kept thin would help. |
+| 6 | `reader` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `texture` · Describe three surfaces with fewer marks
+
+`content/studio/foundations/texture/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `samples` | practice | illustrated | `surfaces` |
+| 2 | `pattern` | example | illustrated | `clues` |
+| 3 | `turn` | example | illustrated | `surfaces` |
+| 4 | `stamp` | error | illustrated | `regular` |
+| 5 | `edit` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`regular`) |
+| 6 | `back-up` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `compose` · Choose the first place the eye lands
+
+`content/studio/foundations/compose/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `three` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. |
+| 2 | `space` | example | illustrated | `arrangements` |
+| 3 | `expand` | example | illustrated | `contrast` |
+| 4 | `tangent` | error | illustrated | `tangent` |
+| 5 | `shift` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`contrast`) |
+| 6 | `read` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `escher-tile` · A tile that travels in a straight line
+
+`content/studio/escher/tile/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `cut` | example | illustrated | `slide` |
+| 2 | `translate` | example | illustrated | `slide` |
+| 3 | `repeat` | practice | illustrated | `nine` |
+| 4 | `flip` | error | illustrated | `flip` · new, AI-drawn, awaiting illustrator review |
+| 5 | `repair` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`slide` shows the equal attachment heights to restore) |
+| 6 | `edge-test` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `escher-pivot` · Predict a quarter turn
+
+`content/studio/escher/pivot/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `anchor` | example | illustrated | `pivot` |
+| 2 | `predict` | example | illustrated | `pivot` |
+| 3 | `trace` | practice | illustrated | `pivot` · existing picture, now also shown at this step |
+| 4 | `drift` | error | illustrated | `drift` · new, AI-drawn, awaiting illustrator review |
+| 5 | `correct` | revision | illustrated | `drift` · new, AI-drawn, awaiting illustrator review |
+| 6 | `check` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `escher-stairs` · Find the impossible junction
+
+`content/studio/escher/stairs/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `build` | example | illustrated | `junction` |
+| 2 | `bridge` | example | illustrated | `junction` |
+| 3 | `walk` | practice | pending | The junction drawing with floor numbers 0 to 4 written at each tread would help. |
+| 4 | `mistake` | error | pending | A copy of the stair whose return passage quietly steps down would show the error to avoid. |
+| 5 | `alter` | revision | pending | A before-and-after of the lower junction made level would help. |
+| 6 | `follow` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `ui-hierarchy` · Make the first action visible
+
+`content/studio/ui/hierarchy/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `two` | example | illustrated | `hierarchy` |
+| 2 | `gaps` | example | illustrated | `hierarchy` |
+| 3 | `point` | practice | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 4 | `competition` | error | illustrated | `competition` · new, AI-drawn, awaiting illustrator review |
+| 5 | `change` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`competition`, left card) |
+| 6 | `weight-study` | practice | pending | The same card traced twice, the second with a heavier Save boundary and a lighter secondary outline, would help. |
+| 7 | `retest` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `ui-flow` · Show what happens after a tap
+
+`content/studio/ui/flow/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `cards` | example | illustrated | `states` |
+| 2 | `branch` | example | illustrated | `states` |
+| 3 | `trace` | practice | illustrated | `states` · existing picture, now also shown at this step |
+| 4 | `dead-end` | error | illustrated | `dead-end` · new, AI-drawn, awaiting illustrator review |
+| 5 | `restore` | revision | illustrated | `dead-end` · new, AI-drawn, awaiting illustrator review |
+| 6 | `travel` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `ui-reader` · Test a paper interface with a reader
+
+`content/studio/ui/reader/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `roles` | example | illustrated | `reader` |
+| 2 | `notes` | example | illustrated | `reader` |
+| 3 | `quiet` | practice | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 4 | `leading` | error | exception | Behaviour of a person during a test (what the facilitator says); a drawn scene would be decorative. |
+| 5 | `change` | revision | pending | A card and its clearer sibling side by side would help. |
+| 6 | `alone` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `maps-scale` · Fit a walk on a pocket sheet
+
+`content/studio/maps/scale/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `bar` | example | illustrated | `measured` |
+| 2 | `turn` | example | illustrated | `estimate` |
+| 3 | `lay-out` | practice | illustrated | `estimate` · existing picture, now also shown at this step |
+| 4 | `compress` | error | illustrated | `compress` · new, AI-drawn, awaiting illustrator review |
+| 5 | `repair` | revision | illustrated | `compress` · new, AI-drawn, awaiting illustrator review |
+| 6 | `verify` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `maps-contours` · Read a hill in plan and profile
+
+`content/studio/maps/contours/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `survey` | example | illustrated | `points` |
+| 2 | `crossings` | example | illustrated | `hill` |
+| 3 | `lift` | practice | illustrated | `lift` · new, AI-drawn, awaiting illustrator review |
+| 4 | `inspect` | example | illustrated | `profile` |
+| 5 | `false-peak` | error | illustrated | `false-peak` · new, AI-drawn, awaiting illustrator review |
+| 6 | `reroute` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`hill` and `profile`) |
+| 7 | `check` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `maps-legend` · Letter a map that fits in a pocket
+
+`content/studio/maps/legend/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `trace` | example | illustrated | `collision` |
+| 2 | `separate` | example | illustrated | `pocket-key` |
+| 3 | `letter` | practice | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`pocket-key` shows the four-item key and clear lettering) |
+| 4 | `confuse` | error | illustrated | `collision` · existing picture, now also shown at this step |
+| 5 | `clear` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`pocket-key`) |
+| 6 | `weight-study` | practice | pending | The fork drawn twice, the second with a heavier route and lighter contours, would help. |
+| 7 | `audit` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `nature-inset` · Point from a leaf to its detail
+
+`content/studio/nature/inset/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `orient` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 2 | `reverse` | example | illustrated | `views` |
+| 3 | `enlarge` | example | illustrated | `inset` |
+| 4 | `float` | error | illustrated | `orphan` |
+| 5 | `connect` | revision | illustrated | `inset` · existing picture, now also shown at this step |
+| 6 | `reader` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `nature-specimens` · Compare two specimens at one scale
+
+`content/studio/nature/specimens/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `pair` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 2 | `measure` | example | illustrated | `equal-bars` |
+| 3 | `scale` | example | illustrated | `realign` |
+| 4 | `confound` | error | illustrated | `mixed-bars` |
+| 5 | `restore` | revision | illustrated | `realign` · existing picture, now also shown at this step |
+| 6 | `read` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `nature-return` · Revisit the same subject
+
+`content/studio/nature/return/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `set-up` | practice | illustrated | `page` |
+| 2 | `early` | example | illustrated | `early` |
+| 3 | `late` | example | illustrated | `late` |
+| 4 | `guess` | error | illustrated | `evidence` |
+| 5 | `return` | revision | exception | Return visit on a later date to the learner's own subject; the dated seed photographs already show the supplied pair. |
+| 6 | `distinguish` | self-check | illustrated | `evidence` · existing picture, now also shown at this step |
+
+## `nature-project` · Two visits, one field spread
+
+`content/studio/nature/project/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `brief` | practice | illustrated | `spread` |
+| 2 | `evidence` | example | illustrated | `dated-seed` |
+| 3 | `measure` | practice | illustrated | `dated-seed` · existing picture, now also shown at this step |
+| 4 | `cause` | error | pending | A caption claim beside the two drawings, with nothing on either page about watering, would help. |
+| 5 | `revise` | revision | pending | The spread with leaders from each observation to its evidence would help. |
+| 6 | `curate` | self-check | exception | Selection and captioning of the learner's own pages; there is nothing to see beyond them. |
+
+## `maps-project` · A pocket map for someone else
+
+`content/studio/maps/project/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `field-brief` | practice | illustrated | `terrain` |
+| 2 | `structure` | example | illustrated | `terrain` |
+| 3 | `estimate` | example | illustrated | `reader-copy` |
+| 4 | `wrong-turn` | error | illustrated | `wrong-turn` · new, AI-drawn, awaiting illustrator review |
+| 5 | `repair` | revision | illustrated | `wrong-turn` · new, AI-drawn, awaiting illustrator review |
+| 6 | `read-route` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 7 | `read-slope` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 8 | `edition` | reflection | exception | Selection and captioning of the learner's own pages; there is nothing to see beyond them. |
+
+## `escher-project` · A key becomes a landscape
+
+`content/studio/escher/project/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `origin` | example | illustrated | `strip` |
+| 2 | `middle` | practice | illustrated | `nine` |
+| 3 | `reject` | error | illustrated | `reject` · new, AI-drawn, awaiting illustrator review |
+| 4 | `sequence` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`strip`) |
+| 5 | `cover` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 6 | `curate` | reflection | exception | Selection and captioning of the learner's own pages; there is nothing to see beyond them. |
+
+## `ui-project` · Find yesterday’s note and repair its location
+
+`content/studio/ui/project/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `scenario` | example | illustrated | `cards` |
+| 2 | `make` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 3 | `observe` | practice | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 4 | `ambiguous` | error | illustrated | `ambiguous` · new, AI-drawn, awaiting illustrator review |
+| 5 | `rework` | revision | illustrated | `ambiguous` · new, AI-drawn, awaiting illustrator review |
+| 6 | `solo` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 7 | `portfolio` | reflection | exception | Selection and captioning of the learner's own pages; there is nothing to see beyond them. |
+
+## `atlas-block` · An atlas of one square block
+
+`content/studio/atlas/block/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `route` | example | illustrated | `walk` |
+| 2 | `specimen` | example | illustrated | `study` |
+| 3 | `tile` | example | illustrated | `repeat` |
+| 4 | `retrieval` | example | illustrated | `lookup` |
+| 5 | `assemble` | practice | pending | An accordion-fold diagram of the four numbered panels would help; the printable fold guide is not shown on the stage. |
+| 6 | `broken-link` | error | illustrated | `broken-link` · new, AI-drawn, awaiting illustrator review |
+| 7 | `repair` | revision | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 8 | `reader-test` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |

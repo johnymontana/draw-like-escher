@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 1,
+  "version": 2,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -79,6 +79,7 @@
       "id": "mask",
       "kind": "self_check",
       "prompt": "Use scraps to cover both sides and the rim. Point to a remaining line whose curve shows the turn, then the change in spacing that places the shadow.",
+      "asset": "cross",
       "criterion": "turn-without-outline"
     }
   ],

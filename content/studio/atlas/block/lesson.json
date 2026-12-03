@@ -1,6 +1,6 @@
 {
   "id": "atlas-block",
-  "version": 1,
+  "version": 2,
   "title": "An atlas of one square block",
   "skills": [
     "atlas-assembly",
@@ -60,6 +60,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "Printable four-panel assignment with a complete illustrated Willow Court example, accordion folding directions, and a reader response sheet."
+    },
+    {
+      "id": "broken-link",
+      "path": "art/broken-link.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/broken-link.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Three panels read from right to left. The retrieval card lists Bench • leaf → p.1, and the page number is circled because the observation is on page 2. The endpaper tile has a smooth bulge on its edge, circled where the two notches went missing. At left, the bench leaf on page 2 still shows its two sharp notches."
     }
   ],
   "criteria": [
@@ -127,6 +136,7 @@
       "id": "broken-link",
       "kind": "error",
       "prompt": "Imagine the retrieval card ends at page 1 and the tile shows a smooth curve. Trace backward to the bench leaf. Circle the wrong page number and the point where the two notches went missing.",
+      "asset": "broken-link",
       "criterion": "reader-route"
     },
     {

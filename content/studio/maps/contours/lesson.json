@@ -1,6 +1,6 @@
 {
   "id": "maps-contours",
-  "version": 1,
+  "version": 2,
   "title": "Read a hill in plan and profile",
   "skills": [
     "contour-spacing"
@@ -35,6 +35,24 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "description": "The profile climbs from 100 metres in the west to a 145-metre summit, then descends to 100 in the east over less horizontal distance. The eastern slope is steeper."
+    },
+    {
+      "id": "lift",
+      "path": "art/lift.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/lift.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "A paper strip lies under five horizontal guides labelled 100 to 140 metres. Its ticks, marked 100 to 140 and back to 100 from west to east, are each carried straight up a dashed line to the guide of the same height. The western points and the 145-metre summit are already joined; the eastern points wait closer together, still to be joined."
+    },
+    {
+      "id": "false-peak",
+      "path": "art/false-peak.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/false-peak.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "The same eight survey points. A solid line follows the 110-metre points from the west round to the north. There a dashed brown link jumps to the neighbouring 120 point and carries on toward the east. Rings mark the two labels at the ends of that link: one line now claims both 110 and 120 metres, so it is no longer level."
     }
   ],
   "criteria": [
@@ -60,7 +78,8 @@
     {
       "id": "lift",
       "kind": "practice",
-      "prompt": "Place the strip under a blank profile. Draw horizontal guides at 100, 110, 120, 130 and 140 metres. Lift each tick to its guide; join the points in order. The surveyed summit is 145 metres."
+      "prompt": "Place the strip under a blank profile. Draw horizontal guides at 100, 110, 120, 130 and 140 metres. Lift each tick to its guide; join the points in order. The surveyed summit is 145 metres.",
+      "asset": "lift"
     },
     {
       "id": "inspect",
@@ -71,7 +90,8 @@
     {
       "id": "false-peak",
       "kind": "error",
-      "prompt": "Try linking one 110 point to a neighboring 120 mark on a copy. Follow that line with your finger and read its two labels. Why can it no longer be a contour?"
+      "prompt": "Try linking one 110 point to a neighboring 120 mark on a copy. Follow that line with your finger and read its two labels. Why can it no longer be a contour?",
+      "asset": "false-peak"
     },
     {
       "id": "reroute",

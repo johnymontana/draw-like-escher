@@ -1,6 +1,6 @@
 {
   "id": "ui-project",
-  "version": 1,
+  "version": 2,
   "title": "Find yesterday’s note and repair its location",
   "skills": [
     "paper-prototype"
@@ -29,6 +29,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher",
       "description": "Printable paper brief with worked rubric, reader test and portfolio selection."
+    },
+    {
+      "id": "ambiguous",
+      "path": "art/ambiguous.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/ambiguous.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two possible last cards. Left: it reads only “Done”, so a reader cannot tell whether the location changed. Right: it reads Saved, Yesterday, Window fern, Place: Sill, so the corrected place is visible."
     }
   ],
   "criteria": [
@@ -58,12 +67,14 @@
     {
       "id": "ambiguous",
       "kind": "error",
-      "prompt": "If the last card reads “Done” without showing the place, a reader cannot tell whether the stored location changed. If the reader chooses Today, record that first touch before giving help."
+      "prompt": "If the last card reads “Done” without showing the place, a reader cannot tell whether the stored location changed. If the reader chooses Today, record that first touch before giving help.",
+      "asset": "ambiguous"
     },
     {
       "id": "rework",
       "kind": "revision",
       "prompt": "Keep the first set. Redraw the card that caused hesitation. Highlight the date group or show the saved place on the confirmation. Retest with an equivalent observation on a different day.",
+      "asset": "ambiguous",
       "criterion": "check-project"
     },
     {

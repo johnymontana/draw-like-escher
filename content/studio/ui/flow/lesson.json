@@ -1,6 +1,6 @@
 {
   "id": "ui-flow",
-  "version": 1,
+  "version": 2,
   "title": "Show what happens after a tap",
   "skills": [
     "interface-flow"
@@ -17,6 +17,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "The top row has New note, Review note and Notebook. Below Review is an Add location card that still shows Finch on the sill and a way to review again."
+    },
+    {
+      "id": "dead-end",
+      "path": "art/dead-end.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/dead-end.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left, the error card: “Place missing” above an empty note field, and its only action is Start over, so the observation is lost. Right, a recoverable card: “Add location” still shows Finch on the sill, offers an empty Place field and a Review again action."
     }
   ],
   "criteria": [
@@ -42,17 +51,20 @@
     {
       "id": "trace",
       "kind": "practice",
-      "prompt": "Trace both routes. Say what changes and what persists after each action. Try “Review → Save → Open note” with the field filled and with it empty."
+      "prompt": "Trace both routes. Say what changes and what persists after each action. Try “Review → Save → Open note” with the field filled and with it empty.",
+      "asset": "states"
     },
     {
       "id": "dead-end",
       "kind": "error",
-      "prompt": "Cover the action on the error card. Notice whether the reader can recover, or must start from an empty note."
+      "prompt": "Cover the action on the error card. Notice whether the reader can recover, or must start from an empty note.",
+      "asset": "dead-end"
     },
     {
       "id": "restore",
       "kind": "revision",
       "prompt": "Give the error state a specific place field and a visible way back to review. On every card copy the same original observation text.",
+      "asset": "dead-end",
       "criterion": "check-flow"
     },
     {
