@@ -164,12 +164,12 @@ fn button(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Statef
     div()
         .id(id.into())
         .border_1()
-        .border_color(rgb(0xb8c5b7))
+        .border_color(rgb(crate::theme::BORDER_SCREENS_CONTROL))
         .rounded_sm()
         .px_3()
         .py_1()
         .cursor_pointer()
-        .hover(|s| s.bg(rgb(0xe6eee3)))
+        .hover(|s| s.bg(rgb(crate::theme::HOVER_SCREENS_CONTROL)))
         .child(label.into())
 }
 
@@ -304,10 +304,10 @@ impl Screens {
             .gap_2()
             .mt_2()
             .p_4()
-            .bg(rgb(0xfffef8))
+            .bg(rgb(crate::theme::SURFACE_CARD))
             .border_1()
-            .border_color(rgb(0xcecbbb))
-            .child(div().text_sm().text_color(rgb(0x346449)).child(format!(
+            .border_color(rgb(crate::theme::BORDER_CARD))
+            .child(div().text_sm().text_color(rgb(crate::theme::ACCENT_CARD_LABEL)).child(format!(
                 "Card {}  ·  {}",
                 index + 1,
                 ROLES[index]
@@ -348,8 +348,8 @@ impl Render for Screens {
             .id("screens-scroll")
             .size_full()
             .overflow_y_scroll()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x303a32))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_TOOL))
             .p_5()
             .flex()
             .flex_col()
@@ -362,7 +362,7 @@ impl Render for Screens {
                     .child(
                         div()
                             .text_2xl()
-                            .font_family("Liberation Serif")
+                            .font_family(crate::theme::DISPLAY_FAMILY)
                             .child("Paper screens"),
                     )
                     .child(
@@ -447,7 +447,7 @@ impl Render for Screens {
                 body = body.child(
                     div()
                         .border_l_2()
-                        .border_color(rgb(0x627861))
+                        .border_color(rgb(crate::theme::QUOTE_BAR_NOTES))
                         .pl_2()
                         .child(note.clone()),
                 );

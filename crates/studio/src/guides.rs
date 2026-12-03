@@ -2,9 +2,9 @@
 use gpui::{prelude::*, *};
 use std::{cell::Cell, path::PathBuf, rc::Rc};
 
-const GREEN: u32 = 0x205b42;
-const RUST: u32 = 0xa44730;
-const PAPER: u32 = 0xf7f4ec;
+const GREEN: u32 = crate::theme::GUIDE_CONSTRUCTION;
+const RUST: u32 = crate::theme::GUIDE_REFERENCE;
+const PAPER: u32 = crate::theme::SURFACE;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Pixel {
@@ -275,7 +275,7 @@ impl Guide {
                             p + point(px(radius * a.cos()), px(radius * a.sin()))
                         })
                         .collect();
-                    stroke(win, &ring, 0xffffff, 4.);
+                    stroke(win, &ring, crate::theme::GUIDE_HALO, 4.);
                     stroke(win, &ring, GREEN, 2.);
                 }
                 if phase == Phase::Mark {
@@ -295,7 +295,7 @@ impl Guide {
             .flex_shrink_0()
             .relative()
             .overflow_hidden()
-            .bg(rgb(0xe6e3d9))
+            .bg(rgb(crate::theme::SURFACE_GUIDE_IMAGE))
             .cursor(CursorStyle::Crosshair)
             .child(
                 img(path)
@@ -360,7 +360,7 @@ fn button(label: &'static str) -> Stateful<Div> {
         .py_1()
         .rounded_md()
         .border_1()
-        .border_color(rgb(0xafb9ae))
+        .border_color(rgb(crate::theme::BORDER_GUIDES_CONTROL))
         .text_sm()
         .cursor_pointer()
         .child(label)
@@ -374,7 +374,7 @@ impl Render for Guide {
             (f64::from(f32::from(win.viewport_size().height)) * 0.47).clamp(150., 460.),
         );
         let retry = self.phase == Phase::Unaided;
-        div().id("comparison-guides").size_full().overflow_y_scroll().track_focus(&self.focus).p_4().flex().flex_col().gap_2().bg(rgb(PAPER)).text_color(rgb(0x2d392e))
+        div().id("comparison-guides").size_full().overflow_y_scroll().track_focus(&self.focus).p_4().flex().flex_col().gap_2().bg(rgb(PAPER)).text_color(rgb(crate::theme::TEXT_GUIDES))
             .on_key_down(cx.listener(|this,event:&KeyDownEvent,win,cx|{
                 let step_x=(this.dimensions.x/120.).max(1.);let step_y=(this.dimensions.y/120.).max(1.);
                 match event.keystroke.key.as_str(){
@@ -386,12 +386,12 @@ impl Render for Guide {
                     _=>return
                 }cx.notify()
             }))
-            .child(div().flex().justify_between().child(div().font_family("Liberation Serif").text_3xl().child("Pencil comparison")).child(button("Close · Esc").on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(div().flex().justify_between().child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Pencil comparison")).child(button("Close · Esc").on_click(cx.listener(|_,_,win,_|win.remove_window()))))
             .child(self.title.clone())
             .when_some(image.clone(),|el,path|el.child(self.picture(path,panel,cx))
                 .child(div().text_sm().child(format!("Original raster orientation · {:.0} × {:.0} px · {} view · Arrow keys move the cursor; Space marks it.",self.dimensions.x,self.dimensions.y,if self.zoom{"2×"}else{"fitted"}))))
             .when(image.is_none()&&!retry,|el|el.child("Paper check. Choose one corner A and mark B and C on its two edges. Predict which span is longer before you measure."))
-            .when(self.phase==Phase::Mark,|el|el.child(div().flex().flex_wrap().gap_2().children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(pred).when(self.prediction==Some(pred),|b|b.bg(rgb(0xc8ddcb))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
+            .when(self.phase==Phase::Mark,|el|el.child(div().flex().flex_wrap().gap_2().children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(pred).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
                 .child(div().flex().flex_wrap().gap_2().child(button("Reveal check · R").on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button("Undo mark").on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
             .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(format!("Your prediction • {pred}"))).when_some(self.result(),|el,result|el.child(result)).when(image.is_none(),|el|el.child("Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle.")).child(button("Dismiss and repeat unaided · H").on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
             .when(image.is_some()&&!retry,|el|el.child(button("Change zoom · Z").on_click(cx.listener(|this,_,_,cx|{this.zoom();cx.notify()}))))

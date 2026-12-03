@@ -28,19 +28,7 @@ pub fn open(studies: Vec<PrintStudy>, cx: &mut App) {
     )
 }
 
-const STYLE: &str = r#"
-@page{size:landscape;margin:10mm}
-*{box-sizing:border-box}body{margin:0 auto;max-width:280mm;color:#202820;background:white;font:10pt/1.27 Arial,sans-serif}
-h1,h2,p{margin:0 0 2mm}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:19pt}h2{font-size:13pt}
-header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.45mm solid #262c27;width:100%;height:105mm;break-inside:avoid}
-.panel{min-width:0;padding:3.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm;overflow-wrap:anywhere}
-.panel+.panel{border-left:.35mm dashed #555d55}.panel:nth-child(3){border-left-style:dotted}
-.meta{font-size:8.5pt}.panel h2{margin:0}.drawing{display:block;height:48mm;width:100%;object-fit:contain}
-.space{height:48mm;flex-shrink:0;border:1px dashed #7b807b;padding:2mm;color:#3e443e;font-size:8.5pt}
-.caption{font:11pt/1.18 Georgia,serif;margin:0}.page-ref{font-size:8.5pt;margin:0}.edition-line{margin:auto 0 0;font-size:8pt}
-.assembly{max-width:250mm}.notes{break-before:page;page-break-before:always;overflow-wrap:anywhere}.notes p{white-space:pre-wrap}.folds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:8pt}
-.folds span{padding-left:1mm}.notes section{margin:5mm 0}@media screen{body{padding:6mm}.strip{min-height:105mm;height:auto}.assembly{margin-top:4mm}}
-"#;
+const STYLE: &str = crate::theme::ATLAS_SHEET;
 
 /// Keep type legible on a fixed-width pocket panel. Overflow is printed verbatim in the keyed notes.
 fn preview(text: &str, limit: usize) -> (String, bool) {

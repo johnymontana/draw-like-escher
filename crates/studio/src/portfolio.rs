@@ -198,7 +198,7 @@ impl Player {
         let ids = &self.desk.portfolio.edition;
         let mut edition = div().flex().flex_col().gap_2().child(
             div()
-                .font_family("Liberation Serif")
+                .font_family(crate::theme::DISPLAY_FAMILY)
                 .text_xl()
                 .child(format!("Edition · {} studies", ids.len())),
         );
@@ -348,7 +348,7 @@ impl Player {
         let lesson = a.lesson_id.clone();
         let version = a.version;
         let mut row=div().border_t_1().border_color(rgb(RULE)).py_3().flex().flex_col().gap_2()
-            .child(div().font_family("Liberation Serif").text_lg().child(a.caption.clone()))
+            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_lg().child(a.caption.clone()))
             .child(div().text_sm().text_color(rgb(GREEN)).child(format!("{} · {} · v{} · {}",date(a.captured_at_ms),lesson,version,a.skill_id)))
             .when_some(a.paper_page.as_ref(),|el,page|el.child(format!("Notebook · {page}")))
             .child(div().flex().items_start().flex_wrap().gap_2()
@@ -421,7 +421,7 @@ impl Player {
             .child(
                 div()
                     .mt_3()
-                    .font_family("Liberation Serif")
+                    .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_xl()
                     .child("All drawings"),
             )

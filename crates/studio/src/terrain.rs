@@ -2,10 +2,10 @@
 use gpui::{prelude::*, *};
 use std::{cell::Cell, f64::consts::TAU, rc::Rc};
 
-const INK: u32 = 0x303a32;
-const PAPER: u32 = 0xf7f4ec;
-const GREEN: u32 = 0x36654e;
-const RUST: u32 = 0xa74f39;
+const INK: u32 = crate::theme::TEXT_TOOL;
+const PAPER: u32 = crate::theme::SURFACE;
+const GREEN: u32 = crate::theme::TERRAIN_ROUTE;
+const RUST: u32 = crate::theme::TERRAIN_END;
 const CONTOURS: [(f64, f64, f64, i32); 5] = [
     // Center x, horizontal radius, vertical radius, surveyed elevation.
     (390., 280., 124., 100),
@@ -414,7 +414,7 @@ impl Terrain {
                 if let Some(s) = start {
                     cross(win, f.screen(s), 5., GREEN);
                 }
-                cross(win, f.screen(cursor), 3., 0x8a796b);
+                cross(win, f.screen(cursor), 3., crate::theme::TERRAIN_CURSOR);
             },
         )
         .size_full();
@@ -423,7 +423,7 @@ impl Terrain {
             .w_full()
             .h(px(230.))
             .flex_shrink_0()
-            .bg(rgb(0xfbf9f2))
+            .bg(rgb(crate::theme::SURFACE_TERRAIN_PLAN))
             .cursor(CursorStyle::Crosshair)
             .on_mouse_down(
                 MouseButton::Left,
@@ -461,7 +461,7 @@ impl Terrain {
                     line(
                         win,
                         [pos(0., h), pos(profile.start.distance(profile.end), h)],
-                        0xdadcd3,
+                        crate::theme::TERRAIN_PROFILE_GRID,
                         1.,
                     )
                 }
@@ -491,7 +491,7 @@ fn button(label: &'static str) -> Stateful<Div> {
         .py_1()
         .rounded_md()
         .border_1()
-        .border_color(rgb(0xaeb6a9))
+        .border_color(rgb(crate::theme::BORDER_TERRAIN_CONTROL))
         .cursor_pointer()
         .text_sm()
         .child(label)
@@ -509,7 +509,7 @@ impl Render for Terrain {
                     _=>return,
                 }cx.notify()
             }))
-            .child(div().flex().justify_between().child(div().font_family("Liberation Serif").text_3xl().child("Terrain profile")).child(button("Close · Esc").on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(div().flex().justify_between().child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Terrain profile")).child(button("Close · Esc").on_click(cx.listener(|_,_,win,_|win.remove_window()))))
             .child("Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps.")
             .child(div().flex().flex_wrap().gap_2().child(button("West–east · W").on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button("New path · N").on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button("Check crossings · R").on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button("Record path · S").on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))

@@ -11,10 +11,10 @@ use std::time::Duration;
 use studio_curriculum::{Asset, Lesson, Pack, StepKind};
 use study::StudyDesk;
 
-const PAPER: u32 = 0xf7f4ec;
-const INK: u32 = 0x262e2a;
-const GREEN: u32 = 0x365d4d;
-const RULE: u32 = 0xc4c5b9;
+const PAPER: u32 = crate::theme::SURFACE;
+const INK: u32 = crate::theme::TEXT;
+const GREEN: u32 = crate::theme::ACCENT;
+const RULE: u32 = crate::theme::BORDER;
 
 #[derive(Clone, Copy, Debug)]
 enum Command {
@@ -312,8 +312,8 @@ impl Player {
             .border_1()
             .border_color(rgb(if primary { GREEN } else { RULE }))
             .bg(rgb(if primary { GREEN } else { PAPER }))
-            .text_color(rgb(if primary { 0xffffff } else { INK }))
-            .hover(|el| el.bg(rgb(if primary { 0x274637 } else { 0xe9e7df })))
+            .text_color(rgb(if primary { crate::theme::ON_ACCENT } else { INK }))
+            .hover(|el| el.bg(rgb(if primary { crate::theme::ACCENT_HOVER } else { crate::theme::HOVER_CONTROL })))
             .on_click(cx.listener(move |this, _, window, cx| this.apply(command, window, cx)))
             .child(label)
     }
@@ -327,7 +327,7 @@ impl Player {
             .w_full()
             .h(px(height))
             .overflow_scroll()
-            .bg(rgb(0xede9df))
+            .bg(rgb(crate::theme::SURFACE_STAGE))
             .child(
                 img(asset.file.clone())
                     .w(relative(scale))
@@ -440,8 +440,8 @@ impl Render for Player {
                     )))
                     .child(
                         div()
-                            .font_family("Liberation Serif")
-                            .text_size(rems(2.25))
+                            .font_family(crate::theme::DISPLAY_FAMILY)
+                            .text_size(crate::theme::LESSON_TITLE_SIZE)
                             .child(lesson.title.clone()),
                     )
                     .child(div().text_xl().child(prompt.clone()))

@@ -19,15 +19,15 @@ impl StudioControl for Stateful<Div> {
         self.tab_index(0).focus(|style| {
             style
                 .border_2()
-                .border_color(rgb(0x193e73))
-                .bg(rgb(0xd9e9ff))
-                .text_color(rgb(0x142c48))
+                .border_color(rgb(crate::theme::FOCUS_RING))
+                .bg(rgb(crate::theme::FOCUS_FILL))
+                .text_color(rgb(crate::theme::FOCUS_TEXT))
                 .underline()
         })
     }
 }
 
-const FONT_SIZES: [f32; 5] = [16., 20., 24., 28., 32.];
+const FONT_SIZES: [f32; 5] = crate::theme::TEXT_SIZE_STEPS;
 #[derive(Default, Deserialize, Serialize)]
 struct Preferences {
     size: usize,
@@ -228,8 +228,9 @@ impl Player {
                 .tempfile()?;
             write!(
                 file,
-                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>body{{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1.15rem/1.55 system-ui,sans-serif;color:#192c23;background:#fff}}h1,h2{{font-family:Georgia,serif}}img{{display:block;max-width:100%;max-height:27rem}}a:focus-visible{{outline:3px solid #124272}}section{{margin:2.5em 0}}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>Return to the Drawing Studio window. Tab and Shift–Tab move between controls. Enter or Space activates a focused button. On the lesson, Left and Right change stages, H hides and reveals the example, and R opens a quiet full-screen reference. Escape returns to drawing. Press S to record a page, enter a notebook and page number, and press Control–Enter on Linux or Command–Enter on Mac to save. B opens your sketchbook. F2 opens display controls for type size and reduced motion. F1 opens a fresh reading view.</p></aside></body></html>"##,
-                html(&title)
+                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>Return to the Drawing Studio window. Tab and Shift–Tab move between controls. Enter or Space activates a focused button. On the lesson, Left and Right change stages, H hides and reveals the example, and R opens a quiet full-screen reference. Escape returns to drawing. Press S to record a page, enter a notebook and page number, and press Control–Enter on Linux or Command–Enter on Mac to save. B opens your sketchbook. F2 opens display controls for type size and reduced motion. F1 opens a fresh reading view.</p></aside></body></html>"##,
+                html(&title),
+                crate::theme::READING_SHEET
             )?;
             file.flush()?;
             let mut url = Url::from_file_path(file.path())
@@ -331,7 +332,7 @@ impl Player {
             .py_2()
             .border_b_1()
             .border_color(rgb(super::RULE))
-            .child(format!("Text {}%", (100. * FONT_SIZES[i] / 16.) as u32))
+            .child(format!("Text {}%", (100. * FONT_SIZES[i] / crate::theme::TEXT_SIZE_REFERENCE) as u32))
             .when(i > 0, |row| {
                 row.child(
                     self.display_link("smaller-type", "Smaller type")
