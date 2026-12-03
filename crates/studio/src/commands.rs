@@ -56,6 +56,16 @@ impl Player {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let ctx = self.key_context();
+        // The lesson opened from the catalog settles focus on its primary action before the
+        // Enter that opened it is released; that key-up, the first one after the opening, must
+        // not click the primary as well.
+        let el = el.capture_key_up(cx.listener(|this, _: &KeyUpEvent, window, _| {
+            if let Some(at) = this.opened_on_enter.take()
+                && at.elapsed() < std::time::Duration::from_secs(2)
+            {
+                window.prevent_default();
+            }
+        }));
         el.on_action_in(ctx, cx.listener(|this, _: &ReadingView, _, cx| this.open_reader(cx)))
             .on_action_in(ctx, cx.listener(|this, _: &DisplayControls, window, cx| {
                 this.toggle_presentation(window, cx)
@@ -167,6 +177,7 @@ impl Player {
                 if !this.focus.is_focused(window) {
                     return cx.propagate();
                 }
+                this.opened_on_enter = Some(std::time::Instant::now());
                 this.catalog_command(CatalogCommand::Open, cx)
             }))
             .on_action_in(ctx, cx.listener(|this, _: &IndependentPrompt, _, cx| {

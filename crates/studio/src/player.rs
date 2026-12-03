@@ -51,6 +51,9 @@ pub struct Player {
     refocus: bool,
     /// A control to focus at the next render, given back after a screen closes.
     restore_focus: Option<FocusHandle>,
+    /// When the catalog opened a lesson on Enter's key-down. The lesson's settled primary
+    /// action would take that same Enter's key-up as a click, so it is swallowed.
+    opened_on_enter: Option<std::time::Instant>,
     scroll: ScrollHandle,
     /// Width-to-height ratio of each piece of lesson art, read once from its file header.
     art_ratios: HashMap<PathBuf, f32>,
@@ -75,6 +78,7 @@ impl Player {
             focus,
             refocus: false,
             restore_focus: None,
+            opened_on_enter: None,
             scroll: ScrollHandle::new(),
             art_ratios: HashMap::new(),
         };
