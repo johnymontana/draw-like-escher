@@ -151,8 +151,9 @@ def run(destination, check_print=False):
         running = launch()
         subprocess.run(["open", "-R", dropped_png], check=False)
         checkpoint("photo_drop", "Press S, drag page-drop.png from the Finder window onto the record form and save with Cmd-Return. "
-                   "In the sketchbook drag page-drop.jpg onto the window and save. Press S and drag page-drop.txt onto the form. "
-                   "Did both photos appear in the sketchbook and did the text file get a plain message? Then quit with Cmd-Q.")
+                   "In the sketchbook, with no draft open, drag page-drop.txt onto the window, then drag page-drop.jpg and save. "
+                   "Press S and drag page-drop.txt onto the form. "
+                   "Did both photos appear in the sketchbook and did the text file get a plain message both times? Then quit with Cmd-Q.")
         if running.wait(timeout=60) != 0:
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("attempts_after_drop", "Attempt", 5)
