@@ -281,6 +281,9 @@ pub(super) struct Presentation {
     pub(super) book_button: FocusHandle,
     pub(super) reference_button: FocusHandle,
     pub(super) desk_origin: Option<FocusHandle>,
+    /// Lasting focus handles for main-window controls, by element id, so a control keeps focus
+    /// when its label changes and focus can be given back to it.
+    controls: RefCell<HashMap<&'static str, FocusHandle>>,
     reader: Option<NamedTempFile>,
     status: Option<String>,
 }
@@ -307,6 +310,7 @@ impl Presentation {
             book_button: cx.focus_handle().tab_stop(true),
             reference_button: cx.focus_handle().tab_stop(true),
             desk_origin: None,
+            controls: RefCell::default(),
             reader: None,
             status: None,
         }
@@ -320,6 +324,14 @@ impl Presentation {
         tmp.as_file().sync_all()?;
         tmp.persist(path)?;
         Ok(())
+    }
+    /// The lasting focus handle of the main-window control `id`, a tab stop.
+    pub(super) fn handle(&self, id: &'static str, cx: &mut App) -> FocusHandle {
+        self.controls
+            .borrow_mut()
+            .entry(id)
+            .or_insert_with(|| cx.focus_handle().tab_stop(true))
+            .clone()
     }
     pub(super) fn reduced_motion(&self) -> bool {
         self.prefs.reduced_motion
@@ -539,7 +551,7 @@ impl Player {
         cx.notify();
     }
     pub(super) fn display_toggle(&self, cx: &mut Context<Self>) -> Stateful<Div> {
-        self.display_link("display-options", "Display · F2")
+        self.display_link("display-options", "Display")
             .on_click(cx.listener(|this, _, win, cx| this.toggle_presentation(win, cx)))
     }
     fn display_link(&self, id: &'static str, label: impl Into<SharedString>) -> Stateful<Div> {
@@ -591,7 +603,7 @@ impl Player {
                 .on_click(cx.listener(|this, _, _, cx| this.motion(cx))),
             )
             .child(
-                self.display_link("reader", "Screen-reader view · F1")
+                self.display_link("reader", "Screen-reader view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
             )
             .when_some(self.presentation.status.clone(), |row, msg| row.child(msg))

@@ -192,6 +192,8 @@ impl Player {
     fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
         if self.presentation.controls_open {
             self.toggle_presentation(window, cx);
+        } else if self.tray && self.desk.screen.is_none() && self.browser.is_none() {
+            self.close_tray(window, cx);
         } else if self.desk.screen.is_some() {
             self.leave_desk(window, cx);
         } else if self.browser.is_some() {

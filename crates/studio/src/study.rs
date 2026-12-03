@@ -328,7 +328,13 @@ impl Player {
 
     pub(super) fn open_capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.desk.screen.is_none() {
-            self.presentation.desk_origin = Some(self.presentation.record_button.clone());
+            // Record sits in the lesson's overflow tray, which is closed on return, and in the
+            // lesson close's footer.
+            self.presentation.desk_origin = Some(if self.closing() {
+                self.presentation.record_button.clone()
+            } else {
+                self.presentation.handle(super::footer::MORE, cx)
+            });
         }
         self.browser = None;
         // A failed save keeps its original identity and input while the learner
@@ -883,17 +889,22 @@ impl Player {
                     .gap_2()
                     .when(!self.desk.saving, |row| {
                         row.child(
-                            self.link(
-                                "save-drawing",
-                                if frozen {
-                                    "Retry save"
-                                } else if cfg!(target_os = "macos") {
-                                    "Save drawing · ⌘ Enter"
-                                } else {
-                                    "Save drawing · Ctrl Enter"
-                                },
-                            )
-                            .on_click(cx.listener(|this, _, _, cx| this.save_drawing(cx))),
+                            // The form's one primary action.
+                            div()
+                                .id("save-drawing")
+                                .studio_control()
+                                .cursor_pointer()
+                                .rounded_md()
+                                .border_1()
+                                .border_color(rgb(GREEN))
+                                .px_3()
+                                .py_2()
+                                .text_sm()
+                                .bg(rgb(GREEN))
+                                .text_color(rgb(crate::theme::ON_ACCENT))
+                                .hover(|e| e.bg(rgb(crate::theme::ACCENT_HOVER)))
+                                .child(if frozen { "Retry save" } else { "Save drawing" })
+                                .on_click(cx.listener(|this, _, _, cx| this.save_drawing(cx))),
                         )
                     })
                     .when(self.desk.saving, |row| row.child("Saving drawing…"))
@@ -1210,13 +1221,13 @@ impl Player {
                             .on_click(cx.listener(|this, _, _, cx| this.open_practice_choices(cx))),
                     )
                     .child(
-                        self.link("open-portfolio", "Portfolio · P")
+                        self.link("open-portfolio", "Portfolio")
                             .on_click(cx.listener(|this, _, _, cx| this.open_portfolio(cx))),
                     )
                 })
                 .when(self.desk.screen == Some(Screen::Sketchbook), |el| {
                     el.child(
-                        self.link("skill-evidence", "Skill evidence · E")
+                        self.link("skill-evidence", "Skill evidence")
                             .on_click(cx.listener(|this, _, _, cx| this.open_evidence(cx))),
                     )
                 })
@@ -1224,13 +1235,13 @@ impl Player {
                     matches!(self.desk.screen, Some(Screen::Evidence | Screen::Portfolio)),
                     |el| {
                         el.child(
-                            self.link("return-sketchbook", "Sketchbook · B")
+                            self.link("return-sketchbook", "Sketchbook")
                                 .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx))),
                         )
                     },
                 )
                 .child(
-                    self.link("back-to-drawing", "Return to drawing · Esc")
+                    self.link("back-to-drawing", "Return to drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.leave_desk(window, cx))),
                 );
         let content = if self.desk.screen == Some(Screen::Portfolio) {

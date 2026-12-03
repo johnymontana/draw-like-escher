@@ -384,7 +384,7 @@ impl Player {
                         .border_color(rgb(RULE))
                         .bg(rgb(PAPER))
                         .text_sm()
-                        .child("Record drawing · S")
+                        .child("Record drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx))),
                 ),
             );
@@ -492,9 +492,9 @@ impl Player {
                     .cursor_pointer()
                     .text_sm()
                     .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx)))
-                    .child("Record drawing · S"),
+                    .child("Record drawing"),
             )
-            .child(self.button("Back ←", crate::player::Command::Back, false, cx))
+            .child(self.key_button("step-back", "Back", Some("←"), crate::player::Command::Back, false, cx))
             .into_any_element()
     }
 }
