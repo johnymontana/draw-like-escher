@@ -42,6 +42,15 @@ fn accept_photo(paths: &[PathBuf]) -> Result<PathBuf, &'static str> {
     Ok(path.clone())
 }
 
+/// What a drop onto the desk becomes: the photo for the record form, or the
+/// plain reason it was refused. An interrupted save must be retried or edited first.
+fn accept_drop(paths: &[PathBuf], interrupted: bool) -> Result<PathBuf, &'static str> {
+    if interrupted {
+        return Err("Retry or edit the interrupted drawing before adding another photo.");
+    }
+    accept_photo(paths)
+}
+
 /// The drawings shown side by side in the sketchbook, newest first in `saved`.
 /// Comparison defaults to the newest drawing and First drawing to the earliest
 /// drawing of the same lesson, so a lesson's only drawing is its first drawing.
@@ -495,11 +504,14 @@ impl Player {
     }
 
     /// A file dropped anywhere on the desk or the form becomes the page photo of a draft.
+    /// A refused drop says why on whichever screen received it, draft or not.
     fn drop_photo(&mut self, paths: &ExternalPaths, window: &mut Window, cx: &mut Context<Self>) {
-        if self.desk.draft.as_ref().is_some_and(|d| d.pending.is_some()) {
-            self.desk.message =
-                Some("Retry or edit the interrupted drawing before adding another photo.".into());
-        } else if accept_photo(paths.paths()).is_ok() && self.desk.screen != Some(Screen::Capture) {
+        let interrupted = self.desk.draft.as_ref().is_some_and(|d| d.pending.is_some());
+        if let Err(reason) = accept_drop(paths.paths(), interrupted) {
+            self.desk.message = Some(reason.into());
+            return cx.notify();
+        }
+        if self.desk.screen != Some(Screen::Capture) {
             self.open_capture(window, cx);
         }
         self.offer_photo(paths.paths(), window, cx);
@@ -507,6 +519,11 @@ impl Player {
 
     fn offer_photo(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
         let Some(draft) = self.desk.draft.as_ref().filter(|d| d.pending.is_none()) else {
+            // The form is not ready, for example while the library is still opening.
+            if self.desk.message.is_none() {
+                self.desk.message =
+                    Some("The record form is not open yet. Add the photo again in a moment.".into());
+            }
             return cx.notify();
         };
         match accept_photo(paths) {
@@ -1269,7 +1286,26 @@ impl Player {
 
 #[cfg(test)]
 mod tests {
-    use super::{SavedDrawing, accept_photo, default_pair};
+    use super::{SavedDrawing, accept_drop, accept_photo, default_pair};
+
+    #[test]
+    fn every_refused_drop_has_a_plain_reason_whether_or_not_a_draft_is_open() {
+        // `accept_drop` does not look at the draft or the screen, so a .txt dropped
+        // on the sketchbook, portfolio or skill evidence with no draft is refused
+        // in the same words as on the record form.
+        let not_photo = "That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.";
+        assert_eq!(accept_drop(&[PathBuf::from("/a/notes.txt")], false), Err(not_photo));
+        assert!(accept_drop(&[], false).unwrap_err().starts_with("No file arrived"));
+        let two = [PathBuf::from("/a/1.png"), PathBuf::from("/a/2.jpg")];
+        assert!(accept_drop(&two, false).unwrap_err().starts_with("Add one photo at a time"));
+        assert!(accept_drop(&[PathBuf::from("/a/page.png")], true)
+            .unwrap_err()
+            .starts_with("Retry or edit the interrupted drawing"));
+        assert_eq!(
+            accept_drop(&[PathBuf::from("/a/page.png")], false),
+            Ok(PathBuf::from("/a/page.png"))
+        );
+    }
     use std::path::PathBuf;
     use studio_library::{Attempt, Judgment, JudgmentSource, Outcome, PracticeMode, Uuid};
 
