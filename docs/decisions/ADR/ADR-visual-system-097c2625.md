@@ -1,5 +1,8 @@
 ---
 type: ADR
+decided_by: Project owner
+decided_on: 2026-12-03
+decision_ref: Owner's answer to the planning coordinator on 2026-12-03 after viewing the three-look comparison built on branch issue/identity-preview, recorded on issue I-visual-identity-decision
 issue_ids:
   - I-design-tokens
   - I-visual-identity-decision
@@ -9,7 +12,7 @@ issue_ids:
   - I-app-icon
 name: ADR-visual-system-097c2625
 proposed_on: 2026-12-03
-status: proposed
+status: accepted
 title: Adopt design tokens with a bench, paper, graphite, blue and sanguine identity
 REFINES:
   - "[[ADR/ADR-offline-studio-5cb7ce60]]"
@@ -47,3 +50,17 @@ The contrast ratios above were computed from these hex values. Giving each accen
 The sage green and Liberation Serif are retired, which discards the only identity the app has. Three font families and their licence files are added to the bundle, and the package assembler must ship each notice. Lesson art has a baked paper colour, so plates remain lit sheets in the dim theme, and the dim theme needs darker accents for marks drawn on a sheet: the daylight accents fall to about 4.1:1 on dim paper.
 
 Verify with a contrast table computed from the tokens for all three themes, a greyscale capture in which every state remains distinguishable, and an offline launch of the installed bundle on both platforms with the fonts present. Confirm each font's licence file when bundling. Revisit if learners in the pilot find the bench ground tiring, or if the project owner prefers to keep the current identity, in which case only the token step and the contrast repairs proceed.
+
+## Amendments after the preview (2026-12-03)
+
+A preview built on a throwaway branch (`issue/identity-preview`) showed ten screens in the current look, the proposed daylight look and the proposed dim look, with contrast computed for 98 pairs in each. Daylight passed every pair. Dim failed twelve. The project owner saw the comparison and decided on the daylight look only. These amendments replace the text above where they differ.
+
+- **Scope.** This decision covers the daylight look. The dim and high-contrast themes are not decided here. They are redesigned under issue `I-themes` and return to the project owner as their own preview. The dim values above are a starting point only: as written, the dim accents reach 1.60:1 and 2.38:1 on dim paper, and one control style cannot serve both the dark bench and the light sheet.
+- **Lines on the bench.** Sheet edges, dividers and control borders that sit on the bench use `#5F5E5A`. The rule colour `#8A8883` is 2.07:1 on the bench and stays for rules on paper.
+- **Text on the bench.** Secondary text stays on paper, like accent text: `#5F5E5A` is 3.80:1 on the bench. Header and footer links on the bench are graphite.
+- **Main action and selection.** The one primary action and a selected control are graphite with cream text. Sanguine is not used for a pressed state, where it read as a warning.
+- **Type.** The display face is published as `Newsreader 72pt`, which is the family this decision means by Newsreader Display. IBM Plex Mono is limited to keycaps, timers and dates. It is not used for the step line, which it wrapped in the instruction column.
+
+Open points for the implementation issue `I-visual-identity`, which this decision does not settle: how blue and sanguine apply when the studio points at a learner's mistake or draws a reference line that is not the learner's mark; the fill of text fields; and lesson art, which keeps its baked paper colour and the earlier green until it is repainted.
+
+Outcome (2026-12-03): accepted by the project owner for the daylight look with the amendments above.
