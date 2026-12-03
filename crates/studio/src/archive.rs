@@ -30,7 +30,6 @@ struct Archives {
 
 impl Player {
     pub(in crate::player) fn open_archive(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.playback.take();
         let owner = cx.entity().downgrade();
         let main_window = window.window_handle();
         let library = self.desk.library.clone();

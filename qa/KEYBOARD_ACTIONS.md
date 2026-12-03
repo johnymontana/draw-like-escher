@@ -21,6 +21,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
+Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
+
 | Keys | Action | Context | What it does |
 | --- | --- | --- | --- |
 | `secondary-q` | `studio::QuitStudio` | global | Quit the studio |
@@ -44,10 +46,11 @@ A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 eac
 | `s` | `studio::Record` | `Studio && !Input` | Record a drawing for the current lesson (not in the catalog or reference view) |
 | `p` | `studio::OpenPortfolio` | `Desk && !Input` | Open the portfolio |
 | `e` | `studio::OpenEvidence` | `Desk && !Input` | Open skill evidence |
-| `left` | `studio::PreviousStage` | `Lesson` | Previous stage |
-| `right` | `studio::NextStage` | `Lesson` | Next stage |
+| `left` | `studio::PreviousStage` | `Lesson` | Previous step, including each stage of a worked example |
+| `right` | `studio::NextStage` | `Lesson` | Next step, including each stage of a worked example |
 | `h` | `studio::ToggleExample` | `Lesson` | Hide or show the example |
-| `space` | `studio::PlayStages` | `Lesson` | Play worked-example stages, or the next still with reduced motion (a focused button takes Space) |
+| `space` | `studio::NextExampleStage` | `Lesson` | Next stage of the worked example; stops at its last stage (a focused button takes Space) |
+| `shift-space` | `studio::PreviousExampleStage` | `Lesson` | Previous stage of the worked example; stops at its first stage |
 | `r` | `studio::ReferenceView` | `Lesson || Reference` | Open or leave the quiet reference view |
 | `=` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |
 | `+` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |

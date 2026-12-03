@@ -11,7 +11,6 @@ use browser::Browser;
 use gpui::{prelude::*, *};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::time::Duration;
 use studio_curriculum::{Asset, Lesson, Pack, StepKind};
 use study::StudyDesk;
 
@@ -29,7 +28,8 @@ enum Command {
     Return,
     Enlarge,
     Reduce,
-    Play,
+    NextExampleStage,
+    PreviousExampleStage,
 }
 
 pub struct Player {
@@ -43,7 +43,6 @@ pub struct Player {
     hidden: bool,
     quiet: bool,
     zoom: usize,
-    playback: Option<Task<()>>,
     focus: FocusHandle,
     refocus: bool,
     scroll: ScrollHandle,
@@ -66,7 +65,6 @@ impl Player {
             hidden: false,
             quiet: false,
             zoom: 0,
-            playback: None,
             focus,
             refocus: false,
             scroll: ScrollHandle::new(),
@@ -77,7 +75,6 @@ impl Player {
     }
 
     fn open_guides(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         let image = self
             .asset()
             .filter(|_| !self.hidden)
@@ -95,7 +92,6 @@ impl Player {
         )
     }
     fn open_terrain(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         if let Err(error) = crate::terrain::open(cx) {
             self.tool_error = Some(format!("Could not open the terrain profile. {error:#}"));
             cx.notify();
@@ -128,6 +124,18 @@ impl Player {
                 .is_some_and(|step| step.kind == StepKind::Example)
     }
 
+    /// Whether the current step is a worked-example stage with an earlier stage before it.
+    fn example_precedes(&self) -> bool {
+        let steps = &self.lesson().steps;
+        self.stage > 0
+            && steps
+                .get(self.stage)
+                .is_some_and(|step| step.kind == StepKind::Example)
+            && steps
+                .get(self.stage - 1)
+                .is_some_and(|step| step.kind == StepKind::Example)
+    }
+
     fn go_to(&mut self, stage: usize) {
         self.stage = stage.min(self.lesson().steps.len());
         self.tool_error = None;
@@ -137,10 +145,8 @@ impl Player {
     }
 
     fn apply(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
-        // Dropping the task cancels a pending automatic advance, even if the
-        // learner pauses and starts again before the original timer expires.
+        // Nothing advances by itself: every stage of a worked example waits for the learner.
         let origin = self.stage;
-        let was_playing = self.playback.take().is_some();
         match command {
             Command::Back if !self.quiet => self.go_to(self.stage.saturating_sub(1)),
             Command::Next if !self.quiet => self.go_to(self.stage + 1),
@@ -149,36 +155,16 @@ impl Player {
                 self.set_quiet(!self.quiet, window)
             }
             Command::Return => self.set_quiet(false, window),
-            Command::Play
-                if self.presentation.reduced_motion() && !self.quiet && self.example_follows() =>
-            {
+            Command::NextExampleStage if !self.quiet && self.example_follows() => {
                 self.go_to(self.stage + 1)
+            }
+            Command::PreviousExampleStage if !self.quiet && self.example_precedes() => {
+                self.go_to(self.stage - 1)
             }
             Command::Enlarge if self.asset().is_some() && !self.hidden => {
                 self.zoom = (self.zoom + 1).min(3);
             }
             Command::Reduce => self.zoom = self.zoom.saturating_sub(1),
-            Command::Play if !was_playing && !self.quiet && self.example_follows() => {
-                self.playback = Some(cx.spawn(async |player, cx| {
-                    loop {
-                        Timer::after(Duration::from_secs(5)).await;
-                        let advance = player.update(cx, |this, cx| {
-                            this.go_to(this.stage + 1);
-                            this.checkpoint(cx);
-                            cx.notify();
-                            if this.example_follows() {
-                                true
-                            } else {
-                                this.playback.take();
-                                false
-                            }
-                        });
-                        if !matches!(advance, Ok(true)) {
-                            break;
-                        }
-                    }
-                }));
-            }
             _ => {}
         }
         if origin != self.stage {
@@ -563,7 +549,6 @@ impl Render for Player {
                         .text_sm()
                         .child("Review drawing · C")
                         .on_click(cx.listener(|this, _, _, cx| {
-                            this.playback.take();
                             crate::coach::lesson(this.lesson(), cx);
                         })),
                 )
@@ -597,25 +582,11 @@ impl Render for Player {
                         .border_color(rgb(RULE))
                         .text_sm()
                         .child("Tile preview · T")
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.playback.take();
-                            crate::tile::open(cx);
-                        })),
+                        .on_click(cx.listener(|_, _, _, cx| crate::tile::open(cx))),
                 )
             })
             .when(self.example_follows(), |row| {
-                row.child(self.button(
-                    if self.presentation.reduced_motion() {
-                        "Next still · Space"
-                    } else if self.playback.is_some() {
-                        "Pause · Space"
-                    } else {
-                        "Play stages · Space"
-                    },
-                    Command::Play,
-                    false,
-                    cx,
-                ))
+                row.child(self.button("Next stage · Space", Command::NextExampleStage, false, cx))
             })
             .when(self.stage > 0, |row| {
                 row.child(self.button("Back ←", Command::Back, false, cx))

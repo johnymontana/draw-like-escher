@@ -330,12 +330,10 @@ impl Player {
         self.save_preferences(cx);
     }
     fn motion(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
         self.save_preferences(cx);
     }
     pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         let result: Result<()> = (|| {
             let (title, body, fragment) = if self.desk.screen.is_some() {
                 let (title, body) = self.desk_reading_view()?;
