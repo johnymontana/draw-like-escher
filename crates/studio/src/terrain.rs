@@ -1,8 +1,9 @@
 //! Trace and measure the contours of the hill used in the paper lesson.
+use crate::canvas::{CachedBounds, Coord, Frame, SharedPaths};
 use crate::keymap::{CheckWork, CopyProfiles, MarkPoint, MoveCursor, Record, StartAgain, WestEast};
 use crate::player::accessibility::WindowKeys;
 use gpui::{prelude::*, *};
-use std::{cell::Cell, f64::consts::TAU, rc::Rc};
+use std::f64::consts::TAU;
 
 const INK: u32 = crate::theme::TEXT_TOOL;
 const PAPER: u32 = crate::theme::SURFACE;
@@ -146,36 +147,15 @@ impl Profile {
     }
 }
 
-#[derive(Clone, Copy)]
-struct PlanFrame {
-    origin: Point<Pixels>,
-    scale: f64,
+impl From<Site> for Coord {
+    fn from(Site(x, y): Site) -> Self {
+        Coord::new(x, y)
+    }
 }
-impl PlanFrame {
-    fn new(bounds: Bounds<Pixels>) -> Self {
-        let w = f64::from(f32::from(bounds.size.width));
-        let h = f64::from(f32::from(bounds.size.height));
-        let scale = (w / 720.).min(h / 310.).max(0.001);
-        Self {
-            origin: point(
-                bounds.center().x - px((390. * scale) as f32),
-                bounds.center().y - px((CENTER_Y * scale) as f32),
-            ),
-            scale,
-        }
-    }
-    fn screen(self, p: Site) -> Point<Pixels> {
-        point(
-            self.origin.x + px((p.0 * self.scale) as f32),
-            self.origin.y + px((p.1 * self.scale) as f32),
-        )
-    }
-    fn site(self, p: Point<Pixels>) -> Site {
-        Site(
-            f64::from(f32::from(p.x - self.origin.x)) / self.scale,
-            f64::from(f32::from(p.y - self.origin.y)) / self.scale,
-        )
-    }
+
+/// The paper hill's 720 × 310 map area, centered on the plan.
+fn plan_frame(bounds: Bounds<Pixels>) -> Frame {
+    Frame::centered(bounds, Coord::new(390., CENTER_Y), Coord::new(720., 310.))
 }
 
 fn line(
@@ -184,17 +164,8 @@ fn line(
     color: u32,
     width: f32,
 ) {
-    let mut iter = points.into_iter();
-    if let Some(first) = iter.next() {
-        let mut path = PathBuilder::stroke(px(width));
-        path.move_to(first);
-        for p in iter {
-            path.line_to(p)
-        }
-        if let Ok(path) = path.build() {
-            window.paint_path(path, rgb(color))
-        }
-    }
+    let points: Vec<_> = points.into_iter().collect();
+    crate::canvas::stroke(window, &points, color, width)
 }
 
 fn cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
@@ -231,7 +202,8 @@ pub fn open(cx: &mut App) -> anyhow::Result<()> {
             let mut terrain = Terrain {
                 focus,
                 keys: WindowKeys::default(),
-                frame: Rc::new(Cell::new(None)),
+                plan: CachedBounds::default(),
+                contours: Default::default(),
                 cursor: Site(100., 218.),
                 start: None,
                 profile: None,
@@ -250,7 +222,9 @@ pub fn open(cx: &mut App) -> anyhow::Result<()> {
 struct Terrain {
     focus: FocusHandle,
     keys: WindowKeys,
-    frame: Rc<Cell<Option<PlanFrame>>>,
+    plan: CachedBounds,
+    /// The contour lines never change, so they are rebuilt only when the plan is resized.
+    contours: SharedPaths<Bounds<Pixels>>,
     cursor: Site,
     start: Option<Site>,
     profile: Option<Profile>,
@@ -379,27 +353,28 @@ impl Terrain {
     }
 
     fn plan(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let frame = self.frame.clone();
+        let bounds = self.plan.clone();
+        let contours = self.contours.clone();
         let start = self.start;
         let cursor = self.cursor;
         let profile = self.profile.clone();
         let ticks = self.ticks.clone();
         let checked = self.checked;
-        let plan = canvas(
-            move |bounds, _, _| frame.set(Some(PlanFrame::new(bounds))),
-            move |bounds, _, win, _| {
-                let f = PlanFrame::new(bounds);
-                for &(cx, rx, ry, _) in &CONTOURS {
-                    line(
-                        win,
-                        (0..=100).map(|i| {
-                            let a = i as f64 * TAU / 100.;
-                            f.screen(Site(cx + rx * a.cos(), CENTER_Y + ry * a.sin()))
-                        }),
-                        INK,
-                        1.6,
-                    );
-                }
+        let plan = crate::canvas::tracked(
+            bounds,
+            move |bounds, win| {
+                let f = plan_frame(bounds);
+                contours.borrow_mut().paint(win, bounds, |layer| {
+                    for &(cx, rx, ry, _) in &CONTOURS {
+                        let ring: Vec<_> = (0..=100)
+                            .map(|i| {
+                                let a = i as f64 * TAU / 100.;
+                                f.screen(Site(cx + rx * a.cos(), CENTER_Y + ry * a.sin()))
+                            })
+                            .collect();
+                        layer.stroke(&ring, false, INK, 1.6);
+                    }
+                });
                 cross(win, f.screen(Site(515., CENTER_Y)), 3., INK);
                 if let Some(p) = &profile {
                     line(win, [f.screen(p.start), f.screen(p.end)], GREEN, 2.);
@@ -432,8 +407,9 @@ impl Terrain {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, event: &MouseDownEvent, _, cx| {
-                    if let Some(frame) = this.frame.get() {
-                        let site = frame.site(event.position);
+                    if let Some(bounds) = this.plan.get() {
+                        let Coord { x, y } = plan_frame(bounds).model(event.position);
+                        let site = Site(x, y);
                         this.cursor = site;
                         this.mark(site);
                         cx.notify()

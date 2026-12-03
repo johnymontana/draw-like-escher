@@ -1,4 +1,5 @@
 mod atlas_booklet;
+mod canvas;
 mod coach;
 mod guides;
 mod keymap;

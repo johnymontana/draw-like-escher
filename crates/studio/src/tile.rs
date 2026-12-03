@@ -1,4 +1,5 @@
 //! Build an exact lattice boundary and inspect it against its eight neighbors.
+use crate::canvas::{Coord, Frame, SharedPaths};
 use crate::keymap::{MarkPoint, MoveCursor};
 use crate::player::accessibility::{StudioControl, WindowKeys};
 use gpui::{prelude::*, *};
@@ -121,6 +122,8 @@ struct Tile {
     zoom: bool,
     focus: FocusHandle,
     keys: WindowKeys,
+    /// The nine-tile preview, kept until the outline, the view or the canvas size changes.
+    preview: SharedPaths<(Bounds<Pixels>, Vec<Site>, bool, bool)>,
 }
 
 pub(crate) fn open(cx: &mut App) {
@@ -147,36 +150,11 @@ pub(crate) fn open(cx: &mut App) {
             zoom: false,
             focus: cx.focus_handle(),
             keys: WindowKeys::default(),
+            preview: Default::default(),
         });
         cx.new(|cx| gpui_component::Root::new(tool, win, cx))
     }) {
         eprintln!("Open tile preview: {err}")
-    }
-}
-
-fn draw_line(
-    window: &mut Window,
-    points: &[Point<Pixels>],
-    looped: bool,
-    fill: bool,
-    color: u32,
-    width: f32,
-) {
-    let Some(first) = points.first() else { return };
-    let mut p = if fill {
-        PathBuilder::fill()
-    } else {
-        PathBuilder::stroke(px(width))
-    };
-    p.move_to(*first);
-    for &next in &points[1..] {
-        p.line_to(next)
-    }
-    if looped {
-        p.close()
-    }
-    if let Ok(path) = p.build() {
-        window.paint_path(path, rgb(color))
     }
 }
 
@@ -219,62 +197,42 @@ impl Render for Tile {
                 missing.len()
             )
         };
+        let cache = self.preview.clone();
         let plot = canvas(
             |_, _, _| (),
             move |bounds, _, window, _| {
-                let w: f32 = bounds.size.width.into();
-                let h: f32 = bounds.size.height.into();
-                let scale = (w.min(h)) / (if zoom { 13. } else { 29. });
-                let center = bounds.center();
-                let pos = |(x, y): Site| {
-                    point(
-                        center.x + px((x - 4) as f32 * scale),
-                        center.y + px((y - 4) as f32 * scale),
-                    )
-                };
-                for row in -1..=1 {
-                    for col in -1..=1 {
-                        let pts: Vec<_> = sites
-                            .iter()
-                            .map(|&p| pos(translate(p, col, row, rotated)))
-                            .collect();
-                        if valid {
-                            draw_line(
-                                window,
-                                &pts,
-                                true,
-                                true,
-                                if (row + col) % 2 == 0 {
-                                    crate::theme::TILE_FILL_EVEN
-                                } else {
-                                    crate::theme::TILE_FILL_ODD
-                                },
-                                1.,
-                            );
+                // Grid site (4, 4), the center pivot, sits at the middle of the preview.
+                let span = if zoom { 13. } else { 29. };
+                let frame = Frame::centered(bounds, Coord::new(4., 4.), Coord::new(span, span));
+                let pos = |(x, y): Site| frame.screen(Coord::new(x as f64, y as f64));
+                let key = (bounds, sites.clone(), rotated, zoom);
+                cache.borrow_mut().paint(window, key, |layer| {
+                    for row in -1..=1 {
+                        for col in -1..=1 {
+                            let pts: Vec<_> = sites
+                                .iter()
+                                .map(|&p| pos(translate(p, col, row, rotated)))
+                                .collect();
+                            if valid {
+                                layer.fill(
+                                    &pts,
+                                    if (row + col) % 2 == 0 {
+                                        crate::theme::TILE_FILL_EVEN
+                                    } else {
+                                        crate::theme::TILE_FILL_ODD
+                                    },
+                                );
+                            }
+                            layer.stroke(&pts, valid, INK, 1.3);
                         }
-                        draw_line(window, &pts, valid, false, INK, 1.3);
                     }
-                }
-                for &(a, b) in &missing {
-                    draw_line(window, &[pos(a), pos(b)], false, false, crate::theme::TILE_SEAM_ERROR, 3.)
-                }
-                let c = pos((4, 4));
-                draw_line(
-                    window,
-                    &[c - point(px(4.), px(0.)), c + point(px(4.), px(0.))],
-                    false,
-                    false,
-                    INK,
-                    1.5,
-                );
-                draw_line(
-                    window,
-                    &[c - point(px(0.), px(4.)), c + point(px(0.), px(4.))],
-                    false,
-                    false,
-                    INK,
-                    1.5,
-                );
+                    for &(a, b) in &missing {
+                        layer.stroke(&[pos(a), pos(b)], false, crate::theme::TILE_SEAM_ERROR, 3.)
+                    }
+                    let c = pos((4, 4));
+                    layer.stroke(&[c - point(px(4.), px(0.)), c + point(px(4.), px(0.))], false, INK, 1.5);
+                    layer.stroke(&[c - point(px(0.), px(4.)), c + point(px(0.), px(4.))], false, INK, 1.5);
+                });
             },
         )
         .size_full();
