@@ -266,23 +266,29 @@ fn display_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
     display_rows(platform).into_iter().map(|s| s.binding).collect()
 }
 
-/// The bindings the native macOS menu reads. gpui 0.2.2 hands `enter` to AppKit as the literal
-/// word, which the menu shows as "ENTER"; the return glyph shows as ↩. This keymap only labels
-/// the menu: the studio handles Enter before AppKit looks at a menu's key equivalents.
+/// The bindings the native macOS menu reads. gpui 0.2.2 hands `enter` and `tab` to AppKit as the
+/// literal words, which the menu shows as "ENTER" and "TAB"; the return and tab glyphs show as
+/// ↩ and ⇥. This keymap only labels the menu: the studio handles Enter and Tab before AppKit
+/// looks at a menu's key equivalents.
 fn native_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
     display_rows(platform)
         .into_iter()
-        .map(|s| match s.keys.strip_suffix("enter") {
-            Some(modifiers) => gpui::KeyBinding::load(
-                &format!("{modifiers}↩"),
-                s.binding.action().boxed_clone(),
-                None,
-                false,
-                None,
-                &gpui::DummyKeyboardMapper,
-            )
-            .unwrap_or(s.binding),
-            None => s.binding,
+        .map(|s| {
+            let glyph = [("enter", "↩"), ("tab", "⇥")]
+                .into_iter()
+                .find_map(|(key, glyph)| s.keys.strip_suffix(key).map(|m| format!("{m}{glyph}")));
+            match glyph {
+                Some(keys) => gpui::KeyBinding::load(
+                    &keys,
+                    s.binding.action().boxed_clone(),
+                    None,
+                    false,
+                    None,
+                    &gpui::DummyKeyboardMapper,
+                )
+                .unwrap_or(s.binding),
+                None => s.binding,
+            }
         })
         .collect()
 }
