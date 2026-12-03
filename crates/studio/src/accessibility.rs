@@ -172,10 +172,14 @@ struct Preferences {
 pub(super) struct Presentation {
     prefs: Preferences,
     pub(super) controls_open: bool,
-    entered_fullscreen: bool,
+    /// Where focus was when lamp mode began; Esc gives it back.
+    lamp_origin: Option<FocusHandle>,
+    /// Lamp mode has just ended: check, once the lesson is drawn, that focus landed in it.
+    lamp_returning: bool,
     panel_origin: Option<FocusHandle>,
     pub(super) record_button: FocusHandle,
     pub(super) book_button: FocusHandle,
+    pub(super) reference_button: FocusHandle,
     pub(super) desk_origin: Option<FocusHandle>,
     reader: Option<NamedTempFile>,
     status: Option<String>,
@@ -196,10 +200,12 @@ impl Presentation {
         Self {
             prefs,
             controls_open: false,
-            entered_fullscreen: false,
+            lamp_origin: None,
+            lamp_returning: false,
             panel_origin: None,
             record_button: cx.focus_handle().tab_stop(true),
             book_button: cx.focus_handle().tab_stop(true),
+            reference_button: cx.focus_handle().tab_stop(true),
             desk_origin: None,
             reader: None,
             status: None,
@@ -291,23 +297,37 @@ fn lesson_body(lesson: &Lesson, index: usize, hidden: bool) -> Result<String> {
 }
 
 impl Player {
-    pub(super) fn set_quiet(&mut self, quiet: bool, window: &mut Window) {
+    /// Lamp mode: dim the studio to the reference inside the window. The window keeps its
+    /// size, position and space; leaving gives focus back to where it was, or to the lesson
+    /// when that control is no longer on screen.
+    pub(super) fn set_quiet(&mut self, quiet: bool, window: &mut Window, cx: &mut Context<Self>) {
         if quiet == self.quiet {
             return;
         }
-        if quiet {
-            self.presentation.entered_fullscreen = !window.is_fullscreen();
-            if self.presentation.entered_fullscreen {
-                window.toggle_fullscreen();
-            }
-        } else if self.presentation.entered_fullscreen {
-            if window.is_fullscreen() {
-                window.toggle_fullscreen();
-            }
-            self.presentation.entered_fullscreen = false;
-        }
         self.quiet = quiet;
-        self.focus.focus(window);
+        if quiet {
+            self.presentation.lamp_origin = window.focused(cx);
+            self.focus.focus(window);
+            return;
+        }
+        let origin = self.presentation.lamp_origin.take();
+        origin.as_ref().unwrap_or(&self.focus).focus(window);
+        self.presentation.lamp_returning = true;
+    }
+
+    /// Called while the studio renders. A control focused before lamp mode keeps its focus only
+    /// if it is drawn again; when it is not, the lesson takes focus so its keys still work.
+    pub(super) fn settle_lamp_focus(&mut self, window: &mut Window) {
+        if !std::mem::take(&mut self.presentation.lamp_returning) {
+            return;
+        }
+        let root = self.focus.clone();
+        // Runs after this frame is drawn, so it sees the lesson rather than the lamp.
+        window.on_next_frame(move |window, cx| {
+            if !root.contains_focused(window, cx) {
+                root.focus(window);
+            }
+        });
     }
 
     fn save_preferences(&mut self, cx: &mut Context<Self>) {
@@ -361,7 +381,7 @@ impl Player {
                 .tempfile()?;
             write!(
                 file,
-                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>Return to the Drawing Studio window. Tab and Shift–Tab move between controls. Enter or Space activates a focused button. On the lesson, Left and Right change stages, H hides and reveals the example, and R opens a quiet full-screen reference. Escape returns to drawing. Press S to record a page, enter a notebook and page number, and press Control–Enter on Linux or Command–Enter on Mac to save. B opens your sketchbook. F2 opens display controls for type size and reduced motion. F1 opens a fresh reading view.</p></aside></body></html>"##,
+                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>Return to the Drawing Studio window. Tab and Shift–Tab move between controls. Enter or Space activates a focused button. On the lesson, Left and Right change stages, H hides and reveals the example, and R dims the window to a quiet reference. Escape returns to drawing. Press S to record a page, enter a notebook and page number, and press Control–Enter on Linux or Command–Enter on Mac to save. B opens your sketchbook. F2 opens display controls for type size and reduced motion. F1 opens a fresh reading view.</p></aside></body></html>"##,
                 html(&title),
                 crate::theme::READING_SHEET
             )?;

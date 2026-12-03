@@ -168,7 +168,12 @@ pub fn shortcuts() -> Vec<Shortcut> {
             LESSON,
             "Previous stage of the worked example; stops at its first stage",
         ),
-        row("r", ReferenceView, LESSON_OR_REFERENCE, "Open or leave the quiet reference view"),
+        row(
+            "r",
+            ReferenceView,
+            LESSON_OR_REFERENCE,
+            "Dim the window to the reference, or return to the step",
+        ),
         row("=", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
         row("+", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
         row("-", ZoomOut, LESSON_OR_REFERENCE, "Zoom the example out"),
@@ -325,7 +330,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Studio` | The main studio window on every screen, including while a text field has focus |
 | `Studio && !Input` | The main studio window when no text field has focus, so typed letters stay in the field |
 | `Lesson` | The lesson stage |
-| `Reference` | The quiet full-screen reference view |
+| `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `Catalog` | The lesson catalog |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
@@ -449,6 +454,18 @@ mod tests {
         // Nothing in the studio advances on a timer.
         let player = include_str!("player.rs");
         assert!(!player.contains("Timer::after") && !player.contains("Duration::from_secs"));
+    }
+
+    #[test]
+    fn lamp_mode_stays_in_the_window() {
+        // R dims the window to the reference; only View > Full Screen changes the window.
+        for source in [include_str!("player.rs"), include_str!("accessibility.rs")] {
+            assert!(!source.contains("toggle_fullscreen"));
+        }
+        assert_eq!(dispatched("r", &["Root", "Studio Lesson"]), ["studio::ReferenceView"]);
+        assert_eq!(dispatched("escape", &["Root", "Studio Reference"]), ["studio::Dismiss"]);
+        let full_screen = dispatched("ctrl-cmd-f", &["Root", "Studio Reference"]);
+        assert_eq!(full_screen, ["studio::ToggleFullScreen"]);
     }
 
     #[test]

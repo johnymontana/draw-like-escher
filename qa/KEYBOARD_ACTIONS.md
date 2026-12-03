@@ -10,7 +10,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Studio` | The main studio window on every screen, including while a text field has focus |
 | `Studio && !Input` | The main studio window when no text field has focus, so typed letters stay in the field |
 | `Lesson` | The lesson stage |
-| `Reference` | The quiet full-screen reference view |
+| `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `Catalog` | The lesson catalog |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
@@ -51,7 +51,7 @@ Nothing in a lesson advances on a timer. Left and Right move one step at a time 
 | `h` | `studio::ToggleExample` | `Lesson` | Hide or show the example |
 | `space` | `studio::NextExampleStage` | `Lesson` | Next stage of the worked example; stops at its last stage (a focused button takes Space) |
 | `shift-space` | `studio::PreviousExampleStage` | `Lesson` | Previous stage of the worked example; stops at its first stage |
-| `r` | `studio::ReferenceView` | `Lesson || Reference` | Open or leave the quiet reference view |
+| `r` | `studio::ReferenceView` | `Lesson || Reference` | Dim the window to the reference, or return to the step |
 | `=` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |
 | `+` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |
 | `-` | `studio::ZoomOut` | `Lesson || Reference` | Zoom the example out |
