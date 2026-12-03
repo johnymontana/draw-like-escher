@@ -157,7 +157,6 @@ impl Player {
 
     /// Show the close of the current lesson and read the session's drawings for it.
     pub(in crate::player) fn open_close(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         self.desk.close.open = true;
         self.desk.close.drawings.clear();
         self.desk.close.error = None;
