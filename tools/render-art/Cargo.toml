@@ -1,0 +1,15 @@
+[package]
+name = "render-art"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Render lesson-art SVG sources to the PNG rasters the studio shows, offline."
+
+# A standalone authoring tool with its own lockfile, outside the studio workspace. It pins
+# the resvg release that the studio's lockfile already carries through GPUI, so it builds
+# offline from the same registry cache.
+[workspace]
+
+[dependencies]
+resvg = { version = "=0.45.1", default-features = false, features = ["text", "system-fonts", "memmap-fonts"] }
+png = "0.17.16"

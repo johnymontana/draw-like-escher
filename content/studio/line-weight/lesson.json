@@ -6,7 +6,53 @@
     "line-weight"
   ],
   "prerequisites": [],
-  "assets": [],
+  "assets": [
+    {
+      "id": "look",
+      "path": "art/look.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent for this project on 2026-12-03; awaiting an illustrator’s review. Editable drawing: art/look.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, pending illustrator review",
+      "description": "A paper strip folded like a tent, seen from a three-quarter view. Green arrows trace its two sloping edges. The near edge runs down to the front corner and passes in front of the far edge; a green dot marks where they cross."
+    },
+    {
+      "id": "draw",
+      "path": "art/draw.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent for this project on 2026-12-03; awaiting an illustrator’s review. Editable drawing: art/draw.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, pending illustrator review",
+      "description": "Left: the tent outline drawn with one light, even pencil line. Right: the same outline with only the near sloping edge traced again, darker and thicker in the middle and tapering where the pencil lands and lifts."
+    },
+    {
+      "id": "reverse",
+      "path": "art/reverse.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent for this project on 2026-12-03; awaiting an illustrator’s review. Editable drawing: art/reverse.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, pending illustrator review",
+      "description": "Two thumbnails of the same tent outline. In the left one the near sloping edge is the dark line. In the right one the far sloping edge is dark instead, and a green dot points to it: the far edge now seems to come forward."
+    },
+    {
+      "id": "repair",
+      "path": "art/repair.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent for this project on 2026-12-03; awaiting an illustrator’s review. Editable drawing: art/repair.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, pending illustrator review",
+      "description": "Left: the thumbnail with the far edge drawn dark. Right: the same thumbnail after repair. The far edge is lifted with the eraser to a pale grey trace, and the near edge has one more pass so it is the darkest line again."
+    },
+    {
+      "id": "check",
+      "path": "art/check.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent for this project on 2026-12-03; awaiting an illustrator’s review. Editable drawing: art/check.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, pending illustrator review",
+      "description": "An eye at the left looks along a dashed line, an arm’s length, to a page holding both thumbnails. In each, the near sloping edge is the darkest line, so both tents read the same way round."
+    }
+  ],
   "criteria": [
     {
       "id": "near-edge",
@@ -18,27 +64,32 @@
     {
       "id": "look",
       "kind": "example",
-      "prompt": "Fold a paper strip like a tent. Trace the two sloping edges in the air. The nearer one crosses the farther one."
+      "prompt": "Fold a paper strip like a tent. Trace the two sloping edges in the air. The nearer one crosses the farther one.",
+      "asset": "look"
     },
     {
       "id": "draw",
       "kind": "practice",
-      "prompt": "Draw the outline lightly. Trace only the near edge again using the same pencil."
+      "prompt": "Draw the outline lightly. Trace only the near edge again using the same pencil.",
+      "asset": "draw"
     },
     {
       "id": "reverse",
       "kind": "error",
-      "prompt": "In a second thumbnail, darken the distant fold. Point to the edge that now looks closer."
+      "prompt": "In a second thumbnail, darken the distant fold. Point to the edge that now looks closer.",
+      "asset": "reverse"
     },
     {
       "id": "repair",
       "kind": "revision",
-      "prompt": "Lift the far line with your eraser and pass once over the near line."
+      "prompt": "Lift the far line with your eraser and pass once over the near line.",
+      "asset": "repair"
     },
     {
       "id": "check",
       "kind": "self_check",
       "prompt": "Compare both thumbnails at arm’s length.",
+      "asset": "check",
       "criterion": "near-edge"
     }
   ],
