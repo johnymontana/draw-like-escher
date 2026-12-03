@@ -1,6 +1,5 @@
 //! The lesson close: after a lesson's last step, the learner's own drawings from the session,
 //! the skill practised, and next steps that each open a lesson.
-use crate::player::accessibility::StudioControl;
 use crate::player::{GREEN, PAPER, Player, RULE};
 use chrono::{Local, NaiveDate, TimeZone};
 use gpui::{prelude::*, *};
@@ -373,9 +372,9 @@ impl Player {
             ))
             .child(
                 div().flex().child(
-                    div()
-                        .id("close-record")
-                        .studio_control()
+                    self.presentation
+                        .keys
+                        .control("close-record")
                         .cursor_pointer()
                         .px_3()
                         .py_2()
@@ -384,7 +383,7 @@ impl Player {
                         .border_color(rgb(RULE))
                         .bg(rgb(PAPER))
                         .text_sm()
-                        .child("Record drawing · S")
+                        .child("Record drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx))),
                 ),
             );
@@ -405,9 +404,9 @@ impl Player {
             .children(self.next_steps().into_iter().enumerate().map(|(n, step)| {
                 let inner = card_width - 2. * rem - 2.;
                 let opens = step.lesson;
-                div()
-                    .id(("next-step", n))
-                    .studio_control()
+                self.presentation
+                    .keys
+                    .control(("next-step", n))
                     .cursor_pointer()
                     .w(px(card_width))
                     .flex()
@@ -480,10 +479,9 @@ impl Player {
             .px_8()
             .py_3()
             .child(
-                div()
-                    .id("record-drawing")
-                    .track_focus(&self.presentation.record_button)
-                    .studio_control()
+                self.presentation
+                    .keys
+                    .control("record-drawing")
                     .px_3()
                     .py_2()
                     .border_1()
@@ -492,9 +490,9 @@ impl Player {
                     .cursor_pointer()
                     .text_sm()
                     .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx)))
-                    .child("Record drawing · S"),
+                    .child("Record drawing"),
             )
-            .child(self.button("Back ←", crate::player::Command::Back, false, cx))
+            .child(self.key_button("step-back", "Back", Some("←"), crate::player::Command::Back, false, cx))
             .into_any_element()
     }
 }

@@ -101,22 +101,159 @@ fn paint_ring_later(edge: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
     window.defer_draw(ring, outer.origin, 1);
 }
 
-/// For the main window's root: when the focused control disappears with the screen that held
-/// it (a header link that opens another screen), focus moves to the first control of the
-/// screen that replaced it, so a control is outlined and Tab, Esc and the letter keys work.
-pub(crate) fn keep_focus(root: &FocusHandle) -> impl IntoElement {
-    let root = root.clone();
-    canvas(|_, _, _| {}, move |_, _, window, _| {
-        let root = root.clone();
-        window.on_next_frame(move |window, cx| {
-            if window.focused(cx).is_none() {
-                root.focus(window);
-                window.focus_next();
+/// Where focus goes in the main window when no control of the screen on show holds it.
+pub(crate) enum Settle {
+    /// Focus this control: the lesson's primary action, or the lesson close's record button.
+    Control(FocusHandle),
+    /// Focus the screen's first control.
+    First,
+    /// Leave the window root focused, where the catalog and lamp mode answer Enter and Space;
+    /// only repair focus that has gone.
+    Lost,
+}
+
+/// Keyboard focus in the main window.
+///
+/// A control built with [`MainFocus::control`] keeps a lasting focus handle for its element id,
+/// so it keeps focus while its label changes, and focus can be given back to it after a screen
+/// or mode change. A control that takes focus from the learner scrolls into view inside the
+/// scroll area it was built in, named with [`MainFocus::region`]. [`MainFocus::settle`] keeps one
+/// control focused, and so outlined, after every screen change.
+#[derive(Default)]
+pub(crate) struct MainFocus {
+    controls: RefCell<HashMap<ElementId, FocusHandle>>,
+    /// Controls first met in this frame, which get their handle before the next.
+    wanted: RefCell<Vec<ElementId>>,
+    /// The scroll area that the controls being built now sit in, if any.
+    region: RefCell<Option<ScrollHandle>>,
+    /// Focus as of the last painted frame.
+    shown: Rc<RefCell<Option<FocusHandle>>>,
+    /// A control that `settle` focused, rather than the learner; it does not scroll into view.
+    placed: Rc<RefCell<Option<FocusHandle>>>,
+}
+
+impl MainFocus {
+    /// The lasting focus handle of control `id`, a tab stop.
+    pub(crate) fn handle(&self, id: impl Into<ElementId>, cx: &mut App) -> FocusHandle {
+        self.controls
+            .borrow_mut()
+            .entry(id.into())
+            .or_insert_with(|| cx.focus_handle().tab_stop(true))
+            .clone()
+    }
+
+    fn seed(&self, id: &'static str, focus: &FocusHandle) {
+        self.controls.borrow_mut().insert(id.into(), focus.clone());
+    }
+
+    /// Name the scroll area that the controls built next sit in; `None` outside any.
+    pub(crate) fn region(&self, scroll: Option<&ScrollHandle>) {
+        *self.region.borrow_mut() = scroll.cloned();
+    }
+
+    /// Give a handle to every control first met while rendering; true when there were some, so
+    /// the window draws once more with them.
+    pub(crate) fn fill(&self, cx: &mut App) -> bool {
+        let wanted = std::mem::take(&mut *self.wanted.borrow_mut());
+        for id in &wanted {
+            self.handle(id.clone(), cx);
+        }
+        !wanted.is_empty()
+    }
+
+    /// The control that held focus in the last painted frame, if any: the one that opened the
+    /// screen or mode that is opening now.
+    pub(crate) fn opener(&self, root: &FocusHandle) -> Option<FocusHandle> {
+        self.shown.borrow().clone().filter(|focus| focus != root)
+    }
+
+    /// A button: a tab stop with the studio focus style and a lasting focus handle, which
+    /// scrolls into view when the learner moves focus to it.
+    pub(crate) fn control(&self, id: impl Into<ElementId>) -> Stateful<Div> {
+        let id = id.into();
+        let known = self.controls.borrow().get(&id).cloned();
+        let control = div().id(id.clone());
+        let control = match known {
+            Some(focus) => control.track_focus(&focus).relative().child(self.follow(&focus)),
+            None => {
+                self.wanted.borrow_mut().push(id);
+                control
             }
-        });
-    })
-    .absolute()
-    .size_0()
+        };
+        control.studio_control()
+    }
+
+    /// An invisible overlay that scrolls the current region to show its parent when `focus`
+    /// newly takes focus from the learner. The parent must be `relative`.
+    fn follow(&self, focus: &FocusHandle) -> impl IntoElement {
+        let scroll = self.region.borrow().clone();
+        let (focus, shown, placed) = (focus.clone(), self.shown.clone(), self.placed.clone());
+        canvas(
+            move |bounds, window, _| {
+                let Some(scroll) = &scroll else {
+                    return;
+                };
+                let newly = focus.is_focused(window) && shown.borrow().as_ref() != Some(&focus);
+                if !newly || placed.borrow().as_ref() == Some(&focus) {
+                    return;
+                }
+                let offset = revealed(scroll.bounds(), bounds, scroll.offset(), scroll.max_offset());
+                if let Some(offset) = offset {
+                    scroll.set_offset(offset);
+                    window.on_next_frame(|window, _| window.refresh());
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+    }
+
+    /// For the main window's root. Once a frame is drawn, if focus rests on the root, on nothing,
+    /// or on one of these controls that the frame no longer shows, focus moves to `target`, so a
+    /// control is outlined and Tab, Escape and the letter keys keep working. Focus elsewhere, such
+    /// as in a text field or the in-window menu bar, is left alone.
+    pub(crate) fn settle(&self, root: &FocusHandle, target: Settle) -> impl IntoElement {
+        let (root, shown, placed) = (root.clone(), self.shown.clone(), self.placed.clone());
+        let mine: Vec<FocusHandle> = self.controls.borrow().values().cloned().collect();
+        canvas(|_, _, _| {}, move |_, _, window, cx| {
+            let focused = window.focused(cx);
+            if placed.borrow().as_ref() != focused.as_ref() {
+                *placed.borrow_mut() = None;
+            }
+            *shown.borrow_mut() = focused;
+            // Once this frame is the rendered one, focus queries see what it shows.
+            window.on_next_frame(move |window, cx| {
+                let focused = window.focused(cx);
+                let gone = match &focused {
+                    None => true,
+                    Some(focus) => mine.contains(focus) && !root.contains_focused(window, cx),
+                };
+                let idle = focused.as_ref() == Some(&root);
+                match target {
+                    Settle::Lost if gone => {
+                        root.focus(window);
+                        window.focus_next();
+                    }
+                    _ if !gone && !idle => {}
+                    Settle::Lost => {}
+                    Settle::Control(focus) => {
+                        focus.focus(window);
+                        *placed.borrow_mut() = Some(focus);
+                    }
+                    Settle::First => {
+                        root.focus(window);
+                        window.focus_next();
+                        *placed.borrow_mut() = window.focused(cx);
+                    }
+                }
+            });
+        })
+        .absolute()
+        .size_0()
+    }
 }
 
 /// Keyboard operation for one secondary window, until the one-window shell replaces them.
@@ -362,6 +499,10 @@ pub(super) struct Presentation {
     pub(super) book_button: FocusHandle,
     pub(super) reference_button: FocusHandle,
     pub(super) desk_origin: Option<FocusHandle>,
+    /// Where focus was when the catalog opened; closing it gives focus back.
+    pub(super) catalog_origin: Option<FocusHandle>,
+    /// Lasting focus handles and scroll-into-view for main-window controls.
+    pub(super) keys: MainFocus,
     reader: Option<NamedTempFile>,
     status: Option<String>,
 }
@@ -378,7 +519,8 @@ impl Presentation {
             .unwrap_or_default();
         prefs.size = prefs.size.min(FONT_SIZES.len() - 1);
         Theme::global_mut(cx).font_size = px(FONT_SIZES[prefs.size]);
-        Self {
+        let keys = MainFocus::default();
+        let presentation = Self {
             prefs,
             controls_open: false,
             lamp_origin: None,
@@ -388,9 +530,16 @@ impl Presentation {
             book_button: cx.focus_handle().tab_stop(true),
             reference_button: cx.focus_handle().tab_stop(true),
             desk_origin: None,
+            catalog_origin: None,
+            keys,
             reader: None,
             status: None,
-        }
+        };
+        let keys = &presentation.keys;
+        keys.seed("record-drawing", &presentation.record_button);
+        keys.seed("open-sketchbook", &presentation.book_button);
+        keys.seed(super::REFERENCE_VIEW, &presentation.reference_button);
+        presentation
     }
     fn store(&self) -> Result<()> {
         let path = Self::path()?;
@@ -401,6 +550,10 @@ impl Presentation {
         tmp.as_file().sync_all()?;
         tmp.persist(path)?;
         Ok(())
+    }
+    /// The lasting focus handle of the main-window control `id`, a tab stop.
+    pub(super) fn handle(&self, id: &'static str, cx: &mut App) -> FocusHandle {
+        self.keys.handle(id, cx)
     }
     pub(super) fn reduced_motion(&self) -> bool {
         self.prefs.reduced_motion
@@ -620,13 +773,13 @@ impl Player {
         cx.notify();
     }
     pub(super) fn display_toggle(&self, cx: &mut Context<Self>) -> Stateful<Div> {
-        self.display_link("display-options", "Display · F2")
+        self.display_link("display-options", "Display")
             .on_click(cx.listener(|this, _, win, cx| this.toggle_presentation(win, cx)))
     }
     fn display_link(&self, id: &'static str, label: impl Into<SharedString>) -> Stateful<Div> {
-        div()
-            .id(id)
-            .studio_control()
+        self.presentation
+            .keys
+            .control(id)
             .border_1()
             .border_color(rgb(super::RULE))
             .rounded_md()
@@ -672,7 +825,7 @@ impl Player {
                 .on_click(cx.listener(|this, _, _, cx| this.motion(cx))),
             )
             .child(
-                self.display_link("reader", "Screen-reader view · F1")
+                self.display_link("reader", "Screen-reader view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
             )
             .when_some(self.presentation.status.clone(), |row, msg| row.child(msg))

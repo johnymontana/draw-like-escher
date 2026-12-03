@@ -328,7 +328,9 @@ impl Player {
 
     pub(super) fn open_capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.desk.screen.is_none() {
-            self.presentation.desk_origin = Some(self.presentation.record_button.clone());
+            // Focus goes back to the control that opened the form. The tray closes as Record
+            // runs from it, giving focus to its toggle first.
+            self.presentation.desk_origin = window.focused(cx).filter(|f| *f != self.focus);
         }
         self.browser = None;
         // A failed save keeps its original identity and input while the learner
@@ -415,7 +417,7 @@ impl Player {
 
     pub(super) fn open_sketchbook(&mut self, cx: &mut Context<Self>) {
         if self.desk.screen.is_none() {
-            self.presentation.desk_origin = Some(self.presentation.book_button.clone());
+            self.presentation.desk_origin = self.presentation.keys.opener(&self.focus);
         }
         self.refocus = true;
         self.browser = None;
@@ -751,9 +753,9 @@ impl Player {
         selected: bool,
     ) -> Stateful<Div> {
         let label: SharedString = label.into();
-        div()
-            .id(id)
-            .studio_control()
+        self.presentation
+            .keys
+            .control(id)
             .cursor_pointer()
             .rounded_md()
             .border_1()
@@ -896,17 +898,22 @@ impl Player {
                     .gap_2()
                     .when(!self.desk.saving, |row| {
                         row.child(
-                            self.link(
-                                "save-drawing",
-                                if frozen {
-                                    "Retry save"
-                                } else if cfg!(target_os = "macos") {
-                                    "Save drawing · ⌘ Enter"
-                                } else {
-                                    "Save drawing · Ctrl Enter"
-                                },
-                            )
-                            .on_click(cx.listener(|this, _, _, cx| this.save_drawing(cx))),
+                            // The form's one primary action.
+                            self.presentation
+                                .keys
+                                .control("save-drawing")
+                                .cursor_pointer()
+                                .rounded_md()
+                                .border_1()
+                                .border_color(rgb(GREEN))
+                                .px_3()
+                                .py_2()
+                                .text_sm()
+                                .bg(rgb(GREEN))
+                                .text_color(rgb(crate::theme::ON_ACCENT))
+                                .hover(|e| e.bg(rgb(crate::theme::ACCENT_HOVER)))
+                                .child(if frozen { "Retry save" } else { "Save drawing" })
+                                .on_click(cx.listener(|this, _, _, cx| this.save_drawing(cx))),
                         )
                     })
                     .when(self.desk.saving, |row| row.child("Saving drawing…"))
@@ -1223,13 +1230,13 @@ impl Player {
                             .on_click(cx.listener(|this, _, _, cx| this.open_practice_choices(cx))),
                     )
                     .child(
-                        self.link("open-portfolio", "Portfolio · P")
+                        self.link("open-portfolio", "Portfolio")
                             .on_click(cx.listener(|this, _, _, cx| this.open_portfolio(cx))),
                     )
                 })
                 .when(self.desk.screen == Some(Screen::Sketchbook), |el| {
                     el.child(
-                        self.link("skill-evidence", "Skill evidence · E")
+                        self.link("skill-evidence", "Skill evidence")
                             .on_click(cx.listener(|this, _, _, cx| this.open_evidence(cx))),
                     )
                 })
@@ -1237,15 +1244,17 @@ impl Player {
                     matches!(self.desk.screen, Some(Screen::Evidence | Screen::Portfolio)),
                     |el| {
                         el.child(
-                            self.link("return-sketchbook", "Sketchbook · B")
+                            self.link("return-sketchbook", "Sketchbook")
                                 .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx))),
                         )
                     },
                 )
                 .child(
-                    self.link("back-to-drawing", "Return to drawing · Esc")
+                    self.link("back-to-drawing", "Return to drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.leave_desk(window, cx))),
                 );
+        // The header stays put unless the whole page scrolls; the body always scrolls.
+        self.presentation.keys.region(Some(&self.desk.scroll));
         let content = if self.desk.screen == Some(Screen::Portfolio) {
             self.portfolio_view(cx)
         } else if self.desk.screen == Some(Screen::Evidence) {

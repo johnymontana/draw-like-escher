@@ -38,6 +38,9 @@ pub(super) enum CatalogCommand {
 
 impl Player {
     pub(super) fn show_browser(&mut self, cx: &mut Context<Self>) {
+        if self.browser.is_none() && self.desk.screen.is_none() {
+            self.presentation.catalog_origin = self.presentation.keys.opener(&self.focus);
+        }
         self.quiet = false;
         self.refocus = true;
         self.browser = Some(Browser::new(self.lesson, self.pack.lessons.len()));
@@ -159,7 +162,11 @@ impl Player {
             }
             CatalogCommand::Close => {
                 self.browser = None;
-                self.refocus = true;
+                // Focus goes back to the control that opened the catalog, if it is still shown.
+                match self.presentation.catalog_origin.take() {
+                    Some(origin) => self.restore_focus = Some(origin),
+                    None => self.refocus = true,
+                }
                 cx.notify();
             }
         }

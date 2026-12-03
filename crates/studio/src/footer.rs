@@ -1,0 +1,311 @@
+//! The lesson footer: Back and one primary action, with every other lesson command in an
+//! overflow tray. Labels carry no shortcuts, because the menu bar lists them. Only Space and the
+//! back arrow show, as keycaps, because the hand that is not drawing rests on them.
+use super::{Command, PAPER, Player, RULE};
+use crate::player::accessibility::StudioControl;
+use gpui::{prelude::*, *};
+use studio_curriculum::StepKind;
+
+/// A lesson command kept in the overflow tray. Each one also has a menu item and a shortcut.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Overflow {
+    Record,
+    UseThisSkill,
+    Print,
+    Guides,
+    Review,
+    Terrain,
+    Tile,
+}
+
+impl Overflow {
+    const ALL: [Overflow; 7] = [
+        Overflow::Record,
+        Overflow::UseThisSkill,
+        Overflow::Print,
+        Overflow::Guides,
+        Overflow::Review,
+        Overflow::Terrain,
+        Overflow::Tile,
+    ];
+
+    fn label(self) -> &'static str {
+        match self {
+            Overflow::Record => "Record drawing",
+            Overflow::UseThisSkill => "Use this skill",
+            Overflow::Print => "Print exercise",
+            Overflow::Guides => "Comparison guides",
+            Overflow::Review => "Review drawing",
+            Overflow::Terrain => "Terrain profile",
+            Overflow::Tile => "Tile preview",
+        }
+    }
+
+    fn id(self) -> &'static str {
+        match self {
+            Overflow::Record => "record-drawing",
+            Overflow::UseThisSkill => "use-this-skill",
+            Overflow::Print => "print-exercise",
+            Overflow::Guides => "comparison-guides",
+            Overflow::Review => "drawing-review",
+            Overflow::Terrain => "terrain-profile",
+            Overflow::Tile => "tile-preview",
+        }
+    }
+
+    /// The named action behind the command, which the menu bar and the keymap list.
+    #[cfg(test)]
+    fn action(self) -> Box<dyn Action> {
+        use crate::keymap::*;
+        match self {
+            Overflow::Record => Box::new(Record),
+            Overflow::UseThisSkill => Box::new(UseThisSkill),
+            Overflow::Print => Box::new(PrintExercise),
+            Overflow::Guides => Box::new(ComparisonGuides),
+            Overflow::Review => Box::new(ReviewDrawing),
+            Overflow::Terrain | Overflow::Tile => Box::new(LessonTool),
+        }
+    }
+}
+
+/// The tray toggle's element id.
+pub(super) const MORE: &str = "lesson-more";
+/// The primary action's element id.
+pub(super) const PRIMARY: &str = "primary-action";
+
+impl Player {
+    /// The tray's commands on the step on show, in tray order.
+    pub(super) fn overflow(&self) -> Vec<Overflow> {
+        let lesson = self.lesson();
+        let reflecting = self.stage == lesson.steps.len()
+            || lesson
+                .steps
+                .get(self.stage)
+                .is_some_and(|s| s.kind == StepKind::Reflection);
+        let mut items = vec![Overflow::Record];
+        if reflecting && !self.next_lessons(self.lesson).is_empty() {
+            items.push(Overflow::UseThisSkill);
+        }
+        items.extend([Overflow::Print, Overflow::Guides]);
+        if lesson.id == "mug" {
+            items.push(Overflow::Review);
+        }
+        if self.terrain_lesson() {
+            items.push(Overflow::Terrain);
+        } else if self.tile_lesson() {
+            items.push(Overflow::Tile);
+        }
+        items
+    }
+
+    fn overflow_focus(&self, item: Overflow, cx: &mut App) -> FocusHandle {
+        self.presentation.handle(item.id(), cx)
+    }
+
+    /// Open or close the tray. Opening moves focus to its first command; closing gives it back
+    /// to the toggle.
+    pub(super) fn toggle_tray(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tray {
+            return self.close_tray(window, cx);
+        }
+        self.tray = true;
+        if let Some(&first) = self.overflow().first() {
+            self.overflow_focus(first, cx).focus(window);
+        }
+        cx.notify();
+    }
+
+    /// Close the tray, giving focus back to the toggle if it was inside.
+    pub(super) fn close_tray(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let inside = window.focused(cx).is_some_and(|focused| {
+            Overflow::ALL.into_iter().any(|item| self.overflow_focus(item, cx) == focused)
+        });
+        self.tray = false;
+        if inside {
+            self.presentation.handle(MORE, cx).focus(window);
+        }
+        cx.notify();
+    }
+
+    fn run_overflow(&mut self, item: Overflow, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_tray(window, cx);
+        match item {
+            Overflow::Record => self.open_capture(window, cx),
+            Overflow::UseThisSkill => self.show_next_lessons(cx),
+            Overflow::Print => crate::printing::open_lesson(self.lesson(), self.stage, cx),
+            Overflow::Guides => self.open_guides(cx),
+            Overflow::Review => crate::coach::lesson(self.lesson(), cx),
+            Overflow::Terrain => self.open_terrain(cx),
+            Overflow::Tile => crate::tile::open(cx),
+        }
+    }
+
+    /// A small key label beside a button's text.
+    fn keycap(key: &'static str, primary: bool) -> Div {
+        div()
+            .px_1()
+            .rounded_sm()
+            .border_1()
+            .border_color(rgb(if primary { crate::theme::ON_ACCENT } else { RULE }))
+            .text_xs()
+            .child(key)
+    }
+
+    /// A lesson button with an optional keycap.
+    pub(super) fn key_button(
+        &self,
+        id: &'static str,
+        label: &'static str,
+        keycap: Option<&'static str>,
+        command: Command,
+        primary: bool,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        self.button(id, label, command, primary, cx).when_some(keycap, |el, key| {
+            el.flex().items_center().gap_2().child(Self::keycap(key, primary))
+        })
+    }
+
+    /// The step's primary action. It is focused after each step change, so Space on it keeps
+    /// Space's own meaning, the next stage of a worked example, and never leaves the example;
+    /// Enter runs the action shown.
+    fn primary_button(
+        &self,
+        label: &'static str,
+        keycap: Option<&'static str>,
+        command: Command,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        self.button_face(PRIMARY, label, true)
+            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                let space = matches!(
+                    event,
+                    ClickEvent::Keyboard(click) if click.button == KeyboardButton::Space
+                );
+                let command = if space { Command::NextExampleStage } else { command };
+                this.apply(command, window, cx)
+            }))
+            .when_some(keycap, |el, key| {
+                el.flex().items_center().gap_2().child(Self::keycap(key, true))
+            })
+    }
+
+    /// The tray toggle, shown pressed while the tray is open.
+    fn tray_toggle(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        self.presentation
+            .keys
+            .control(MORE)
+            .cursor_pointer()
+            .px_3()
+            .py_2()
+            .text_sm()
+            .whitespace_nowrap()
+            .rounded_md()
+            .border_1()
+            .border_color(rgb(RULE))
+            // Pressed while open: the selected fill with its light text, and no hover fill under
+            // that text (I-state-contrast).
+            .map(|el| match self.tray {
+                true => el.studio_selected(),
+                false => el.bg(rgb(PAPER)).hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL))),
+            })
+            .on_click(cx.listener(|this, _, window, cx| this.toggle_tray(window, cx)))
+            .child("More")
+    }
+
+    /// The open tray: a list that rises from the toggle, above the footer. It follows the
+    /// toggle in the tab order, so Tab walks its commands before Back and the primary action.
+    fn tray(&self, cx: &mut Context<Self>) -> Div {
+        let items = self.overflow();
+        div()
+            .absolute()
+            .bottom_full()
+            .left_8()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .p_2()
+            .rounded_md()
+            .border_1()
+            .border_color(rgb(RULE))
+            .bg(rgb(PAPER))
+            .shadow_md()
+            .children(items.into_iter().map(|item| {
+                self.presentation
+                    .keys
+                    .control(item.id())
+                    .cursor_pointer()
+                    .px_3()
+                    .py_2()
+                    .text_sm()
+                    .whitespace_nowrap()
+                    .rounded_md()
+                    .border_1()
+                    .border_color(transparent_black())
+                    .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.run_overflow(item, window, cx)
+                    }))
+                    .child(item.label())
+            }))
+    }
+
+    /// The lesson footer: the tray toggle on the left, Back and the step's one primary action on
+    /// the right. It never wraps.
+    pub(super) fn lesson_footer(&self, cx: &mut Context<Self>) -> Div {
+        let last = self.lesson().steps.len();
+        let (label, command, keycap) = if self.example_follows() {
+            ("Next stage", Command::NextExampleStage, Some("Space"))
+        } else if self.stage == last {
+            ("Finish lesson", Command::Next, None)
+        } else {
+            ("Next", Command::Next, None)
+        };
+        div()
+            .relative()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap_2()
+            .border_t_1()
+            .border_color(rgb(RULE))
+            .px_8()
+            .py_3()
+            .child(self.tray_toggle(cx))
+            .when(self.tray, |row| row.child(self.tray(cx)))
+            .child(div().flex_1())
+            .when(self.stage > 0, |row| {
+                row.child(self.key_button("step-back", "Back", Some("←"), Command::Back, false, cx))
+            })
+            .child(self.primary_button(label, keycap, command, cx))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Overflow;
+    use crate::menus::{Platform, menus, shortcut_for, visit};
+
+    #[test]
+    fn every_tray_command_has_a_menu_item_and_a_shortcut() {
+        for platform in [Platform::Mac, Platform::Linux] {
+            let mut listed = Vec::new();
+            visit(&menus(platform), &mut |_, _, action| listed.push(action.boxed_clone()));
+            for item in Overflow::ALL {
+                let action = item.action();
+                assert!(
+                    listed.iter().any(|a| a.partial_eq(action.as_ref())),
+                    "{item:?} has no menu item"
+                );
+                assert!(shortcut_for(action.as_ref(), platform).is_some(), "{item:?} has no shortcut");
+            }
+        }
+    }
+
+    #[test]
+    fn labels_carry_no_shortcuts() {
+        for item in Overflow::ALL {
+            assert!(!item.label().contains('·'), "{}", item.label());
+        }
+    }
+}

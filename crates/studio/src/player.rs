@@ -1,10 +1,12 @@
 #[path = "accessibility.rs"]
 pub(crate) mod accessibility;
-use accessibility::{Presentation, StudioControl};
+use accessibility::{Presentation, Settle};
 #[path = "browser.rs"]
 mod browser;
 #[path = "commands.rs"]
 mod commands;
+#[path = "footer.rs"]
+mod footer;
 #[path = "study.rs"]
 mod study;
 use browser::Browser;
@@ -42,9 +44,13 @@ pub struct Player {
     stage: usize,
     hidden: bool,
     quiet: bool,
+    /// The lesson footer's overflow tray is open.
+    tray: bool,
     zoom: usize,
     focus: FocusHandle,
     refocus: bool,
+    /// A control to focus at the next render, given back after a screen closes.
+    restore_focus: Option<FocusHandle>,
     scroll: ScrollHandle,
     /// Width-to-height ratio of each piece of lesson art, read once from its file header.
     art_ratios: HashMap<PathBuf, f32>,
@@ -64,9 +70,11 @@ impl Player {
             stage: 0,
             hidden: false,
             quiet: false,
+            tray: false,
             zoom: 0,
             focus,
             refocus: false,
+            restore_focus: None,
             scroll: ScrollHandle::new(),
             art_ratios: HashMap::new(),
         };
@@ -141,6 +149,7 @@ impl Player {
         self.leave_close();
         self.tool_error = None;
         self.hidden = false;
+        self.tray = false;
         self.zoom = 0;
         self.scroll.set_offset(Default::default());
     }
@@ -148,6 +157,7 @@ impl Player {
     fn apply(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
         // Nothing advances by itself: every stage of a worked example waits for the learner.
         let origin = self.stage;
+        let tray = self.tray;
         match command {
             // After the last step, Next opens the lesson close; Back leaves it for that step.
             Command::Back if self.closing() => self.leave_close(),
@@ -177,26 +187,40 @@ impl Player {
         if origin != self.stage {
             self.checkpoint(cx);
         }
+        if tray && !self.tray {
+            // The step changed under the open tray: focus inside it goes back to its toggle.
+            self.tray = true;
+            self.close_tray(window, cx);
+        }
         cx.notify();
     }
 
+    /// A lesson button. `id` stays the same while the label changes, so focus stays on it.
     fn button(
         &self,
+        id: &'static str,
         label: &'static str,
         command: Command,
         primary: bool,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        let button = div()
-            .id(label)
-            .studio_control()
+        self.button_face(id, label, primary)
+            .on_click(cx.listener(move |this, _, window, cx| this.apply(command, window, cx)))
+    }
+
+    /// A lesson button's look, without its action.
+    fn button_face(&self, id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
+        let button = self
+            .presentation
+            .keys
+            .control(id)
             .cursor_pointer()
             .px_3()
             .py_2()
             .text_sm()
+            .whitespace_nowrap()
             .rounded_md()
             .border_1()
-            .on_click(cx.listener(move |this, _, window, cx| this.apply(command, window, cx)))
             .child(label);
         if self.quiet {
             // Lamp mode: every control is dimmed to the bench so only the reference is lit.
@@ -258,29 +282,59 @@ impl Player {
             .items_center()
             .flex_wrap()
             .when(self.zoom > 0, |row| {
-                row.child(self.button("Zoom out −", Command::Reduce, false, cx))
+                row.child(self.button("zoom-out", "Zoom out", Command::Reduce, false, cx))
             })
             .when(self.zoom < 3, |row| {
-                row.child(self.button("Zoom in +", Command::Enlarge, false, cx))
+                row.child(self.button("zoom-in", "Zoom in", Command::Enlarge, false, cx))
             })
             .when(!self.quiet, |row| {
-                row.child(
-                    self.button("Reference view · R", Command::Reference, false, cx)
-                        .track_focus(&self.presentation.reference_button),
-                )
+                row.child(self.button(REFERENCE_VIEW, "Reference view", Command::Reference, false, cx))
             })
     }
 }
 
+/// The element id of the button that opens lamp mode.
+const REFERENCE_VIEW: &str = "reference-view";
+
 impl Render for Player {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let studio = self.studio(window, cx);
+        // A control met for the first time gets its lasting focus handle, and the window draws
+        // once more so the control carries it before the learner can reach it.
+        if self.presentation.keys.fill(cx) {
+            cx.on_next_frame(window, |_, _, cx| cx.notify());
+        }
+        studio
+    }
+}
+
+impl Player {
+    fn studio(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
         if std::mem::take(&mut self.refocus) {
             self.focus.focus(window);
         }
+        if let Some(focus) = self.restore_focus.take() {
+            focus.focus(window);
+        }
         self.settle_lamp_focus(window);
+        if self.desk.screen.is_some() || self.browser.is_some() {
+            self.tray = false;
+        }
         let size = window.viewport_size();
         let text = f32::from(window.rem_size());
         let compact = f32::from(size.width) / text < 42. || f32::from(size.height) / text < 27.;
+        let keys = &self.presentation.keys;
+        // After a screen change one control holds focus: the lesson's primary action, the
+        // close's record button, or a desk screen's first control.
+        let settle = if self.desk.screen.is_some() {
+            Settle::First
+        } else if self.browser.is_some() || self.quiet {
+            Settle::Lost
+        } else if self.closing() {
+            Settle::Control(keys.handle("record-drawing", cx))
+        } else {
+            Settle::Control(keys.handle(footer::PRIMARY, cx))
+        };
         let base = div()
             .id("paper-practice")
             .track_focus(&self.focus)
@@ -292,8 +346,17 @@ impl Render for Player {
             .flex_col()
             .bg(rgb(PAPER))
             .text_color(rgb(INK))
-            .child(accessibility::keep_focus(&self.focus));
+            .child(self.presentation.keys.settle(&self.focus, settle));
         let whole_page = compact && self.browser.is_none() && !self.quiet;
+        // In a small window the whole page scrolls, header and footer included.
+        let page = whole_page.then(|| {
+            if self.desk.screen.is_some() {
+                self.desk.scroll.clone()
+            } else {
+                self.scroll.clone()
+            }
+        });
+        self.presentation.keys.region(page.as_ref());
         let base = base.when(whole_page, |el| {
             el.block()
                 .overflow_y_scroll()
@@ -315,6 +378,7 @@ impl Render for Player {
         if self.quiet {
             // Lamp mode stays inside the window: the chrome goes, the bench dims and only the
             // reference stays lit. The window's size, position and space never change.
+            self.presentation.keys.region(None);
             return base
                 .bg(rgb(crate::theme::LAMP_BENCH))
                 .text_color(rgb(crate::theme::LAMP_TEXT))
@@ -325,7 +389,7 @@ impl Render for Player {
                     div()
                         .flex()
                         .gap_2()
-                        .child(self.button("Return · Esc", Command::Return, true, cx))
+                        .child(self.button("lamp-return", "Return", Command::Return, true, cx))
                         .child(self.reference_controls(cx)),
                 );
         }
@@ -395,16 +459,20 @@ impl Render for Player {
         });
         let caption = active_reference
             .then(|| div().text_sm().child(self.asset().unwrap().description.clone()));
+        // Beside the instructions the example controls stay in view under the plate; stacked,
+        // they scroll with the stage.
+        self.presentation.keys.region(beside.is_none().then_some(&self.scroll));
         let example_controls = self.asset().is_some().then(|| {
             div()
                 .flex()
                 .gap_2()
                 .flex_wrap()
                 .child(self.button(
+                    "toggle-example",
                     if self.hidden {
-                        "Show example · H"
+                        "Show example"
                     } else {
-                        "Hide example · H"
+                        "Hide example"
                     },
                     Command::Reveal,
                     false,
@@ -479,153 +547,15 @@ impl Render for Player {
                         .children(example_controls),
                 )
         };
-        let footer = div()
-            .flex()
-            .gap_2()
-            .items_center()
-            .flex_wrap()
-            .justify_end()
-            .border_t_1()
-            .border_color(rgb(RULE))
-            .px_8()
-            .py_3()
-            .child(
-                div()
-                    .id("record-drawing")
-                    .track_focus(&self.presentation.record_button)
-                    .studio_control()
-                    .px_3()
-                    .py_2()
-                    .border_1()
-                    .border_color(rgb(RULE))
-                    .rounded_md()
-                    .cursor_pointer()
-                    .text_sm()
-                    .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx)))
-                    .child("Record drawing · S"),
-            )
-            .when(
-                !self.next_lessons(self.lesson).is_empty()
-                    && (self.stage == self.lesson().steps.len()
-                        || self
-                            .lesson()
-                            .steps
-                            .get(self.stage)
-                            .is_some_and(|s| s.kind == StepKind::Reflection)),
-                |row| {
-                    row.child(
-                        div()
-                            .id("use-this-skill")
-                            .studio_control()
-                            .cursor_pointer()
-                            .px_3()
-                            .py_2()
-                            .rounded_md()
-                            .border_1()
-                            .border_color(rgb(RULE))
-                            .text_sm()
-                            .child("Use this skill · G")
-                            .on_click(cx.listener(|this, _, _, cx| this.show_next_lessons(cx))),
-                    )
-                },
-            )
-            .child(
-                div()
-                    .id("print-exercise")
-                    .studio_control()
-                    .cursor_pointer()
-                    .px_3()
-                    .py_2()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(rgb(RULE))
-                    .text_sm()
-                    .child("Print exercise · K")
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        crate::printing::open_lesson(this.lesson(), this.stage, cx)
-                    })),
-            )
-            .child(
-                div()
-                    .id("comparison-guides")
-                    .studio_control()
-                    .cursor_pointer()
-                    .px_3()
-                    .py_2()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(rgb(RULE))
-                    .text_sm()
-                    .child("Comparison guides · V")
-                    .on_click(cx.listener(|this, _, _, cx| this.open_guides(cx))),
-            )
-            .when(self.lesson().id == "mug", |row| {
-                row.child(
-                    div()
-                        .id("drawing-review")
-                        .studio_control()
-                        .cursor_pointer()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
-                        .border_1()
-                        .border_color(rgb(RULE))
-                        .text_sm()
-                        .child("Review drawing · C")
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            crate::coach::lesson(this.lesson(), cx);
-                        })),
-                )
-            })
-            .when(self.terrain_lesson(), |row| {
-                row.child(
-                    div()
-                        .id("terrain-profile")
-                        .studio_control()
-                        .cursor_pointer()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
-                        .border_1()
-                        .border_color(rgb(RULE))
-                        .text_sm()
-                        .child("Terrain profile · T")
-                        .on_click(cx.listener(|this, _, _, cx| this.open_terrain(cx))),
-                )
-            })
-            .when(self.tile_lesson(), |row| {
-                row.child(
-                    div()
-                        .id("tile-preview")
-                        .studio_control()
-                        .cursor_pointer()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
-                        .border_1()
-                        .border_color(rgb(RULE))
-                        .text_sm()
-                        .child("Tile preview · T")
-                        .on_click(cx.listener(|_, _, _, cx| crate::tile::open(cx))),
-                )
-            })
-            .when(self.example_follows(), |row| {
-                row.child(self.button("Next stage · Space", Command::NextExampleStage, false, cx))
-            })
-            .when(self.stage > 0, |row| {
-                row.child(self.button("Back ←", Command::Back, false, cx))
-            })
-            .when(self.stage < lesson.steps.len(), |row| {
-                row.child(self.button("Next →", Command::Next, true, cx))
-            })
-            .when(self.stage == lesson.steps.len(), |row| {
-                row.child(self.button("Finish lesson →", Command::Next, true, cx))
-            });
         // After the last step the lesson close takes the place of the stage and its footer.
         let (stage, footer, check_card) = if self.closing() {
-            (self.lesson_close(whole_page, window, cx), self.close_footer(cx), None)
+            self.presentation.keys.region(Some(&self.scroll));
+            let close = self.lesson_close(whole_page, window, cx);
+            self.presentation.keys.region(page.as_ref());
+            (close, self.close_footer(cx), None)
         } else {
-            (stage.into_any_element(), footer.into_any_element(), check_card)
+            self.presentation.keys.region(page.as_ref());
+            (stage.into_any_element(), self.lesson_footer(cx).into_any_element(), check_card)
         };
         base.child(
             div()
@@ -640,27 +570,26 @@ impl Render for Player {
                 .child(div().text_color(rgb(GREEN)).child("Drawing studio"))
                 .child(self.display_toggle(cx))
                 .child(
-                    div()
-                        .id("open-sketchbook")
-                        .track_focus(&self.presentation.book_button)
-                        .studio_control()
+                    self.presentation
+                        .keys
+                        .control("open-sketchbook")
                         .cursor_pointer()
                         .text_sm()
                         .text_color(rgb(GREEN))
                         .underline()
                         .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
-                        .child("Sketchbook · B"),
+                        .child("Sketchbook"),
                 )
                 .child(
-                    div()
-                        .id("open-catalog")
-                        .studio_control()
+                    self.presentation
+                        .keys
+                        .control("open-catalog")
                         .cursor_pointer()
                         .text_sm()
                         .text_color(rgb(GREEN))
                         .underline()
                         .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx)))
-                        .child("All lessons · L"),
+                        .child("All lessons"),
                 ),
         )
         .when_some(self.tool_error.as_ref(), |el, error| {
