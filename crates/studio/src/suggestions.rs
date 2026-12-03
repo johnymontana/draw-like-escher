@@ -1,5 +1,9 @@
 //! Optional practice choices derived from the installed curriculum and local page evidence.
 use super::super::Player;
+use crate::keymap::{
+    AllLessons, DelayedRevisit, Dismiss, NextChoice, OpenEarlierStudy, OpenOriginalStudy,
+    OpenProject, OpenSuggested,
+};
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},
@@ -216,33 +220,76 @@ impl Choices {
         cx.notify();
     }
 
-    fn key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let row = self.options.get(self.current);
-        let destination = match event.keystroke.key.as_str() {
-            "escape" => {
-                window.remove_window();
-                return;
-            }
-            "s" => {
-                self.next_choice(cx);
-                return;
-            }
-            "b" => Some(Destination::Catalog),
-            "enter" if !self.loading => Some(
-                row.map(|r| self.short_exercise(r))
-                    .unwrap_or_else(|| Destination::Lesson(self.starter.clone(), 0)),
-            ),
-            "p" => row.map(|r| Destination::Lesson(r.route.project.clone(), 0)),
-            "e" => row.map(|r| Destination::Earlier(r.earlier.id)),
-            "r" => self.revisit.as_ref().map(|a| {
-                Destination::Lesson(a.lesson_id.clone(), self.lessons[&a.lesson_id].transfer)
-            }),
-            "o" => self.revisit.as_ref().map(|a| Destination::Earlier(a.id)),
-            _ => None,
-        };
-        if let Some(dest) = destination {
+    fn go(
+        &mut self,
+        pick: impl Fn(&Self) -> Option<Destination>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(dest) = pick(self) {
             self.open(dest, window, cx);
         }
+    }
+
+    fn choice_actions(&self, el: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
+        el.key_context("Choices")
+            .on_action(cx.listener(|_, _: &Dismiss, window, _| window.remove_window()))
+            .on_action(cx.listener(|this, _: &NextChoice, _, cx| this.next_choice(cx)))
+            .on_action(cx.listener(|this, _: &AllLessons, window, cx| {
+                this.go(|_| Some(Destination::Catalog), window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &OpenSuggested, window, cx| {
+                this.go(
+                    |this| {
+                        (!this.loading).then(|| {
+                            this.options
+                                .get(this.current)
+                                .map(|r| this.short_exercise(r))
+                                .unwrap_or_else(|| Destination::Lesson(this.starter.clone(), 0))
+                        })
+                    },
+                    window,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|this, _: &OpenProject, window, cx| {
+                this.go(
+                    |this| {
+                        let row = this.options.get(this.current)?;
+                        Some(Destination::Lesson(row.route.project.clone(), 0))
+                    },
+                    window,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|this, _: &OpenEarlierStudy, window, cx| {
+                this.go(
+                    |this| Some(Destination::Earlier(this.options.get(this.current)?.earlier.id)),
+                    window,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|this, _: &DelayedRevisit, window, cx| {
+                this.go(
+                    |this| {
+                        this.revisit.as_ref().map(|a| {
+                            Destination::Lesson(
+                                a.lesson_id.clone(),
+                                this.lessons[&a.lesson_id].transfer,
+                            )
+                        })
+                    },
+                    window,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|this, _: &OpenOriginalStudy, window, cx| {
+                this.go(
+                    |this| this.revisit.as_ref().map(|a| Destination::Earlier(a.id)),
+                    window,
+                    cx,
+                )
+            }))
     }
 
     fn body(&self, cx: &mut Context<Self>) -> Div {
@@ -299,7 +346,7 @@ impl Render for Choices {
             .flex()
             .flex_col()
             .gap_4()
-            .on_key_down(cx.listener(Self::key))
+            .map(|el| self.choice_actions(el, cx))
             .child(
                 div()
                     .flex()
@@ -317,7 +364,7 @@ impl Render for Choices {
             )
             .child(self.body(cx));
         if !self.options.is_empty() {
-            content = content.child(control("skip", "Show another choice · S".into()).on_click(
+            content = content.child(control("skip", "Show another choice · ↓".into()).on_click(
                 cx.listener(|this, _, _, cx| {
                     this.current = (this.current + 1) % (this.options.len() + 1);
                     cx.notify();
@@ -328,7 +375,7 @@ impl Render for Choices {
             let lesson = &self.lessons[&older.lesson_id];
             content=content.child(div().border_t_1().border_color(rgb(0xc4c8ba)).pt_3().flex().flex_col().gap_1()
                 .child(format!("Revisit “{}” after a week or more. Try the current independent prompt, then compare with that page.",older.caption))
-                .child(self.action("delayed","Try a delayed revisit · R",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
+                .child(self.action("delayed","Try a delayed revisit · D",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
                 .child(self.action("old-page","Open the original study · O",Destination::Earlier(older.id),cx)));
         }
         if !self.message.is_empty() {
@@ -336,7 +383,7 @@ impl Render for Choices {
         }
         content.child(self.action(
             "all-lessons",
-            "Choose any lesson · B",
+            "Choose any lesson · L",
             Destination::Catalog,
             cx,
         ))

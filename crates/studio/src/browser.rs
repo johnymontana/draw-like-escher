@@ -23,6 +23,19 @@ impl Browser {
     }
 }
 
+/// Catalog commands reached through the actions in `crate::keymap` and the catalog buttons.
+#[derive(Clone, Copy)]
+pub(super) enum CatalogCommand {
+    Previous,
+    Next,
+    Open,
+    Independent,
+    Prerequisite(usize),
+    WorkedExample,
+    Back,
+    Close,
+}
+
 impl Player {
     pub(super) fn show_browser(&mut self, cx: &mut Context<Self>) {
         self.playback.take();
@@ -125,7 +138,7 @@ impl Player {
         }
     }
 
-    pub(super) fn browser_key(&mut self, key: &str, cx: &mut Context<Self>) {
+    pub(super) fn catalog_command(&mut self, command: CatalogCommand, cx: &mut Context<Self>) {
         let browser = self.browser.as_ref().unwrap();
         let row = browser
             .entries
@@ -133,28 +146,22 @@ impl Player {
             .position(|&index| index == browser.selected)
             .unwrap_or(0);
         let adjacent = |n: usize| browser.entries[n.min(browser.entries.len() - 1)];
-        match key {
-            "up" => self.select_catalog(adjacent(row.saturating_sub(1)), cx),
-            "down" => self.select_catalog(adjacent(row + 1), cx),
-            "enter" => self.open_catalog_lesson(false, cx),
-            "i" => self.open_catalog_lesson(true, cx),
-            "p" => self.follow_prerequisite(0, cx),
-            "g" => self.show_next_lessons(cx),
-            "e" => self.open_reference_exercise(cx),
-            "backspace" => {
+        match command {
+            CatalogCommand::Previous => self.select_catalog(adjacent(row.saturating_sub(1)), cx),
+            CatalogCommand::Next => self.select_catalog(adjacent(row + 1), cx),
+            CatalogCommand::Open => self.open_catalog_lesson(false, cx),
+            CatalogCommand::Independent => self.open_catalog_lesson(true, cx),
+            CatalogCommand::Prerequisite(index) => self.follow_prerequisite(index, cx),
+            CatalogCommand::WorkedExample => self.open_reference_exercise(cx),
+            CatalogCommand::Back => {
                 if let Some((previous, scope)) = self.browser.as_mut().unwrap().trail.pop() {
                     self.change_catalog_scope(previous, scope, cx);
                 }
             }
-            "escape" | "l" => {
+            CatalogCommand::Close => {
                 self.browser = None;
                 self.refocus = true;
                 cx.notify();
-            }
-            _ => {
-                if let Ok(number @ 1..=9) = key.parse::<usize>() {
-                    self.follow_prerequisite(number - 1, cx);
-                }
             }
         }
     }
@@ -317,7 +324,7 @@ impl Player {
                                 false,
                             )
                             .on_click(
-                                cx.listener(|this, _, _, cx| this.browser_key("backspace", cx)),
+                                cx.listener(|this, _, _, cx| this.catalog_command(CatalogCommand::Back, cx)),
                             ),
                         )
                     }),
@@ -345,7 +352,7 @@ impl Player {
                     )
                     .child(
                         self.catalog_button("resume", "Return to drawing · Esc", false)
-                            .on_click(cx.listener(|this, _, _, cx| this.browser_key("escape", cx))),
+                            .on_click(cx.listener(|this, _, _, cx| this.catalog_command(CatalogCommand::Close, cx))),
                     ),
             )
             .child(

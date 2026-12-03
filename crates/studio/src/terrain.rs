@@ -1,4 +1,5 @@
 //! Trace and measure the contours of the hill used in the paper lesson.
+use crate::keymap::{CheckWork, CopyProfiles, Dismiss, MarkPoint, MoveCursor, Record, StartAgain, WestEast};
 use gpui::{prelude::*, *};
 use std::{cell::Cell, f64::consts::TAU, rc::Rc};
 
@@ -500,18 +501,22 @@ fn button(label: &'static str) -> Stateful<Div> {
 impl Render for Terrain {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div().id("terrain-tool").size_full().overflow_y_scroll().track_focus(&self.focus).p_4().bg(rgb(PAPER)).text_color(rgb(INK)).flex().flex_col().gap_2()
-            .on_key_down(cx.listener(|this,event:&KeyDownEvent,win,cx|{
-                match event.keystroke.key.as_str(){
-                    "escape"=>win.remove_window(),"n"=>this.new_path(),"w"=>this.example(),"r"=>this.check(),"s"=>this.keep(cx),"c"=>this.copy(cx),
-                    "space"=>this.mark(this.cursor),
-                    "left"=>this.cursor.0=(this.cursor.0-5.).max(30.),"right"=>this.cursor.0=(this.cursor.0+5.).min(750.),
-                    "up"=>this.cursor.1=(this.cursor.1-5.).max(65.),"down"=>this.cursor.1=(this.cursor.1+5.).min(372.),
-                    _=>return,
-                }cx.notify()
+            .key_context("Terrain")
+            .on_action(cx.listener(|_,_:&Dismiss,win,_|win.remove_window()))
+            .on_action(cx.listener(|this,_:&StartAgain,_,cx|{this.new_path();cx.notify()}))
+            .on_action(cx.listener(|this,_:&WestEast,_,cx|{this.example();cx.notify()}))
+            .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.check();cx.notify()}))
+            .on_action(cx.listener(|this,_:&Record,_,cx|{this.keep(cx);cx.notify()}))
+            .on_action(cx.listener(|this,_:&CopyProfiles,_,cx|{this.copy(cx);cx.notify()}))
+            .on_action(cx.listener(|this,_:&MarkPoint,_,cx|{this.mark(this.cursor);cx.notify()}))
+            .on_action(cx.listener(|this,step:&MoveCursor,_,cx|{
+                match step.0{-1=>this.cursor.0=(this.cursor.0-5.).max(30.),1=>this.cursor.0=(this.cursor.0+5.).min(750.),_=>{}}
+                match step.1{-1=>this.cursor.1=(this.cursor.1-5.).max(65.),1=>this.cursor.1=(this.cursor.1+5.).min(372.),_=>{}}
+                cx.notify()
             }))
             .child(div().flex().justify_between().child(div().font_family("Liberation Serif").text_3xl().child("Terrain profile")).child(button("Close · Esc").on_click(cx.listener(|_,_,win,_|win.remove_window()))))
             .child("Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps.")
-            .child(div().flex().flex_wrap().gap_2().child(button("West–east · W").on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button("New path · N").on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button("Check crossings · R").on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button("Record path · S").on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
+            .child(div().flex().flex_wrap().gap_2().child(button("West–east · W").on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button("New path · N").on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button("Check crossings · Enter").on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button("Record path · S").on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))
             .child(div().text_sm().child("Green cross = start   ·   Rust cross = end   ·   Arrow keys move the cursor   ·   Space marks its position"))
             .child(self.message.clone())
