@@ -8,6 +8,8 @@ pub use evidence::SkillEvidence;
 mod media;
 mod reviews;
 pub use reviews::{RevisionNote, SavedReview};
+mod thumbnail;
+pub use thumbnail::THUMBNAIL_MAX_SIDE;
 mod model;
 
 pub use model::{
@@ -25,6 +27,7 @@ use std::sync::mpsc;
 use std::{fs, thread};
 
 type Job = Box<dyn FnOnce(&mut Repository) + Send>;
+type PreviewJob = (MediaRef, oneshot::Sender<Result<PathBuf>>);
 
 /// Platform studio directory for the library and local preferences.
 pub fn data_directory() -> Result<PathBuf> {
@@ -47,9 +50,11 @@ enum Command {
 }
 
 /// All clones submit to the same ordered worker queue. Database handles never cross threads.
+/// Thumbnails are made on a second thread so a wall of previews never delays a save.
 #[derive(Clone)]
 pub struct Library {
     commands: mpsc::Sender<Command>,
+    previews: mpsc::Sender<PreviewJob>,
 }
 
 impl Library {
@@ -60,6 +65,7 @@ impl Library {
     pub async fn open(root: PathBuf) -> Result<Self> {
         let (commands, incoming) = mpsc::channel();
         let (ready, result) = oneshot::channel();
+        let preview_root = root.clone();
         thread::Builder::new()
             .name("learner-library".into())
             .spawn(move || {
@@ -87,7 +93,15 @@ impl Library {
         result
             .await
             .context("Learner library worker stopped while opening")??;
-        Ok(Self { commands })
+        let (previews, requests) = mpsc::channel::<PreviewJob>();
+        thread::Builder::new()
+            .name("learner-thumbnails".into())
+            .spawn(move || {
+                for (media, reply) in requests {
+                    let _ = reply.send(thumbnail::ensure_for(&preview_root, &media));
+                }
+            })?;
+        Ok(Self { commands, previews })
     }
 
     async fn dispatch<T: Send + 'static>(
@@ -139,6 +153,17 @@ impl Library {
     pub async fn media_path(&self, media: MediaRef) -> Result<PathBuf> {
         self.dispatch(move |repo| media_path(&repo.root, &media))
             .await
+    }
+
+    /// The cached true-ratio JPEG preview of an imported drawing, at most
+    /// [`THUMBNAIL_MAX_SIDE`] pixels on its longest side. A missing preview is
+    /// rebuilt from the original first, so a restored library fills in on demand.
+    pub async fn thumbnail_path(&self, media: MediaRef) -> Result<PathBuf> {
+        let (reply, result) = oneshot::channel();
+        self.previews
+            .send((media, reply))
+            .map_err(|_| anyhow::anyhow!("Learner library is closed"))?;
+        result.await.context("Learner thumbnail worker stopped")?
     }
 
     pub async fn prepare_save(&self, pending: PendingSave) -> Result<()> {
