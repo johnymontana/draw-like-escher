@@ -740,6 +740,16 @@ impl Player {
     }
 
     fn link(&self, id: impl Into<ElementId>, label: impl Into<SharedString>) -> Stateful<Div> {
+        self.choice(id, label, false)
+    }
+
+    /// A desk control that shows whether it is the chosen one of its group.
+    fn choice(
+        &self,
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        selected: bool,
+    ) -> Stateful<Div> {
         let label: SharedString = label.into();
         div()
             .id(id)
@@ -753,7 +763,10 @@ impl Player {
             .text_sm()
             .bg(rgb(PAPER))
             .text_color(rgb(GREEN))
-            .hover(|e| e.bg(rgb(crate::theme::HOVER_DESK_CONTROL)))
+            .map(|e| match selected {
+                true => e.studio_selected(),
+                false => e.hover(|e| e.bg(rgb(crate::theme::HOVER_DESK_CONTROL))),
+            })
             .child(label)
     }
 

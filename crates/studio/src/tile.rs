@@ -176,6 +176,34 @@ fn control(
         .child(name)
 }
 
+/// How far the grid cursor reaches past its cell. The grid is padded by as much, so the
+/// cursor of an edge cell is not clipped while the focused grid clips its content.
+const CURSOR_REACH: f32 = 3.;
+
+/// The outline grid's keyboard cursor, drawn over the cell grid: a 3 px ring in the focus
+/// colour with a light halo inside and out, so it reads on empty cells, the repeat square and
+/// chosen points alike, and its letter still shows (I-state-contrast).
+fn grid_cursor((x, y): Site) -> impl IntoElement {
+    const CELL: f32 = 18.;
+    let halo = rgb(crate::theme::FOCUS_HALO);
+    let ring = crate::theme::CURSOR_STROKE;
+    // Positions start at the grid's padding edge, CURSOR_REACH before the first cell.
+    div()
+        .absolute()
+        .left(px((x + 2) as f32 * CELL))
+        .top(px((y + 2) as f32 * CELL))
+        .size(px(CELL + 2. * CURSOR_REACH))
+        .border_1()
+        .border_color(halo)
+        .child(
+            div()
+                .size_full()
+                .border(px(ring))
+                .border_color(rgb(crate::theme::FOCUS_RING))
+                .child(div().size_full().border_1().border_color(halo)),
+        )
+}
+
 impl Render for Tile {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let sites = self.points.clone();
@@ -242,6 +270,7 @@ impl Render for Tile {
             .track_focus(&self.keyboard)
             .relative()
             .child(self.keys.follow(&self.keyboard))
+            .p(px(CURSOR_REACH))
             .flex()
             .flex_col()
             .key_context("TileGrid")
@@ -261,6 +290,15 @@ impl Render for Tile {
             for x in -2..=10 {
                 let first = self.points.first() == Some(&(x, y));
                 let marked = self.points.contains(&(x, y));
+                // The first and latest points carry a letter, so start and end never differ by
+                // colour alone (I-state-contrast).
+                let letter = if first {
+                    Some("S")
+                } else if self.points.len() > 1 && self.points.last() == Some(&(x, y)) {
+                    Some("E")
+                } else {
+                    None
+                };
                 let border = (x == 0 || x == 8) && (0..=8).contains(&y)
                     || (y == 0 || y == 8) && (0..=8).contains(&x);
                 row = row.child(
@@ -279,8 +317,14 @@ impl Render for Tile {
                         } else {
                             crate::theme::GRID_CELL
                         }))
-                        .when(self.cursor == (x, y), |cell| {
-                            cell.border_2().border_color(rgb(crate::theme::FOCUS_RING))
+                        .when_some(letter, |cell, letter| {
+                            cell.flex()
+                                .items_center()
+                                .justify_center()
+                                .text_size(px(crate::theme::GRID_MARK_SIZE))
+                                .line_height(relative(1.))
+                                .text_color(rgb(crate::theme::GRID_MARK_TEXT))
+                                .child(letter)
                         })
                         .cursor_pointer()
                         .hover(|el| el.bg(rgb(crate::theme::GRID_HOVER)))
@@ -296,6 +340,7 @@ impl Render for Tile {
             }
             grid = grid.child(row)
         }
+        grid = grid.child(grid_cursor(self.cursor));
         let controls = div()
             .flex()
             .flex_wrap()

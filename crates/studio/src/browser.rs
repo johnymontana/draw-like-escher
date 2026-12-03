@@ -221,8 +221,10 @@ impl Player {
                     .py_3()
                     .border_b_1()
                     .border_color(rgb(RULE))
-                    .when(active, |el| el.bg(rgb(crate::theme::SELECTED)).text_color(rgb(GREEN)))
-                    .hover(|el| el.bg(rgb(crate::theme::HOVER_ROW)))
+                    .map(|el| match active {
+                        true => el.studio_selected(),
+                        false => el.hover(|el| el.bg(rgb(crate::theme::HOVER_ROW))),
+                    })
                     .on_click(cx.listener(move |this, _, _, cx| this.select_catalog(index, cx)))
                     .child(item.title.clone())
             }));

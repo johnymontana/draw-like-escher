@@ -201,6 +201,62 @@ pub(crate) fn stroke(window: &mut Window, points: &[Point<Pixels>], color: u32, 
     }
 }
 
+// Marks that differ by shape as well as colour (I-state-contrast): a ring for a start, a
+// square for an end, filled dots for the learner's ticks and diagonal crosses for the other
+// crossings. A dot shows whichever way the lines under it run, where an upright cross hid its
+// arms along them. The keyboard cursor is a 3 px cross over a light halo.
+
+/// An open ring of `radius` around `p`, 2 px wide.
+pub(crate) fn ring(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32) {
+    let at = |i: i32| {
+        let a = i as f32 * std::f32::consts::TAU / 24.;
+        p + point(px(radius * a.cos()), px(radius * a.sin()))
+    };
+    let points: Vec<_> = (0..=25).map(at).collect();
+    stroke(window, &points, color, 2.)
+}
+
+/// A filled disc of `radius` around `p`.
+pub(crate) fn dot(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32) {
+    let points: Vec<_> = (0..24)
+        .map(|i| {
+            let a = i as f32 * std::f32::consts::TAU / 24.;
+            p + point(px(radius * a.cos()), px(radius * a.sin()))
+        })
+        .collect();
+    if let Some(path) = outline(&points, true, None) {
+        window.paint_path(path, rgb(color))
+    }
+}
+
+/// A square outline reaching `half` from `p` on each side, 2 px wide.
+pub(crate) fn square(window: &mut Window, p: Point<Pixels>, half: f32, color: u32) {
+    let corner = |(x, y): (f32, f32)| p + point(px(x * half), px(y * half));
+    let corners = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.), (-1., -1.), (1., -1.)];
+    stroke(window, &corners.map(corner), color, 2.)
+}
+
+/// An × reaching `size` from `p` along both diagonals, 2 px wide.
+pub(crate) fn diagonal_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+    let (a, b) = (point(px(size), px(size)), point(px(size), px(-size)));
+    stroke(window, &[p - a, p + a], color, 2.);
+    stroke(window, &[p - b, p + b], color, 2.);
+}
+
+/// The keyboard cursor: a [`CURSOR_STROKE`](crate::theme::CURSOR_STROKE) cross reaching `size`
+/// from `p`, over a light halo, so it reads on any image or plan.
+pub(crate) fn cursor_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+    let width = crate::theme::CURSOR_STROKE;
+    let halo = width + 2. * crate::theme::CURSOR_HALO_WIDTH;
+    let strokes = [(halo, size + 1.5, crate::theme::FOCUS_HALO), (width, size, color)];
+    for (width, reach, color) in strokes {
+        let across = point(px(reach), px(0.));
+        let down = point(px(0.), px(reach));
+        stroke(window, &[p - across, p + across], color, width);
+        stroke(window, &[p - down, p + down], color, width);
+    }
+}
+
 fn enclose(points: impl IntoIterator<Item = Point<Pixels>>, margin: f32) -> Option<Bounds<Pixels>> {
     let mut iter = points.into_iter();
     let first = iter.next()?;
