@@ -25,7 +25,8 @@ actions!(
         PreviousStage,
         NextStage,
         ToggleExample,
-        PlayStages,
+        NextExampleStage,
+        PreviousExampleStage,
         ReferenceView,
         ZoomIn,
         ZoomOut,
@@ -152,16 +153,27 @@ pub fn shortcuts() -> Vec<Shortcut> {
         ),
         row("p", OpenPortfolio, DESK, "Open the portfolio"),
         row("e", OpenEvidence, DESK, "Open skill evidence"),
-        row("left", PreviousStage, LESSON, "Previous stage"),
-        row("right", NextStage, LESSON, "Next stage"),
+        row("left", PreviousStage, LESSON, "Previous step, including each stage of a worked example"),
+        row("right", NextStage, LESSON, "Next step, including each stage of a worked example"),
         row("h", ToggleExample, LESSON, "Hide or show the example"),
         row(
             "space",
-            PlayStages,
+            NextExampleStage,
             LESSON,
-            "Play worked-example stages, or the next still with reduced motion (a focused button takes Space)",
+            "Next stage of the worked example; stops at its last stage (a focused button takes Space)",
         ),
-        row("r", ReferenceView, LESSON_OR_REFERENCE, "Open or leave the quiet reference view"),
+        row(
+            "shift-space",
+            PreviousExampleStage,
+            LESSON,
+            "Previous stage of the worked example; stops at its first stage",
+        ),
+        row(
+            "r",
+            ReferenceView,
+            LESSON_OR_REFERENCE,
+            "Dim the window to the reference, or return to the step",
+        ),
         row("=", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
         row("+", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
         row("-", ZoomOut, LESSON_OR_REFERENCE, "Zoom the example out"),
@@ -318,7 +330,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Studio` | The main studio window on every screen, including while a text field has focus |
 | `Studio && !Input` | The main studio window when no text field has focus, so typed letters stay in the field |
 | `Lesson` | The lesson stage |
-| `Reference` | The quiet full-screen reference view |
+| `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `Catalog` | The lesson catalog |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
@@ -328,6 +340,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
+
+Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
 
 ";
 
@@ -425,6 +439,33 @@ mod tests {
         assert!(dispatched("h", &["Root", "Studio Reference"]).is_empty());
         assert_eq!(dispatched("e", &["Root", "Studio Catalog"]), ["studio::WorkedExample"]);
         assert_eq!(dispatched("3", &["Root", "Studio Catalog"]), ["studio::FollowPrerequisite"]);
+    }
+
+    #[test]
+    fn space_and_the_arrows_step_stages_by_hand() {
+        let lesson = &["Root", "Studio Lesson"];
+        assert_eq!(dispatched("left", lesson), ["studio::PreviousStage"]);
+        assert_eq!(dispatched("right", lesson), ["studio::NextStage"]);
+        assert_eq!(dispatched("space", lesson), ["studio::NextExampleStage"]);
+        assert_eq!(dispatched("shift-space", lesson), ["studio::PreviousExampleStage"]);
+        for keys in ["space", "shift-space", "left", "right"] {
+            assert!(dispatched(keys, &["Root", "Studio Reference"]).is_empty(), "{keys}");
+        }
+        // Nothing in the studio advances on a timer.
+        let player = include_str!("player.rs");
+        assert!(!player.contains("Timer::after") && !player.contains("Duration::from_secs"));
+    }
+
+    #[test]
+    fn lamp_mode_stays_in_the_window() {
+        // R dims the window to the reference; only View > Full Screen changes the window.
+        for source in [include_str!("player.rs"), include_str!("accessibility.rs")] {
+            assert!(!source.contains("toggle_fullscreen"));
+        }
+        assert_eq!(dispatched("r", &["Root", "Studio Lesson"]), ["studio::ReferenceView"]);
+        assert_eq!(dispatched("escape", &["Root", "Studio Reference"]), ["studio::Dismiss"]);
+        let full_screen = dispatched("ctrl-cmd-f", &["Root", "Studio Reference"]);
+        assert_eq!(full_screen, ["studio::ToggleFullScreen"]);
     }
 
     #[test]

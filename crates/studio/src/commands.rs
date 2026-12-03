@@ -4,10 +4,11 @@ use super::study::Screen;
 use super::{Command, Player};
 use crate::keymap::{
     AllLessons, ComparisonGuides, DefaultText, Dismiss, DisplayControls, FollowPrerequisite,
-    IndependentPrompt, LargerText, LessonTool, NextStage, OpenEvidence, OpenLesson, OpenPortfolio,
-    OpenSketchbook, PlayStages, PreviousSelection, PreviousStage, PrintExercise, ReadingView,
-    Record, ReferenceView, ReviewDrawing, SaveDrawing, ScrollPageDown, ScrollPageUp, SelectNext,
-    SelectPrevious, SmallerText, ToggleExample, UseThisSkill, WorkedExample, ZoomIn, ZoomOut,
+    IndependentPrompt, LargerText, LessonTool, NextExampleStage, NextStage, OpenEvidence,
+    OpenLesson, OpenPortfolio, OpenSketchbook, PreviousExampleStage, PreviousSelection,
+    PreviousStage, PrintExercise, ReadingView, Record, ReferenceView, ReviewDrawing, SaveDrawing,
+    ScrollPageDown, ScrollPageUp, SelectNext, SelectPrevious, SmallerText, ToggleExample,
+    UseThisSkill, WorkedExample, ZoomIn, ZoomOut,
 };
 use gpui::{prelude::*, *};
 
@@ -119,12 +120,18 @@ impl Player {
             .on_action_in(ctx, cx.listener(|this, _: &ZoomOut, window, cx| {
                 this.apply(Command::Reduce, window, cx)
             }))
-            .on_action_in(ctx, cx.listener(|this, _: &PlayStages, window, cx| {
+            .on_action_in(ctx, cx.listener(|this, _: &NextExampleStage, window, cx| {
                 // A focused button takes Space on key-up.
                 if !this.focus.is_focused(window) {
                     return cx.propagate();
                 }
-                this.apply(Command::Play, window, cx)
+                this.apply(Command::NextExampleStage, window, cx)
+            }))
+            .on_action_in(ctx, cx.listener(|this, _: &PreviousExampleStage, window, cx| {
+                if !this.focus.is_focused(window) {
+                    return cx.propagate();
+                }
+                this.apply(Command::PreviousExampleStage, window, cx)
             }))
             .on_action_in(ctx, cx.listener(|this, _: &UseThisSkill, _, cx| {
                 if this.browser.is_none() && this.next_lessons(this.lesson).is_empty() {
@@ -140,14 +147,12 @@ impl Player {
                 if this.lesson().id != "mug" {
                     return cx.propagate();
                 }
-                this.playback.take();
                 crate::coach::lesson(this.lesson(), cx);
             }))
             .on_action_in(ctx, cx.listener(|this, _: &LessonTool, _, cx| {
                 if this.terrain_lesson() {
                     this.open_terrain(cx);
                 } else if this.tile_lesson() {
-                    this.playback.take();
                     crate::tile::open(cx);
                 } else {
                     cx.propagate();

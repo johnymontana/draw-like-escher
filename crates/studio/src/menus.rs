@@ -125,7 +125,8 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         vec![
             item("Previous Step", PreviousStage),
             item("Next Step", NextStage),
-            item("Play Stages", PlayStages),
+            item("Previous Stage of Example", PreviousExampleStage),
+            item("Next Stage of Example", NextExampleStage),
             Separator,
             item("Hide or Show Example", ToggleExample),
             item("Zoom Example In", ZoomIn),

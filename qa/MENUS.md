@@ -36,7 +36,8 @@ A menu item shows one shortcut. Some letters mean different things in places tha
 | Go | Previous Control | ⇧⇥ | `shift-tab` | `studio::FocusPrevious` |
 | Lesson | Previous Step | ← | `left` | `studio::PreviousStage` |
 | Lesson | Next Step | → | `right` | `studio::NextStage` |
-| Lesson | Play Stages | Space | `space` | `studio::PlayStages` |
+| Lesson | Previous Stage of Example | ⇧Space | `shift-space` | `studio::PreviousExampleStage` |
+| Lesson | Next Stage of Example | Space | `space` | `studio::NextExampleStage` |
 | Lesson | Hide or Show Example | H | `h` | `studio::ToggleExample` |
 | Lesson | Zoom Example In | = | `=` | `studio::ZoomIn` |
 | Lesson | Zoom Example Out | - | `-` | `studio::ZoomOut` |
@@ -111,7 +112,8 @@ A menu item shows one shortcut. Some letters mean different things in places tha
 | Go | Previous Control | Shift+Tab | `shift-tab` | `studio::FocusPrevious` |
 | Lesson | Previous Step | Left | `left` | `studio::PreviousStage` |
 | Lesson | Next Step | Right | `right` | `studio::NextStage` |
-| Lesson | Play Stages | Space | `space` | `studio::PlayStages` |
+| Lesson | Previous Stage of Example | Shift+Space | `shift-space` | `studio::PreviousExampleStage` |
+| Lesson | Next Stage of Example | Space | `space` | `studio::NextExampleStage` |
 | Lesson | Hide or Show Example | H | `h` | `studio::ToggleExample` |
 | Lesson | Zoom Example In | = | `=` | `studio::ZoomIn` |
 | Lesson | Zoom Example Out | - | `-` | `studio::ZoomOut` |

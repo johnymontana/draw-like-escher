@@ -23,6 +23,14 @@ pub const SURFACE_ARCHIVE: u32 = 0xfaf8f2;
 pub const SURFACE_CARD: u32 = 0xfffef8;
 /// Backdrop behind the enlarged lesson reference image.
 pub const SURFACE_STAGE: u32 = 0xede9df;
+/// Lamp mode: the dimmed bench around the lit reference (the plan's lamp bench).
+pub const LAMP_BENCH: u32 = 0x171614;
+/// Lamp mode: labels on the bench, 12.22:1.
+pub const LAMP_TEXT: u32 = 0xd8d4ca;
+/// Lamp mode: control edges on the bench, 4.35:1.
+pub const LAMP_RULE: u32 = 0x807c74;
+/// Lamp mode: a hovered control on the bench; lamp text on it is 9.93:1.
+pub const LAMP_HOVER: u32 = 0x2a2825;
 /// Backdrop behind the image in the comparison guides.
 pub const SURFACE_GUIDE_IMAGE: u32 = 0xe6e3d9;
 /// Ground of the terrain plan drawing.

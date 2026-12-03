@@ -70,7 +70,6 @@ fn routes(pack: &Pack) -> Vec<PracticeRoute> {
 
 impl Player {
     pub(in crate::player) fn open_practice_choices(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         let graph = routes(&self.pack);
         let starter = self
             .pack

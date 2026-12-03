@@ -38,7 +38,6 @@ pub(super) enum CatalogCommand {
 
 impl Player {
     pub(super) fn show_browser(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         self.quiet = false;
         self.refocus = true;
         self.browser = Some(Browser::new(self.lesson, self.pack.lessons.len()));

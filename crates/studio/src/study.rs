@@ -204,7 +204,6 @@ impl Player {
                             this.desk.draft = Some(Draft::recover(pending, window, cx));
                             this.desk.screen = Some(Screen::Capture);
                             this.desk.message = Some("An earlier save was interrupted. Retry this drawing or edit the draft.".into());
-                            this.playback.take();
                             this.browser = None;
                             this.quiet = false;
                         }
@@ -331,7 +330,6 @@ impl Player {
         if self.desk.screen.is_none() {
             self.presentation.desk_origin = Some(self.presentation.record_button.clone());
         }
-        self.playback.take();
         self.browser = None;
         // A failed save keeps its original identity and input while the learner
         // checks the library or returns to the page. Any other draft left behind
@@ -420,7 +418,6 @@ impl Player {
             self.presentation.desk_origin = Some(self.presentation.book_button.clone());
         }
         self.refocus = true;
-        self.playback.take();
         self.browser = None;
         self.show_screen(Screen::Sketchbook);
         self.load_history(cx);

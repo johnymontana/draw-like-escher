@@ -11,7 +11,6 @@ use browser::Browser;
 use gpui::{prelude::*, *};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::time::Duration;
 use studio_curriculum::{Asset, Lesson, Pack, StepKind};
 use study::StudyDesk;
 
@@ -29,7 +28,8 @@ enum Command {
     Return,
     Enlarge,
     Reduce,
-    Play,
+    NextExampleStage,
+    PreviousExampleStage,
 }
 
 pub struct Player {
@@ -43,7 +43,6 @@ pub struct Player {
     hidden: bool,
     quiet: bool,
     zoom: usize,
-    playback: Option<Task<()>>,
     focus: FocusHandle,
     refocus: bool,
     scroll: ScrollHandle,
@@ -66,7 +65,6 @@ impl Player {
             hidden: false,
             quiet: false,
             zoom: 0,
-            playback: None,
             focus,
             refocus: false,
             scroll: ScrollHandle::new(),
@@ -77,7 +75,6 @@ impl Player {
     }
 
     fn open_guides(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         let image = self
             .asset()
             .filter(|_| !self.hidden)
@@ -95,7 +92,6 @@ impl Player {
         )
     }
     fn open_terrain(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         if let Err(error) = crate::terrain::open(cx) {
             self.tool_error = Some(format!("Could not open the terrain profile. {error:#}"));
             cx.notify();
@@ -128,6 +124,18 @@ impl Player {
                 .is_some_and(|step| step.kind == StepKind::Example)
     }
 
+    /// Whether the current step is a worked-example stage with an earlier stage before it.
+    fn example_precedes(&self) -> bool {
+        let steps = &self.lesson().steps;
+        self.stage > 0
+            && steps
+                .get(self.stage)
+                .is_some_and(|step| step.kind == StepKind::Example)
+            && steps
+                .get(self.stage - 1)
+                .is_some_and(|step| step.kind == StepKind::Example)
+    }
+
     fn go_to(&mut self, stage: usize) {
         self.stage = stage.min(self.lesson().steps.len());
         self.leave_close();
@@ -138,10 +146,8 @@ impl Player {
     }
 
     fn apply(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
-        // Dropping the task cancels a pending automatic advance, even if the
-        // learner pauses and starts again before the original timer expires.
+        // Nothing advances by itself: every stage of a worked example waits for the learner.
         let origin = self.stage;
-        let was_playing = self.playback.take().is_some();
         match command {
             // After the last step, Next opens the lesson close; Back leaves it for that step.
             Command::Back if self.closing() => self.leave_close(),
@@ -153,39 +159,19 @@ impl Player {
             Command::Next if !self.quiet => self.go_to(self.stage + 1),
             Command::Reveal if !self.quiet && self.asset().is_some() => self.hidden = !self.hidden,
             Command::Reference if self.asset().is_some() && !self.hidden => {
-                self.set_quiet(!self.quiet, window)
+                self.set_quiet(!self.quiet, window, cx)
             }
-            Command::Return => self.set_quiet(false, window),
-            Command::Play
-                if self.presentation.reduced_motion() && !self.quiet && self.example_follows() =>
-            {
+            Command::Return => self.set_quiet(false, window, cx),
+            Command::NextExampleStage if !self.quiet && self.example_follows() => {
                 self.go_to(self.stage + 1)
+            }
+            Command::PreviousExampleStage if !self.quiet && self.example_precedes() => {
+                self.go_to(self.stage - 1)
             }
             Command::Enlarge if self.asset().is_some() && !self.hidden => {
                 self.zoom = (self.zoom + 1).min(3);
             }
             Command::Reduce => self.zoom = self.zoom.saturating_sub(1),
-            Command::Play if !was_playing && !self.quiet && self.example_follows() => {
-                self.playback = Some(cx.spawn(async |player, cx| {
-                    loop {
-                        Timer::after(Duration::from_secs(5)).await;
-                        let advance = player.update(cx, |this, cx| {
-                            this.go_to(this.stage + 1);
-                            this.checkpoint(cx);
-                            cx.notify();
-                            if this.example_follows() {
-                                true
-                            } else {
-                                this.playback.take();
-                                false
-                            }
-                        });
-                        if !matches!(advance, Ok(true)) {
-                            break;
-                        }
-                    }
-                }));
-            }
             _ => {}
         }
         if origin != self.stage {
@@ -201,7 +187,7 @@ impl Player {
         primary: bool,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        div()
+        let button = div()
             .id(label)
             .studio_control()
             .cursor_pointer()
@@ -210,12 +196,20 @@ impl Player {
             .text_sm()
             .rounded_md()
             .border_1()
+            .on_click(cx.listener(move |this, _, window, cx| this.apply(command, window, cx)))
+            .child(label);
+        if self.quiet {
+            // Lamp mode: every control is dimmed to the bench so only the reference is lit.
+            return button
+                .border_color(rgb(crate::theme::LAMP_RULE))
+                .text_color(rgb(crate::theme::LAMP_TEXT))
+                .hover(|el| el.bg(rgb(crate::theme::LAMP_HOVER)));
+        }
+        button
             .border_color(rgb(if primary { GREEN } else { RULE }))
             .bg(rgb(if primary { GREEN } else { PAPER }))
             .text_color(rgb(if primary { crate::theme::ON_ACCENT } else { INK }))
             .hover(|el| el.bg(rgb(if primary { crate::theme::ACCENT_HOVER } else { crate::theme::HOVER_CONTROL })))
-            .on_click(cx.listener(move |this, _, window, cx| this.apply(command, window, cx)))
-            .child(label)
     }
 
     /// The width-to-height ratio of the current step's art, or `None` without art.
@@ -270,7 +264,10 @@ impl Player {
                 row.child(self.button("Zoom in +", Command::Enlarge, false, cx))
             })
             .when(!self.quiet, |row| {
-                row.child(self.button("Reference view · R", Command::Reference, false, cx))
+                row.child(
+                    self.button("Reference view · R", Command::Reference, false, cx)
+                        .track_focus(&self.presentation.reference_button),
+                )
             })
     }
 }
@@ -280,6 +277,7 @@ impl Render for Player {
         if std::mem::take(&mut self.refocus) {
             self.focus.focus(window);
         }
+        self.settle_lamp_focus(window);
         let size = window.viewport_size();
         let text = f32::from(window.rem_size());
         let compact = f32::from(size.width) / text < 42. || f32::from(size.height) / text < 27.;
@@ -315,7 +313,11 @@ impl Render for Player {
             return base.child(self.catalog(window, cx));
         }
         if self.quiet {
+            // Lamp mode stays inside the window: the chrome goes, the bench dims and only the
+            // reference stays lit. The window's size, position and space never change.
             return base
+                .bg(rgb(crate::theme::LAMP_BENCH))
+                .text_color(rgb(crate::theme::LAMP_TEXT))
                 .p_4()
                 .gap_2()
                 .child(self.reference(div().w_full().flex_1().min_h_0()))
@@ -571,7 +573,6 @@ impl Render for Player {
                         .text_sm()
                         .child("Review drawing · C")
                         .on_click(cx.listener(|this, _, _, cx| {
-                            this.playback.take();
                             crate::coach::lesson(this.lesson(), cx);
                         })),
                 )
@@ -605,25 +606,11 @@ impl Render for Player {
                         .border_color(rgb(RULE))
                         .text_sm()
                         .child("Tile preview · T")
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.playback.take();
-                            crate::tile::open(cx);
-                        })),
+                        .on_click(cx.listener(|_, _, _, cx| crate::tile::open(cx))),
                 )
             })
             .when(self.example_follows(), |row| {
-                row.child(self.button(
-                    if self.presentation.reduced_motion() {
-                        "Next still · Space"
-                    } else if self.playback.is_some() {
-                        "Pause · Space"
-                    } else {
-                        "Play stages · Space"
-                    },
-                    Command::Play,
-                    false,
-                    cx,
-                ))
+                row.child(self.button("Next stage · Space", Command::NextExampleStage, false, cx))
             })
             .when(self.stage > 0, |row| {
                 row.child(self.button("Back ←", Command::Back, false, cx))
