@@ -45,7 +45,8 @@ impl StudioControl for Stateful<Div> {
     }
 
     fn studio_selected(self) -> Self {
-        self.bg(rgb(crate::theme::SELECTED)).text_color(rgb(crate::theme::ON_SELECTED))
+        self.bg(rgb(crate::theme::SELECTED))
+            .text_color(rgb(crate::theme::ON_SELECTED))
     }
 }
 
@@ -94,7 +95,13 @@ fn paint_ring_later(edge: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
                 .rounded(px(9.))
                 .border_2()
                 .border_color(ring)
-                .child(div().size_full().rounded(px(7.)).border_1().border_color(halo)),
+                .child(
+                    div()
+                        .size_full()
+                        .rounded(px(7.))
+                        .border_1()
+                        .border_color(halo),
+                ),
         );
     let mut ring = ring.into_any_element();
     ring.layout_as_root(outer.size.map(AvailableSpace::Definite), window, cx);
@@ -174,7 +181,10 @@ impl MainFocus {
         let known = self.controls.borrow().get(&id).cloned();
         let control = div().id(id.clone());
         let control = match known {
-            Some(focus) => control.track_focus(&focus).relative().child(self.follow(&focus)),
+            Some(focus) => control
+                .track_focus(&focus)
+                .relative()
+                .child(self.follow(&focus)),
             None => {
                 self.wanted.borrow_mut().push(id);
                 control
@@ -197,7 +207,12 @@ impl MainFocus {
                 if !newly || placed.borrow().as_ref() == Some(&focus) {
                     return;
                 }
-                let offset = revealed(scroll.bounds(), bounds, scroll.offset(), scroll.max_offset());
+                let offset = revealed(
+                    scroll.bounds(),
+                    bounds,
+                    scroll.offset(),
+                    scroll.max_offset(),
+                );
                 if let Some(offset) = offset {
                     scroll.set_offset(offset);
                     window.on_next_frame(|window, _| window.refresh());
@@ -218,39 +233,42 @@ impl MainFocus {
     pub(crate) fn settle(&self, root: &FocusHandle, target: Settle) -> impl IntoElement {
         let (root, shown, placed) = (root.clone(), self.shown.clone(), self.placed.clone());
         let mine: Vec<FocusHandle> = self.controls.borrow().values().cloned().collect();
-        canvas(|_, _, _| {}, move |_, _, window, cx| {
-            let focused = window.focused(cx);
-            if placed.borrow().as_ref() != focused.as_ref() {
-                *placed.borrow_mut() = None;
-            }
-            *shown.borrow_mut() = focused;
-            // Once this frame is the rendered one, focus queries see what it shows.
-            window.on_next_frame(move |window, cx| {
+        canvas(
+            |_, _, _| {},
+            move |_, _, window, cx| {
                 let focused = window.focused(cx);
-                let gone = match &focused {
-                    None => true,
-                    Some(focus) => mine.contains(focus) && !root.contains_focused(window, cx),
-                };
-                let idle = focused.as_ref() == Some(&root);
-                match target {
-                    Settle::Lost if gone => {
-                        root.focus(window);
-                        window.focus_next();
-                    }
-                    _ if !gone && !idle => {}
-                    Settle::Lost => {}
-                    Settle::Control(focus) => {
-                        focus.focus(window);
-                        *placed.borrow_mut() = Some(focus);
-                    }
-                    Settle::First => {
-                        root.focus(window);
-                        window.focus_next();
-                        *placed.borrow_mut() = window.focused(cx);
-                    }
+                if placed.borrow().as_ref() != focused.as_ref() {
+                    *placed.borrow_mut() = None;
                 }
-            });
-        })
+                *shown.borrow_mut() = focused;
+                // Once this frame is the rendered one, focus queries see what it shows.
+                window.on_next_frame(move |window, cx| {
+                    let focused = window.focused(cx);
+                    let gone = match &focused {
+                        None => true,
+                        Some(focus) => mine.contains(focus) && !root.contains_focused(window, cx),
+                    };
+                    let idle = focused.as_ref() == Some(&root);
+                    match target {
+                        Settle::Lost if gone => {
+                            root.focus(window);
+                            window.focus_next();
+                        }
+                        _ if !gone && !idle => {}
+                        Settle::Lost => {}
+                        Settle::Control(focus) => {
+                            focus.focus(window);
+                            *placed.borrow_mut() = Some(focus);
+                        }
+                        Settle::First => {
+                            root.focus(window);
+                            window.focus_next();
+                            *placed.borrow_mut() = window.focused(cx);
+                        }
+                    }
+                });
+            },
+        )
         .absolute()
         .size_0()
     }
@@ -335,42 +353,53 @@ impl WindowKeys {
         let frame = yield_to_button::<OpenSuggested>(frame, &self.controls);
         frame.child(
             // The first child: it clears the tab order before the controls' overlays record it.
-            canvas(move |_, _, _| clear.borrow_mut().clear(), move |_, _, window, cx| {
-                *shown.borrow_mut() = window.focused(cx);
-                let (root, stops, place, settled) =
-                    (root_focus.clone(), stops.clone(), place.clone(), settled.clone());
-                // Once this frame is the rendered one, focus queries see what it shows.
-                window.on_next_frame(move |window, cx| {
-                    let stops = stops.borrow().clone();
-                    let focused = window.focused(cx);
-                    if let Some((_, at)) = stops.iter().find(|(s, _)| Some(s) == focused.as_ref()) {
-                        place.set(Some(*at));
-                        settled.set(true);
-                        return;
-                    }
-                    if root.is_focused(window) {
-                        if !settled.get() && tool.is_some() {
+            canvas(
+                move |_, _, _| clear.borrow_mut().clear(),
+                move |_, _, window, cx| {
+                    *shown.borrow_mut() = window.focused(cx);
+                    let (root, stops, place, settled) = (
+                        root_focus.clone(),
+                        stops.clone(),
+                        place.clone(),
+                        settled.clone(),
+                    );
+                    // Once this frame is the rendered one, focus queries see what it shows.
+                    window.on_next_frame(move |window, cx| {
+                        let stops = stops.borrow().clone();
+                        let focused = window.focused(cx);
+                        if let Some((_, at)) =
+                            stops.iter().find(|(s, _)| Some(s) == focused.as_ref())
+                        {
+                            place.set(Some(*at));
                             settled.set(true);
-                        } else if let Some((first, _)) = stops.first().filter(|_| !settled.get()) {
-                            settled.set(true);
-                            first.focus(window);
+                            return;
                         }
-                        return;
-                    }
-                    if root.contains_focused(window, cx) {
+                        if root.is_focused(window) {
+                            if !settled.get() && tool.is_some() {
+                                settled.set(true);
+                            } else if let Some((first, _)) =
+                                stops.first().filter(|_| !settled.get())
+                            {
+                                settled.set(true);
+                                first.focus(window);
+                            }
+                            return;
+                        }
+                        if root.contains_focused(window, cx) {
+                            settled.set(true);
+                            return;
+                        }
+                        // The focused control removed itself, which would leave focus nowhere, and
+                        // with it Esc and Tab: focus the control that took its place.
                         settled.set(true);
-                        return;
-                    }
-                    // The focused control removed itself, which would leave focus nowhere, and
-                    // with it Esc and Tab: focus the control that took its place.
-                    settled.set(true);
-                    let corners = stops.iter().map(|(_, at)| *at).collect::<Vec<_>>();
-                    match place.get().and_then(|gone| successor(&corners, gone)) {
-                        Some(next) => stops[next].0.focus(window),
-                        None => root.focus(window),
-                    }
-                });
-            })
+                        let corners = stops.iter().map(|(_, at)| *at).collect::<Vec<_>>();
+                        match place.get().and_then(|gone| successor(&corners, gone)) {
+                            Some(next) => stops[next].0.focus(window),
+                            None => root.focus(window),
+                        }
+                    });
+                },
+            )
             .absolute()
             .size_0(),
         )
@@ -425,11 +454,18 @@ impl WindowKeys {
         let stops = self.stops.clone();
         canvas(
             move |bounds, window, _| {
-                stops.borrow_mut().push((focus.clone(), bounds.origin - scroll.offset()));
+                stops
+                    .borrow_mut()
+                    .push((focus.clone(), bounds.origin - scroll.offset()));
                 if !focus.is_focused(window) || shown.borrow().as_ref() == Some(&focus) {
                     return;
                 }
-                let offset = revealed(scroll.bounds(), bounds, scroll.offset(), scroll.max_offset());
+                let offset = revealed(
+                    scroll.bounds(),
+                    bounds,
+                    scroll.offset(),
+                    scroll.max_offset(),
+                );
                 if let Some(offset) = offset {
                     scroll.set_offset(offset);
                     window.on_next_frame(|window, _| window.refresh());
@@ -451,9 +487,7 @@ fn successor(stops: &[Point<Pixels>], gone: Point<Pixels>) -> Option<usize> {
     let slack = px(1.);
     stops
         .iter()
-        .position(|at| {
-            at.y >= gone.y - slack && (at.y > gone.y + slack || at.x >= gone.x - slack)
-        })
+        .position(|at| at.y >= gone.y - slack && (at.y > gone.y + slack || at.x >= gone.x - slack))
         .or(stops.len().checked_sub(1))
 }
 
@@ -800,7 +834,10 @@ impl Player {
             .py_2()
             .border_b_1()
             .border_color(rgb(super::RULE))
-            .child(format!("Text {}%", (100. * FONT_SIZES[i] / crate::theme::TEXT_SIZE_REFERENCE) as u32))
+            .child(format!(
+                "Text {}%",
+                (100. * FONT_SIZES[i] / crate::theme::TEXT_SIZE_REFERENCE) as u32
+            ))
             .when(i > 0, |row| {
                 row.child(
                     self.display_link("smaller-type", "Smaller type")
@@ -845,13 +882,28 @@ mod tests {
         let still = point(px(0.), px(-200.));
         assert_eq!(revealed(view, at(300., 40.), still, max), None);
         // Below the fold: scroll down until the bottom edge clears the margin.
-        assert_eq!(revealed(view, at(520., 40.), still, max), Some(point(px(0.), px(-272.))));
+        assert_eq!(
+            revealed(view, at(520., 40.), still, max),
+            Some(point(px(0.), px(-272.)))
+        );
         // Above the top: scroll up until the top edge clears the margin.
-        assert_eq!(revealed(view, at(60., 40.), still, max), Some(point(px(0.), px(-148.))));
+        assert_eq!(
+            revealed(view, at(60., 40.), still, max),
+            Some(point(px(0.), px(-148.)))
+        );
         // Never past either end, and a control taller than the view shows its top.
-        assert_eq!(revealed(view, at(90., 40.), point(px(0.), px(-5.)), max), Some(point(px(0.), px(0.))));
-        assert_eq!(revealed(view, at(450., 600.), still, max), Some(point(px(0.), px(-550.))));
-        assert_eq!(revealed(view, at(1400., 40.), still, max), Some(point(px(0.), px(-900.))));
+        assert_eq!(
+            revealed(view, at(90., 40.), point(px(0.), px(-5.)), max),
+            Some(point(px(0.), px(0.)))
+        );
+        assert_eq!(
+            revealed(view, at(450., 600.), still, max),
+            Some(point(px(0.), px(-550.)))
+        );
+        assert_eq!(
+            revealed(view, at(1400., 40.), still, max),
+            Some(point(px(0.), px(-900.)))
+        );
         // Nothing to do before the first layout.
         assert_eq!(revealed(Bounds::default(), at(520., 40.), still, max), None);
     }
@@ -863,9 +915,15 @@ mod tests {
         let after_reveal = [at(560., 10.), at(37., 666.), at(150., 666.), at(37., 760.)];
         assert_eq!(successor(&after_reveal, at(37., 553.)), Some(1));
         // A button in a row: the one that followed it slides into its place.
-        assert_eq!(successor(&[at(0., 40.), at(100., 40.)], at(100., 40.)), Some(1));
+        assert_eq!(
+            successor(&[at(0., 40.), at(100., 40.)], at(100., 40.)),
+            Some(1)
+        );
         // The last control: focus stays on the new last one.
-        assert_eq!(successor(&[at(37., 10.), at(37., 100.)], at(37., 900.)), Some(1));
+        assert_eq!(
+            successor(&[at(37., 10.), at(37., 100.)], at(37., 900.)),
+            Some(1)
+        );
         assert_eq!(successor(&[], at(37., 100.)), None);
     }
 
@@ -879,7 +937,10 @@ mod tests {
                 && matches!(s.context, Some("Guides" | "Terrain" | "Choices"))
             {
                 let action = s.binding.action().name();
-                assert!(withheld.contains(&action), "WindowKeys::frame must withhold {action}");
+                assert!(
+                    withheld.contains(&action),
+                    "WindowKeys::frame must withhold {action}"
+                );
             }
         }
     }

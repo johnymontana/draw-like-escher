@@ -7,7 +7,10 @@ use studio_library::Attempt;
 
 /// The attempt's place among every drawing of the same lesson, counted from 1
 /// in capture order. A draft not yet in `saved` counts after the drawings before it.
-pub(super) fn attempt_number<'a>(saved: impl IntoIterator<Item = &'a Attempt>, a: &Attempt) -> usize {
+pub(super) fn attempt_number<'a>(
+    saved: impl IntoIterator<Item = &'a Attempt>,
+    a: &Attempt,
+) -> usize {
     saved
         .into_iter()
         .filter(|b| {
@@ -55,7 +58,14 @@ pub(super) fn title(
     captured_at_ms: i64,
     now_ms: i64,
 ) -> String {
-    title_in(subject, number, page, captured_at_ms, now_ms, &chrono::Local)
+    title_in(
+        subject,
+        number,
+        page,
+        captured_at_ms,
+        now_ms,
+        &chrono::Local,
+    )
 }
 
 fn title_in<Tz: TimeZone>(
@@ -171,8 +181,14 @@ mod tests {
                 &Utc,
             )
         };
-        assert_eq!(label(&first), "The shape inside a handle, 1st attempt · p. 4 · Tuesday");
-        assert_eq!(label(&second), "The shape inside a handle, 2nd attempt · p. 5 · today");
+        assert_eq!(
+            label(&first),
+            "The shape inside a handle, 1st attempt · p. 4 · Tuesday"
+        );
+        assert_eq!(
+            label(&second),
+            "The shape inside a handle, 2nd attempt · p. 5 · today"
+        );
         // A draft not yet saved is the next attempt.
         assert_eq!(attempt_number(&saved, &drawing("mug", NOW + 1)), 3);
         assert_eq!(attempt_number(&saved, &drawing("marks", NOW + 1)), 2);
@@ -199,8 +215,14 @@ mod tests {
         assert_eq!(day(365), "3 Dec 2025");
         // Local midnight decides the day, not 24 hours.
         let late = NOW + 8 * 3_600_000; // 23:00 the same day
-        assert_eq!(day_label(NOW - 15 * 3_600_000, late, &Utc).unwrap(), "today");
-        assert_eq!(day_label(NOW - 15 * 3_600_000 - 1, NOW, &Utc).unwrap(), "yesterday");
+        assert_eq!(
+            day_label(NOW - 15 * 3_600_000, late, &Utc).unwrap(),
+            "today"
+        );
+        assert_eq!(
+            day_label(NOW - 15 * 3_600_000 - 1, NOW, &Utc).unwrap(),
+            "yesterday"
+        );
     }
 
     #[test]
@@ -228,10 +250,15 @@ mod tests {
         assert_eq!(page_label(" B / 14 ").as_deref(), Some("B / 14"));
         assert_eq!(page_label("p. 09").as_deref(), Some("p. 09"));
         assert_eq!(page_label("  "), None);
-        let ordinals: Vec<_> = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(ordinal).into();
+        let ordinals: Vec<_> = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111]
+            .map(ordinal)
+            .into();
         assert_eq!(
             ordinals,
-            ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st", "111th"]
+            [
+                "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd",
+                "101st", "111th"
+            ]
         );
         assert_eq!(subject_from_id("mug"), "Mug");
         assert_eq!(subject_from_id("maps-legend"), "Maps legend");

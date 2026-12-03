@@ -111,7 +111,10 @@ fn session_ends<'a>(
 }
 
 fn local_day(ms: i64) -> Option<NaiveDate> {
-    Local.timestamp_millis_opt(ms).single().map(|t| t.date_naive())
+    Local
+        .timestamp_millis_opt(ms)
+        .single()
+        .map(|t| t.date_naive())
 }
 
 /// When a drawing was saved, in words, such as "Thursday 3 December 2026 · 14:05".
@@ -132,7 +135,11 @@ fn made_at(lesson: Option<&Lesson>, exercise: &str) -> String {
         return "Independent drawing".into();
     }
     match lesson.steps.iter().position(|s| s.id == exercise) {
-        Some(n) => format!("Step {} · {}", n + 1, crate::player::stage_name(&lesson.steps[n].kind)),
+        Some(n) => format!(
+            "Step {} · {}",
+            n + 1,
+            crate::player::stage_name(&lesson.steps[n].kind)
+        ),
         None => "An earlier version of this lesson".into(),
     }
 }
@@ -215,7 +222,11 @@ impl Player {
         let lesson = self.lesson();
         let mut following = self.next_lessons(self.lesson);
         let mut steps = Vec::new();
-        for step in lesson.steps.iter().filter(|s| s.kind == StepKind::Reflection) {
+        for step in lesson
+            .steps
+            .iter()
+            .filter(|s| s.kind == StepKind::Reflection)
+        {
             for direction in directions(&step.prompt) {
                 let opens = workshop_prefix(&direction.workshop).and_then(|prefix| {
                     let at = following
@@ -268,7 +279,10 @@ impl Player {
             .pack
             .lesson(&a.lesson_id)
             .filter(|lesson| lesson.version == a.version);
-        let page = a.paper_page.as_deref().map(|page| format!("Notebook page {page}"));
+        let page = a
+            .paper_page
+            .as_deref()
+            .map(|page| format!("Notebook page {page}"));
         div()
             .w(px(width))
             .flex()
@@ -278,8 +292,18 @@ impl Player {
             .rounded_md()
             .border_1()
             .border_color(rgb(RULE))
-            .child(div().text_sm().text_color(rgb(GREEN)).child(label.to_owned()))
-            .child(div().w(px(inner)).font_weight(FontWeight::BOLD).child(when(a.captured_at_ms)))
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(GREEN))
+                    .child(label.to_owned()),
+            )
+            .child(
+                div()
+                    .w(px(inner))
+                    .font_weight(FontWeight::BOLD)
+                    .child(when(a.captured_at_ms)),
+            )
             .child(match &drawing.image {
                 // Positioned absolutely, as on the lesson stage, so the photo's own aspect ratio
                 // cannot override the box's height.
@@ -310,9 +334,18 @@ impl Player {
                     .border_dashed()
                     .border_color(rgb(RULE))
                     .child("On paper")
-                    .child(div().text_xl().child(page.clone().unwrap_or("No page noted".into()))),
+                    .child(
+                        div()
+                            .text_xl()
+                            .child(page.clone().unwrap_or("No page noted".into())),
+                    ),
             })
-            .child(div().w(px(inner)).text_sm().child(made_at(lesson, &a.exercise_id)))
+            .child(
+                div()
+                    .w(px(inner))
+                    .text_sm()
+                    .child(made_at(lesson, &a.exercise_id)),
+            )
             .when_some(page.filter(|_| drawing.image.is_some()), |el, page| {
                 el.child(div().w(px(inner)).text_sm().child(page))
             })
@@ -342,7 +375,11 @@ impl Player {
         let close = &self.desk.close;
         // Two drawings sit side by side when each still has a readable width.
         let paired = content >= CLOSE_PAIR_MIN_REMS * rem;
-        let panel_width = if paired { (content - rem) / 2. } else { content };
+        let panel_width = if paired {
+            (content - rem) / 2.
+        } else {
+            content
+        };
         let drawings = div()
             .w(px(content))
             .flex()
@@ -396,12 +433,8 @@ impl Player {
         };
         // A pixel to spare, so rounding never pushes the last card of a row onto the next.
         let card_width = ((content - (columns - 1.) * rem) / columns - 1.).floor();
-        let cards = div()
-            .w(px(content))
-            .flex()
-            .flex_wrap()
-            .gap_4()
-            .children(self.next_steps().into_iter().enumerate().map(|(n, step)| {
+        let cards = div().w(px(content)).flex().flex_wrap().gap_4().children(
+            self.next_steps().into_iter().enumerate().map(|(n, step)| {
                 let inner = card_width - 2. * rem - 2.;
                 let opens = step.lesson;
                 self.presentation
@@ -419,12 +452,25 @@ impl Player {
                     .bg(rgb(PAPER))
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
                     .on_click(cx.listener(move |this, _, _, cx| this.open_next_step(opens, cx)))
-                    .child(div().w(px(inner)).text_sm().text_color(rgb(GREEN)).child(step.eyebrow))
-                    .child(div().w(px(inner)).text_lg().font_weight(FontWeight::BOLD).child(step.title))
+                    .child(
+                        div()
+                            .w(px(inner))
+                            .text_sm()
+                            .text_color(rgb(GREEN))
+                            .child(step.eyebrow),
+                    )
+                    .child(
+                        div()
+                            .w(px(inner))
+                            .text_lg()
+                            .font_weight(FontWeight::BOLD)
+                            .child(step.title),
+                    )
                     .when_some(step.body, |el, body| {
                         el.child(div().w(px(inner)).text_sm().child(body))
                     })
-            }));
+            }),
+        );
         div()
             .id("lesson-close")
             .when(!whole_page, |el| {
@@ -442,7 +488,12 @@ impl Player {
                     .flex()
                     .flex_col()
                     .gap_4()
-                    .child(div().text_sm().text_color(rgb(GREEN)).child("Lesson complete"))
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(rgb(GREEN))
+                            .child("Lesson complete"),
+                    )
                     .child(
                         div()
                             .w(px(content))
@@ -453,8 +504,12 @@ impl Player {
                     .child(div().w(px(content)).text_xl().child(skill_line))
                     .when(close.loading, |el| el.child("Finding today’s drawings…"))
                     .when_some(close.error.clone(), |el, error| el.child(error))
-                    .when(!close.loading && !close.drawings.is_empty(), |el| el.child(drawings))
-                    .when(!close.loading && close.drawings.is_empty(), |el| el.child(keep_page))
+                    .when(!close.loading && !close.drawings.is_empty(), |el| {
+                        el.child(drawings)
+                    })
+                    .when(!close.loading && close.drawings.is_empty(), |el| {
+                        el.child(keep_page)
+                    })
                     .child(
                         div()
                             .pt_2()
@@ -492,7 +547,14 @@ impl Player {
                     .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx)))
                     .child("Record drawing"),
             )
-            .child(self.key_button("step-back", "Back", Some("←"), crate::player::Command::Back, false, cx))
+            .child(self.key_button(
+                "step-back",
+                "Back",
+                Some("←"),
+                crate::player::Command::Back,
+                false,
+                cx,
+            ))
             .into_any_element()
     }
 }
@@ -546,7 +608,10 @@ mod tests {
         ];
         let ends = session_ends(&saved, "mug", utc_day);
         assert_eq!(ends.len(), 2);
-        assert_eq!(ends[0].id, saved[1].id, "first of the latest day, not of all time");
+        assert_eq!(
+            ends[0].id, saved[1].id,
+            "first of the latest day, not of all time"
+        );
         assert_eq!(ends[1].id, saved[3].id, "the latest drawing");
         let one = [attempt("mug", monday)];
         assert_eq!(session_ends(&one, "mug", utc_day).len(), 1);
@@ -561,7 +626,15 @@ mod tests {
         let reflect = mug.steps.iter().find(|s| s.id == "next-study").unwrap();
         let found = directions(&reflect.prompt);
         let names: Vec<_> = found.iter().map(|d| d.workshop.as_str()).collect();
-        assert_eq!(names, ["Escher", "Interface design", "Cartography", "Nature journaling"]);
+        assert_eq!(
+            names,
+            [
+                "Escher",
+                "Interface design",
+                "Cartography",
+                "Nature journaling"
+            ]
+        );
         assert_eq!(
             found[2],
             Direction {
@@ -575,7 +648,12 @@ mod tests {
                 .lessons
                 .iter()
                 .filter(|l| l.id.starts_with(prefix) && l.prerequisites.contains(&mug.id));
-            assert_eq!(opens.count(), 1, "{} opens one lesson after the mug", direction.workshop);
+            assert_eq!(
+                opens.count(),
+                1,
+                "{} opens one lesson after the mug",
+                direction.workshop
+            );
         }
         assert!(directions("Select the finished strip for your portfolio.").is_empty());
     }

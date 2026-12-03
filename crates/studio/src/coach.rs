@@ -433,13 +433,15 @@ impl Render for SecondLook {
             );
         }
         if self.result.is_some() {
-            body = body.child(button(&self.keys, "Dismiss suggestion", cx).on_click(cx.listener(
-                |this, _, _, cx| {
-                    this.result = None;
-                    this.status.clear();
-                    cx.notify()
-                },
-            )))
+            body = body.child(
+                button(&self.keys, "Dismiss suggestion", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.result = None;
+                        this.status.clear();
+                        cx.notify()
+                    },
+                )),
+            )
         }
         body = body
             .child(

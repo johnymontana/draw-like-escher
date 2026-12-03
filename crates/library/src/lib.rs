@@ -264,7 +264,8 @@ impl Library {
                 "Choose what the check found"
             );
             ensure!(
-                repo.pending()?.is_none_or(|pending| pending.attempt.id != id),
+                repo.pending()?
+                    .is_none_or(|pending| pending.attempt.id != id),
                 "Finish the interrupted save of this drawing first"
             );
             let mut attempt = repo.attempt(id)?.context("This drawing was not found")?;
@@ -286,7 +287,10 @@ impl Library {
                     ("observation", json!(attempt.judgment.observation)),
                 ],
             )?;
-            ensure!(rows.len() == 1, "This drawing changed while its check was answered");
+            ensure!(
+                rows.len() == 1,
+                "This drawing changed while its check was answered"
+            );
             Ok(attempt)
         })
         .await

@@ -236,8 +236,18 @@ impl Player {
         button
             .border_color(rgb(if primary { GREEN } else { RULE }))
             .bg(rgb(if primary { GREEN } else { PAPER }))
-            .text_color(rgb(if primary { crate::theme::ON_ACCENT } else { INK }))
-            .hover(|el| el.bg(rgb(if primary { crate::theme::ACCENT_HOVER } else { crate::theme::HOVER_CONTROL })))
+            .text_color(rgb(if primary {
+                crate::theme::ON_ACCENT
+            } else {
+                INK
+            }))
+            .hover(|el| {
+                el.bg(rgb(if primary {
+                    crate::theme::ACCENT_HOVER
+                } else {
+                    crate::theme::HOVER_CONTROL
+                }))
+            })
     }
 
     /// The width-to-height ratio of the current step's art, or `None` without art.
@@ -247,7 +257,9 @@ impl Player {
             image::image_dimensions(file)
                 .ok()
                 .filter(|&(w, h)| w > 0 && h > 0)
-                .map_or(crate::theme::ART_FALLBACK_RATIO, |(w, h)| w as f32 / h as f32)
+                .map_or(crate::theme::ART_FALLBACK_RATIO, |(w, h)| {
+                    w as f32 / h as f32
+                })
         }))
     }
 
@@ -292,7 +304,13 @@ impl Player {
                 row.child(self.button("zoom-in", "Zoom in", Command::Enlarge, false, cx))
             })
             .when(!self.quiet, |row| {
-                row.child(self.button(REFERENCE_VIEW, "Reference view", Command::Reference, false, cx))
+                row.child(self.button(
+                    REFERENCE_VIEW,
+                    "Reference view",
+                    Command::Reference,
+                    false,
+                    cx,
+                ))
             })
     }
 }
@@ -461,11 +479,16 @@ impl Player {
                 compact,
             )
         });
-        let caption = active_reference
-            .then(|| div().text_sm().child(self.asset().unwrap().description.clone()));
+        let caption = active_reference.then(|| {
+            div()
+                .text_sm()
+                .child(self.asset().unwrap().description.clone())
+        });
         // Beside the instructions the example controls stay in view under the plate; stacked,
         // they scroll with the stage.
-        self.presentation.keys.region(beside.is_none().then_some(&self.scroll));
+        self.presentation
+            .keys
+            .region(beside.is_none().then_some(&self.scroll));
         let example_controls = self.asset().is_some().then(|| {
             div()
                 .flex()
@@ -482,7 +505,9 @@ impl Player {
                     false,
                     cx,
                 ))
-                .when(active_reference, |row| row.child(self.reference_controls(cx)))
+                .when(active_reference, |row| {
+                    row.child(self.reference_controls(cx))
+                })
         });
         let stage = if let Some(instruction_width) = beside {
             // The plate starts at the art's own height at the plate's width and gives up height
@@ -514,9 +539,15 @@ impl Player {
                         .flex()
                         .flex_col()
                         .gap_3()
-                        .child(self.reference(
-                            div().w_full().h(px(plate_width / ratio)).flex_shrink().min_h_0(),
-                        ))
+                        .child(
+                            self.reference(
+                                div()
+                                    .w_full()
+                                    .h(px(plate_width / ratio))
+                                    .flex_shrink()
+                                    .min_h_0(),
+                            ),
+                        )
                         .children(caption.map(|c| c.flex_none()))
                         .children(example_controls.map(|c| c.flex_none())),
                 )
@@ -559,7 +590,11 @@ impl Player {
             (close, self.close_footer(cx), None)
         } else {
             self.presentation.keys.region(page.as_ref());
-            (stage.into_any_element(), self.lesson_footer(cx).into_any_element(), check_card)
+            (
+                stage.into_any_element(),
+                self.lesson_footer(cx).into_any_element(),
+                check_card,
+            )
         };
         base.child(
             div()
@@ -619,7 +654,13 @@ const CHECK_INSET_REMS: f32 = 2.75;
 ///
 /// The question gets a definite width so it wraps once, at the width it is painted: with only a
 /// maximum, this GPUI version can wrap a closing "?" onto a line of its own.
-fn self_check_card(skill: String, prompt: String, window_width: f32, rem: f32, compact: bool) -> Div {
+fn self_check_card(
+    skill: String,
+    prompt: String,
+    window_width: f32,
+    rem: f32,
+    compact: bool,
+) -> Div {
     let width = (window_width - CHECK_MARGINS_REMS * rem).max(rem);
     // A narrow window stacks the label over the question, so no gap sits beside the label.
     let (label_width, question) = if compact {
@@ -698,7 +739,10 @@ fn is_duration(text: &str) -> bool {
     text.split_once(' ').is_some_and(|(count, unit)| {
         !count.is_empty()
             && count.bytes().all(|b| b.is_ascii_digit())
-            && matches!(unit, "second" | "seconds" | "minute" | "minutes" | "hour" | "hours")
+            && matches!(
+                unit,
+                "second" | "seconds" | "minute" | "minutes" | "hour" | "hours"
+            )
     })
 }
 
@@ -711,7 +755,10 @@ fn first_sentence_end(text: &str) -> usize {
         if !matches!(c, '.' | '?' | '!') {
             continue;
         }
-        while chars.next_if(|&(_, q)| matches!(q, '”' | '’' | '"' | '\'')).is_some() {}
+        while chars
+            .next_if(|&(_, q)| matches!(q, '”' | '’' | '"' | '\''))
+            .is_some()
+        {}
         match chars.peek() {
             None => return text.len(),
             Some(&(at, next)) if next.is_whitespace() => return at,
@@ -771,7 +818,10 @@ mod tests {
                 body: "Trace its boundary in the air.",
             }
         );
-        assert_eq!(step_text("1 minute · Draw only the opening.").duration, Some("1 minute"));
+        assert_eq!(
+            step_text("1 minute · Draw only the opening.").duration,
+            Some("1 minute")
+        );
         let panel = step_text("Panel 1 · Route. Open your walking-map project.");
         assert_eq!((panel.duration, panel.headline), (None, "Panel 1 · Route"));
     }
@@ -779,9 +829,15 @@ mod tests {
     #[test]
     fn the_headline_is_the_first_whole_sentence() {
         let one = step_text("Draw four thumb-length boxes");
-        assert_eq!((one.headline, one.body), ("Draw four thumb-length boxes", ""));
+        assert_eq!(
+            (one.headline, one.body),
+            ("Draw four thumb-length boxes", "")
+        );
         let question = step_text("Where does it turn? Mark the point.");
-        assert_eq!((question.headline, question.body), ("Where does it turn?", "Mark the point."));
+        assert_eq!(
+            (question.headline, question.body),
+            ("Where does it turn?", "Mark the point.")
+        );
         let quoted = step_text("Write “I moved it.” Keep both drawings. Scale is 1.5 cm.");
         assert_eq!(quoted.headline, "Write “I moved it.”");
         let decimal = step_text("Mark 1.5 cm from the edge. Then stop.");
@@ -793,19 +849,38 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = Pack::load(root).unwrap();
         for lesson in &pack.lessons {
-            let prompts = lesson.steps.iter().map(|s| &s.prompt).chain([&lesson.transfer.prompt]);
+            let prompts = lesson
+                .steps
+                .iter()
+                .map(|s| &s.prompt)
+                .chain([&lesson.transfer.prompt]);
             let headlines: Vec<_> = prompts.map(|p| step_text(p).headline).collect();
             for (n, headline) in headlines.iter().enumerate() {
-                assert!(!headline.is_empty(), "{} step {} has no headline", lesson.id, n + 1);
+                assert!(
+                    !headline.is_empty(),
+                    "{} step {} has no headline",
+                    lesson.id,
+                    n + 1
+                );
             }
             for (n, pair) in headlines.windows(2).enumerate() {
-                assert_ne!(pair[0], pair[1], "{} steps {} and {}", lesson.id, n + 1, n + 2);
+                assert_ne!(
+                    pair[0],
+                    pair[1],
+                    "{} steps {} and {}",
+                    lesson.id,
+                    n + 1,
+                    n + 2
+                );
             }
         }
         let mug = pack.lesson("mug").unwrap();
         let first = step_text(&mug.steps[0].prompt);
         assert_eq!(first.duration, Some("3 minutes"));
-        assert_eq!(first.headline, "Stand a mug on the table so you can see through the handle");
+        assert_eq!(
+            first.headline,
+            "Stand a mug on the table so you can see through the handle"
+        );
     }
 
     #[test]
@@ -819,8 +894,17 @@ mod tests {
             for criterion in &lesson.criteria {
                 let skill = pack.skills.iter().find(|s| s.id == criterion.skill);
                 let title = skill.map(|s| s.title.as_str()).unwrap_or_default();
-                assert!(!title.is_empty(), "{} {} has no skill title", lesson.id, criterion.id);
-                assert!(labels.insert(title), "{} has two checks named {title}", lesson.id);
+                assert!(
+                    !title.is_empty(),
+                    "{} {} has no skill title",
+                    lesson.id,
+                    criterion.id
+                );
+                assert!(
+                    labels.insert(title),
+                    "{} has two checks named {title}",
+                    lesson.id
+                );
             }
         }
     }

@@ -32,7 +32,12 @@ fn paint(bounds: Bounds<Pixels>, window: &mut Window) {
     let at = |a: f32, b: f32| point(px(a), px(b));
     let mut layer = Layer::default();
     // 1. A tapered wave, 0.5 to 14 px wide.
-    layer.ribbon(&wave(x + 30., y + 40., 520., 24., 64), 0.5, 14., theme::TEXT_TOOL);
+    layer.ribbon(
+        &wave(x + 30., y + 40., 520., 24., 64),
+        0.5,
+        14.,
+        theme::TEXT_TOOL,
+    );
     // 2. The same wave sampled coarsely, 2 to 24 px, with its triangles outlined below.
     let coarse = wave(x + 30., y + 130., 520., 24., 12);
     layer.ribbon(&coarse, 2., 24., theme::TILE_FILL_EVEN);
@@ -42,14 +47,22 @@ fn paint(bounds: Bounds<Pixels>, window: &mut Window) {
         let line: Vec<_> = (0..=10)
             .map(|k| {
                 let t = k as f32 / 10.;
-                Sample { x: x0 + 40. * t, y: y + 290. - 70. * t, pressure: (t * PI).sin() }
+                Sample {
+                    x: x0 + 40. * t,
+                    y: y + 290. - 70. * t,
+                    pressure: (t * PI).sin(),
+                }
             })
             .collect();
         layer.ribbon(&line, 0.5, 5., theme::GUIDE_CONSTRUCTION);
     }
     // 4. A ribbon at constant pressure above the fixed-width stroke the tools use.
     let even: Vec<_> = (0..=8)
-        .map(|k| Sample { x: x + 300. + 30. * k as f32, y: y + 235., pressure: 1. })
+        .map(|k| Sample {
+            x: x + 300. + 30. * k as f32,
+            y: y + 235.,
+            pressure: 1.,
+        })
         .collect();
     layer.ribbon(&even, 0., 6., theme::TERRAIN_END);
     layer.paint(window);
@@ -57,7 +70,12 @@ fn paint(bounds: Bounds<Pixels>, window: &mut Window) {
         let [a, b, c] = t.map(|(u, v)| at(u, v));
         stroke(window, &[a, b, c, a], theme::GUIDE_REFERENCE, 0.75);
     }
-    stroke(window, &[at(x + 300., y + 265.), at(x + 540., y + 265.)], theme::TERRAIN_END, 6.);
+    stroke(
+        window,
+        &[at(x + 300., y + 265.), at(x + 540., y + 265.)],
+        theme::TERRAIN_END,
+        6.,
+    );
 }
 
 struct Specimen;
@@ -72,12 +90,20 @@ impl Render for Specimen {
             .gap_2()
             .bg(rgb(theme::SURFACE))
             .text_color(rgb(theme::TEXT_TOOL))
-            .child(div().text_xl().child("Canvas toolkit specimen (test window)"))
+            .child(
+                div()
+                    .text_xl()
+                    .child("Canvas toolkit specimen (test window)"),
+            )
             .child(div().text_sm().child(
                 "1 tapered ribbon. 2 the same wave sampled coarsely, triangles outlined. \
                  3 hatching. 4 constant-pressure ribbon above the fixed-width stroke.",
             ))
-            .child(canvas(|_, _, _| (), |b, _, window, _| paint(b, window)).w(px(580.)).h(px(320.)))
+            .child(
+                canvas(|_, _, _| (), |b, _, window, _| paint(b, window))
+                    .w(px(580.))
+                    .h(px(320.)),
+            )
     }
 }
 

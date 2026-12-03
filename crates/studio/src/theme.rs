@@ -375,7 +375,11 @@ mod contrast {
     fn luminance(color: u32) -> f64 {
         let channel = |shift: u32| {
             let c = f64::from((color >> shift) & 0xff) / 255.;
-            if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
         };
         0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
     }
@@ -434,7 +438,10 @@ mod tests {
     fn contrast_ratios_follow_the_wcag_formula() {
         assert!((contrast::ratio(0x000000, 0xffffff) - 21.).abs() < 1e-9);
         assert!((contrast::ratio(0x777777, 0xffffff) - 4.478).abs() < 1e-3);
-        assert_eq!(contrast::ratio(0x365d4d, 0xf7f4ec), contrast::ratio(0xf7f4ec, 0x365d4d));
+        assert_eq!(
+            contrast::ratio(0x365d4d, 0xf7f4ec),
+            contrast::ratio(0xf7f4ec, 0x365d4d)
+        );
     }
 
     #[test]
@@ -442,7 +449,14 @@ mod tests {
         let short: Vec<_> = contrast::pairs()
             .into_iter()
             .filter(|p| contrast::ratio(p.fore.1, p.back.1) < p.kind.minimum())
-            .map(|p| format!("{} on {}: {:.2}", p.fore.0, p.back.0, contrast::ratio(p.fore.1, p.back.1)))
+            .map(|p| {
+                format!(
+                    "{} on {}: {:.2}",
+                    p.fore.0,
+                    p.back.0,
+                    contrast::ratio(p.fore.1, p.back.1)
+                )
+            })
             .collect();
         assert!(short.is_empty(), "under the contrast minimum: {short:?}");
     }
@@ -485,7 +499,8 @@ mod tests {
                 });
                 let unit = |at: usize, u: &[u8]| {
                     b[at..].starts_with(u)
-                        && b.get(at + u.len()).is_none_or(|c| !c.is_ascii_alphanumeric())
+                        && b.get(at + u.len())
+                            .is_none_or(|c| !c.is_ascii_alphanumeric())
                 };
                 let css_size = (1..b.len())
                     .any(|i| b[i - 1].is_ascii_digit() && (unit(i, b"pt") || unit(i, b"rem")));
@@ -496,6 +511,9 @@ mod tests {
                 }
             }
         }
-        assert!(found.is_empty(), "move these values into theme.rs: {found:?}");
+        assert!(
+            found.is_empty(),
+            "move these values into theme.rs: {found:?}"
+        );
     }
 }

@@ -3,10 +3,7 @@ use super::super::Player;
 use crate::player::accessibility::WindowKeys;
 use anyhow::{Result, ensure};
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::InputState,
-};
+use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
 use studio_curriculum::{Pack, studio_resources};
 use studio_library::Library;

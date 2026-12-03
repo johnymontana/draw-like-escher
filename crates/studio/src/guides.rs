@@ -198,45 +198,42 @@ impl Guide {
         let phase = self.phase;
         let cursor = self.cursor;
         let dims = self.dimensions;
-        let drawing = crate::canvas::overlay(
-            bounds,
-            move |b, win| {
-                if phase == Phase::Unaided {
-                    return;
-                }
-                let screen = |p: Pixel| frame.screen(b, p);
-                if phase == Phase::Shown
-                    && let [a, b, c] = marks.as_slice()
-                {
-                    stroke(win, &[screen(*b), screen(*a), screen(*c)], GREEN, 2.5);
-                    stroke(
-                        win,
-                        &[screen(Pixel::new(a.x, 0.)), screen(Pixel::new(a.x, dims.y))],
-                        RUST,
-                        1.5,
-                    );
-                }
-                for (index, m) in marks.iter().enumerate() {
-                    let p = screen(*m);
-                    // Distinguish the common vertex from the two end marks without relying on color.
-                    let radius = if index == 0 { 6. } else { 4. };
-                    let ring: Vec<_> = (0..=16)
-                        .map(|i| {
-                            let a = i as f32 * std::f32::consts::TAU / 16.;
-                            p + point(px(radius * a.cos()), px(radius * a.sin()))
-                        })
-                        .collect();
-                    stroke(win, &ring, crate::theme::GUIDE_HALO, 4.);
-                    stroke(win, &ring, GREEN, 2.);
-                }
-                if phase == Phase::Mark {
-                    // The marking cursor: a 3 px cross over a light halo, so it reads on any
-                    // image (I-state-contrast).
-                    let p = screen(cursor);
-                    crate::canvas::cursor_cross(win, p, 6., RUST);
-                }
-            },
-        );
+        let drawing = crate::canvas::overlay(bounds, move |b, win| {
+            if phase == Phase::Unaided {
+                return;
+            }
+            let screen = |p: Pixel| frame.screen(b, p);
+            if phase == Phase::Shown
+                && let [a, b, c] = marks.as_slice()
+            {
+                stroke(win, &[screen(*b), screen(*a), screen(*c)], GREEN, 2.5);
+                stroke(
+                    win,
+                    &[screen(Pixel::new(a.x, 0.)), screen(Pixel::new(a.x, dims.y))],
+                    RUST,
+                    1.5,
+                );
+            }
+            for (index, m) in marks.iter().enumerate() {
+                let p = screen(*m);
+                // Distinguish the common vertex from the two end marks without relying on color.
+                let radius = if index == 0 { 6. } else { 4. };
+                let ring: Vec<_> = (0..=16)
+                    .map(|i| {
+                        let a = i as f32 * std::f32::consts::TAU / 16.;
+                        p + point(px(radius * a.cos()), px(radius * a.sin()))
+                    })
+                    .collect();
+                stroke(win, &ring, crate::theme::GUIDE_HALO, 4.);
+                stroke(win, &ring, GREEN, 2.);
+            }
+            if phase == Phase::Mark {
+                // The marking cursor: a 3 px cross over a light halo, so it reads on any
+                // image (I-state-contrast).
+                let p = screen(cursor);
+                crate::canvas::cursor_cross(win, p, 6., RUST);
+            }
+        });
         let mut surface = crate::canvas::image_stage(
             "landmark-image",
             path,

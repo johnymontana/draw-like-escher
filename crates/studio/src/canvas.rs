@@ -167,7 +167,10 @@ pub(crate) fn tracked(
     bounds: CachedBounds,
     paint: impl FnOnce(Bounds<Pixels>, &mut Window) + 'static,
 ) -> Canvas<()> {
-    canvas(move |b, _, _| bounds.record(b), move |b, _, window, _| paint(b, window))
+    canvas(
+        move |b, _, _| bounds.record(b),
+        move |b, _, window, _| paint(b, window),
+    )
 }
 
 /// A tracked canvas laid over the whole of its parent, such as an [`image_stage`].
@@ -232,7 +235,14 @@ pub(crate) fn dot(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32
 /// A square outline reaching `half` from `p` on each side, 2 px wide.
 pub(crate) fn square(window: &mut Window, p: Point<Pixels>, half: f32, color: u32) {
     let corner = |(x, y): (f32, f32)| p + point(px(x * half), px(y * half));
-    let corners = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.), (-1., -1.), (1., -1.)];
+    let corners = [
+        (-1., -1.),
+        (1., -1.),
+        (1., 1.),
+        (-1., 1.),
+        (-1., -1.),
+        (1., -1.),
+    ];
     stroke(window, &corners.map(corner), color, 2.)
 }
 
@@ -248,7 +258,10 @@ pub(crate) fn diagonal_cross(window: &mut Window, p: Point<Pixels>, size: f32, c
 pub(crate) fn cursor_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
     let width = crate::theme::CURSOR_STROKE;
     let halo = width + 2. * crate::theme::CURSOR_HALO_WIDTH;
-    let strokes = [(halo, size + 1.5, crate::theme::FOCUS_HALO), (width, size, color)];
+    let strokes = [
+        (halo, size + 1.5, crate::theme::FOCUS_HALO),
+        (width, size, color),
+    ];
     for (width, reach, color) in strokes {
         let across = point(px(reach), px(0.));
         let down = point(px(0.), px(reach));
@@ -279,11 +292,21 @@ pub(crate) struct Layer {
 impl Layer {
     fn push(&mut self, path: Option<Path<Pixels>>, color: u32, bounds: Option<Bounds<Pixels>>) {
         if let (Some(path), Some(bounds)) = (path, bounds) {
-            self.items.push(Finished { path, color: rgb(color), bounds })
+            self.items.push(Finished {
+                path,
+                color: rgb(color),
+                bounds,
+            })
         }
     }
     /// A polyline, closed when `closed`. Its bounds allow for mitred corners.
-    pub(crate) fn stroke(&mut self, points: &[Point<Pixels>], closed: bool, color: u32, width: f32) {
+    pub(crate) fn stroke(
+        &mut self,
+        points: &[Point<Pixels>],
+        closed: bool,
+        color: u32,
+        width: f32,
+    ) {
         let bounds = enclose(points.iter().copied(), width * 2.);
         self.push(outline(points, closed, Some(width)), color, bounds)
     }
@@ -293,9 +316,18 @@ impl Layer {
     }
     /// A pressure-width ribbon; see [`ribbon_triangles`].
     #[allow(dead_code)] // For the demonstration player; shown by examples/canvas_specimen.rs.
-    pub(crate) fn ribbon(&mut self, samples: &[Sample], min_width: f32, max_width: f32, color: u32) {
+    pub(crate) fn ribbon(
+        &mut self,
+        samples: &[Sample],
+        min_width: f32,
+        max_width: f32,
+        color: u32,
+    ) {
         let triangles = ribbon_triangles(samples, min_width, max_width);
-        let corners = triangles.iter().flatten().map(|&(x, y)| point(px(x), px(y)));
+        let corners = triangles
+            .iter()
+            .flatten()
+            .map(|&(x, y)| point(px(x), px(y)));
         let bounds = enclose(corners, 0.);
         self.push(triangle_path(&triangles), color, bounds)
     }
@@ -326,7 +358,10 @@ pub(crate) struct PathCache<K> {
 }
 impl<K> Default for PathCache<K> {
     fn default() -> Self {
-        Self { key: None, layer: Layer::default() }
+        Self {
+            key: None,
+            layer: Layer::default(),
+        }
     }
 }
 impl<K: PartialEq> PathCache<K> {
@@ -369,10 +404,17 @@ const MITER_LIMIT: f32 = 2.;
 /// tapers by its pressure, not by a cap. Repeated samples are skipped; fewer than two distinct
 /// samples give no triangles.
 #[allow(dead_code)]
-pub(crate) fn ribbon_triangles(samples: &[Sample], min_width: f32, max_width: f32) -> Vec<Triangle> {
+pub(crate) fn ribbon_triangles(
+    samples: &[Sample],
+    min_width: f32,
+    max_width: f32,
+) -> Vec<Triangle> {
     let mut points: Vec<Sample> = Vec::with_capacity(samples.len());
     for s in samples {
-        if points.last().is_none_or(|p| (s.x - p.x).hypot(s.y - p.y) > 1e-3) {
+        if points
+            .last()
+            .is_none_or(|p| (s.x - p.x).hypot(s.y - p.y) > 1e-3)
+        {
             points.push(*s)
         }
     }
@@ -406,7 +448,10 @@ pub(crate) fn ribbon_triangles(samples: &[Sample], min_width: f32, max_width: f3
             };
             let half = (min_width + (max_width - min_width) * p.pressure.clamp(0., 1.)) / 2.;
             let d = half * reach;
-            ((p.x + n.0 * d, p.y + n.1 * d), (p.x - n.0 * d, p.y - n.1 * d))
+            (
+                (p.x + n.0 * d, p.y + n.1 * d),
+                (p.x - n.0 * d, p.y - n.1 * d),
+            )
         })
         .collect();
     edges
@@ -433,8 +478,8 @@ pub(crate) fn triangle_path(triangles: &[Triangle]) -> Option<Path<Pixels>> {
 #[cfg(test)]
 mod tests {
     use super::{
-        CachedBounds, Coord, Frame, ImageFrame, Layer, PathCache, Sample, Triangle, ribbon_triangles,
-        triangle_path,
+        CachedBounds, Coord, Frame, ImageFrame, Layer, PathCache, Sample, Triangle,
+        ribbon_triangles, triangle_path,
     };
     use gpui::{Bounds, point, px, size};
 
@@ -460,18 +505,29 @@ mod tests {
         ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2.
     }
     fn inside(t: &Triangle, (qx, qy): (f32, f32)) -> bool {
-        let side = |(ax, ay): (f32, f32), (bx, by): (f32, f32)| (bx - ax) * (qy - ay) - (by - ay) * (qx - ax);
+        let side = |(ax, ay): (f32, f32), (bx, by): (f32, f32)| {
+            (bx - ax) * (qy - ay) - (by - ay) * (qx - ax)
+        };
         let s = [side(t[0], t[1]), side(t[1], t[2]), side(t[2], t[0])];
         s.iter().all(|v| *v >= -1e-3) || s.iter().all(|v| *v <= 1e-3)
     }
 
     #[test]
     fn ribbon_width_follows_pressure() {
-        let line = [sample(0., 0., 0.), sample(10., 0., 0.5), sample(20., 0., 1.), sample(30., 0., 3.)];
+        let line = [
+            sample(0., 0., 0.),
+            sample(10., 0., 0.5),
+            sample(20., 0., 1.),
+            sample(30., 0., 3.),
+        ];
         let t = ribbon_triangles(&line, 2., 10.);
         assert_eq!(t.len(), 6, "two triangles per segment");
         // Left and right edge points of each sample are the first two corners of its quad.
-        let widths: Vec<f32> = t.iter().step_by(2).map(|q| (q[0].1 - q[1].1).abs()).collect();
+        let widths: Vec<f32> = t
+            .iter()
+            .step_by(2)
+            .map(|q| (q[0].1 - q[1].1).abs())
+            .collect();
         assert_eq!(widths, [2., 6., 10.]);
         // The last sample's pressure is clamped to 1.
         assert_eq!((t[5][1].1 - t[5][2].1).abs(), 10.);
@@ -482,16 +538,28 @@ mod tests {
         let wave = wave(300., 40., 48);
         let t = ribbon_triangles(&wave, 1., 12.);
         assert_eq!(t.len(), 2 * (wave.len() - 1));
-        assert!(t.iter().all(|t| area(t).abs() > 1e-4), "every triangle has area");
+        assert!(
+            t.iter().all(|t| area(t).abs() > 1e-4),
+            "every triangle has area"
+        );
         for s in &wave[1..wave.len() - 1] {
-            assert!(t.iter().any(|t| inside(t, (s.x, s.y))), "({}, {}) is covered", s.x, s.y);
+            assert!(
+                t.iter().any(|t| inside(t, (s.x, s.y))),
+                "({}, {}) is covered",
+                s.x,
+                s.y
+            );
         }
         assert!(triangle_path(&t).is_some());
     }
 
     #[test]
     fn ribbon_keeps_its_width_square_to_both_sides_of_a_corner() {
-        let corner = [sample(0., 0., 1.), sample(10., 0., 1.), sample(10., 10., 1.)];
+        let corner = [
+            sample(0., 0., 1.),
+            sample(10., 0., 1.),
+            sample(10., 10., 1.),
+        ];
         let t = ribbon_triangles(&corner, 4., 4.);
         // At the right-angle corner the offset reaches the diagonal at half width × √2.
         let (l, r) = (t[2][0], t[2][1]);
@@ -501,7 +569,10 @@ mod tests {
         let hairpin = [sample(0., 0., 1.), sample(10., 0., 1.), sample(0., 0.5, 1.)];
         for t in ribbon_triangles(&hairpin, 4., 4.) {
             for (x, y) in t {
-                assert!((x - 10.).hypot(y) < 4.5 || x < 9., "({x}, {y}) stays near the stroke");
+                assert!(
+                    (x - 10.).hypot(y) < 4.5 || x < 9.,
+                    "({x}, {y}) stays near the stroke"
+                );
             }
         }
     }
@@ -511,7 +582,12 @@ mod tests {
         assert!(ribbon_triangles(&[], 1., 2.).is_empty());
         assert!(ribbon_triangles(&[sample(1., 1., 1.)], 1., 2.).is_empty());
         assert!(ribbon_triangles(&[sample(1., 1., 1.), sample(1., 1., 0.)], 1., 2.).is_empty());
-        let repeated = [sample(0., 0., 1.), sample(0., 0., 1.), sample(5., 0., 1.), sample(5., 0., 1.)];
+        let repeated = [
+            sample(0., 0., 1.),
+            sample(0., 0., 1.),
+            sample(5., 0., 1.),
+            sample(5., 0., 1.),
+        ];
         assert_eq!(ribbon_triangles(&repeated, 1., 2.).len(), 2);
         assert!(triangle_path(&[]).is_none());
     }
@@ -524,11 +600,22 @@ mod tests {
         layer.ribbon(&[sample(20., 50., 1.), sample(80., 50., 1.)], 0., 10., 0);
         layer.stroke(&[at(200., 0.), at(200., 50.)], false, 0, 2.);
         assert_eq!(layer.len(), 3);
-        assert_eq!(layer.hit(at(50., 52.)), Some(1), "the ribbon is above the square");
+        assert_eq!(
+            layer.hit(at(50., 52.)),
+            Some(1),
+            "the ribbon is above the square"
+        );
         assert_eq!(layer.hit(at(50., 90.)), Some(0));
-        assert_eq!(layer.hit(at(203., 25.)), Some(2), "a thin stroke has slop for the pointer");
+        assert_eq!(
+            layer.hit(at(203., 25.)),
+            Some(2),
+            "a thin stroke has slop for the pointer"
+        );
         assert_eq!(layer.hit(at(150., 25.)), None);
-        assert_eq!(layer.bounds(1), Some(Bounds::from_corners(at(20., 45.), at(80., 55.))));
+        assert_eq!(
+            layer.bounds(1),
+            Some(Bounds::from_corners(at(20., 45.), at(80., 55.)))
+        );
         // Nothing is added for an empty outline or a ribbon with no triangles.
         layer.stroke(&[], false, 0, 1.);
         layer.ribbon(&[sample(0., 0., 1.)], 1., 1., 0);
@@ -561,12 +648,23 @@ mod tests {
         assert!(f32::from(center.x).abs() < 1e-3 && f32::from(center.y).abs() < 1e-3);
         let p = Coord::new(515., 100.);
         assert!(frame.model(frame.screen(p)).distance(p) < 1e-3);
-        let image = ImageFrame::fit(Coord::new(800., 400.), Coord::new(400., 400.), false, Coord::default());
+        let image = ImageFrame::fit(
+            Coord::new(800., 400.),
+            Coord::new(400., 400.),
+            false,
+            Coord::default(),
+        );
         assert_eq!((image.scale, image.origin), (0.5, Coord::new(0., 100.)));
-        assert_eq!(image.screen(bounds, Coord::new(800., 400.)), point(px(420.), px(340.)));
+        assert_eq!(
+            image.screen(bounds, Coord::new(800., 400.)),
+            point(px(420.), px(340.))
+        );
         let tracked = CachedBounds::default();
         assert_eq!(tracked.offset(point(px(30.), px(50.))), None);
         tracked.record(bounds);
-        assert_eq!(tracked.offset(point(px(30.), px(50.))), Some(Coord::new(10., 10.)));
+        assert_eq!(
+            tracked.offset(point(px(30.), px(50.))),
+            Some(Coord::new(10., 10.))
+        );
     }
 }

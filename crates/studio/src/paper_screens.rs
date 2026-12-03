@@ -315,11 +315,12 @@ impl Screens {
             .bg(rgb(crate::theme::SURFACE_CARD))
             .border_1()
             .border_color(rgb(crate::theme::BORDER_CARD))
-            .child(div().text_sm().text_color(rgb(crate::theme::ACCENT_CARD_LABEL)).child(format!(
-                "Card {}  ·  {}",
-                index + 1,
-                ROLES[index]
-            )));
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(crate::theme::ACCENT_CARD_LABEL))
+                    .child(format!("Card {}  ·  {}", index + 1, ROLES[index])),
+            );
         if let Some(id) = self.selected.get(index) {
             if let Some(card) = deck.cards.get(id) {
                 content = content.child(div().text_xl().child(deck.caption(*id)));
@@ -416,17 +417,21 @@ impl Render for Screens {
                 if let Some(first) = ids.first() {
                     let chosen = ids.clone();
                     list = list.child(
-                        button(&self.keys, format!("flow-{index}"), deck.caption(*first), cx).on_click(
-                            cx.listener(move |this, _, win, cx| {
-                                if this.selected != chosen {
-                                    this.editor
-                                        .update(cx, |input, cx| input.set_value("", win, cx));
-                                    this.message.clear();
-                                }
-                                this.select(chosen.clone(), cx);
-                                cx.notify();
-                            }),
-                        ),
+                        button(
+                            &self.keys,
+                            format!("flow-{index}"),
+                            deck.caption(*first),
+                            cx,
+                        )
+                        .on_click(cx.listener(move |this, _, win, cx| {
+                            if this.selected != chosen {
+                                this.editor
+                                    .update(cx, |input, cx| input.set_value("", win, cx));
+                                this.message.clear();
+                            }
+                            this.select(chosen.clone(), cx);
+                            cx.notify();
+                        })),
                     );
                 }
             }
@@ -441,15 +446,17 @@ impl Render for Screens {
             body = body
                 .child(self.render_test(deck, cx))
                 .child(
-                    button(&self.keys, "print-cards", "Export cut cards", cx).on_click(move |_, _, cx| {
-                        let cards = cards.clone();
-                        open_export(
-                            "Export screen cards",
-                            "paper-screens.html",
-                            move || cut_cards(&cards),
-                            cx,
-                        );
-                    }),
+                    button(&self.keys, "print-cards", "Export cut cards", cx).on_click(
+                        move |_, _, cx| {
+                            let cards = cards.clone();
+                            open_export(
+                                "Export screen cards",
+                                "paper-screens.html",
+                                move || cut_cards(&cards),
+                                cx,
+                            );
+                        },
+                    ),
                 )
                 .child(div().text_sm().child(PAPER_TEST))
                 .child("Reader notes for the start study");

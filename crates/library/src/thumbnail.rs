@@ -154,7 +154,9 @@ mod tests {
     use image::{GrayImage, ImageFormat, Luma, Rgba, RgbaImage};
 
     fn size(path: &Path) -> Result<(u32, u32)> {
-        Ok(ImageReader::open(path)?.with_guessed_format()?.into_dimensions()?)
+        Ok(ImageReader::open(path)?
+            .with_guessed_format()?
+            .into_dimensions()?)
     }
 
     #[test]
@@ -187,7 +189,11 @@ mod tests {
         let temp = tempfile::tempdir()?;
         let mut picture = RgbaImage::from_pixel(800, 400, Rgba([0, 0, 0, 0]));
         picture.put_pixel(0, 0, Rgba([0, 0, 0, 255]));
-        let path = write(temp.path(), &"a".repeat(64), &DynamicImage::ImageRgba8(picture))?;
+        let path = write(
+            temp.path(),
+            &"a".repeat(64),
+            &DynamicImage::ImageRgba8(picture),
+        )?;
         let preview = image::open(&path)?.to_rgb8();
         assert_eq!(preview.dimensions(), (640, 320));
         let centre = preview.get_pixel(320, 160);
@@ -218,7 +224,10 @@ mod tests {
             .map(|e| e.unwrap().file_name().into_string().unwrap())
             .collect();
         names.sort();
-        assert_eq!(names, vec![format!("{}.jpg", media.digest), "notes.txt".into()]);
+        assert_eq!(
+            names,
+            vec![format!("{}.jpg", media.digest), "notes.txt".into()]
+        );
         Ok(())
     }
 

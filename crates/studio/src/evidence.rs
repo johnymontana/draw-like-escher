@@ -257,15 +257,19 @@ impl Player {
                     .unwrap_or_else(|| skill.clone());
                 let selected = id == draft.attempt.criterion_id;
                 choices = choices.child(
-                    self.choice(SharedString::from(format!("criterion-{id}")), title, selected)
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if let Some(draft) = &mut this.desk.draft {
-                                draft.attempt.criterion_id = id.clone();
-                                draft.attempt.skill_id = skill.clone();
-                                draft.attempt.criterion_prompt = prompt.clone();
-                            }
-                            cx.notify();
-                        })),
+                    self.choice(
+                        SharedString::from(format!("criterion-{id}")),
+                        title,
+                        selected,
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if let Some(draft) = &mut this.desk.draft {
+                            draft.attempt.criterion_id = id.clone();
+                            draft.attempt.skill_id = skill.clone();
+                            draft.attempt.criterion_prompt = prompt.clone();
+                        }
+                        cx.notify();
+                    })),
                 );
             }
             panel = panel
@@ -286,14 +290,20 @@ impl Player {
             let title = source_name(&source);
             let selected = review.source == source;
             sources = sources.child(
-                self.choice(SharedString::from(format!("review-source-{title}")), title, selected)
-                    .when(source == JudgmentSource::SelfReview, |el| el.track_focus(&review.first))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if let Some(review) = &mut this.desk.review {
-                            review.source = source.clone();
-                        }
-                        cx.notify();
-                    })),
+                self.choice(
+                    SharedString::from(format!("review-source-{title}")),
+                    title,
+                    selected,
+                )
+                .when(source == JudgmentSource::SelfReview, |el| {
+                    el.track_focus(&review.first)
+                })
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(review) = &mut this.desk.review {
+                        review.source = source.clone();
+                    }
+                    cx.notify();
+                })),
             );
         }
         let mut outcomes = div().flex().gap_2().flex_wrap();
@@ -301,13 +311,17 @@ impl Player {
             let title = outcome_name(&outcome);
             let selected = review.outcome.as_ref() == Some(&outcome);
             outcomes = outcomes.child(
-                self.choice(SharedString::from(format!("review-outcome-{title}")), title, selected)
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if let Some(review) = &mut this.desk.review {
-                            review.outcome = Some(outcome.clone());
-                        }
-                        cx.notify();
-                    })),
+                self.choice(
+                    SharedString::from(format!("review-outcome-{title}")),
+                    title,
+                    selected,
+                )
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(review) = &mut this.desk.review {
+                        review.outcome = Some(outcome.clone());
+                    }
+                    cx.notify();
+                })),
             );
         }
         div()
@@ -373,23 +387,25 @@ impl Player {
             .gap_2()
             .child(div().text_sm().child("Not checked yet"))
             .child(
-                self.link(SharedString::from(format!("answer-{side}")), "Answer the check")
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        let observation = cx.new(|cx| {
-                            InputState::new(window, cx).default_value(note.clone())
-                        });
-                        let first = cx.focus_handle().tab_stop(true);
-                        first.focus(window);
-                        this.desk.review = Some(Review {
-                            id,
-                            side,
-                            source: JudgmentSource::SelfReview,
-                            outcome: None,
-                            observation,
-                            first,
-                        });
-                        cx.notify();
-                    })),
+                self.link(
+                    SharedString::from(format!("answer-{side}")),
+                    "Answer the check",
+                )
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let observation =
+                        cx.new(|cx| InputState::new(window, cx).default_value(note.clone()));
+                    let first = cx.focus_handle().tab_stop(true);
+                    first.focus(window);
+                    this.desk.review = Some(Review {
+                        id,
+                        side,
+                        source: JudgmentSource::SelfReview,
+                        outcome: None,
+                        observation,
+                        first,
+                    });
+                    cx.notify();
+                })),
             )
     }
 }

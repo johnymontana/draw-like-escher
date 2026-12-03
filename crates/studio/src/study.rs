@@ -1,11 +1,11 @@
 #[path = "archive.rs"]
 mod archive;
-#[path = "attempt_labels.rs"]
-mod labels;
 #[path = "closing.rs"]
 mod closing;
 #[path = "evidence.rs"]
 mod evidence;
+#[path = "attempt_labels.rs"]
+mod labels;
 #[path = "portfolio.rs"]
 mod portfolio;
 #[path = "suggestions.rs"]
@@ -232,7 +232,9 @@ impl Player {
     }
 
     fn lesson_title(&self, lesson_id: &str) -> Option<&str> {
-        self.pack.lesson(lesson_id).map(|lesson| lesson.title.as_str())
+        self.pack
+            .lesson(lesson_id)
+            .map(|lesson| lesson.title.as_str())
     }
 
     /// "The shape inside a handle, 2nd attempt · p. 4 · Tuesday", numbered among
@@ -247,7 +249,13 @@ impl Player {
             .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap_or_default()
             .as_millis() as i64;
-        labels::title(&subject, number, a.paper_page.as_deref(), a.captured_at_ms, now)
+        labels::title(
+            &subject,
+            number,
+            a.paper_page.as_deref(),
+            a.captured_at_ms,
+            now,
+        )
     }
 
     fn position(&self) -> ResumePoint {
@@ -337,7 +345,11 @@ impl Player {
         // checks the library or returns to the page. Any other draft left behind
         // starts over, so new typing never lands after an earlier visit's text.
         if self.desk.screen != Some(Screen::Capture)
-            && self.desk.draft.as_ref().is_some_and(|d| d.pending.is_none())
+            && self
+                .desk
+                .draft
+                .as_ref()
+                .is_some_and(|d| d.pending.is_none())
         {
             self.desk.draft = None;
             self.desk.message = None;
@@ -515,7 +527,11 @@ impl Player {
     /// A file dropped anywhere on the desk or the form becomes the page photo of a draft.
     /// A refused drop says why on whichever screen received it, draft or not.
     fn drop_photo(&mut self, paths: &ExternalPaths, window: &mut Window, cx: &mut Context<Self>) {
-        let interrupted = self.desk.draft.as_ref().is_some_and(|d| d.pending.is_some());
+        let interrupted = self
+            .desk
+            .draft
+            .as_ref()
+            .is_some_and(|d| d.pending.is_some());
         if let Err(reason) = accept_drop(paths.paths(), interrupted) {
             self.desk.message = Some(reason.into());
             return cx.notify();
@@ -530,8 +546,9 @@ impl Player {
         let Some(draft) = self.desk.draft.as_ref().filter(|d| d.pending.is_none()) else {
             // The form is not ready, for example while the library is still opening.
             if self.desk.message.is_none() {
-                self.desk.message =
-                    Some("The record form is not open yet. Add the photo again in a moment.".into());
+                self.desk.message = Some(
+                    "The record form is not open yet. Add the photo again in a moment.".into(),
+                );
             }
             return cx.notify();
         };
@@ -668,7 +685,9 @@ impl Player {
                 this.desk.saving = false;
                 match reviewed {
                     Ok(attempt) => {
-                        if let Some(saved) = this.desk.history.iter_mut().find(|d| d.attempt.id == id) {
+                        if let Some(saved) =
+                            this.desk.history.iter_mut().find(|d| d.attempt.id == id)
+                        {
                             saved.attempt = attempt;
                         }
                         this.desk.review = None;
@@ -798,7 +817,11 @@ impl Player {
         cx: &mut Context<Self>,
     ) -> Div {
         let open = self.desk.open_checks.contains(&key)
-            || self.desk.review.as_ref().is_some_and(|review| review.side == key);
+            || self
+                .desk
+                .review
+                .as_ref()
+                .is_some_and(|review| review.side == key);
         div()
             .flex()
             .flex_col()
@@ -852,7 +875,12 @@ impl Player {
             .flex()
             .flex_col()
             .gap_3()
-            .child(div().text_sm().text_color(rgb(GREEN)).child(self.attempt_title(&titled)))
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(GREEN))
+                    .child(self.attempt_title(&titled)),
+            )
             .child(field("Notebook page", &draft.page))
             .child(self.check_disclosure(
                 "form",
@@ -860,7 +888,10 @@ impl Player {
                 &draft.attempt.criterion_prompt,
                 cx,
             ))
-            .child(field("One thing you noticed (optional)", &draft.observation))
+            .child(field(
+                "One thing you noticed (optional)",
+                &draft.observation,
+            ))
             .child(self.photo_row(draft, cx))
             .when(!frozen, |el| {
                 el.child(
@@ -883,7 +914,10 @@ impl Player {
             .when(details, |el| {
                 el.child(field("Caption", &draft.caption))
                     .child(self.criterion_choices(draft, cx))
-                    .child(field("Or type the photo's full path (advanced)", &draft.photo))
+                    .child(field(
+                        "Or type the photo's full path (advanced)",
+                        &draft.photo,
+                    ))
             })
             .child(
                 div()
@@ -943,7 +977,11 @@ impl Player {
             self.link("choose-photo", label)
                 .on_click(cx.listener(|this, _, win, cx| this.choose_photo(win, cx)))
         };
-        let row = div().flex().flex_col().gap_2().child(div().text_sm().child("Page photo (optional)"));
+        let row = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(div().text_sm().child("Page photo (optional)"));
         // A half-typed fallback path is not a photo yet: keep offering the picker.
         if accept_photo(&[PathBuf::from(&value)]).is_err() {
             if frozen {
@@ -982,7 +1020,12 @@ impl Player {
                 .items_center()
                 .gap_3()
                 .when(path.is_file(), |el| {
-                    el.child(img(path.clone()).w(px(160.)).h(px(120.)).object_fit(ObjectFit::Contain))
+                    el.child(
+                        img(path.clone())
+                            .w(px(160.))
+                            .h(px(120.))
+                            .object_fit(ObjectFit::Contain),
+                    )
                 })
                 .child(div().child(if path.is_file() {
                     name
@@ -991,16 +1034,15 @@ impl Player {
                 }))
                 .when(!frozen, |el| {
                     el.child(choose("Choose another…")).child(
-                        self.link("remove-photo", "Remove photo").on_click(cx.listener(
-                            |this, _, window, cx| {
+                        self.link("remove-photo", "Remove photo")
+                            .on_click(cx.listener(|this, _, window, cx| {
                                 if let Some(draft) = &this.desk.draft {
-                                    draft.photo.update(cx, |input, cx| {
-                                        input.set_value("", window, cx)
-                                    });
+                                    draft
+                                        .photo
+                                        .update(cx, |input, cx| input.set_value("", window, cx));
                                 }
                                 cx.notify();
-                            },
-                        )),
+                            })),
                     )
                 }),
         )
@@ -1062,7 +1104,8 @@ impl Player {
             });
         let image = saved.image.clone();
         let title = self.attempt_title(a);
-        let own_caption = labels::own_caption(a, self.lesson_title(&a.lesson_id)).map(str::to_owned);
+        let own_caption =
+            labels::own_caption(a, self.lesson_title(&a.lesson_id)).map(str::to_owned);
         let heading = title.clone();
         let guides = self
             .link(
@@ -1183,12 +1226,7 @@ impl Player {
             }))
     }
 
-    pub(super) fn study_view(
-        &self,
-        compact: bool,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> Div {
+    pub(super) fn study_view(&self, compact: bool, window: &Window, cx: &mut Context<Self>) -> Div {
         let capture = self.desk.screen == Some(Screen::Capture);
         let title = match self.desk.screen {
             Some(Screen::Capture) => "Record your drawing",
@@ -1381,13 +1419,26 @@ mod tests {
         // on the sketchbook, portfolio or skill evidence with no draft is refused
         // in the same words as on the record form.
         let not_photo = "That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.";
-        assert_eq!(accept_drop(&[PathBuf::from("/a/notes.txt")], false), Err(not_photo));
-        assert!(accept_drop(&[], false).unwrap_err().starts_with("No file arrived"));
+        assert_eq!(
+            accept_drop(&[PathBuf::from("/a/notes.txt")], false),
+            Err(not_photo)
+        );
+        assert!(
+            accept_drop(&[], false)
+                .unwrap_err()
+                .starts_with("No file arrived")
+        );
         let two = [PathBuf::from("/a/1.png"), PathBuf::from("/a/2.jpg")];
-        assert!(accept_drop(&two, false).unwrap_err().starts_with("Add one photo at a time"));
-        assert!(accept_drop(&[PathBuf::from("/a/page.png")], true)
-            .unwrap_err()
-            .starts_with("Retry or edit the interrupted drawing"));
+        assert!(
+            accept_drop(&two, false)
+                .unwrap_err()
+                .starts_with("Add one photo at a time")
+        );
+        assert!(
+            accept_drop(&[PathBuf::from("/a/page.png")], true)
+                .unwrap_err()
+                .starts_with("Retry or edit the interrupted drawing")
+        );
         assert_eq!(
             accept_drop(&[PathBuf::from("/a/page.png")], false),
             Ok(PathBuf::from("/a/page.png"))
@@ -1434,16 +1485,26 @@ mod tests {
         // Reopening the sketchbook keeps it there, never on both sides.
         assert_eq!(default_pair(&history, pair.0, pair.1), pair);
         // A second save of the same lesson, after another lesson's drawing.
-        let history = vec![saved("mug", 3), saved("marks", 2), history[0].clone_drawing()];
+        let history = vec![
+            saved("mug", 3),
+            saved("marks", 2),
+            history[0].clone_drawing(),
+        ];
         assert_eq!(
             default_pair(&history, None, id(&history[0])),
             (id(&history[2]), id(&history[0]))
         );
         // Opening the sketchbook with nothing chosen shows the same pair.
-        assert_eq!(default_pair(&history, None, None), (id(&history[2]), id(&history[0])));
+        assert_eq!(
+            default_pair(&history, None, None),
+            (id(&history[2]), id(&history[0]))
+        );
         // A first save of another lesson is that lesson's first drawing.
         let history = vec![saved("values", 4), saved("mug", 3)];
-        assert_eq!(default_pair(&history, None, id(&history[0])), (id(&history[0]), None));
+        assert_eq!(
+            default_pair(&history, None, id(&history[0])),
+            (id(&history[0]), None)
+        );
     }
 
     impl SavedDrawing {
@@ -1458,23 +1519,51 @@ mod tests {
 
     #[test]
     fn one_png_or_jpeg_with_a_full_path_is_accepted_from_any_source() {
-        for name in ["/a/page.png", "/a/page.PNG", "/a/page.jpg", "/a/Page 4.JPEG", "/a/p.jpeg"] {
-            assert_eq!(accept_photo(&[PathBuf::from(name)]), Ok(PathBuf::from(name)));
+        for name in [
+            "/a/page.png",
+            "/a/page.PNG",
+            "/a/page.jpg",
+            "/a/Page 4.JPEG",
+            "/a/p.jpeg",
+        ] {
+            assert_eq!(
+                accept_photo(&[PathBuf::from(name)]),
+                Ok(PathBuf::from(name))
+            );
         }
     }
 
     #[test]
     fn other_files_get_a_plain_reason() {
         let not_photo = "That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.";
-        for name in ["/a/page.gif", "/a/page.heic", "/a/notes.txt", "/a/folder", "/a/png", "/a/.png"] {
-            assert_eq!(accept_photo(&[PathBuf::from(name)]), Err(not_photo), "{name}");
+        for name in [
+            "/a/page.gif",
+            "/a/page.heic",
+            "/a/notes.txt",
+            "/a/folder",
+            "/a/png",
+            "/a/.png",
+        ] {
+            assert_eq!(
+                accept_photo(&[PathBuf::from(name)]),
+                Err(not_photo),
+                "{name}"
+            );
         }
         assert_eq!(
             accept_photo(&[PathBuf::from("page.png")]),
             Err("Type the photo's full path, starting with /.")
         );
-        assert!(accept_photo(&[]).unwrap_err().starts_with("No file arrived"));
+        assert!(
+            accept_photo(&[])
+                .unwrap_err()
+                .starts_with("No file arrived")
+        );
         let two = [PathBuf::from("/a/1.png"), PathBuf::from("/a/2.png")];
-        assert!(accept_photo(&two).unwrap_err().starts_with("Add one photo at a time"));
+        assert!(
+            accept_photo(&two)
+                .unwrap_err()
+                .starts_with("Add one photo at a time")
+        );
     }
 }

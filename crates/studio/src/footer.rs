@@ -118,7 +118,9 @@ impl Player {
     /// Close the tray, giving focus back to the toggle if it was inside.
     pub(super) fn close_tray(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let inside = window.focused(cx).is_some_and(|focused| {
-            Overflow::ALL.into_iter().any(|item| self.overflow_focus(item, cx) == focused)
+            Overflow::ALL
+                .into_iter()
+                .any(|item| self.overflow_focus(item, cx) == focused)
         });
         self.tray = false;
         if inside {
@@ -146,7 +148,11 @@ impl Player {
             .px_1()
             .rounded_sm()
             .border_1()
-            .border_color(rgb(if primary { crate::theme::ON_ACCENT } else { RULE }))
+            .border_color(rgb(if primary {
+                crate::theme::ON_ACCENT
+            } else {
+                RULE
+            }))
             .text_xs()
             .child(key)
     }
@@ -161,9 +167,13 @@ impl Player {
         primary: bool,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        self.button(id, label, command, primary, cx).when_some(keycap, |el, key| {
-            el.flex().items_center().gap_2().child(Self::keycap(key, primary))
-        })
+        self.button(id, label, command, primary, cx)
+            .when_some(keycap, |el, key| {
+                el.flex()
+                    .items_center()
+                    .gap_2()
+                    .child(Self::keycap(key, primary))
+            })
     }
 
     /// The step's primary action. It is focused after each step change, so Space on it keeps
@@ -182,11 +192,18 @@ impl Player {
                     event,
                     ClickEvent::Keyboard(click) if click.button == KeyboardButton::Space
                 );
-                let command = if space { Command::NextExampleStage } else { command };
+                let command = if space {
+                    Command::NextExampleStage
+                } else {
+                    command
+                };
                 this.apply(command, window, cx)
             }))
             .when_some(keycap, |el, key| {
-                el.flex().items_center().gap_2().child(Self::keycap(key, true))
+                el.flex()
+                    .items_center()
+                    .gap_2()
+                    .child(Self::keycap(key, true))
             })
     }
 
@@ -207,7 +224,9 @@ impl Player {
             // that text (I-state-contrast).
             .map(|el| match self.tray {
                 true => el.studio_selected(),
-                false => el.bg(rgb(PAPER)).hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL))),
+                false => el
+                    .bg(rgb(PAPER))
+                    .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL))),
             })
             .on_click(cx.listener(|this, _, window, cx| this.toggle_tray(window, cx)))
             .child("More")
@@ -243,9 +262,9 @@ impl Player {
                     .border_1()
                     .border_color(transparent_black())
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.run_overflow(item, window, cx)
-                    }))
+                    .on_click(
+                        cx.listener(move |this, _, window, cx| this.run_overflow(item, window, cx)),
+                    )
                     .child(item.label())
             }))
     }
@@ -290,14 +309,19 @@ mod tests {
     fn every_tray_command_has_a_menu_item_and_a_shortcut() {
         for platform in [Platform::Mac, Platform::Linux] {
             let mut listed = Vec::new();
-            visit(&menus(platform), &mut |_, _, action| listed.push(action.boxed_clone()));
+            visit(&menus(platform), &mut |_, _, action| {
+                listed.push(action.boxed_clone())
+            });
             for item in Overflow::ALL {
                 let action = item.action();
                 assert!(
                     listed.iter().any(|a| a.partial_eq(action.as_ref())),
                     "{item:?} has no menu item"
                 );
-                assert!(shortcut_for(action.as_ref(), platform).is_some(), "{item:?} has no shortcut");
+                assert!(
+                    shortcut_for(action.as_ref(), platform).is_some(),
+                    "{item:?} has no shortcut"
+                );
             }
         }
     }

@@ -152,7 +152,10 @@ mod path_bytes {
 /// with no numbered page yet starts at "1".
 pub fn next_page(previous: Option<&str>) -> String {
     let previous = previous.map(str::trim).unwrap_or_default();
-    let Some(end) = previous.rfind(|ch: char| ch.is_ascii_digit()).map(|i| i + 1) else {
+    let Some(end) = previous
+        .rfind(|ch: char| ch.is_ascii_digit())
+        .map(|i| i + 1)
+    else {
         return "1".into();
     };
     // UTF-8 continuation bytes are never ASCII digits, so `start` is a char boundary.
@@ -212,7 +215,10 @@ mod tests {
             (Some("p. 09"), "p. 10"),
             (Some("Book 2, p. 4"), "Book 2, p. 5"),
             (Some("p. 12 left"), "p. 13 left"),
-            (Some("p. 99999999999999999999999"), "p. 100000000000000000000000"),
+            (
+                Some("p. 99999999999999999999999"),
+                "p. 100000000000000000000000",
+            ),
             (Some("Seite 7 – Übung"), "Seite 8 – Übung"),
             (Some("Ü7"), "Ü8"),
         ] {

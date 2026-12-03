@@ -123,8 +123,18 @@ fn row<A: Action>(
 pub fn shortcuts() -> Vec<Shortcut> {
     let mut rows = vec![
         row("secondary-q", QuitStudio, "", "Quit the studio"),
-        row("f1", ReadingView, STUDIO, "Open the local screen-reader view in the browser"),
-        row("f2", DisplayControls, STUDIO, "Show or hide display controls"),
+        row(
+            "f1",
+            ReadingView,
+            STUDIO,
+            "Open the local screen-reader view in the browser",
+        ),
+        row(
+            "f2",
+            DisplayControls,
+            STUDIO,
+            "Show or hide display controls",
+        ),
         row("ctrl-=", LargerText, STUDIO, "Larger studio text"),
         row("ctrl-+", LargerText, STUDIO, "Larger studio text"),
         row("cmd-=", LargerText, STUDIO, "Larger studio text"),
@@ -133,8 +143,18 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("cmd--", SmallerText, STUDIO, "Smaller studio text"),
         row("ctrl-0", DefaultText, STUDIO, "Restore 100% text"),
         row("cmd-0", DefaultText, STUDIO, "Restore 100% text"),
-        row("pageup", ScrollPageUp, STUDIO, "Scroll the lesson or desk up (not the catalog)"),
-        row("pagedown", ScrollPageDown, STUDIO, "Scroll the lesson or desk down (not the catalog)"),
+        row(
+            "pageup",
+            ScrollPageUp,
+            STUDIO,
+            "Scroll the lesson or desk up (not the catalog)",
+        ),
+        row(
+            "pagedown",
+            ScrollPageDown,
+            STUDIO,
+            "Scroll the lesson or desk down (not the catalog)",
+        ),
         row(
             "escape",
             Dismiss,
@@ -143,8 +163,18 @@ pub fn shortcuts() -> Vec<Shortcut> {
         ),
         row("ctrl-enter", SaveDrawing, STUDIO, "Save the record form"),
         row("cmd-enter", SaveDrawing, STUDIO, "Save the record form"),
-        row("b", OpenSketchbook, STUDIO_KEYS, "Open the sketchbook (not in reference view)"),
-        row("l", AllLessons, STUDIO_KEYS, "Open the lesson catalog, or close it (not in reference view)"),
+        row(
+            "b",
+            OpenSketchbook,
+            STUDIO_KEYS,
+            "Open the sketchbook (not in reference view)",
+        ),
+        row(
+            "l",
+            AllLessons,
+            STUDIO_KEYS,
+            "Open the lesson catalog, or close it (not in reference view)",
+        ),
         row(
             "s",
             Record,
@@ -153,8 +183,18 @@ pub fn shortcuts() -> Vec<Shortcut> {
         ),
         row("p", OpenPortfolio, DESK, "Open the portfolio"),
         row("e", OpenEvidence, DESK, "Open skill evidence"),
-        row("left", PreviousStage, LESSON, "Previous step, including each stage of a worked example"),
-        row("right", NextStage, LESSON, "Next step, including each stage of a worked example"),
+        row(
+            "left",
+            PreviousStage,
+            LESSON,
+            "Previous step, including each stage of a worked example",
+        ),
+        row(
+            "right",
+            NextStage,
+            LESSON,
+            "Next step, including each stage of a worked example",
+        ),
         row("h", ToggleExample, LESSON, "Hide or show the example"),
         row(
             "space",
@@ -177,17 +217,52 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("=", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
         row("+", ZoomIn, LESSON_OR_REFERENCE, "Zoom the example in"),
         row("-", ZoomOut, LESSON_OR_REFERENCE, "Zoom the example out"),
-        row("g", UseThisSkill, LESSON_OR_CATALOG, "Show lessons that use this skill"),
+        row(
+            "g",
+            UseThisSkill,
+            LESSON_OR_CATALOG,
+            "Show lessons that use this skill",
+        ),
         row("k", PrintExercise, LESSON, "Print the exercise card"),
         row("v", ComparisonGuides, LESSON, "Open the comparison guides"),
-        row("c", ReviewDrawing, LESSON, "Review the drawing (mug lesson)"),
-        row("t", LessonTool, LESSON, "Open the terrain profile or tile preview (map and tessellation lessons)"),
+        row(
+            "c",
+            ReviewDrawing,
+            LESSON,
+            "Review the drawing (mug lesson)",
+        ),
+        row(
+            "t",
+            LessonTool,
+            LESSON,
+            "Open the terrain profile or tile preview (map and tessellation lessons)",
+        ),
         row("up", SelectPrevious, CATALOG, "Select the previous lesson"),
         row("down", SelectNext, CATALOG, "Select the next lesson"),
-        row("enter", OpenLesson, CATALOG, "Open the selected lesson (a focused button takes Enter)"),
-        row("i", IndependentPrompt, CATALOG, "Open the selected lesson's independent prompt"),
-        row("e", WorkedExample, CATALOG, "Open the selected lesson's worked example"),
-        row("p", FollowPrerequisite(0), CATALOG, "Follow the first prerequisite"),
+        row(
+            "enter",
+            OpenLesson,
+            CATALOG,
+            "Open the selected lesson (a focused button takes Enter)",
+        ),
+        row(
+            "i",
+            IndependentPrompt,
+            CATALOG,
+            "Open the selected lesson's independent prompt",
+        ),
+        row(
+            "e",
+            WorkedExample,
+            CATALOG,
+            "Open the selected lesson's worked example",
+        ),
+        row(
+            "p",
+            FollowPrerequisite(0),
+            CATALOG,
+            "Follow the first prerequisite",
+        ),
     ];
     const NUMBERED: [&str; 9] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
     const PREREQUISITES: [&str; 9] = [
@@ -204,7 +279,12 @@ pub fn shortcuts() -> Vec<Shortcut> {
     for (n, keys) in NUMBERED.into_iter().enumerate() {
         rows.push(row(keys, FollowPrerequisite(n), CATALOG, PREREQUISITES[n]));
     }
-    rows.push(row("backspace", PreviousSelection, CATALOG, "Return to the previous selection"));
+    rows.push(row(
+        "backspace",
+        PreviousSelection,
+        CATALOG,
+        "Return to the previous selection",
+    ));
     rows.extend([
         row("escape", Dismiss, GUIDES, "Close the comparison guides"),
         row("left", MoveCursor(-1, 0), GUIDES, "Move the cursor left"),
@@ -217,7 +297,12 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("3", Predict(2), GUIDES, "Predict: AC is longer"),
         row("backspace", UndoMark, GUIDES, "Undo the last mark"),
         row("enter", CheckWork, GUIDES, "Reveal the check"),
-        row("h", RepeatUnaided, GUIDES, "Dismiss the check and repeat unaided"),
+        row(
+            "h",
+            RepeatUnaided,
+            GUIDES,
+            "Dismiss the check and repeat unaided",
+        ),
         row("z", ToggleZoom, GUIDES, "Change zoom"),
         row("n", StartAgain, GUIDES, "Start again"),
         row("escape", Dismiss, TERRAIN, "Close the terrain profile"),
@@ -231,15 +316,35 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("enter", CheckWork, TERRAIN, "Check crossings"),
         row("s", Record, TERRAIN, "Record the path"),
         row("c", CopyProfiles, TERRAIN, "Copy recorded profiles"),
-        row("left", MoveCursor(-1, 0), TILE, "Move the outlined point left"),
-        row("right", MoveCursor(1, 0), TILE, "Move the outlined point right"),
+        row(
+            "left",
+            MoveCursor(-1, 0),
+            TILE,
+            "Move the outlined point left",
+        ),
+        row(
+            "right",
+            MoveCursor(1, 0),
+            TILE,
+            "Move the outlined point right",
+        ),
         row("up", MoveCursor(0, -1), TILE, "Move the outlined point up"),
-        row("down", MoveCursor(0, 1), TILE, "Move the outlined point down"),
+        row(
+            "down",
+            MoveCursor(0, 1),
+            TILE,
+            "Move the outlined point down",
+        ),
         row("enter", MarkPoint, TILE, "Add the outlined point"),
         row("space", MarkPoint, TILE, "Add the outlined point"),
         row("escape", Dismiss, CHOICES, "Close practice choices"),
         row("down", NextChoice, CHOICES, "Show another choice"),
-        row("enter", OpenSuggested, CHOICES, "Try the short exercise, or open the foundation"),
+        row(
+            "enter",
+            OpenSuggested,
+            CHOICES,
+            "Try the short exercise, or open the foundation",
+        ),
         row("p", OpenProject, CHOICES, "Open the project"),
         row("e", OpenEarlierStudy, CHOICES, "Open the earlier study"),
         row("d", DelayedRevisit, CHOICES, "Try a delayed revisit"),
@@ -248,8 +353,18 @@ pub fn shortcuts() -> Vec<Shortcut> {
     ]);
     rows.extend([
         row("escape", Dismiss, SECONDARY_WINDOW, "Close this window"),
-        row("tab", FocusNext, SECONDARY_WINDOW, "Move focus to the next control"),
-        row("shift-tab", FocusPrevious, SECONDARY_WINDOW, "Move focus to the previous control"),
+        row(
+            "tab",
+            FocusNext,
+            SECONDARY_WINDOW,
+            "Move focus to the next control",
+        ),
+        row(
+            "shift-tab",
+            FocusPrevious,
+            SECONDARY_WINDOW,
+            "Move focus to the previous control",
+        ),
     ]);
     rows.extend(menu_bar_rows());
     rows
@@ -275,11 +390,31 @@ actions!(
 fn menu_bar_rows() -> Vec<Shortcut> {
     vec![
         row("secondary-w", CloseWindow, "", "Close the front window"),
-        row("ctrl-cmd-f", ToggleFullScreen, "", "Enter or leave full screen (macOS)"),
-        row("f11", ToggleFullScreen, "", "Enter or leave full screen (Linux)"),
-        row("cmd-m", MinimizeWindow, "", "Minimize the front window (macOS)"),
+        row(
+            "ctrl-cmd-f",
+            ToggleFullScreen,
+            "",
+            "Enter or leave full screen (macOS)",
+        ),
+        row(
+            "f11",
+            ToggleFullScreen,
+            "",
+            "Enter or leave full screen (Linux)",
+        ),
+        row(
+            "cmd-m",
+            MinimizeWindow,
+            "",
+            "Minimize the front window (macOS)",
+        ),
         row("cmd-h", HideStudio, "", "Hide the studio (macOS)"),
-        row("alt-cmd-h", HideOtherApps, "", "Hide other applications (macOS)"),
+        row(
+            "alt-cmd-h",
+            HideOtherApps,
+            "",
+            "Hide other applications (macOS)",
+        ),
     ]
 }
 
@@ -302,7 +437,10 @@ pub fn applies(action: &'static str, context: &'static str) -> bool {
             for s in shortcuts() {
                 let name = s.binding.action().name();
                 bound.insert(name);
-                if s.binding.predicate().is_none_or(|p| p.depth_of(&stack).is_some()) {
+                if s.binding
+                    .predicate()
+                    .is_none_or(|p| p.depth_of(&stack).is_some())
+                {
                     here.insert(name);
                 }
             }
@@ -356,7 +494,9 @@ pub fn keyboard_table() -> String {
             "| `{}` | `{}` | {} | {} |\n",
             s.keys,
             name,
-            s.context.map(|c| format!("`{c}`")).unwrap_or_else(|| "global".into()),
+            s.context
+                .map(|c| format!("`{c}`"))
+                .unwrap_or_else(|| "global".into()),
             s.does
         ));
     }
@@ -375,7 +515,10 @@ mod tests {
 
     /// Actions a keystroke dispatches in a context stack, highest precedence first.
     fn dispatched(keys: &str, stack: &[&str]) -> Vec<&'static str> {
-        let stack: Vec<KeyContext> = stack.iter().map(|c| KeyContext::parse(c).unwrap()).collect();
+        let stack: Vec<KeyContext> = stack
+            .iter()
+            .map(|c| KeyContext::parse(c).unwrap())
+            .collect();
         let keystroke = Keystroke::parse(keys).unwrap();
         keymap()
             .bindings_for_input(&[keystroke], &stack)
@@ -403,7 +546,10 @@ mod tests {
     fn reserved_keys_name_one_action_everywhere() {
         let mut meanings: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         for s in shortcuts() {
-            meanings.entry(s.keys).or_default().insert(s.binding.action().name());
+            meanings
+                .entry(s.keys)
+                .or_default()
+                .insert(s.binding.action().name());
         }
         for keys in ["b", "l", "s", "r", "escape", "f1", "f2"] {
             assert_eq!(meanings[keys].len(), 1, "{keys} means {:?}", meanings[keys]);
@@ -412,33 +558,65 @@ mod tests {
 
     #[test]
     fn desk_screens_answer_the_lesson_global_keys() {
-        for keys in ["b", "l", "s", "escape", "f1", "f2", "cmd-=", "ctrl--", "cmd-0", "pagedown"] {
+        for keys in [
+            "b", "l", "s", "escape", "f1", "f2", "cmd-=", "ctrl--", "cmd-0", "pagedown",
+        ] {
             let lesson = dispatched(keys, &["Root", "Studio Lesson"]);
             assert!(!lesson.is_empty(), "{keys} does nothing on the lesson");
             assert_eq!(lesson, dispatched(keys, &["Root", "Studio Desk"]), "{keys}");
         }
-        assert_eq!(dispatched("p", &["Root", "Studio Desk"]), ["studio::OpenPortfolio"]);
-        assert_eq!(dispatched("e", &["Root", "Studio Desk"]), ["studio::OpenEvidence"]);
+        assert_eq!(
+            dispatched("p", &["Root", "Studio Desk"]),
+            ["studio::OpenPortfolio"]
+        );
+        assert_eq!(
+            dispatched("e", &["Root", "Studio Desk"]),
+            ["studio::OpenEvidence"]
+        );
     }
 
     #[test]
     fn text_fields_keep_typed_letters_but_not_studio_commands() {
         for keys in ["b", "l", "s", "p", "e"] {
-            assert!(dispatched(keys, &["Root", "Studio Desk", "Input"]).is_empty(), "{keys}");
+            assert!(
+                dispatched(keys, &["Root", "Studio Desk", "Input"]).is_empty(),
+                "{keys}"
+            );
         }
-        assert_eq!(dispatched("cmd-enter", &["Root", "Studio Desk", "Input"]), ["studio::SaveDrawing"]);
-        assert_eq!(dispatched("escape", &["Root", "Studio Desk", "Input"]), ["studio::Dismiss"]);
-        assert_eq!(dispatched("f2", &["Root", "Studio Desk", "Input"]), ["studio::DisplayControls"]);
+        assert_eq!(
+            dispatched("cmd-enter", &["Root", "Studio Desk", "Input"]),
+            ["studio::SaveDrawing"]
+        );
+        assert_eq!(
+            dispatched("escape", &["Root", "Studio Desk", "Input"]),
+            ["studio::Dismiss"]
+        );
+        assert_eq!(
+            dispatched("f2", &["Root", "Studio Desk", "Input"]),
+            ["studio::DisplayControls"]
+        );
     }
 
     #[test]
     fn lesson_keys_stay_on_the_lesson() {
-        assert_eq!(dispatched("right", &["Root", "Studio Lesson"]), ["studio::NextStage"]);
+        assert_eq!(
+            dispatched("right", &["Root", "Studio Lesson"]),
+            ["studio::NextStage"]
+        );
         assert!(dispatched("right", &["Root", "Studio Desk"]).is_empty());
-        assert_eq!(dispatched("r", &["Root", "Studio Reference"]), ["studio::ReferenceView"]);
+        assert_eq!(
+            dispatched("r", &["Root", "Studio Reference"]),
+            ["studio::ReferenceView"]
+        );
         assert!(dispatched("h", &["Root", "Studio Reference"]).is_empty());
-        assert_eq!(dispatched("e", &["Root", "Studio Catalog"]), ["studio::WorkedExample"]);
-        assert_eq!(dispatched("3", &["Root", "Studio Catalog"]), ["studio::FollowPrerequisite"]);
+        assert_eq!(
+            dispatched("e", &["Root", "Studio Catalog"]),
+            ["studio::WorkedExample"]
+        );
+        assert_eq!(
+            dispatched("3", &["Root", "Studio Catalog"]),
+            ["studio::FollowPrerequisite"]
+        );
     }
 
     #[test]
@@ -447,9 +625,15 @@ mod tests {
         assert_eq!(dispatched("left", lesson), ["studio::PreviousStage"]);
         assert_eq!(dispatched("right", lesson), ["studio::NextStage"]);
         assert_eq!(dispatched("space", lesson), ["studio::NextExampleStage"]);
-        assert_eq!(dispatched("shift-space", lesson), ["studio::PreviousExampleStage"]);
+        assert_eq!(
+            dispatched("shift-space", lesson),
+            ["studio::PreviousExampleStage"]
+        );
         for keys in ["space", "shift-space", "left", "right"] {
-            assert!(dispatched(keys, &["Root", "Studio Reference"]).is_empty(), "{keys}");
+            assert!(
+                dispatched(keys, &["Root", "Studio Reference"]).is_empty(),
+                "{keys}"
+            );
         }
         // Nothing in the studio advances on a timer.
         let player = include_str!("player.rs");
@@ -462,8 +646,14 @@ mod tests {
         for source in [include_str!("player.rs"), include_str!("accessibility.rs")] {
             assert!(!source.contains("toggle_fullscreen"));
         }
-        assert_eq!(dispatched("r", &["Root", "Studio Lesson"]), ["studio::ReferenceView"]);
-        assert_eq!(dispatched("escape", &["Root", "Studio Reference"]), ["studio::Dismiss"]);
+        assert_eq!(
+            dispatched("r", &["Root", "Studio Lesson"]),
+            ["studio::ReferenceView"]
+        );
+        assert_eq!(
+            dispatched("escape", &["Root", "Studio Reference"]),
+            ["studio::Dismiss"]
+        );
         let full_screen = dispatched("ctrl-cmd-f", &["Root", "Studio Reference"]);
         assert_eq!(full_screen, ["studio::ToggleFullScreen"]);
     }
@@ -472,19 +662,35 @@ mod tests {
     fn tool_windows_moved_check_and_choices_off_r_s_and_b() {
         assert!(dispatched("r", &["Root", "Guides"]).is_empty());
         assert!(dispatched("r", &["Root", "Terrain"]).is_empty());
-        assert_eq!(dispatched("enter", &["Root", "Guides"]), ["studio::CheckWork"]);
-        assert_eq!(dispatched("enter", &["Root", "Terrain"]), ["studio::CheckWork"]);
+        assert_eq!(
+            dispatched("enter", &["Root", "Guides"]),
+            ["studio::CheckWork"]
+        );
+        assert_eq!(
+            dispatched("enter", &["Root", "Terrain"]),
+            ["studio::CheckWork"]
+        );
         assert_eq!(dispatched("s", &["Root", "Terrain"]), ["studio::Record"]);
         assert!(dispatched("r", &["Root", "Choices"]).is_empty());
         assert!(dispatched("s", &["Root", "Choices"]).is_empty());
         assert!(dispatched("b", &["Root", "Choices"]).is_empty());
-        assert_eq!(dispatched("down", &["Root", "Choices"]), ["studio::NextChoice"]);
-        assert_eq!(dispatched("l", &["Root", "Choices"]), ["studio::AllLessons"]);
+        assert_eq!(
+            dispatched("down", &["Root", "Choices"]),
+            ["studio::NextChoice"]
+        );
+        assert_eq!(
+            dispatched("l", &["Root", "Choices"]),
+            ["studio::AllLessons"]
+        );
     }
 
     #[test]
     fn every_secondary_window_closes_and_moves_focus_from_the_keyboard() {
-        let close = if cfg!(target_os = "macos") { "cmd-w" } else { "ctrl-w" };
+        let close = if cfg!(target_os = "macos") {
+            "cmd-w"
+        } else {
+            "ctrl-w"
+        };
         for stack in [
             &["Root", "SecondaryWindow"][..],
             &["Root", "SecondaryWindow", "Input"],
@@ -493,13 +699,28 @@ mod tests {
             &["Terrain SecondaryWindow"],
             &["Choices SecondaryWindow"],
         ] {
-            assert_eq!(dispatched("escape", stack)[0], "studio::Dismiss", "{stack:?}");
-            assert_eq!(dispatched(close, stack), ["studio::CloseWindow"], "{stack:?}");
+            assert_eq!(
+                dispatched("escape", stack)[0],
+                "studio::Dismiss",
+                "{stack:?}"
+            );
+            assert_eq!(
+                dispatched(close, stack),
+                ["studio::CloseWindow"],
+                "{stack:?}"
+            );
             assert_eq!(dispatched("tab", stack), ["studio::FocusNext"], "{stack:?}");
-            assert_eq!(dispatched("shift-tab", stack), ["studio::FocusPrevious"], "{stack:?}");
+            assert_eq!(
+                dispatched("shift-tab", stack),
+                ["studio::FocusPrevious"],
+                "{stack:?}"
+            );
         }
         // File > Close Window: the global close shortcut closes the main window too (P0-5).
-        assert_eq!(dispatched(close, &["Root", "Studio Lesson"]), ["studio::CloseWindow"]);
+        assert_eq!(
+            dispatched(close, &["Root", "Studio Lesson"]),
+            ["studio::CloseWindow"]
+        );
         assert!(dispatched("tab", &["Root", "Studio Desk"]).is_empty());
     }
 
@@ -512,7 +733,13 @@ mod tests {
                 continue;
             }
             let source = std::fs::read_to_string(&path).unwrap();
-            for pattern in ["on_key_down", "KeyDownEvent", "keystroke.key", ".key.as_str()", "key == \""] {
+            for pattern in [
+                "on_key_down",
+                "KeyDownEvent",
+                "keystroke.key",
+                ".key.as_str()",
+                "key == \"",
+            ] {
                 assert!(
                     !source.contains(pattern),
                     "{} still matches keys with {pattern}",

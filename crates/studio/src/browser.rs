@@ -189,7 +189,11 @@ impl Player {
             .text_sm()
             .border_color(rgb(if primary { GREEN } else { RULE }))
             .bg(rgb(if primary { GREEN } else { PAPER }))
-            .text_color(rgb(if primary { crate::theme::ON_ACCENT } else { INK }))
+            .text_color(rgb(if primary {
+                crate::theme::ON_ACCENT
+            } else {
+                INK
+            }))
             .hover(|el| el.opacity(0.8))
             .child(label)
     }
@@ -331,9 +335,9 @@ impl Player {
                                 "Previous selection · Backspace",
                                 false,
                             )
-                            .on_click(
-                                cx.listener(|this, _, _, cx| this.catalog_command(CatalogCommand::Back, cx)),
-                            ),
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.catalog_command(CatalogCommand::Back, cx)
+                            })),
                         )
                     }),
             );
@@ -351,16 +355,23 @@ impl Player {
                     .items_center()
                     .justify_between()
                     .child(
-                        div().font_family(crate::theme::DISPLAY_FAMILY).text_2xl().child(
-                            browser
-                                .source
-                                .map(|source| format!("From {}", self.pack.lessons[source].title))
-                                .unwrap_or_else(|| "Your lessons".into()),
-                        ),
+                        div()
+                            .font_family(crate::theme::DISPLAY_FAMILY)
+                            .text_2xl()
+                            .child(
+                                browser
+                                    .source
+                                    .map(|source| {
+                                        format!("From {}", self.pack.lessons[source].title)
+                                    })
+                                    .unwrap_or_else(|| "Your lessons".into()),
+                            ),
                     )
                     .child(
                         self.catalog_button("resume", "Return to drawing · Esc", false)
-                            .on_click(cx.listener(|this, _, _, cx| this.catalog_command(CatalogCommand::Close, cx))),
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.catalog_command(CatalogCommand::Close, cx)
+                            })),
                     ),
             )
             .child(

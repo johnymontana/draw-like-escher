@@ -1,6 +1,6 @@
 //! Portable print documents keep the authored text and printable grayscale drawings in one file.
-use anyhow::{Context as _, Result, ensure};
 use crate::player::accessibility::WindowKeys;
+use anyhow::{Context as _, Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{prelude::*, *};
 use gpui_component::{

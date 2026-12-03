@@ -75,12 +75,16 @@ fn fitted(width: u32, height: u32) -> (u32, u32) {
 
 fn dimensions(path: &Path) -> anyhow::Result<(u32, u32)> {
     let reader = ImageReader::open(path)?.with_guessed_format()?;
-    anyhow::ensure!(reader.format() == Some(ImageFormat::Jpeg), "preview is not a JPEG");
+    anyhow::ensure!(
+        reader.format() == Some(ImageFormat::Jpeg),
+        "preview is not a JPEG"
+    );
     Ok(reader.into_dimensions()?)
 }
 
 fn preview_file(root: &Path, media: &MediaRef) -> PathBuf {
-    root.join("media/thumbnails").join(format!("{}.jpg", media.digest))
+    root.join("media/thumbnails")
+        .join(format!("{}.jpg", media.digest))
 }
 
 #[test]
@@ -102,7 +106,10 @@ fn three_hundred_pages_have_previews_that_rebuild_and_survive_a_restore() -> any
             let id = library.import_and_save(page(n), source).await?;
             sizes.insert(id, size);
         }
-        eprintln!("imported {PAGES} synthetic pages in {:?}", started.elapsed());
+        eprintln!(
+            "imported {PAGES} synthetic pages in {:?}",
+            started.elapsed()
+        );
         let saved = library.portfolio().await?;
         assert_eq!(saved.len(), PAGES as usize);
         // Import made every preview, before anything asked for one.
@@ -111,10 +118,17 @@ fn three_hundred_pages_have_previews_that_rebuild_and_survive_a_restore() -> any
             let media = attempt.media.clone().expect("every page has an image");
             let path = preview_file(&root, &media);
             let (width, height) = sizes[&attempt.id];
-            assert_eq!(dimensions(&path)?, fitted(width, height), "{width}x{height}");
+            assert_eq!(
+                dimensions(&path)?,
+                fitted(width, height),
+                "{width}x{height}"
+            );
             made.insert(attempt.id, (media, std::fs::read(&path)?));
         }
-        assert_eq!(std::fs::read_dir(root.join("media/thumbnails"))?.count(), PAGES as usize);
+        assert_eq!(
+            std::fs::read_dir(root.join("media/thumbnails"))?.count(),
+            PAGES as usize
+        );
         let started = Instant::now();
         for (media, _) in made.values() {
             assert_eq!(
@@ -122,7 +136,10 @@ fn three_hundred_pages_have_previews_that_rebuild_and_survive_a_restore() -> any
                 preview_file(&root, media).canonicalize()?
             );
         }
-        eprintln!("looked up {PAGES} cached previews in {:?}", started.elapsed());
+        eprintln!(
+            "looked up {PAGES} cached previews in {:?}",
+            started.elapsed()
+        );
         // Deleted previews are rebuilt with the same bytes after reopening.
         let deleted: Vec<_> = made.keys().copied().step_by(30).collect();
         for id in &deleted {
@@ -151,7 +168,10 @@ fn three_hundred_pages_have_previews_that_rebuild_and_survive_a_restore() -> any
             assert!(path.starts_with(dest.canonicalize()?));
             assert_eq!(&std::fs::read(path)?, bytes);
         }
-        eprintln!("rebuilt {PAGES} previews after restore in {:?}", started.elapsed());
+        eprintln!(
+            "rebuilt {PAGES} previews after restore in {:?}",
+            started.elapsed()
+        );
         // A preview request for an image outside the library is refused.
         let mut escaped = made.values().next().unwrap().0.clone();
         escaped.relative_path = "../camera/page-0.png".into();

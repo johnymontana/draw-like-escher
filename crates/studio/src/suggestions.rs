@@ -263,7 +263,11 @@ impl Choices {
             }))
             .on_action(cx.listener(|this, _: &OpenEarlierStudy, window, cx| {
                 this.go(
-                    |this| Some(Destination::Earlier(this.options.get(this.current)?.earlier.id)),
+                    |this| {
+                        Some(Destination::Earlier(
+                            this.options.get(this.current)?.earlier.id,
+                        ))
+                    },
                     window,
                     cx,
                 )
@@ -366,12 +370,14 @@ impl Render for Choices {
             )
             .child(self.body(cx));
         if !self.options.is_empty() {
-            content = content.child(control(&self.keys, "skip", "Show another choice · ↓".into(), cx).on_click(
-                cx.listener(|this, _, _, cx| {
-                    this.current = (this.current + 1) % (this.options.len() + 1);
-                    cx.notify();
-                }),
-            ));
+            content = content.child(
+                control(&self.keys, "skip", "Show another choice · ↓".into(), cx).on_click(
+                    cx.listener(|this, _, _, cx| {
+                        this.current = (this.current + 1) % (this.options.len() + 1);
+                        cx.notify();
+                    }),
+                ),
+            );
         }
         if let Some(older) = &self.revisit {
             let lesson = &self.lessons[&older.lesson_id];

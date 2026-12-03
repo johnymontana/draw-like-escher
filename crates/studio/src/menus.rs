@@ -12,8 +12,8 @@
 //! unchanged: the studio handles a letter in the context in front before the menu sees it.
 use crate::keymap::*;
 use gpui::{
-    Action, AnyView, App, Entity, IntoElement, Keymap, Menu, MenuItem, ParentElement,
-    Render, Styled, SystemMenuType, Window, div, prelude::FluentBuilder, px, rgb,
+    Action, AnyView, App, Entity, IntoElement, Keymap, Menu, MenuItem, ParentElement, Render,
+    Styled, SystemMenuType, Window, div, prelude::FluentBuilder, px, rgb,
 };
 use gpui_component::menu::AppMenuBar;
 
@@ -159,7 +159,9 @@ pub fn menus(platform: Platform) -> Vec<Section> {
             item("Worked Example", WorkedExample),
             Entry::Submenu(
                 "Follow Prerequisite",
-                (0..9).map(|n| item(PREREQUISITES[n], FollowPrerequisite(n))).collect(),
+                (0..9)
+                    .map(|n| item(PREREQUISITES[n], FollowPrerequisite(n)))
+                    .collect(),
             ),
             item("Previous Selection", PreviousSelection),
         ],
@@ -264,7 +266,10 @@ fn display_rows(platform: Platform) -> Vec<Shortcut> {
 }
 
 fn display_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
-    display_rows(platform).into_iter().map(|s| s.binding).collect()
+    display_rows(platform)
+        .into_iter()
+        .map(|s| s.binding)
+        .collect()
 }
 
 /// The bindings the native macOS menu reads. gpui 0.2.2 hands `enter` and `tab` to AppKit as the
@@ -441,7 +446,12 @@ pub fn spoken(keys: &str, platform: Platform) -> String {
 pub fn rows(platform: Platform) -> Vec<(String, &'static str, Option<&'static str>, &'static str)> {
     let mut out = Vec::new();
     visit(&menus(platform), &mut |menu, label, action| {
-        out.push((menu.to_string(), label, shortcut_for(action, platform), action.name()));
+        out.push((
+            menu.to_string(),
+            label,
+            shortcut_for(action, platform),
+            action.name(),
+        ));
     });
     out
 }
@@ -474,10 +484,7 @@ fn keyboard_help(platform: Platform) -> String {
             if !current.is_empty() {
                 body.push_str("</tbody></table>");
             }
-            body.push_str(&format!(
-                "<h2>{}</h2><table><tbody>",
-                escape_html(&menu)
-            ));
+            body.push_str(&format!("<h2>{}</h2><table><tbody>", escape_html(&menu)));
             current = menu;
         }
         body.push_str(&format!(
@@ -596,10 +603,21 @@ mod tests {
                     Platform::Linux => MAC_ONLY.as_slice(),
                 };
                 if absent.contains(&action.name()) {
-                    assert!(homes.is_empty(), "{} is not in the {platform:?} menus: {homes:?}", action.name());
+                    assert!(
+                        homes.is_empty(),
+                        "{} is not in the {platform:?} menus: {homes:?}",
+                        action.name()
+                    );
                     continue;
                 }
-                assert_eq!(homes.len(), 1, "{:?} {} ({}) is in {homes:?}", platform, action.name(), s.keys);
+                assert_eq!(
+                    homes.len(),
+                    1,
+                    "{:?} {} ({}) is in {homes:?}",
+                    platform,
+                    action.name(),
+                    s.keys
+                );
                 let shown = shortcut_for(action, platform)
                     .unwrap_or_else(|| panic!("{} shows no shortcut", action.name()));
                 assert!(
@@ -611,7 +629,9 @@ mod tests {
             // No item is listed twice.
             for (i, (_, label, a)) in items.iter().enumerate() {
                 assert!(
-                    !items[i + 1..].iter().any(|(_, _, b)| b.partial_eq(a.as_ref())),
+                    !items[i + 1..]
+                        .iter()
+                        .any(|(_, _, b)| b.partial_eq(a.as_ref())),
                     "{label} is listed twice"
                 );
             }
@@ -643,11 +663,17 @@ mod tests {
         for platform in [Platform::Mac, Platform::Linux] {
             for section in menus(platform) {
                 let mut seen = BTreeSet::new();
-                visit(std::slice::from_ref(&section), &mut |menu, label, action| {
-                    if let Some(keys) = shortcut_for(action, platform) {
-                        assert!(seen.insert(keys), "{platform:?} {menu} shows {keys} twice ({label})");
-                    }
-                });
+                visit(
+                    std::slice::from_ref(&section),
+                    &mut |menu, label, action| {
+                        if let Some(keys) = shortcut_for(action, platform) {
+                            assert!(
+                                seen.insert(keys),
+                                "{platform:?} {menu} shows {keys} twice ({label})"
+                            );
+                        }
+                    },
+                );
             }
         }
     }
@@ -658,22 +684,49 @@ mod tests {
         let names: Vec<_> = mac.iter().map(|s| s.name).collect();
         assert_eq!(names.first(), Some(&"Drawing Studio"));
         assert!(names.contains(&"Window") && names.last() == Some(&"Help"));
-        let quit = rows(Platform::Mac).into_iter().find(|r| r.3 == "studio::QuitStudio").unwrap();
-        assert_eq!((quit.0.as_str(), quit.2), ("Drawing Studio", Some("secondary-q")));
+        let quit = rows(Platform::Mac)
+            .into_iter()
+            .find(|r| r.3 == "studio::QuitStudio")
+            .unwrap();
+        assert_eq!(
+            (quit.0.as_str(), quit.2),
+            ("Drawing Studio", Some("secondary-q"))
+        );
         assert_eq!(spoken("secondary-q", Platform::Mac), "⌘Q");
         // AppKit appends Enter Full Screen to View; the studio still binds Control-Command-F.
-        assert!(!rows(Platform::Mac).iter().any(|r| r.3 == "studio::ToggleFullScreen"));
-        assert!(bindings_for(&ToggleFullScreen).iter().any(|b| b.keys == "ctrl-cmd-f"));
-        assert_eq!(mac.iter().find(|s| s.name == "View").map(|s| s.name), Some("View"));
+        assert!(
+            !rows(Platform::Mac)
+                .iter()
+                .any(|r| r.3 == "studio::ToggleFullScreen")
+        );
+        assert!(
+            bindings_for(&ToggleFullScreen)
+                .iter()
+                .any(|b| b.keys == "ctrl-cmd-f")
+        );
+        assert_eq!(
+            mac.iter().find(|s| s.name == "View").map(|s| s.name),
+            Some("View")
+        );
         assert_eq!(shortcut_for(&LargerText, Platform::Mac), Some("cmd-="));
 
         let linux = rows(Platform::Linux);
-        assert!(!linux.iter().any(|r| r.0 == "Drawing Studio" || r.0 == "Window"));
+        assert!(
+            !linux
+                .iter()
+                .any(|r| r.0 == "Drawing Studio" || r.0 == "Window")
+        );
         let file: Vec<_> = linux.iter().filter(|r| r.0 == "File").collect();
-        assert_eq!(file.last().map(|r| (r.1, r.2)), Some(("Quit", Some("secondary-q"))));
+        assert_eq!(
+            file.last().map(|r| (r.1, r.2)),
+            Some(("Quit", Some("secondary-q")))
+        );
         assert_eq!(spoken("secondary-q", Platform::Linux), "Ctrl+Q");
         let view: Vec<_> = linux.iter().filter(|r| r.0 == "View").collect();
-        assert_eq!(view.last().map(|r| (r.1, r.2)), Some(("Full Screen", Some("f11"))));
+        assert_eq!(
+            view.last().map(|r| (r.1, r.2)),
+            Some(("Full Screen", Some("f11")))
+        );
         assert_eq!(shortcut_for(&LargerText, Platform::Linux), Some("ctrl-="));
         assert_eq!(spoken("ctrl--", Platform::Linux), "Ctrl+-");
         for platform in [Platform::Mac, Platform::Linux] {
@@ -696,8 +749,17 @@ mod tests {
     #[test]
     fn the_studio_offers_an_action_only_where_its_shortcut_works() {
         use crate::keymap::applies;
-        for screen in ["Studio Lesson", "Studio Desk", "Studio Catalog", "Studio Reference"] {
-            for always in ["studio::Dismiss", "studio::AllLessons", "studio::SketchbookArchives"] {
+        for screen in [
+            "Studio Lesson",
+            "Studio Desk",
+            "Studio Catalog",
+            "Studio Reference",
+        ] {
+            for always in [
+                "studio::Dismiss",
+                "studio::AllLessons",
+                "studio::SketchbookArchives",
+            ] {
                 assert!(applies(always, screen), "{always} on {screen}");
             }
         }
@@ -739,10 +801,16 @@ mod tests {
             let page = keyboard_help(platform);
             for (menu, label, keys, _) in rows(platform) {
                 let label = crate::printing::escape_html(label);
-                assert!(page.contains(&format!("<td>{label}</td>")), "{platform:?} {menu} {label}");
+                assert!(
+                    page.contains(&format!("<td>{label}</td>")),
+                    "{platform:?} {menu} {label}"
+                );
                 if let Some(keys) = keys {
                     let shown = crate::printing::escape_html(&spoken(keys, platform));
-                    assert!(page.contains(&format!("<td>{shown}</td>")), "{label} {shown}");
+                    assert!(
+                        page.contains(&format!("<td>{shown}</td>")),
+                        "{label} {shown}"
+                    );
                 }
             }
         }
@@ -754,8 +822,14 @@ mod tests {
     fn close_window_acts_only_on_the_window_in_front() {
         // Windows in the order they opened: the main window first, then a secondary window.
         let (main, secondary) = ("main", "secondary");
-        assert_eq!(in_front(Some(secondary), Some(vec![secondary, main])), Some(secondary));
-        assert_eq!(in_front(Some(main), Some(vec![secondary, main])), Some(main));
+        assert_eq!(
+            in_front(Some(secondary), Some(vec![secondary, main])),
+            Some(secondary)
+        );
+        assert_eq!(
+            in_front(Some(main), Some(vec![secondary, main])),
+            Some(main)
+        );
         // Another application is active: the studio's frontmost window, not the first opened.
         assert_eq!(in_front(None, Some(vec![secondary, main])), Some(secondary));
         // No active window and no window order (Linux): nothing closes.
@@ -764,7 +838,10 @@ mod tests {
         let source = include_str!("menus.rs");
         let body = &source[source.find("fn front_window").unwrap()..];
         let body = &body[..body.find("\n}").unwrap()];
-        assert!(!body.contains("windows()"), "front_window must not fall back to the first window");
+        assert!(
+            !body.contains("windows()"),
+            "front_window must not fall back to the first window"
+        );
     }
 
     #[test]

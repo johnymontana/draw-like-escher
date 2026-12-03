@@ -244,7 +244,11 @@ fn graph_rows(path: &std::path::Path, query: &str) -> anyhow::Result<serde_json:
         .arg(path.join("learner"))
         .arg(query)
         .output()?;
-    anyhow::ensure!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    anyhow::ensure!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     Ok(serde_json::from_slice::<serde_json::Value>(&out.stdout)?["rows"].clone())
 }
 
@@ -291,8 +295,16 @@ fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> any
             outcome: Outcome::Observed,
             observation: " ".into(),
         };
-        assert!(lib.review_judgment(second.id, empty_observed).await.is_err());
-        assert!(lib.review_judgment(Uuid::new_v4(), first.judgment.clone()).await.is_err());
+        assert!(
+            lib.review_judgment(second.id, empty_observed)
+                .await
+                .is_err()
+        );
+        assert!(
+            lib.review_judgment(Uuid::new_v4(), first.judgment.clone())
+                .await
+                .is_err()
+        );
         let answer = Judgment {
             source: JudgmentSource::ReaderTest,
             outcome: Outcome::Observed,
@@ -301,7 +313,11 @@ fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> any
         let reviewed = lib.review_judgment(second.id, answer.clone()).await?;
         assert_eq!(reviewed.judgment, answer);
         assert_eq!(lib.attempt(second.id).await?, Some(reviewed.clone()));
-        assert!(lib.review_judgment(second.id, answer.clone()).await.is_err());
+        assert!(
+            lib.review_judgment(second.id, answer.clone())
+                .await
+                .is_err()
+        );
         // Retrying the original save of a reviewed drawing is a conflict, not a second attempt.
         assert!(lib.save(second.clone()).await.is_err());
         let progress = lib.progress().await?;
@@ -311,9 +327,17 @@ fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> any
         let mut interrupted = first.clone();
         interrupted.id = Uuid::new_v4();
         interrupted.captured_at_ms += 10;
-        lib.prepare_save(PendingSave { attempt: interrupted.clone(), photo: None }).await?;
+        lib.prepare_save(PendingSave {
+            attempt: interrupted.clone(),
+            photo: None,
+        })
+        .await?;
         lib.save(interrupted.clone()).await?;
-        assert!(lib.review_judgment(interrupted.id, answer.clone()).await.is_err());
+        assert!(
+            lib.review_judgment(interrupted.id, answer.clone())
+                .await
+                .is_err()
+        );
         lib.clear_pending(interrupted.id).await?;
         lib.review_judgment(interrupted.id, answer).await?;
         lib.close().await?;
@@ -335,9 +359,19 @@ fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> any
             shape,
             serde_json::json!([
                 row("1".into(), "unreviewed", "self-review", "Handle too thin"),
-                row("2".into(), "observed", "reader-test", "The reader found the handle"),
+                row(
+                    "2".into(),
+                    "observed",
+                    "reader-test",
+                    "The reader found the handle"
+                ),
                 row(serde_json::Value::Null, "unreviewed", "self-review", ""),
-                row("1".into(), "observed", "reader-test", "The reader found the handle"),
+                row(
+                    "1".into(),
+                    "observed",
+                    "reader-test",
+                    "The reader found the handle"
+                ),
             ])
         );
         let counts = graph_rows(
@@ -345,7 +379,10 @@ fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> any
             "MATCH (a:Attempt) OPTIONAL MATCH (a)-[r:HAS_EVIDENCE]->(:Judgment)
              WITH a, count(r) AS judgments RETURN min(judgments) AS least, max(judgments) AS most, count(a) AS drawings",
         )?;
-        assert_eq!(counts, serde_json::json!([{"least": 1, "most": 1, "drawings": 4}]));
+        assert_eq!(
+            counts,
+            serde_json::json!([{"least": 1, "most": 1, "drawings": 4}])
+        );
         Ok(())
     })
 }

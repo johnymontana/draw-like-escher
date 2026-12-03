@@ -159,12 +159,7 @@ pub(crate) fn open(cx: &mut App) {
 }
 
 /// `id` stays the same when a toggle changes its label, so the toggle keeps keyboard focus.
-fn control(
-    keys: &WindowKeys,
-    id: &'static str,
-    name: &'static str,
-    cx: &mut App,
-) -> Stateful<Div> {
+fn control(keys: &WindowKeys, id: &'static str, name: &'static str, cx: &mut App) -> Stateful<Div> {
     keys.control(id, cx)
         .px_3()
         .py_2()
@@ -258,8 +253,18 @@ impl Render for Tile {
                         layer.stroke(&[pos(a), pos(b)], false, crate::theme::TILE_SEAM_ERROR, 3.)
                     }
                     let c = pos((4, 4));
-                    layer.stroke(&[c - point(px(4.), px(0.)), c + point(px(4.), px(0.))], false, INK, 1.5);
-                    layer.stroke(&[c - point(px(0.), px(4.)), c + point(px(0.), px(4.))], false, INK, 1.5);
+                    layer.stroke(
+                        &[c - point(px(4.), px(0.)), c + point(px(4.), px(0.))],
+                        false,
+                        INK,
+                        1.5,
+                    );
+                    layer.stroke(
+                        &[c - point(px(0.), px(4.)), c + point(px(0.), px(4.))],
+                        false,
+                        INK,
+                        1.5,
+                    );
                 });
             },
         )
@@ -346,22 +351,28 @@ impl Render for Tile {
             .flex_wrap()
             .gap_2()
             .child(
-                control(&self.keys, "New outline", "New outline", cx).on_click(cx.listener(|this, _, _, cx| {
-                    this.points.clear();
-                    cx.notify();
-                })),
+                control(&self.keys, "New outline", "New outline", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.points.clear();
+                        cx.notify();
+                    },
+                )),
             )
             .child(
-                control(&self.keys, "Undo point", "Undo point", cx).on_click(cx.listener(|this, _, _, cx| {
-                    this.points.pop();
-                    cx.notify();
-                })),
+                control(&self.keys, "Undo point", "Undo point", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.points.pop();
+                        cx.notify();
+                    },
+                )),
             )
             .child(
-                control(&self.keys, "Load sample", "Load sample", cx).on_click(cx.listener(|this, _, _, cx| {
-                    this.points = EXAMPLE.to_vec();
-                    cx.notify();
-                })),
+                control(&self.keys, "Load sample", "Load sample", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.points = EXAMPLE.to_vec();
+                        cx.notify();
+                    },
+                )),
             );
         let rotation = if rotated {
             "Use translation"
@@ -374,15 +385,21 @@ impl Render for Tile {
             "Inspect center seam"
         };
         let controls = controls
-            .child(control(&self.keys, "rotation", rotation, cx).on_click(cx.listener(|this, _, _, cx| {
-                this.rotated = !this.rotated;
-                cx.notify();
-            })))
             .child(
-                control(&self.keys, "magnification", magnification, cx).on_click(cx.listener(|this, _, _, cx| {
-                    this.zoom = !this.zoom;
-                    cx.notify();
-                })),
+                control(&self.keys, "rotation", rotation, cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.rotated = !this.rotated;
+                        cx.notify();
+                    },
+                )),
+            )
+            .child(
+                control(&self.keys, "magnification", magnification, cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.zoom = !this.zoom;
+                        cx.notify();
+                    },
+                )),
             )
             .child(
                 control(&self.keys, "Return to study", "Return to study", cx)

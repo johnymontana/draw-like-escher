@@ -364,39 +364,36 @@ impl Terrain {
         let profile = self.profile.clone();
         let ticks = self.ticks.clone();
         let checked = self.checked;
-        let plan = crate::canvas::tracked(
-            bounds,
-            move |bounds, win| {
-                let f = plan_frame(bounds);
-                contours.borrow_mut().paint(win, bounds, |layer| {
-                    for &(cx, rx, ry, _) in &CONTOURS {
-                        let ring: Vec<_> = (0..=100)
-                            .map(|i| {
-                                let a = i as f64 * TAU / 100.;
-                                f.screen(Site(cx + rx * a.cos(), CENTER_Y + ry * a.sin()))
-                            })
-                            .collect();
-                        layer.stroke(&ring, false, INK, 1.6);
-                    }
-                });
-                cross(win, f.screen(Site(515., CENTER_Y)), 3., INK);
-                if let Some(p) = &profile {
-                    line(win, [f.screen(p.start), f.screen(p.end)], GREEN, 2.);
-                    square(win, f.screen(p.end), 5., RUST);
-                    for (i, c) in p.points.iter().enumerate() {
-                        if ticks.contains(&i) {
-                            dot(win, f.screen(c.site), 4.5, GREEN)
-                        } else if checked {
-                            diagonal_cross(win, f.screen(c.site), 3.5, RUST)
-                        }
+        let plan = crate::canvas::tracked(bounds, move |bounds, win| {
+            let f = plan_frame(bounds);
+            contours.borrow_mut().paint(win, bounds, |layer| {
+                for &(cx, rx, ry, _) in &CONTOURS {
+                    let ring: Vec<_> = (0..=100)
+                        .map(|i| {
+                            let a = i as f64 * TAU / 100.;
+                            f.screen(Site(cx + rx * a.cos(), CENTER_Y + ry * a.sin()))
+                        })
+                        .collect();
+                    layer.stroke(&ring, false, INK, 1.6);
+                }
+            });
+            cross(win, f.screen(Site(515., CENTER_Y)), 3., INK);
+            if let Some(p) = &profile {
+                line(win, [f.screen(p.start), f.screen(p.end)], GREEN, 2.);
+                square(win, f.screen(p.end), 5., RUST);
+                for (i, c) in p.points.iter().enumerate() {
+                    if ticks.contains(&i) {
+                        dot(win, f.screen(c.site), 4.5, GREEN)
+                    } else if checked {
+                        diagonal_cross(win, f.screen(c.site), 3.5, RUST)
                     }
                 }
-                if let Some(s) = start {
-                    ring(win, f.screen(s), 6., GREEN);
-                }
-                cursor_cross(win, f.screen(cursor), 5., crate::theme::TERRAIN_CURSOR);
-            },
-        )
+            }
+            if let Some(s) = start {
+                ring(win, f.screen(s), 6., GREEN);
+            }
+            cursor_cross(win, f.screen(cursor), 5., crate::theme::TERRAIN_CURSOR);
+        })
         .size_full();
         div()
             .id("terrain-plan")

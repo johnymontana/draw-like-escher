@@ -304,13 +304,13 @@ impl Render for Comparison {
         if let Some(note) = &self.result {
             body = body.child(note_view(note));
             if self.pending.is_some() {
-                body = body.child(action(&self.keys, "Cancel image comparison", cx).on_click(cx.listener(
-                    |view, _, _, _| {
+                body = body.child(action(&self.keys, "Cancel image comparison", cx).on_click(
+                    cx.listener(|view, _, _, _| {
                         if let Some(c) = &view.pending {
                             c.cancel();
                         }
-                    },
-                )));
+                    }),
+                ));
             } else if !self.saving {
                 if self.earlier.1.is_some() && self.later.1.is_some() && note.model.is_none() {
                     body = body
@@ -329,11 +329,13 @@ impl Render for Comparison {
                             action(&self.keys, "Keep this note", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.keep(cx))),
                         )
-                        .child(action(&self.keys, "Dismiss", cx).on_click(cx.listener(|view, _, _, cx| {
-                            view.result = None;
-                            view.message = "Comparison dismissed.".into();
-                            cx.notify();
-                        }))),
+                        .child(action(&self.keys, "Dismiss", cx).on_click(cx.listener(
+                            |view, _, _, cx| {
+                                view.result = None;
+                                view.message = "Comparison dismissed.".into();
+                                cx.notify();
+                            },
+                        ))),
                 );
             }
         } else {
