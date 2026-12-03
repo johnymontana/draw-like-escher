@@ -1,5 +1,7 @@
 #[path = "archive.rs"]
 mod archive;
+#[path = "attempt_labels.rs"]
+mod labels;
 #[path = "evidence.rs"]
 mod evidence;
 #[path = "portfolio.rs"]
@@ -38,6 +40,39 @@ fn accept_photo(paths: &[PathBuf]) -> Result<PathBuf, &'static str> {
         return Err("That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.");
     }
     Ok(path.clone())
+}
+
+/// The drawings shown side by side in the sketchbook, newest first in `saved`.
+/// Comparison defaults to the newest drawing and First drawing to the earliest
+/// drawing of the same lesson, so a lesson's only drawing is its first drawing.
+fn default_pair(
+    saved: &[SavedDrawing],
+    left: Option<Uuid>,
+    right: Option<Uuid>,
+) -> (Option<Uuid>, Option<Uuid>) {
+    let Some(latest) = saved.first() else {
+        return (left, right);
+    };
+    let mut right = right.or(Some(latest.attempt.id).filter(|id| Some(*id) != left));
+    let mut left = left;
+    if left.is_none() {
+        let shown = right
+            .and_then(|id| saved.iter().find(|s| s.attempt.id == id))
+            .unwrap_or(latest);
+        left = saved
+            .iter()
+            .rev()
+            .find(|s| {
+                s.attempt.lesson_id == shown.attempt.lesson_id
+                    && s.attempt.version == shown.attempt.version
+                    && Some(s.attempt.id) != right
+            })
+            .map(|s| s.attempt.id);
+        if left.is_none() {
+            left = right.take();
+        }
+    }
+    (left, right)
 }
 
 /// An answer being given, in the sketchbook, to the check of a drawing saved unreviewed.
@@ -173,6 +208,34 @@ impl Player {
         cx.notify();
     }
 
+    /// Moves the desk to another screen. A status message belongs to the
+    /// screen that showed it, so it never follows the learner elsewhere.
+    pub(super) fn show_screen(&mut self, screen: Screen) {
+        if self.desk.screen != Some(screen) {
+            self.desk.message = None;
+        }
+        self.desk.screen = Some(screen);
+    }
+
+    fn lesson_title(&self, lesson_id: &str) -> Option<&str> {
+        self.pack.lesson(lesson_id).map(|lesson| lesson.title.as_str())
+    }
+
+    /// "The shape inside a handle, 2nd attempt · p. 4 · Tuesday", numbered among
+    /// the saved drawings of the same lesson.
+    pub(super) fn attempt_title(&self, a: &Attempt) -> String {
+        let subject = self
+            .lesson_title(&a.lesson_id)
+            .map(str::to_owned)
+            .unwrap_or_else(|| labels::subject_from_id(&a.lesson_id));
+        let number = labels::attempt_number(self.desk.history.iter().map(|d| &d.attempt), a);
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis() as i64;
+        labels::title(&subject, number, a.paper_page.as_deref(), a.captured_at_ms, now)
+    }
+
     fn position(&self) -> ResumePoint {
         let lesson = self.lesson();
         ResumePoint {
@@ -278,9 +341,9 @@ impl Player {
                         &lesson.criteria[0]
                     }
                 });
-            let caption = step
-                .map(|s| format!("{} · {}", lesson.title, s.id))
-                .unwrap_or_else(|| format!("{} · independent drawing", lesson.title));
+            // The sketchbook titles each drawing from its lesson, attempt, page and
+            // day; the stored caption stays plain for print and the coach window.
+            let caption = lesson.title.clone();
             // `set_value` leaves the cursor after the offered page, ready to correct it.
             let mut field = |text: String, cx: &mut Context<Self>| {
                 cx.new(|cx| {
@@ -324,7 +387,9 @@ impl Player {
                 pending: None,
             });
         }
-        self.desk.screen = Some(Screen::Capture);
+        self.show_screen(Screen::Capture);
+        // The form's title counts the drawings already saved from this lesson.
+        self.load_history(cx);
         self.desk.details = false;
         self.desk.scroll.set_offset(Default::default());
         if let Some(draft) = &self.desk.draft
@@ -342,13 +407,14 @@ impl Player {
         self.refocus = true;
         self.playback.take();
         self.browser = None;
-        self.desk.screen = Some(Screen::Sketchbook);
+        self.show_screen(Screen::Sketchbook);
         self.load_history(cx);
         cx.notify();
     }
 
     pub(super) fn leave_desk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.desk.screen = None;
+        self.desk.message = None;
         self.presentation
             .desk_origin
             .take()
@@ -390,22 +456,8 @@ impl Player {
                 this.desk.loading_history = false;
                 match result {
                     Ok(saved) => {
-                        if let Some(latest) = saved.first() {
-                            if this.desk.right.is_none() {
-                                this.desk.right = Some(latest.attempt.id);
-                            }
-                            if this.desk.left.is_none() {
-                                this.desk.left = saved
-                                    .iter()
-                                    .rev()
-                                    .find(|s| {
-                                        s.attempt.lesson_id == latest.attempt.lesson_id
-                                            && s.attempt.version == latest.attempt.version
-                                            && s.attempt.id != latest.attempt.id
-                                    })
-                                    .map(|s| s.attempt.id);
-                            }
-                        }
+                        (this.desk.left, this.desk.right) =
+                            default_pair(&saved, this.desk.left, this.desk.right);
                         this.desk.history = saved;
                     }
                     Err(e) => {
@@ -555,8 +607,8 @@ impl Player {
         self.desk.draft = None;
         self.desk.right = Some(id);
         self.desk.left = None;
-        self.desk.message = Some("Drawing saved to your sketchbook.".into());
         self.open_sketchbook(cx);
+        self.desk.message = Some("Drawing saved to your sketchbook.".into());
     }
 
     fn keep_review(&mut self, cx: &mut Context<Self>) {
@@ -694,14 +746,15 @@ impl Player {
                 .child(div().text_sm().child(label))
                 .child(Input::new(input).disabled(frozen))
         };
+        // The title this drawing will carry in the sketchbook, with the page as typed.
+        let mut titled = draft.attempt.clone();
+        let page = draft.page.read(cx).value().trim().to_owned();
+        titled.paper_page = (!page.is_empty()).then_some(page);
         div()
             .flex()
             .flex_col()
             .gap_3()
-            .child(div().text_sm().text_color(rgb(GREEN)).child(format!(
-                "{} · version {} · {}",
-                draft.attempt.lesson_id, draft.attempt.version, draft.attempt.exercise_id
-            )))
+            .child(div().text_sm().text_color(rgb(GREEN)).child(self.attempt_title(&titled)))
             .child(field("Notebook page", &draft.page))
             .child(
                 div()
@@ -906,7 +959,9 @@ impl Player {
                 }))
             });
         let image = saved.image.clone();
-        let title = a.caption.clone();
+        let title = self.attempt_title(a);
+        let own_caption = labels::own_caption(a, self.lesson_title(&a.lesson_id)).map(str::to_owned);
+        let heading = title.clone();
         let guides = self
             .link(
                 SharedString::from(format!("guides-{side}")),
@@ -919,8 +974,8 @@ impl Player {
                     cx.notify();
                 }
             }));
-        card.child(guides).when_some(review,|el,button|el.child(button)).child(div().font_family(crate::theme::DISPLAY_FAMILY).text_xl().child(a.caption.clone()))
-            .child(div().text_sm().child(format!("{} · version {} · {}",a.lesson_id,a.version,a.exercise_id)))
+        card.child(guides).when_some(review,|el,button|el.child(button)).child(div().font_family(crate::theme::DISPLAY_FAMILY).text_xl().child(heading))
+            .when_some(own_caption,|el,caption|el.child(div().text_sm().child(caption)))
             .when_some(a.paper_page.as_ref(),|el,page|el.child(format!("Notebook · {page}")))
             .when_some(saved.image.as_ref(),|el,image|el.child(img(image.clone()).w_full().h(px(190.)).object_fit(ObjectFit::Contain)))
             .when_some(saved.image_error.as_ref(),|el,error|el.child(format!("Photo unavailable. {error}")))
@@ -957,6 +1012,7 @@ impl Player {
         } else {
             (pair(right), pair(left))
         };
+        let titles = (self.attempt_title(&earlier.0), self.attempt_title(&later.0));
         div()
             .flex()
             .gap_2()
@@ -964,7 +1020,13 @@ impl Player {
             .child(
                 self.link("review-revision", "Review revision")
                     .on_click(cx.listener(move |_, _, _, cx| {
-                        crate::revision::open(earlier.clone(), later.clone(), library.clone(), cx)
+                        crate::revision::open(
+                            earlier.clone(),
+                            later.clone(),
+                            titles.clone(),
+                            library.clone(),
+                            cx,
+                        )
                     })),
             )
             .child(
@@ -1001,7 +1063,7 @@ impl Player {
                     .border_t_1()
                     .border_color(rgb(RULE))
                     .py_2()
-                    .child(div().flex_1().child(drawing.attempt.caption.clone()))
+                    .child(div().flex_1().child(self.attempt_title(&drawing.attempt)))
                     .child(
                         self.link(SharedString::from(format!("left-{id}")), "Show left")
                             .on_click(cx.listener(move |this, _, _, cx| {
@@ -1174,11 +1236,7 @@ impl Player {
             ));
             if let Some(drawing) = self.desk.history.iter().find(|d| Some(d.attempt.id) == id) {
                 let a = &drawing.attempt;
-                let caption = if a.caption.is_empty() {
-                    "Untitled drawing"
-                } else {
-                    &a.caption
-                };
+                let caption = &self.attempt_title(a);
                 body.push_str(&format!(
                     "<h3>{}</h3><p>{}, version {}, exercise {}.</p>",
                     html(caption),
@@ -1211,8 +1269,69 @@ impl Player {
 
 #[cfg(test)]
 mod tests {
-    use super::accept_photo;
+    use super::{SavedDrawing, accept_photo, default_pair};
     use std::path::PathBuf;
+    use studio_library::{Attempt, Judgment, JudgmentSource, Outcome, PracticeMode, Uuid};
+
+    fn saved(lesson: &str, at: i64) -> SavedDrawing {
+        SavedDrawing {
+            attempt: Attempt {
+                id: Uuid::new_v4(),
+                captured_at_ms: at,
+                lesson_id: lesson.into(),
+                version: 1,
+                exercise_id: "first-draft".into(),
+                criterion_id: "opening".into(),
+                criterion_prompt: "Which edge changed?".into(),
+                skill_id: "negative-space".into(),
+                mode: PracticeMode::Guided,
+                caption: String::new(),
+                paper_page: None,
+                project_id: None,
+                media: None,
+                judgment: Judgment {
+                    source: JudgmentSource::SelfReview,
+                    outcome: Outcome::Unreviewed,
+                    observation: String::new(),
+                },
+            },
+            image: None,
+            image_error: None,
+        }
+    }
+
+    #[test]
+    fn a_lessons_first_save_is_the_first_drawing_and_the_next_is_the_comparison() {
+        let first = saved("mug", 1);
+        let id = |s: &SavedDrawing| Some(s.attempt.id);
+        // Just saved: the save sets the comparison side and clears the first side.
+        let history = vec![first];
+        let pair = default_pair(&history, None, id(&history[0]));
+        assert_eq!(pair, (id(&history[0]), None));
+        // Reopening the sketchbook keeps it there, never on both sides.
+        assert_eq!(default_pair(&history, pair.0, pair.1), pair);
+        // A second save of the same lesson, after another lesson's drawing.
+        let history = vec![saved("mug", 3), saved("marks", 2), history[0].clone_drawing()];
+        assert_eq!(
+            default_pair(&history, None, id(&history[0])),
+            (id(&history[2]), id(&history[0]))
+        );
+        // Opening the sketchbook with nothing chosen shows the same pair.
+        assert_eq!(default_pair(&history, None, None), (id(&history[2]), id(&history[0])));
+        // A first save of another lesson is that lesson's first drawing.
+        let history = vec![saved("values", 4), saved("mug", 3)];
+        assert_eq!(default_pair(&history, None, id(&history[0])), (id(&history[0]), None));
+    }
+
+    impl SavedDrawing {
+        fn clone_drawing(&self) -> Self {
+            SavedDrawing {
+                attempt: self.attempt.clone(),
+                image: self.image.clone(),
+                image_error: self.image_error.clone(),
+            }
+        }
+    }
 
     #[test]
     fn one_png_or_jpeg_with_a_full_path_is_accepted_from_any_source() {

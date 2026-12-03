@@ -7,7 +7,14 @@ use studio_library::{Attempt, Library, RevisionNote, Uuid};
 
 type Study = (Attempt, Option<PathBuf>);
 
-pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App) {
+/// `titles` names the earlier and the later drawing as the sketchbook does.
+pub(crate) fn open(
+    earlier: Study,
+    later: Study,
+    titles: (String, String),
+    library: Library,
+    cx: &mut App,
+) {
     let bounds = Bounds::centered(None, size(px(780.), px(740.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -23,6 +30,7 @@ pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App)
         let view = cx.new(|cx| Comparison {
             earlier,
             later,
+            titles,
             library,
             reflection: cx.new(|cx| InputState::new(win, cx)),
             manifest: cx.new(|cx| {
@@ -47,6 +55,7 @@ pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App)
 struct Comparison {
     earlier: Study,
     later: Study,
+    titles: (String, String),
     library: Library,
     reflection: Entity<InputState>,
     manifest: Entity<InputState>,
@@ -228,14 +237,16 @@ fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
         .cursor_pointer()
         .child(label)
 }
-fn study(label: &'static str, (attempt, image): &Study) -> Div {
+fn study(label: &'static str, title: &str, (attempt, image): &Study) -> Div {
+    // `min_w_0` lets a long title wrap inside its half of the row.
     let mut card = div()
         .flex_1()
+        .min_w_0()
         .flex()
         .flex_col()
         .gap_1()
         .child(div().font_weight(FontWeight::BOLD).child(label))
-        .child(attempt.caption.clone());
+        .child(title.to_owned());
     if let Some(path) = image {
         card = card.child(
             img(path.clone())
@@ -287,8 +298,8 @@ impl Render for Comparison {
                 div()
                     .flex()
                     .gap_3()
-                    .child(study("Earlier", &self.earlier))
-                    .child(study("Later", &self.later)),
+                    .child(study("Earlier", &self.titles.0, &self.earlier))
+                    .child(study("Later", &self.titles.1, &self.later)),
             );
         if let Some(note) = &self.result {
             body = body.child(note_view(note));

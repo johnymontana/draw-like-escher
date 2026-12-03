@@ -63,7 +63,7 @@ fn outcome_name(outcome: &Outcome) -> &'static str {
 
 impl Player {
     pub(in crate::player) fn open_evidence(&mut self, cx: &mut Context<Self>) {
-        self.desk.screen = Some(Screen::Evidence);
+        self.show_screen(Screen::Evidence);
         let Some(library) = self.desk.library.clone() else {
             cx.notify();
             return;
@@ -116,7 +116,7 @@ impl Player {
                     );
                 }
                 this.desk.right = Some(id);
-                this.desk.screen = Some(Screen::Sketchbook);
+                this.show_screen(Screen::Sketchbook);
                 cx.notify();
             });
         })

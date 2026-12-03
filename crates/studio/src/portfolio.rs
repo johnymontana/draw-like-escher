@@ -35,7 +35,7 @@ fn date(ms: i64) -> String {
 
 impl Player {
     pub(in crate::player) fn open_portfolio(&mut self, cx: &mut Context<Self>) {
-        self.desk.screen = Some(Screen::Portfolio);
+        self.show_screen(Screen::Portfolio);
         self.load_history(cx);
         let Some(library) = self.desk.library.clone() else {
             cx.notify();
@@ -234,7 +234,7 @@ impl Player {
                 .child(div().flex_1().child(format!(
                     "{}   {}",
                     position + 1,
-                    drawing.attempt.caption
+                    self.attempt_title(&drawing.attempt)
                 )))
                 .when(position > 0, |row| {
                     row.child(
@@ -348,12 +348,12 @@ impl Player {
         let lesson = a.lesson_id.clone();
         let version = a.version;
         let mut row=div().border_t_1().border_color(rgb(RULE)).py_3().flex().flex_col().gap_2()
-            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_lg().child(a.caption.clone()))
+            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_lg().child(self.attempt_title(a)))
             .child(div().text_sm().text_color(rgb(GREEN)).child(format!("{} · {} · v{} · {}",date(a.captured_at_ms),lesson,version,a.skill_id)))
             .when_some(a.paper_page.as_ref(),|el,page|el.child(format!("Notebook · {page}")))
             .child(div().flex().items_start().flex_wrap().gap_2()
                 .child(self.link(SharedString::from(format!("portfolio-study-{id}")),"Open study").on_click(cx.listener(move|this,_,_,cx|{
-                    this.desk.right=Some(id);this.desk.screen=Some(Screen::Sketchbook);cx.notify();
+                    this.desk.right=Some(id);this.show_screen(Screen::Sketchbook);cx.notify();
                 })))
                 .child(self.link(SharedString::from(format!("portfolio-example-{id}")),"Worked example").on_click(cx.listener(move|this,_,window,cx|{
                     if let Some(index)=this.pack.lessons.iter().position(|l|l.id==lesson && l.version==version){
