@@ -136,6 +136,20 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 5 | `join` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`masses`) |
 | 6 | `squint` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
+## `sphere-light` · Turn light around a sphere
+
+`content/studio/foundations/sphere-light/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `look` | practice | illustrated | `sphere` |
+| 2 | `build` | example | illustrated | `graphite-sphere` |
+| 3 | `bounce` | example | illustrated | `graphite-sphere` |
+| 4 | `cast` | practice | illustrated | `sphere` |
+| 5 | `three` | drill | illustrated | `graphite-sphere` |
+| 6 | `repair` | revision | illustrated | `graphite-sphere` |
+| 7 | `squint` | self-check | illustrated | `sphere` |
+
 ## `side-light` · Study five forms in one light
 
 `content/studio/foundations/side-light/lesson.json`

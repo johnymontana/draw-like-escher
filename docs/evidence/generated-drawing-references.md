@@ -15,3 +15,7 @@ Each crop is a 506 × 506 greyscale JPEG. The review blurred each plate with a 1
 ```sh
 magick montage content/studio/foundations/side-light/art/*.jpg -blur 0x12 -colorspace gray -thumbnail 230x -tile 3x2 -geometry +3+3 /tmp/side-light-blur.jpg
 ```
+
+## Sphere worked example
+
+The sphere lesson pairs the original side-light photograph with a generated illustration of a graphite drawing. Drawing Studio generated the example with OpenAI image generation on December 4, 2026 for inclusion in the app and its print exercises. Its brief requested a single white plaster sphere lit from the upper left, hatched on warm off-white paper, a curved dark core and a softer band of reflected light held inside the shadow family. It also called for the darkest contact directly beneath the sphere and a cast shadow that softens toward its far-right end. The selected illustration shows each relationship. It is credited as a generated graphite illustration. It is independent of the physical scan collection requested by I-graphite-plates.
