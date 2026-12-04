@@ -1120,8 +1120,9 @@ impl Player {
                 .on_click(cx.listener(|this, _, _, cx| this.motion(cx))),
             )
             // Say what the setting changes: demonstrations show their stills instead of moving,
-            // and the studio clock drops its arc for words.
-            .child(div().text_sm().child(words(
+            // and the studio clock drops its arc for words. The note takes the row's full width,
+            // a definite width, so it wraps on its own line instead of running off the edge.
+            .child(div().w_full().text_sm().child(words(
                 "motion-note",
                 "With reduced motion on, demonstrations show their stills, each with its text step, instead of moving, and the studio clock shows its time in words, without the draining arc.",
             )))
