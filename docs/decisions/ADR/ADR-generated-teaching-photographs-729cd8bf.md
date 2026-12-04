@@ -7,7 +7,7 @@ proposed_on: "2026-12-04"
 decided_on: "2026-12-04"
 decided_by: Project owner
 decision_ref: "Owner instruction to the implementation coordinator on 2026-12-04 to generate images where photographs are needed. The reference pack and hand sequences are tracked in I-reference-packs and I-hand-photos."
-issue_ids: ["I-reference-packs", "I-hand-photos"]
+issue_ids: ["I-reference-packs", "I-hand-photos", "I-materials-lesson"]
 REFINES:
   - "[[ADR/ADR-lesson-format-2-194173ff]]"
 ---
@@ -23,3 +23,5 @@ The owner authorized image generation for photographic teaching material. A curr
 ## Consequences
 
 An author can keep the lighting, framing and materials consistent across the reference study. A generator can also draw an impossible grip, misalign a sight line or change the size of a prop. Review the images at lesson size and in greyscale, checking that each caption describes what the viewer can actually observe. A human educator or participant check stays outstanding wherever the issue calls for one. The original decision's learner-controlled stepping and offline reading and print paths apply to these stills. [Side-light plates and inspection](../../evidence/generated-drawing-references.md)
+
+The materials foundation uses this decision for the long-point preparation sequence and a close view of the same graphite band crossing smooth and textured paper. The learner makes the two-paper comparison with their own pencil and uses that sample for the check. [Materials images and inspection](../../evidence/generated-hand-sequences.md#materials-foundation)

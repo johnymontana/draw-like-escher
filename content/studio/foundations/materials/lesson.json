@@ -1,0 +1,105 @@
+{
+  "id": "materials",
+  "version": 1,
+  "title": "Meet your graphite kit",
+  "skills": [
+    "mark-control"
+  ],
+  "prerequisites": [
+    "mug"
+  ],
+  "topic": "foundations",
+  "assets": [
+    {
+      "id": "tools",
+      "path": "hand-studies/long-point/right-0.jpg",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated instructional reference made with OpenAI image generation on 2026-12-04. See docs/evidence/generated-hand-sequences.md for the prompt and inspection. The hands are synthetic.",
+      "rights": "Original generated image for redistribution with the studio and its printed exercises.",
+      "attribution": "Drawing Studio · generated teaching photograph",
+      "description": "A wooden graphite pencil, capped craft knife and fine sandpaper block lie flat on a clear bench."
+    },
+    {
+      "id": "paper-tooth",
+      "path": "art/paper-tooth.jpg",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated macro study made with OpenAI image generation on 2026-12-04. See docs/evidence/generated-hand-sequences.md for the prompt and inspection.",
+      "rights": "Original generated image for redistribution with the studio and its printed exercises.",
+      "attribution": "Drawing Studio · generated teaching photograph",
+      "description": "One broad graphite band crosses two papers. Its left half is even and silvery. White specks break through the right half where the paper has deeper hollows."
+    }
+  ],
+  "demos": [
+    {
+      "id": "long-point",
+      "path": "hand-studies/long-point/sequence.json",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated instructional reference made with OpenAI image generation on 2026-12-04. See docs/evidence/generated-hand-sequences.md for the prompt and inspection. The hands are synthetic.",
+      "rights": "Original generated image for redistribution with the studio and its printed exercises.",
+      "attribution": "Drawing Studio · generated teaching photograph",
+      "description": "Six photographs follow the tools, a shallow cut in the wood, exposed graphite, sandpaper shaping, the finished point and two trial marks."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "choose-material",
+      "skill": "mark-control",
+      "prompt": "Can you identify a pale guide, a deep accent and the more broken paper texture on your own samples, then show the difference between lifting and clearing graphite?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "lay-out",
+      "kind": "practice",
+      "headline": "Lay out the kit beside two kinds of paper",
+      "prompt": "Open the drawing kit list and set out the five pencil grades from hardest to softest. Put both erasers, the sharpening tools, a sheet of smooth printer paper and your drawing paper within reach. Keep the two papers for the last test.",
+      "asset": "tools"
+    },
+    {
+      "id": "prepare",
+      "kind": "example",
+      "headline": "Shape one long point on the 4B",
+      "prompt": "Compare the existing tip with the sequence. With a sharpener or a craft knife, expose enough graphite for a side stroke. If using a knife, keep your supporting fingers behind the blade and cut away from them. Finish on fine sandpaper. Try a thin line and a wide band with the same 4B.",
+      "demo": "long-point"
+    },
+    {
+      "id": "swatches",
+      "kind": "drill",
+      "headline": "Make a five-grade swatch ladder",
+      "prompt": "Draw five thumb-width boxes on drawing paper. Fill one per repetition with two light passes. Use 2H for pale guides, HB for everyday outlines, 2B for hatching, 4B for broad darks and 6B for your deepest accents. Write the grade below each swatch and keep your pressure similar.",
+      "minutes": 4,
+      "repetitions": 5
+    },
+    {
+      "id": "tooth",
+      "kind": "practice",
+      "headline": "Carry one swatch across the paper seam",
+      "prompt": "Butt the sheets together. With the same 4B, glide a single broad stroke across the join, keeping the pencil angle and pressure steady. Inspect both halves for white pinholes. Touch a bare area of each sheet to feel its tooth.",
+      "asset": "paper-tooth"
+    },
+    {
+      "id": "erase",
+      "kind": "example",
+      "headline": "Lift a soft patch beside a clean edge",
+      "prompt": "Lay two 2B patches side by side. Press a kneaded eraser into the first one, lift straight up and fold to expose a clean face. On the second use a corner of the plastic eraser to clear one narrow stripe. Brush away crumbs and compare the edges."
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "headline": "Replace a dented dark with softer graphite",
+      "prompt": "Tilt the five swatches toward the light. If a hard pencil left a shiny groove, make a fresh box beside it with a 4B. Build two light layers. Circle the swatch that stayed matte and still lifts cleanly."
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "headline": "Choose a grade and paper by their marks",
+      "prompt": "Cover the grade labels. Pick out a pale guide and a deep accent from the ladder, then uncover the grades. Point to the paper with the more broken band. Name the eraser that made the soft lift.",
+      "criterion": "choose-material"
+    }
+  ],
+  "transfer": {
+    "id": "new-papers",
+    "prompt": "Find a fresh envelope and a piece of drawing paper. Predict which will leave a more broken 4B band. Make the paired swatch, add a pale HB guide and a deep 6B accent, then lift half the accent. Keep your prediction beside the test.",
+    "criterion": "choose-material"
+  }
+}

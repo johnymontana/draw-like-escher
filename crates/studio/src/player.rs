@@ -585,6 +585,7 @@ impl Player {
         // The lesson title leads only the opening step; afterwards it is a small breadcrumb and
         // the step's own instruction is the largest text on screen.
         let opening = self.stage == 0;
+        let show_kit = opening && matches!(lesson.id.as_str(), "mug" | "materials");
         let step_words = lesson_step(lesson, self.stage);
         let position = std::iter::once(phase.to_string())
             .chain(
@@ -621,7 +622,7 @@ impl Player {
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_BLOCK)
-            .when(opening && lesson.id == "mug", |el| {
+            .when(show_kit, |el| {
                 let label = if self.kit_open {
                     "Hide drawing kit"
                 } else {

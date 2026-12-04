@@ -661,11 +661,11 @@ fn the_bundled_catalogue_lists_every_lesson_once_under_its_topic_foundations_fir
             "Atlas"
         ]
     );
-    let first: Vec<_> = groups[0].lessons[..3]
+    let first: Vec<_> = groups[0].lessons[..4]
         .iter()
         .map(|&i| pack.lessons[i].id.as_str())
         .collect();
-    assert_eq!(first, ["mug", "line-weight-warmup", "marks"]);
+    assert_eq!(first, ["mug", "line-weight-warmup", "materials", "marks"]);
     let mut order = pack.catalogue_order();
     assert_eq!(order.len(), pack.lessons.len());
     order.sort();
