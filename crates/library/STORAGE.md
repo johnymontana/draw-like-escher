@@ -85,7 +85,9 @@ Finishing a guided lesson creates one `ReturnPractice` node keyed by lesson and 
 
 ## Practice drawings
 
-Evidence consumers pass the installed pack’s format 2 drill and example exercise IDs to `progress_excluding` and `practice_matches_excluding`. These read-only filters apply across lesson versions. The full drawings and judgments remain available in history, including after archive restore. This needs no migration or writes to existing libraries.
+A new drawing records `practice_only` in its saved payload and on its Attempt node, in the same transaction as its judgment. A drill or worked example stores true. An ordinary exercise stores false. Progress and project practice suggestions use that saved designation when the learner changes curriculum profiles or a later version reuses the exercise ID. Retrying an interrupted save, recording a judgment later, and exporting or restoring the sketchbook preserve the designation and drawing UUID.
+
+Older drawing and pending-save payloads omit the field. They reopen with the same canonical payload and UUID. For these drawings, `progress_excluding` and `practice_matches_excluding` use the supplied rehearsal identities. An identity can name an exact published lesson version or apply to every version of that lesson and exercise. The reader leaves the historical records intact. The sketchbook continues to show all saved pages, including practice-only drawings and their judgments.
 
 ### Paper repetitions and guided practice
 

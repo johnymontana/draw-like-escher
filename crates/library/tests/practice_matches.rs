@@ -205,6 +205,9 @@ fn independent_returns_follow_local_days_and_can_be_skipped_without_evidence() -
         assert!(practice.answered_by(&attempt));
         lib.save(attempt.clone()).await?;
         assert_eq!(lib.progress().await?[0].independent, [attempt.clone()]);
+        attempt.practice_only = Some(true);
+        assert!(!practice.answered_by(&attempt));
+        attempt.practice_only = Some(false);
         attempt.mode = PracticeMode::Guided;
         assert!(!practice.answered_by(&attempt));
         lib.close().await

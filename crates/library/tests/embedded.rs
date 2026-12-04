@@ -614,3 +614,129 @@ fn recall_returns_real_captions_in_recent_skill_order() -> anyhow::Result<()> {
         Ok(())
     })
 }
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+fn practice_designations_survive_recovery_review_and_portable_archives() -> anyhow::Result<()> {
+    use studio_library::suggestions::{NotEvidence, PracticeRoute};
+
+    block_on(async {
+        let data = tempfile::tempdir()?;
+        let path = data.path().join("library");
+        let library = Library::open(path.clone()).await?;
+        let earlier = example();
+        let legacy_rehearsal = Attempt {
+            id: Uuid::new_v4(),
+            captured_at_ms: 2000,
+            version: 2,
+            ..earlier.clone()
+        };
+        let known_checked = Attempt {
+            id: Uuid::new_v4(),
+            captured_at_ms: 3000,
+            practice_only: Some(false),
+            ..legacy_rehearsal.clone()
+        };
+        let mut rehearsal = Attempt {
+            id: Uuid::new_v4(),
+            captured_at_ms: 4000,
+            lesson_id: "removed-workshop".into(),
+            practice_only: Some(true),
+            ..earlier.clone()
+        };
+        rehearsal.judgment.outcome = Outcome::Unreviewed;
+
+        // Missing flags serialize identically to the original payload; UUID-based retries
+        // and the conditional review write both compare that canonical JSON.
+        assert!(!serde_json::to_string(&earlier)?.contains("practice_only"));
+        library.save(earlier.clone()).await?;
+        library.save(earlier.clone()).await?;
+        library.save(legacy_rehearsal.clone()).await?;
+        let exclusions = vec![NotEvidence {
+            lesson: earlier.lesson_id.clone(),
+            version: Some(2),
+            exercise: earlier.exercise_id.clone(),
+        }];
+        let routes = vec![PracticeRoute {
+            project: "cut-paper".into(),
+            lesson: "paper-fold".into(),
+            skill: "negative-space".into(),
+        }];
+        assert_eq!(
+            library
+                .practice_matches_excluding(routes.clone(), exclusions.clone())
+                .await?[0]
+                .earlier,
+            earlier
+        );
+        library.save(known_checked.clone()).await?;
+        let pending = PendingSave {
+            attempt: rehearsal.clone(),
+            photo: None,
+            page_corners: None,
+        };
+        library.prepare_save(pending.clone()).await?;
+        library.close().await?;
+
+        let library = Library::open(path).await?;
+        let recovered = library.pending_save().await?.unwrap();
+        assert_eq!(recovered, pending);
+        library.prepare_save(recovered.clone()).await?;
+        library.save(recovered.attempt.clone()).await?;
+        library.save(recovered.attempt).await?;
+        library.clear_pending(rehearsal.id).await?;
+        rehearsal = library
+            .review_judgment(rehearsal.id, earlier.judgment.clone())
+            .await?;
+        assert_eq!(rehearsal.practice_only, Some(true));
+
+        let zip = data.path().join("drawing.zip");
+        library.export_archive(zip.clone()).await?;
+        library.close().await?;
+        let restored = data.path().join("restored");
+        Library::restore_archive(zip, restored.clone()).await?;
+        let library = Library::open(restored).await?;
+        assert!(!NotEvidence::classifies(&earlier, &exclusions));
+        assert!(NotEvidence::classifies(&legacy_rehearsal, &exclusions));
+        assert!(!NotEvidence::classifies(&known_checked, &exclusions));
+        assert!(NotEvidence::classifies(&rehearsal, &[]));
+
+        assert_eq!(
+            library.history(10).await?,
+            [
+                rehearsal.clone(),
+                known_checked.clone(),
+                legacy_rehearsal.clone(),
+                earlier.clone()
+            ]
+        );
+        assert_eq!(
+            library.progress().await?[0].practiced,
+            [known_checked.clone(), legacy_rehearsal, earlier.clone()]
+        );
+        assert_eq!(
+            library.progress_excluding(exclusions.clone()).await?[0].practiced,
+            [known_checked.clone(), earlier]
+        );
+        assert_eq!(
+            library.practice_matches(routes.clone()).await?[0].earlier,
+            known_checked
+        );
+        assert_eq!(
+            library
+                .practice_matches_excluding(routes, exclusions)
+                .await?[0]
+                .earlier,
+            known_checked
+        );
+        assert_eq!(
+            library.practice_revisit(4000).await?,
+            Some(known_checked.clone())
+        );
+        assert_eq!(
+            library.prior_studies("cut-paper".into(), 1).await?,
+            [known_checked]
+        );
+        library.close().await
+    })
+}

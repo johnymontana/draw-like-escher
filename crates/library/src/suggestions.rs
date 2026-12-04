@@ -142,6 +142,7 @@ impl ReturnPractice {
         drawing.lesson_id == self.lesson
             && drawing.exercise_id == self.exercise
             && drawing.mode == crate::PracticeMode::Independent
+            && drawing.practice_only != Some(true)
     }
 
     fn key(&self) -> String {
