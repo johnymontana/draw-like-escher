@@ -458,7 +458,7 @@ impl Player {
             .child(div().text_sm().text_color(rgb(crate::theme::LEARNER)).child(words("meta", format!("{} · {} · {}",date(a.captured_at_ms),self.skill_title(&a.skill_id),super::closing::made_at(crate::saved_work::lesson_of(&self.pack, a),&a.exercise_id)))))
             .child(div().flex().items_start().flex_wrap().gap(crate::theme::GAP_ROW)
                 .child(self.link(SharedString::from(format!("portfolio-study-{id}")),format!("Open study: {title}")).on_click(cx.listener(move|this,_,_,cx|{
-                    this.desk.right=Some(id);this.show_screen(Screen::Sketchbook);cx.notify();
+                    this.show_flat_sheet(id,cx);
                 })))
                 .child(self.link(SharedString::from(format!("portfolio-example-{id}")),format!("Worked example: {title}")).on_click(cx.listener(move|this,_,window,cx|{
                     if let Some(index)=example{
