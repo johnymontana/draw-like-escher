@@ -54,6 +54,7 @@ pub struct Player {
     quiet: bool,
     /// The lesson footer's overflow tray is open.
     tray: bool,
+    kit_open: bool,
     zoom: usize,
     /// The studio clock on a timed step, kept in memory only.
     clock: clock::StudioClock,
@@ -94,6 +95,7 @@ impl Player {
             hidden: false,
             quiet: false,
             tray: false,
+            kit_open: false,
             zoom: 0,
             clock: Default::default(),
             focus,
@@ -523,6 +525,23 @@ impl Player {
                 },
                 |el| el.text_sm(),
             ))
+            .when(opening && lesson.id == "mug", |el| {
+                let label = if self.kit_open {
+                    "Hide drawing kit"
+                } else {
+                    "Show drawing kit"
+                };
+                el.child(
+                    self.button_face("kit-toggle", label, false)
+                        .self_start()
+                        .aria_expanded(self.kit_open)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.kit_open = !this.kit_open;
+                            cx.notify();
+                        })),
+                )
+                .when(self.kit_open, |column| column.child(kit_list()))
+            })
             // Announced on every step change, so the learner hears where they are.
             .child(
                 status("step-position", position)
@@ -542,9 +561,7 @@ impl Player {
                         .text_xl()
                         .child(words("step-body", step_words.body.to_string())),
                 )
-            })
-            // The first lesson opens with the kit, so the learner gathers it before drawing.
-            .when(opening && self.lesson == 0, |el| el.child(kit_list()));
+            });
         let check_card = criterion.and_then(|id| lesson.criterion(id)).map(|c| {
             self_check_card(
                 self.skill_title(&c.skill),

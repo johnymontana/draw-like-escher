@@ -200,7 +200,7 @@ pub(crate) fn card_html() -> String {
 #[cfg(test)]
 pub(crate) fn review_markdown() -> String {
     let mut out = String::from(
-        "# The drawing kit (proposed, awaiting educator review)
+        "# The drawing kit
 
 <!-- Generated from crates/studio/src/kit.rs. Regenerate with:
      UPDATE_MATERIALS_KIT=1 cargo test --locked --offline -p drawing-studio kit -->
@@ -211,7 +211,7 @@ This is the one kit list. It is defined in `crates/studio/src/kit.rs`; the first
 opening step, the reading view and the printed exercise card read it from there, and a test \
 fails when this page is stale or a lesson names a pencil grade the kit lacks.
 
-**Status: proposed by the implementing agent; an educator has not reviewed it yet.** \
+**The project owner confirmed this kit on 2026-12-04. Educator review is pending.** \
 Reviewers: strike or add items in `kit.rs` and regenerate this page. The marks, hatching, \
 values, ellipses and edges lessons name the grade each drawing step expects, so a change to the grades needs a \
 matching change there.

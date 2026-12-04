@@ -1,6 +1,6 @@
 # Mill Hill pocket map
 
-Fold a sheet of paper to pocket size. Bring a pencil and a strip of scrap paper for measuring. Keep the first drawing on one side and the revision on the other. The local **Terrain** card provides the reference. These notes also let you reconstruct the exercise on paper.
+Fold a sheet of paper to pocket size. From your drawing kit, bring an HB pencil and a strip of scrap paper for measuring. Keep the first drawing on one side and the revision on the other. The local **Terrain** card provides the reference. These notes also let you reconstruct the exercise on paper.
 
 - Draw a horizontal path from the mill gate to the footbridge, then to a fork. The gate-to-bridge distance is 200 m. The bridge-to-fork distance is 100 m. Pick a 100 m scale bar and use two bars for the first leg.
 - Draw the overlook branch heading northeast and the quarry branch southeast. The remembered distance from fork to overlook is about 450 m. Mark that estimate on the map.
