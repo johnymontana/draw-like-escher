@@ -98,7 +98,7 @@ Every still, in the player, in the reading view and on the printed card, shows t
 
 | Highlight field | Meaning |
 | --- | --- |
-| `from_ms`, `until_ms` | When the highlight shows, both included: from no later than `until_ms`, which is no later than the end of the last stroke. |
+| `from_ms`, `until_ms` | When the highlight shows, both included. `from_ms` is no later than `until_ms`, and `until_ms` is no later than the end of the last stroke. |
 | `width` | The band's width in plate units, above 0 and at most the plate's longer side. |
 | `points` | 2 to 64 points `[x, y]` on the plate along the middle of the band. Two points make a straight band, such as across the gap the next hatching stroke halves or along the segment being checked. |
 
@@ -113,9 +113,9 @@ A highlight is a faint band of the studio's construction colour under the marks,
 
 The demonstration lasts until its last stroke ends, at most 600000 ms (ten minutes). Nothing plays until the learner asks, and nothing repeats unless the learner turns repeat on. The player offers play and pause, step by stroke, a scrubber and speeds from 0.25x to 1x.
 
-**Stroke budget.** A demonstration holds at most 300 strokes, and the player draws each stroke with at most 4 paths: a core ribbon whose width follows pressure and up to three fainter jittered ribbons, over one paper-grain image. The file holds only the centre line, so the player chooses the paths, and a demonstration needs at most 1200 paths. This is the measured budget accepted for the decision. It held a steady 60 frames a second on the measuring Mac with finished strokes kept in cached views, and slower machines are still unmeasured ([evidence](../../docs/evidence/graphite-prototype.md)). A file over the budget fails to load with a message giving its stroke count and the limit. Split it into two demonstrations or draw it with fewer strokes.
+**Stroke budget.** A demonstration holds at most 300 strokes, and the player draws each stroke with at most 4 paths: a core ribbon whose width follows pressure and up to three fainter jittered ribbons, over one paper-grain image. The file holds only the centre line, so the player chooses the paths, and a demonstration needs at most 1200 paths for its strokes and backdrop marks together, plus one faint band for each highlight shown (at most 32). This is the measured budget accepted for the decision. It held a steady 60 frames a second on the measuring Mac with finished strokes kept in cached views, and slower machines are still unmeasured ([evidence](../../docs/evidence/graphite-prototype.md)). A file over the budget fails to load with a message giving its stroke count and the limit. Split it into two demonstrations or draw it with fewer strokes.
 
-**Authoring strokes.** One path never darkens where it overlaps itself, but separate strokes do, as graphite does. Author a stroke that crosses itself or turns back on its own track by more than about 150 degrees as separate strokes. Keep gentle curves and sharp corners that do not overlap as one stroke. A zigzag with narrow V turns therefore becomes one stroke per leg: each turn of more than about 150 degrees starts a new stroke.
+**Authoring strokes.** One path never darkens where it overlaps itself, but separate strokes do, as graphite does. Author a stroke that crosses itself or turns back on its own track by more than about 150 degrees as separate strokes. Keep gentle curves and sharp corners that do not overlap as one stroke. A zigzag with narrow V turns therefore becomes one stroke per leg: each turn of more than about 150 degrees starts a new stroke. Strokes are authored as a right-handed illustrator draws them. The left-handed setting mirrors the plate and the stroke direction, and never the text.
 
 **What the format leaves out, and why.** Each of these was considered and left out on purpose; a change needs the decision's terms revisited first.
 
@@ -125,7 +125,7 @@ The demonstration lasts until its last stroke ends, at most 600000 ms (ten minut
 - *Eraser marks and lifting.* Lifting graphite with a kneaded eraser needs a real hand, which the decision gives to photographed still sequences. A pressure of 0 already marks where the pencil leaves the paper.
 - *Ghost passes* (a hovering pencil that leaves no mark). Not yet: the ghosting demonstration (I-demo-line-control) will show whether it needs a stroke that draws nothing; until then, light strokes and captions describe it.
 - *Dashed strokes.* A pencil draws a dashed construction line as one light line or as separate short strokes, and the converter turns dashes into one line.
-- *Photographed still sequences.* They become a second `kind` with the photographs themselves (I-hand-photos), whose acceptance needs the photographs, their rights and model releases. The player already steps photographs with the same controls. Strokes are authored as a right-handed illustrator draws them. The left-handed setting mirrors the plate and the stroke direction, and never the text.
+- *Photographed still sequences.* They become a second `kind` with the photographs themselves (I-hand-photos), whose acceptance needs the photographs, their rights and model releases. The player already steps photographs with the same controls.
 
 **Converting art.** The `svg-strokes` tool turns an SVG drawing, such as a lesson's art source, into a first-draft demonstration and a stroke plan that sets order, direction, speed, pressure, captions and stills without code. [Author a demonstration](DEMONSTRATION_AUTHORING.md)
 

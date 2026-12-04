@@ -10,7 +10,8 @@ Run from anywhere: python3 generate.py. Standard library only; the output is det
   the stroke budget of ADR-lesson-format-2, for measuring the player's frame times.
 - looking/looking.demo.json: a cup drawn as a backdrop on the left and a sheet on the right,
   with a gaze ring that hops between them, goes off the plate at the end, and highlights that
-  light the side being checked. Its lesson opens the second step at the third still.
+  light the side being checked. Its lesson (written by hand, not by this script)
+  opens the second step at the second still.
 
 These are synthetic strokes for testing the player. They are not drawn by an illustrator and
 are not part of the shipped curriculum.
