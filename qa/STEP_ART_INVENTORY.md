@@ -20,14 +20,15 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | --- | --- | --- | --- | --- |
 | 1 | `first-draft` | practice | illustrated | `study` |
 | 2 | `see-table` | example | illustrated | `observe` |
-| 3 | `locate` | example | illustrated | `landmarks` |
-| 4 | `connect` | example | illustrated | `opening` |
-| 5 | `surround` | example | illustrated | `rebuild` |
-| 6 | `remembered-oval` | error | illustrated | `compare` |
-| 7 | `one-edge` | revision | illustrated | `one-edge` · new, AI-drawn, awaiting illustrator review |
-| 8 | `record` | self-check | illustrated | `record` · new, AI-drawn, awaiting illustrator review |
-| 9 | `quarter-turn` | practice | exception | The step opens “Hide the example”: the turned mug, not a picture, must decide where the new landmarks go. A drawn plan of the turn was made and withdrawn for this reason. |
-| 10 | `next-study` | reflection | illustrated | `next-study` · new, AI-drawn, awaiting illustrator review |
+| 3 | `grip-minute` | example | exception | The six grip photographs are the demonstration for this step. |
+| 4 | `locate` | example | illustrated | `landmarks` |
+| 5 | `connect` | example | illustrated | `opening` |
+| 6 | `surround` | example | illustrated | `rebuild` |
+| 7 | `remembered-oval` | error | illustrated | `compare` |
+| 8 | `one-edge` | revision | illustrated | `one-edge` · new, AI-drawn, awaiting illustrator review |
+| 9 | `record` | self-check | illustrated | `record` · new, AI-drawn, awaiting illustrator review |
+| 10 | `quarter-turn` | practice | exception | The step opens “Hide the example”: the turned mug, not a picture, must decide where the new landmarks go. A drawn plan of the turn was made and withdrawn for this reason. |
+| 11 | `next-study` | reflection | illustrated | `next-study` · new, AI-drawn, awaiting illustrator review |
 
 ## `line-weight-warmup` · Line-weight warm-up
 
@@ -55,6 +56,19 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 6 | `repair` | revision | exception | The learner tips their own swatch towards the light to find the groove. |
 | 7 | `check` | self-check | exception | Learners cover and uncover labels on their own swatch ladder to perform the check. |
 
+## `hold-and-move` · Hold the pencil and move from the shoulder
+
+`content/studio/foundations/hold-and-move/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `try-two-grips` | example | exception | The photographed demonstration supplies the point and side grips. |
+| 2 | `float-the-arm` | example | illustrated | `reach` · generated whole-arm photograph |
+| 3 | `ghost-the-edge` | example | exception | The ghost-line demonstration shows the two rehearsals and the visible stroke. |
+| 4 | `six-landings` | drill | exception | The learner draws six edges next to the demonstration, then compares their own landings. |
+| 5 | `check-the-landing` | self_check | exception | Compare the endpoints on the learner's own paper. |
+| 6 | `try-a-new-span` | revision | exception | The learner changes their own reach and keeps both lines. |
+
 ## `marks` · Four marks across the pencil range
 
 `content/studio/foundations/marks/lesson.json`
@@ -63,7 +77,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | --- | --- | --- | --- | --- |
 | 1 | `sample` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. The learner compares this first attempt with the later examples. |
 | 2 | `lift` | example | illustrated | `taper` · generated graphite illustration |
-| 3 | `taper-set` | drill | exception | Counted paper tapers use the adjacent taper demonstration and the learner’s own sheet. |
+| 3 | `taper-set` | drill | exception | The taper demonstration models the motion before the learner fills three rows on paper. |
 | 4 | `repeat` | example | illustrated | `families` · generated graphite illustration |
 | 5 | `roll` | practice | illustrated | `families` · generated graphite illustration and side-of-lead demonstration |
 | 6 | `compare` | error | illustrated | `match` |

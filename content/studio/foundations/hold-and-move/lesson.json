@@ -1,0 +1,105 @@
+{
+  "id": "hold-and-move",
+  "version": 1,
+  "title": "Hold the pencil and move from the shoulder",
+  "topic": "foundations",
+  "skills": [
+    "mark-control"
+  ],
+  "prerequisites": [],
+  "assets": [
+    {
+      "id": "reach",
+      "path": "photos/arrive-right.jpg",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original teaching photograph generated for this lesson with OpenAI ImageGen. The picture contains no lettering.",
+      "rights": "Created for redistribution with the offline studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated studio photography",
+      "description": "The pencil reaches the far dot on a long, light line. The hand and elbow have travelled together; the wrist follows the forearm.",
+      "left_hand_description": "The pencil reaches the far dot on a long, light line. The hand and elbow have travelled together; the wrist follows the forearm."
+    }
+  ],
+  "demos": [
+    {
+      "id": "arm-and-grip",
+      "path": "photos/sequence.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "The grip close-ups reuse the original generated photographs from Four marks across the pencil range. The wide shoulder views were generated with OpenAI ImageGen for this lesson. The left-handed shoulder views are horizontal reflections of the corresponding originals. Educator review is pending.",
+      "rights": "Created for redistribution with the offline studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated studio photography",
+      "description": "Six stills connect a tripod grip and a low overhand grip to two passes above the paper and one drawn line. The wide views show the wrist, elbow and shoulder together."
+    },
+    {
+      "id": "ghost-line",
+      "path": "demos/ghost-line.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "The original line-weight lesson supplies this same stroke recording. Its editable vector and timing plan are kept once under content/studio/line-weight/demos/ghost-line.strokes.svg and ghost-line.strokes.json.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original AI-authored demonstration",
+      "description": "The pencil makes two airborne passes between dots, then draws one light edge. A second attempt steers back toward its target and leaves a visible hook."
+    }
+  ],
+  "left_hand_text": {
+    "Third pass: lower the tip at the left dot. Move from the shoulder and carry the line to the far dot in one breath.": "Third pass: lower the tip at the right dot. Move from the shoulder and carry the line to the far dot in one breath.",
+    "Third pass: the pencil has landed. A single graphite edge is growing from the left dot.": "Third pass: the pencil has landed. A single graphite edge is growing from the right dot."
+  },
+  "criteria": [
+    {
+      "id": "one-landing",
+      "skill": "mark-control",
+      "prompt": "Point to the two dots. Can you follow one light edge between them without a restart or a hooked correction? Where did the tip leave the paper?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "try-two-grips",
+      "kind": "example",
+      "headline": "Use the point, then the side of the lead",
+      "prompt": "Pick up an HB and a scrap sheet. With a tripod grip, write a tiny initial. Move your hand back on the shaft and lower it into an overhand grip. Pull a thumb-length band with the side of the lead. Compare the width of the two marks.",
+      "demo": "arm-and-grip"
+    },
+    {
+      "id": "float-the-arm",
+      "kind": "example",
+      "headline": "Look from your wrist to your shoulder",
+      "prompt": "Place two dots a handspan apart. Hold the pencil comfortably and hover above the first. Keep your wrist steady without squeezing. Move the upper arm so the elbow travels with the hand. If the paper feels out of reach, bring it closer or use a shorter span.",
+      "demo": "arm-and-grip",
+      "demo_still": 5,
+      "asset": "reach"
+    },
+    {
+      "id": "ghost-the-edge",
+      "kind": "example",
+      "headline": "Rehearse the path twice above the paper",
+      "prompt": "Look at the far dot. Pass the point between the dots twice without touching down. Bring the pencil back, lower it on the third pass, and lift at the far dot. Leave the landing as it is.",
+      "demo": "ghost-line"
+    },
+    {
+      "id": "six-landings",
+      "kind": "drill",
+      "headline": "Make six edges from pairs of dots",
+      "prompt": "Mark six pairs at different slants. Rehearse each path twice in the air, then draw once. Add a repetition after the pencil lifts from each finished line.",
+      "repetitions": 6,
+      "demo": "ghost-line"
+    },
+    {
+      "id": "check-the-landing",
+      "kind": "self_check",
+      "headline": "Find the edge with the cleanest landing",
+      "prompt": "Circle the edge you could follow without a stop. On another edge, point to where you tried to steer back toward the dot. Compare your wrist and elbow positions for those two strokes.",
+      "criterion": "one-landing"
+    },
+    {
+      "id": "try-a-new-span",
+      "kind": "revision",
+      "headline": "Change the reach and draw one more edge",
+      "prompt": "Move the paper or shorten the span until your elbow travels easily. Ghost twice and draw once. Keep both versions and write which change helped.",
+      "criterion": "one-landing"
+    }
+  ],
+  "transfer": {
+    "id": "trace-a-book-edge",
+    "prompt": "Set a closed book at a different angle. On a fresh sheet, place two dots for one cover edge. Choose a grip, rehearse the path, then draw it once. Look back at the book to check the slant and the two endpoints.",
+    "criterion": "one-landing"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 11,
+  "version": 12,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -177,7 +177,7 @@
       "id": "taper-set",
       "kind": "drill",
       "headline": "Fill three rows with HB tapers",
-      "prompt": "Draw ten short tapers in each row. In the first row, feel where your hand begins to lift. Start the lift a little sooner in the second. Use the third row to repeat the cleanest release. Count each taper after your pencil leaves the paper.",
+      "prompt": "Draw ten short HB tapers in each row. In the first row, feel where your hand begins to lift. Start the lift a little sooner in the second. Use the third row to repeat the cleanest release. Count each taper after your pencil leaves the paper.",
       "repetitions": 30,
       "demo": "taper"
     },

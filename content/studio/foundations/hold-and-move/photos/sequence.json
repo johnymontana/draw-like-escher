@@ -1,0 +1,36 @@
+{
+  "kind": "photographs",
+  "title": "Tripod, overhand, then a stroke from the shoulder",
+  "photographs": [
+    {
+      "right": "rest-right.jpg",
+      "left": "rest-left.jpg",
+      "text": "Put the pencil beside your open hand. Let your shoulder settle and bring the page close enough that your forearm can travel easily."
+    },
+    {
+      "right": "tripod-right.jpg",
+      "left": "tripod-left.jpg",
+      "text": "Rest the pencil on the middle finger. Guide its point with the thumb and index finger to draw one short, fine edge."
+    },
+    {
+      "right": "shift-right.jpg",
+      "left": "shift-left.jpg",
+      "text": "Slide the thumb and fingers farther back along the shaft. Leave room between the fingers and the exposed lead."
+    },
+    {
+      "right": "overhand-right.jpg",
+      "left": "overhand-left.jpg",
+      "text": "Turn the palm toward the page and lower the shaft. Let the side of the lead lay a wider mark."
+    },
+    {
+      "right": "hover-right.jpg",
+      "left": "hover-left.jpg",
+      "text": "Set two dots about a handspan apart. Hover at the first dot. Keep the wrist steady and relaxed; let the upper arm carry the elbow toward the far dot twice in the air."
+    },
+    {
+      "right": "arrive-right.jpg",
+      "left": "arrive-left.jpg",
+      "text": "On the third pass, lower the point and travel to the far dot in one light stroke. Lift at the end and look where the edge arrived."
+    }
+  ]
+}
