@@ -11,9 +11,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 
 | Look | Pairs | Passing | Lowest text | Lowest other |
 | --- | --- | --- | --- | --- |
-| Daylight | 96 | 96 | 5.08:1 | 3.16:1 |
-| Dim | 96 | 96 | 7.06:1 | 3.03:1 |
-| High contrast | 96 | 96 | 8.31:1 | 3.55:1 |
+| Daylight | 99 | 99 | 5.08:1 | 3.16:1 |
+| Dim | 99 | 99 | 7.06:1 | 3.03:1 |
+| High contrast | 99 | 99 | 8.31:1 | 3.55:1 |
 
 ## Daylight
 
@@ -28,6 +28,8 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Text | `ON_CONTROL` #1e1e1d | `HOVER_DESK_CONTROL` #efebe2 | 14.02:1 | 4.5:1 | Desk control label under the pointer |
 | Text | `ON_CONTROL` #1e1e1d | `HOVER_SCREENS_CONTROL` #efebe2 | 14.02:1 | 4.5:1 | Paper screen control label under the pointer |
 | Text | `TEXT` #1e1e1d | `FIELD_FILL` #ffffff | 16.68:1 | 4.5:1 | Text typed in a field |
+| Text | `FROZEN_FIELD_TEXT` #1e1e1d | `FROZEN_FIELD_FILL` #efebe2 | 14.02:1 | 4.5:1 | Read-only value of an interrupted drawing |
+| Boundary | `INPUT_EDGE` #5f5e5a | `FROZEN_FIELD_FILL` #efebe2 | 5.46:1 | 3:1 | Edge of an interrupted drawing's locked field |
 | Text | `TEXT` #1e1e1d | `FOCUS_FILL` #d6e7f3 | 13.18:1 | 4.5:1 | Photo drop area while a file is held over it |
 | Text | `TEXT_ARCHIVE` #1e1e1d | `SURFACE_ARCHIVE` #fbf8f1 | 15.73:1 | 4.5:1 | Sketchbook archive window |
 | Text | `TEXT_REVIEW` #1e1e1d | `SURFACE` #fbf8f1 | 15.73:1 | 4.5:1 | Drawing review and revision review windows |
@@ -74,9 +76,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Boundary | `QUOTE_BAR_STUDY` #b5432a | `SURFACE` #fbf8f1 | 5.21:1 | 3:1 | Bar beside the learner's earlier observation |
 | Boundary | `GRID_CELL_BORDER` #8a8883 | `GRID_CELL` #fbf8f1 | 3.34:1 | 3:1 | Edge of an outline grid cell |
 | Boundary | `GRID_REPEAT` #5b8db5 | `GRID_CELL` #fbf8f1 | 3.34:1 | 3:1 | Cells on the repeat square |
-| Boundary | `TEXT_TILE` #3b3a38 | `TILE_FILL_EVEN` #d9d6ce | 7.82:1 | 3:1 | Tile outline on a shaded tile |
-| Boundary | `TEXT_TILE` #3b3a38 | `TILE_FILL_ODD` #efebe2 | 9.55:1 | 3:1 | Tile outline on a light tile |
-| Boundary | `TEXT_TILE` #3b3a38 | `SURFACE` #fbf8f1 | 10.71:1 | 3:1 | Tile outline on the ground |
+| Boundary | `TILE_OUTLINE` #244e68 | `TILE_FILL_EVEN` #d9d6ce | 6.12:1 | 3:1 | Tile outline on a shaded tile |
+| Boundary | `TILE_OUTLINE` #244e68 | `TILE_FILL_ODD` #efebe2 | 7.46:1 | 3:1 | Tile outline on a light tile |
+| Boundary | `TILE_OUTLINE` #244e68 | `SURFACE` #fbf8f1 | 8.37:1 | 3:1 | Tile outline on the ground |
 | Selection | `SELECTED` #3b3a38 | `BENCH` #c9c6be | 6.66:1 | 3:1 | Selected lesson row or pressed toggle on the bench |
 | Selection | `SELECTED` #3b3a38 | `SHEET` #fbf8f1 | 10.71:1 | 3:1 | Selected chip, prediction or pressed toggle on paper |
 | Selection | `GRID_POINT` #5a2416 | `GRID_CELL` #fbf8f1 | 11.66:1 | 3:1 | A chosen tile point on an empty cell |
@@ -96,6 +98,7 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Focus | `GUIDE_CURSOR` #1f6fa8 | `FOCUS_HALO` #ffffff | 5.39:1 | 3:1 | Guides cursor against its halo |
 | Focus | `TERRAIN_CURSOR` #1f6fa8 | `FOCUS_HALO` #ffffff | 5.39:1 | 3:1 | Terrain cursor against its halo |
 | Focus | `TERRAIN_CURSOR` #1f6fa8 | `SURFACE_TERRAIN_PLAN` #fbf8f1 | 5.08:1 | 3:1 | Terrain cursor on the plan |
+| Mark | `ACCENT` #1f6fa8 | `SURFACE_TERRAIN_PLAN` #fbf8f1 | 5.08:1 | 3:1 | The studio-supplied example transect |
 | Mark | `TERRAIN_ROUTE` #b5432a | `SURFACE_TERRAIN_PLAN` #fbf8f1 | 5.21:1 | 3:1 | The learner's transect, start ring, end square and ticks |
 | Mark | `TERRAIN_CHECK` #1f6fa8 | `SURFACE_TERRAIN_PLAN` #fbf8f1 | 5.08:1 | 3:1 | Crossings the check found that the learner missed |
 | Mark | `TEXT_TOOL` #3b3a38 | `SURFACE_TERRAIN_PLAN` #fbf8f1 | 10.71:1 | 3:1 | Contour lines and the summit cross |
@@ -129,6 +132,8 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Text | `ON_CONTROL` #ebe5d7 | `HOVER_DESK_CONTROL` #35322d | 10.16:1 | 4.5:1 | Desk control label under the pointer |
 | Text | `ON_CONTROL` #ebe5d7 | `HOVER_SCREENS_CONTROL` #35322d | 10.16:1 | 4.5:1 | Paper screen control label under the pointer |
 | Text | `TEXT` #ebe5d7 | `FIELD_FILL` #161513 | 14.53:1 | 4.5:1 | Text typed in a field |
+| Text | `FROZEN_FIELD_TEXT` #ebe5d7 | `FROZEN_FIELD_FILL` #35322d | 10.16:1 | 4.5:1 | Read-only value of an interrupted drawing |
+| Boundary | `INPUT_EDGE` #8a857b | `FROZEN_FIELD_FILL` #35322d | 3.48:1 | 3:1 | Edge of an interrupted drawing's locked field |
 | Text | `TEXT` #ebe5d7 | `FOCUS_FILL` #1d3447 | 10.23:1 | 4.5:1 | Photo drop area while a file is held over it |
 | Text | `TEXT_ARCHIVE` #ebe5d7 | `SURFACE_ARCHIVE` #23211d | 12.80:1 | 4.5:1 | Sketchbook archive window |
 | Text | `TEXT_REVIEW` #ebe5d7 | `SURFACE` #23211d | 12.80:1 | 4.5:1 | Drawing review and revision review windows |
@@ -175,9 +180,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Boundary | `QUOTE_BAR_STUDY` #f0947a | `SURFACE` #23211d | 7.06:1 | 3:1 | Bar beside the learner's earlier observation |
 | Boundary | `GRID_CELL_BORDER` #6f6b63 | `GRID_CELL` #23211d | 3.03:1 | 3:1 | Edge of an outline grid cell |
 | Boundary | `GRID_REPEAT` #4778a0 | `GRID_CELL` #23211d | 3.41:1 | 3:1 | Cells on the repeat square |
-| Boundary | `TEXT_TILE` #d9d3c5 | `TILE_FILL_EVEN` #3a3732 | 7.94:1 | 3:1 | Tile outline on a shaded tile |
-| Boundary | `TEXT_TILE` #d9d3c5 | `TILE_FILL_ODD` #2c2925 | 9.70:1 | 3:1 | Tile outline on a light tile |
-| Boundary | `TEXT_TILE` #d9d3c5 | `SURFACE` #23211d | 10.77:1 | 3:1 | Tile outline on the ground |
+| Boundary | `TILE_OUTLINE` #b2d5eb | `TILE_FILL_EVEN` #3a3732 | 7.68:1 | 3:1 | Tile outline on a shaded tile |
+| Boundary | `TILE_OUTLINE` #b2d5eb | `TILE_FILL_ODD` #2c2925 | 9.38:1 | 3:1 | Tile outline on a light tile |
+| Boundary | `TILE_OUTLINE` #b2d5eb | `SURFACE` #23211d | 10.42:1 | 3:1 | Tile outline on the ground |
 | Selection | `SELECTED` #d9d2c3 | `BENCH` #121110 | 12.54:1 | 3:1 | Selected lesson row or pressed toggle on the bench |
 | Selection | `SELECTED` #d9d2c3 | `SHEET` #23211d | 10.68:1 | 3:1 | Selected chip, prediction or pressed toggle on paper |
 | Selection | `GRID_POINT` #f8c9b9 | `GRID_CELL` #23211d | 10.75:1 | 3:1 | A chosen tile point on an empty cell |
@@ -197,6 +202,7 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Focus | `GUIDE_CURSOR` #8cc0e6 | `FOCUS_HALO` #000000 | 10.80:1 | 3:1 | Guides cursor against its halo |
 | Focus | `TERRAIN_CURSOR` #8cc0e6 | `FOCUS_HALO` #000000 | 10.80:1 | 3:1 | Terrain cursor against its halo |
 | Focus | `TERRAIN_CURSOR` #8cc0e6 | `SURFACE_TERRAIN_PLAN` #23211d | 8.26:1 | 3:1 | Terrain cursor on the plan |
+| Mark | `ACCENT` #8cc0e6 | `SURFACE_TERRAIN_PLAN` #23211d | 8.26:1 | 3:1 | The studio-supplied example transect |
 | Mark | `TERRAIN_ROUTE` #f0947a | `SURFACE_TERRAIN_PLAN` #23211d | 7.06:1 | 3:1 | The learner's transect, start ring, end square and ticks |
 | Mark | `TERRAIN_CHECK` #8cc0e6 | `SURFACE_TERRAIN_PLAN` #23211d | 8.26:1 | 3:1 | Crossings the check found that the learner missed |
 | Mark | `TEXT_TOOL` #d9d3c5 | `SURFACE_TERRAIN_PLAN` #23211d | 10.77:1 | 3:1 | Contour lines and the summit cross |
@@ -230,6 +236,8 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Text | `ON_CONTROL` #000000 | `HOVER_DESK_CONTROL` #e6e6e6 | 16.83:1 | 7:1 | Desk control label under the pointer |
 | Text | `ON_CONTROL` #000000 | `HOVER_SCREENS_CONTROL` #e6e6e6 | 16.83:1 | 7:1 | Paper screen control label under the pointer |
 | Text | `TEXT` #000000 | `FIELD_FILL` #ffffff | 21.00:1 | 7:1 | Text typed in a field |
+| Text | `FROZEN_FIELD_TEXT` #000000 | `FROZEN_FIELD_FILL` #e6e6e6 | 16.83:1 | 7:1 | Read-only value of an interrupted drawing |
+| Boundary | `INPUT_EDGE` #000000 | `FROZEN_FIELD_FILL` #e6e6e6 | 16.83:1 | 3:1 | Edge of an interrupted drawing's locked field |
 | Text | `TEXT` #000000 | `FOCUS_FILL` #d6e7f3 | 16.58:1 | 7:1 | Photo drop area while a file is held over it |
 | Text | `TEXT_ARCHIVE` #000000 | `SURFACE_ARCHIVE` #ffffff | 21.00:1 | 7:1 | Sketchbook archive window |
 | Text | `TEXT_REVIEW` #000000 | `SURFACE` #ffffff | 21.00:1 | 7:1 | Drawing review and revision review windows |
@@ -276,9 +284,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Boundary | `QUOTE_BAR_STUDY` #8f2a12 | `SURFACE` #ffffff | 8.37:1 | 3:1 | Bar beside the learner's earlier observation |
 | Boundary | `GRID_CELL_BORDER` #595959 | `GRID_CELL` #ffffff | 7.00:1 | 3:1 | Edge of an outline grid cell |
 | Boundary | `GRID_REPEAT` #5b8db5 | `GRID_CELL` #ffffff | 3.55:1 | 3:1 | Cells on the repeat square |
-| Boundary | `TEXT_TILE` #000000 | `TILE_FILL_EVEN` #d9d9d9 | 14.88:1 | 3:1 | Tile outline on a shaded tile |
-| Boundary | `TEXT_TILE` #000000 | `TILE_FILL_ODD` #ffffff | 21.00:1 | 3:1 | Tile outline on a light tile |
-| Boundary | `TEXT_TILE` #000000 | `SURFACE` #ffffff | 21.00:1 | 3:1 | Tile outline on the ground |
+| Boundary | `TILE_OUTLINE` #08375e | `TILE_FILL_EVEN` #d9d9d9 | 8.66:1 | 3:1 | Tile outline on a shaded tile |
+| Boundary | `TILE_OUTLINE` #08375e | `TILE_FILL_ODD` #ffffff | 12.22:1 | 3:1 | Tile outline on a light tile |
+| Boundary | `TILE_OUTLINE` #08375e | `SURFACE` #ffffff | 12.22:1 | 3:1 | Tile outline on the ground |
 | Selection | `SELECTED` #000000 | `BENCH` #d9d9d9 | 14.88:1 | 3:1 | Selected lesson row or pressed toggle on the bench |
 | Selection | `SELECTED` #000000 | `SHEET` #ffffff | 21.00:1 | 3:1 | Selected chip, prediction or pressed toggle on paper |
 | Selection | `GRID_POINT` #5a1608 | `GRID_CELL` #ffffff | 13.52:1 | 3:1 | A chosen tile point on an empty cell |
@@ -298,6 +306,7 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Focus | `GUIDE_CURSOR` #1f6fa8 | `FOCUS_HALO` #ffffff | 5.39:1 | 3:1 | Guides cursor against its halo |
 | Focus | `TERRAIN_CURSOR` #1f6fa8 | `FOCUS_HALO` #ffffff | 5.39:1 | 3:1 | Terrain cursor against its halo |
 | Focus | `TERRAIN_CURSOR` #1f6fa8 | `SURFACE_TERRAIN_PLAN` #ffffff | 5.39:1 | 3:1 | Terrain cursor on the plan |
+| Mark | `ACCENT` #0a4f8f | `SURFACE_TERRAIN_PLAN` #ffffff | 8.31:1 | 3:1 | The studio-supplied example transect |
 | Mark | `TERRAIN_ROUTE` #8f2a12 | `SURFACE_TERRAIN_PLAN` #ffffff | 8.37:1 | 3:1 | The learner's transect, start ring, end square and ticks |
 | Mark | `TERRAIN_CHECK` #0a4f8f | `SURFACE_TERRAIN_PLAN` #ffffff | 8.31:1 | 3:1 | Crossings the check found that the learner missed |
 | Mark | `TEXT_TOOL` #000000 | `SURFACE_TERRAIN_PLAN` #ffffff | 21.00:1 | 3:1 | Contour lines and the summit cross |

@@ -28,7 +28,8 @@ GLOBALS = [
 KEYS = {"f9": 67, "f6": 64, "f8": 66, "f10": 68, "d": 32, "home": 102, "end": 107, "pagedown": 109, "pageup": 104, "tab": 15, "f1": 59, "f2": 60, "left": 105, "right": 106, "h": 35, "r": 19, "esc": 1, "+": 13,
         "-": 12, "space": 57, "l": 38, "down": 108, "up": 103, "enter": 28, "i": 23,
         "p": 25, "k": 37, "v": 47, "c": 46, "g": 34, "e": 18, "t": 20, "backspace": 14, "s": 31, "b": 48}
-CHORDS = {"alt-f": (56, 8, 33), "alt-t": (56, 8, 20), "alt-c": (56, 8, 46), "quit": (29, 4, 16), "selectall": (29, 4, 30), "save": (29, 4, 28),
+CHORDS = {"desk": (29, 4, 2), "easel": (29, 4, 3), "flat-file": (29, 4, 4), "bench": (29, 4, 5),
+          "alt-f": (56, 8, 33), "alt-t": (56, 8, 20), "alt-c": (56, 8, 46), "quit": (29, 4, 16), "selectall": (29, 4, 30), "save": (29, 4, 28),
           "shift-tab": (42, 1, 15), "larger": (29, 4, 13), "smaller": (29, 4, 12), "normal-type": (29, 4, 11)}
 TYPING = {key: start + index for start, row in
           [(2, "1234567890-="), (16, "qwertyuiop"), (30, "asdfghjkl"), (44, "zxcvbnm,./")]
@@ -49,11 +50,12 @@ def padded(data):
 class Display:
     """Serve the small set of Wayland requests used by a single SHM client."""
 
-    def __init__(self, channel, keymap, frames, size):
+    def __init__(self, channel, keymap, frames, size, grayscale=False):
         self.size = size
         self.channel = channel
         self.keymap = keymap
         self.directory = frames
+        self.grayscale = grayscale
         self.protocol = {
             iface.get("name"): iface for path in PROTOCOLS
             for iface in ElementTree.parse(path).findall("interface")
@@ -266,7 +268,10 @@ class Display:
         label = "typed" if previous.startswith("type=") else previous
         if previous.startswith("holdfile@"):
             label = "held-file"
-        (self.directory / f"{index:02}-{label}.ppm").write_bytes(self.frame)
+        path = self.directory / f"{index:02}-{label}.ppm"
+        path.write_bytes(self.frame)
+        if self.grayscale:
+            subprocess.run(["magick", path, "-colorspace", "Gray", path.with_suffix(".gray.png")], check=True)
 
     def text_position(self, description):
         """Find a visible label from the actual rendered pixels for optional pointer tests."""
@@ -378,6 +383,7 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("--icd", type=Path, required=True, help="software Vulkan ICD manifest")
     parser.add_argument("--frames", type=Path, required=True, help="new directory for PPM screenshots")
+    parser.add_argument("--grayscale", action="store_true", help="also save each state as a grayscale PNG (requires ImageMagick)")
     parser.add_argument("--interrupt", action="store_true", help="end the test with SIGKILL to exercise recovery")
     parser.add_argument("--size", default="980x720", help="window size in pixels")
     parser.add_argument("--data", type=Path, help="reuse this isolated learner data directory across runs")
@@ -403,7 +409,7 @@ def main():
         keymap.flush()
         server, client = socket.socketpair()
         with server, client:
-            display = Display(server, keymap, args.frames, size)
+            display = Display(server, keymap, args.frames, size, args.grayscale)
             env = dict(os.environ, WAYLAND_DISPLAY="studio-test", WAYLAND_SOCKET=str(client.fileno()),
                        XDG_RUNTIME_DIR=runtime, XDG_DATA_HOME=str(args.data.resolve()) if args.data else data,
                        XDG_CONFIG_HOME=str((args.data.resolve() if args.data else Path(data)) / "config"),

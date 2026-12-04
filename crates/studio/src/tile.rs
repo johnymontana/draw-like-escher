@@ -344,7 +344,7 @@ impl Render for Tile {
                                     },
                                 );
                             }
-                            layer.stroke(&pts, valid, crate::theme::TEXT_TILE, 1.3);
+                            layer.stroke(&pts, valid, crate::theme::TILE_OUTLINE, 1.3);
                         }
                     }
                     for &(a, b) in &missing {

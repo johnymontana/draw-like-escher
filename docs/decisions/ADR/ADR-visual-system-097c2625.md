@@ -10,6 +10,7 @@ issue_ids:
   - I-state-contrast
   - I-themes
   - I-app-icon
+  - I-identity-finish
 name: ADR-visual-system-097c2625
 proposed_on: 2026-12-03
 status: accepted
@@ -77,3 +78,8 @@ These are implementation choices under the accepted decision, recorded in `crate
 ## Dim and high-contrast looks (2026-12-04)
 
 Outcome (2026-12-04): the project owner saw the comparison built under `I-themes` (real captures of 18 screens in each look, with 96 contrast pairs passing in every look) and accepted both looks as shown. In the dim look the sheets go dark with the bench and lesson plates stay lit paper. The high-contrast look is black ink on white sheets on a light grey bench, with text at 7:1 or better. Daylight stays the default look. The learner chooses a look under Display, where Match system is one of the choices; the studio does not follow the system's appearance unless the learner picks it. The values live in `crates/studio/src/theme.rs` behind `theme::rgb(role)` and are checked by `qa/CONTRAST.md`. Linux, a Mac in dark appearance with Match system, and the in-window menu's colours in the two new looks have not been checked.
+
+
+Implementation record (2026-12-04, I-identity-finish). The room rail, reference zoom, lamp and More tray use the bundled studio glyphs alongside their named labels. The asset provider also resolves the component library’s default Lucide icons, including the close button, menu check and submenu chevron. Native Wayland captures at 100% and 200% text show the icons and their labels. Use the smoke driver's `--grayscale` switch with any screen sequence to capture each state in grayscale. [Color and grayscale comparison](../../evidence/studio/identity-controls.webp)
+
+Construction blue now outlines the repeated tiles. Sanguine marks their chosen grid points. The example terrain transect is blue, a learner-drawn transect is sanguine, and ticks the learner places on either are sanguine. Endpoint rings and squares, lettered points, and heavier seam lines distinguish the marks by shape and weight. Recovered drafts present full-contrast fields named as read only. An AT-SPI SetTextContents request returned success, but the recorded notebook value remained 4 on readback. Field edge contrast against the locked fill is 5.46:1 in daylight, 3.48:1 in dim and 16.83:1 in high contrast. Text contrast is 14.02:1, 10.16:1 and 16.83:1 respectively. The design judgement of an independent reviewer remains an external follow-up. [Computed contrast table](../../../qa/CONTRAST.md)

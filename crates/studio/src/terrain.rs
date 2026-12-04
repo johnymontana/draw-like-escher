@@ -274,6 +274,7 @@ pub(crate) fn stage(keys: WindowKeys, cx: &mut App) -> Entity<Terrain> {
             plan: CachedBounds::default(),
             contours: Default::default(),
             cursor: Site(100., 218.),
+            example_route: true,
             start: None,
             profile: None,
             ticks: vec![],
@@ -299,6 +300,7 @@ pub(crate) struct Terrain {
     /// The contour lines never change, so they are rebuilt only when the plan is resized.
     contours: SharedPaths<Bounds<Pixels>>,
     cursor: Site,
+    example_route: bool,
     start: Option<Site>,
     profile: Option<Profile>,
     ticks: Vec<usize>,
@@ -309,6 +311,7 @@ pub(crate) struct Terrain {
 
 impl Terrain {
     fn example(&mut self) {
+        self.example_route = true;
         self.start = Some(Site(90., CENTER_Y));
         self.profile = Some(Profile::measure(Site(90., CENTER_Y), Site(690., CENTER_Y)));
         self.ticks.clear();
@@ -316,6 +319,7 @@ impl Terrain {
         self.message="West → east. Place ticks where the transect crosses a contour. The small cross at the summit is a surveyed 145 m spot height.".into();
     }
     fn new_path(&mut self) {
+        self.example_route = false;
         self.start = None;
         self.profile = None;
         self.ticks.clear();
@@ -446,6 +450,11 @@ impl Terrain {
         let start = self.start;
         let cursor = self.cursor;
         let profile = self.profile.clone();
+        let route_colour = if self.example_route {
+            crate::theme::ACCENT
+        } else {
+            crate::theme::TERRAIN_ROUTE
+        };
         let ticks = self.ticks.clone();
         let checked = self.checked;
         let plan = crate::canvas::tracked(bounds, move |bounds, win| {
@@ -468,13 +477,8 @@ impl Terrain {
                 crate::theme::TEXT_TOOL,
             );
             if let Some(p) = &profile {
-                line(
-                    win,
-                    [f.screen(p.start), f.screen(p.end)],
-                    crate::theme::TERRAIN_ROUTE,
-                    2.,
-                );
-                square(win, f.screen(p.end), 5., crate::theme::TERRAIN_ROUTE);
+                line(win, [f.screen(p.start), f.screen(p.end)], route_colour, 2.);
+                square(win, f.screen(p.end), 5., route_colour);
                 for (i, c) in p.points.iter().enumerate() {
                     if ticks.contains(&i) {
                         dot(win, f.screen(c.site), 4.5, crate::theme::TERRAIN_ROUTE)
@@ -484,7 +488,7 @@ impl Terrain {
                 }
             }
             if let Some(s) = start {
-                ring(win, f.screen(s), 6., crate::theme::TERRAIN_ROUTE);
+                ring(win, f.screen(s), 6., route_colour);
             }
             cursor_cross(win, f.screen(cursor), 5., crate::theme::TERRAIN_CURSOR);
         })
@@ -517,6 +521,11 @@ impl Terrain {
     fn plot(&self) -> impl IntoElement {
         let current = self.profile.clone();
         let checked = self.checked;
+        let route_colour = if self.example_route {
+            crate::theme::ACCENT
+        } else {
+            crate::theme::TERRAIN_ROUTE
+        };
         let ticks = self.ticks.clone();
         canvas(
             |_, _, _| (),
@@ -547,7 +556,7 @@ impl Terrain {
                     .filter(|(i, _)| checked || ticks.contains(i))
                     .map(|(_, p)| pos(p.distance, p.height))
                     .collect();
-                line(win, pts.iter().copied(), crate::theme::TERRAIN_ROUTE, 2.);
+                line(win, pts.iter().copied(), route_colour, 2.);
                 for &p in &pts {
                     cross(win, p, 2.5, crate::theme::TEXT_TOOL);
                 }
