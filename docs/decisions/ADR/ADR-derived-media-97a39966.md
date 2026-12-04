@@ -7,6 +7,7 @@ issue_ids:
   - I-thumbnails
   - I-photo-align
   - I-flat-file
+  - I-photo-corners-polish
 name: ADR-derived-media-97a39966
 proposed_on: 2026-12-04
 status: accepted
@@ -70,3 +71,5 @@ Update (2026-12-04): the corner panel's on-screen check on macOS is done (I-phot
 
 
 Update (2026-12-04, I-flat-file). The Flat file now requests cached previews for visible rows and opens the full-size drawing for a selected sheet. On Linux x86_64 with the native Relate engine, the 300-image thumbnail rebuild and restore test and the two-angle straightening test passed. A native Wayland run opened a mixed sketchbook of 300 pages in two skill drawers. With software Vulkan rendering at 980 × 720, 33 consecutive Page Down inputs took a median of 35 ms and a 95th percentile of 61 ms to reach the next committed frame. The run also compared a paper-only sheet with a photographed sheet. The benchmark uses synthetic pages. Real phone photos and the Linux corner-marking workflow still need direct observation.
+
+Update (2026-12-04, I-photo-corners-polish). On Linux Wayland, typing the path of a synthetic drawing on a pale table opened the corner panel. The detector reported that the light area reached the image border and offered manual marking. A pointer click placed the top-left mark. The panel then selected the top-right corner, and Tab followed by Space selected the bottom-right corner. The regression test also covers a page that reaches the photo edge. Qualification of the revised panel on macOS still requires a capture and an accessibility-tree focus check. Real phone photography remains outstanding for shadows, lens distortion and EXIF orientation.

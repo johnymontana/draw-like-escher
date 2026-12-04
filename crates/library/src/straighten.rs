@@ -332,7 +332,7 @@ impl Decline {
             }
             Decline::TooSmall => "No light page fills enough of the photo to find its edges.",
             Decline::OffEdge => {
-                "The page runs off the edge of the photo, so a corner may be missing."
+                "The light area reaches the photo border. Include a margin around the page on a darker surface, or mark its corners."
             }
             Decline::NotFourSided => {
                 "The page's outline is not a clean four-sided shape. A hand, a fold or a shadow may cross it."
@@ -982,6 +982,25 @@ mod tests {
             detect(&DynamicImage::ImageRgb8(pale)),
             Detection::Declined(Decline::LowContrast)
         );
+        // Dark graphite gives the whole picture ample contrast, but the light
+        // table and sheet still join. Seeing a light border cannot tell us that
+        // the physical page actually ran outside the frame.
+        let drawn_on_pale = GrayImage::from_fn(800, 600, |x, y| {
+            let inside = (200..600).contains(&x) && (100..500).contains(&y);
+            let stroke = inside && (230..550).contains(&x) && (y % 28 < 4);
+            Luma([if stroke {
+                32
+            } else if inside {
+                240
+            } else {
+                228
+            }])
+        });
+        assert_eq!(
+            detect(&DynamicImage::ImageLuma8(drawn_on_pale)),
+            Detection::Declined(Decline::OffEdge)
+        );
+        assert!(Decline::OffEdge.reason().contains("light area"));
         // A page that runs off the frame.
         let close = Camera {
             distance: 260.0,
