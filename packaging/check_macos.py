@@ -13,6 +13,7 @@ import tempfile
 import urllib.request
 
 from assemble import ENGINE_VERSION, ROOT, host_target
+from profiles import CORE, WORKSHOPS
 
 # The signed GitHub release v1.5.0 SHA256SUMS lists the standalone CLI separately from npm's embedded engine.
 CLI = {
@@ -47,7 +48,7 @@ def command(argv, cwd, log, env=None):
             raise RuntimeError(f"Command failed. See {log}")
 
 
-def run(destination, check_print=False):
+def run(destination, check_print=False, curriculum="studio"):
     target = host_target()
     if target not in CLI:
         raise SystemExit("Run this check on the Mac being qualified.")
@@ -55,7 +56,7 @@ def run(destination, check_print=False):
     work = Path(tempfile.mkdtemp(prefix="studio-mac-", dir=destination)).resolve()
     print(f"Check outputs: {work}", flush=True)
     report_path = work / "results.json"
-    results = {"hardware": hardware(), "engine": ENGINE_VERSION, "manual": {}}
+    results = {"hardware": hardware(), "engine": ENGINE_VERSION, "curriculum": curriculum, "manual": {}}
     log = work / "build-and-tests.log"
     running = None
 
@@ -84,13 +85,20 @@ def run(destination, check_print=False):
         cli.chmod(0o755)
         command(["cargo", "fetch", "--locked"], ROOT, log)
         bundle = work / "Drawing Studio.app"
-        command([sys.executable, ROOT / "packaging/assemble.py", "--engine", archive, "--output", bundle], ROOT, log)
+        command([sys.executable, ROOT / "packaging/assemble.py", "--engine", archive, "--curriculum", curriculum, "--output", bundle], ROOT, log)
+        resources = bundle / "Contents/Resources/curriculum"
+        catalog = json.loads((resources / "pack.json").read_text())
+        lessons = {entry["id"]: entry for filename in catalog["lessons"]
+                   for entry in [json.loads((resources / filename).read_text())]}
+        if curriculum == "core" and set(lessons) != set(CORE):
+            raise RuntimeError("Installed core catalogue differs from the release inventory")
+        results["installed_lessons"] = list(lessons)
         command(["codesign", "--verify", "--strict", bundle], work, log)
         results["signed_bundle"] = True
         record()
 
         clean = os.environ.copy()
-        for key in ("DLE_CURRICULUM_DIR", "RELATE_LIB", "DLE_VISION_PACK", "DLE_ARCHIVE_TEST_FIXTURE"):
+        for key in ("DLE_CURRICULUM_DIR", "RELATE_LIB", "DLE_VISION_PACK", "DLE_ARCHIVE_TEST_FIXTURE", "DLE_STUDIO_INWINDOW_MENU", "DLE_PILOT_LOOKUP"):
             clean.pop(key, None)
         clean.update(DLE_STUDIO_DATA_DIR=str(work / "studio-data"), PATH=f"{work}:{clean['PATH']}")
         outbound = work / "macos-1.5-sketchbook.zip"
@@ -157,8 +165,21 @@ def run(destination, check_print=False):
         if running.wait(timeout=60) != 0:
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("attempts_after_drop", "Attempt", 5)
-        results["complete"] = True
-        record()
+        if curriculum == "core":
+            running = launch()
+            for *_, project in WORKSHOPS:
+                lesson = lessons[project]
+                print(f"Choose {lesson['title']} in the catalogue. Open its illustrated step, inspect its local reference, "
+                      "use the independent prompt, record a synthetic drawing, then return to the catalogue.")
+                checkpoint(project, "Did the reference, transfer prompt and saved page open while disconnected?")
+            checkpoint("voiceover", "With VoiceOver, follow the room rail to the Flat file, select a saved drawing and "
+                       "activate a named control. In the Easel, change text to 200%, reach the current instruction "
+                       "and navigate back. Did focus and spoken names track each change?")
+            checkpoint("core_archive_ui", "Open backup and restore, export the disposable sketchbook as a ZIP and "
+                       "restore to a new empty folder. Did the restored sketchbook contain the four workshop pages? "
+                       "Return to the original disposable sketchbook, then quit with Cmd-Q.")
+            if running.wait(timeout=60) != 0:
+                raise RuntimeError("Studio exited unexpectedly")
 
         if check_print:
             results["print"] = {"complete": False}
@@ -166,7 +187,7 @@ def run(destination, check_print=False):
             exercise_html, exercise_pdf, edition_html, edition_pdf = paths
             running = launch()
             print(f"From the Desk, choose Continue lesson and step to the mug lesson's first illustrated stage. Press K. In the Print exercise card sheet, save to {exercise_html}, then press Escape to return to the lesson.")
-            print(f"In the Flat file, open Portfolio and add the three test drawings to your edition. Use Print edition. In its sheet, save to {edition_html}, then press Escape to return to the edition.")
+            print(f"In the Flat file, open Portfolio and include only the original exercise drawings on pages 1, 2 and 3 in your edition. Use Print edition. In its sheet, save to {edition_html}, then press Escape to return to the edition.")
             checkpoint("print_html_export", "Did both sheets show Saved and return to the same studio window on Escape?")
             for path in [exercise_html, edition_html]:
                 html = path.read_text(encoding="utf-8")
@@ -191,6 +212,8 @@ for input in CommandLine.arguments.dropFirst() {
                                 "pdfs": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                          for path in [exercise_pdf, edition_pdf]}}
             record()
+        results["complete"] = True
+        record()
     except (EOFError, KeyboardInterrupt, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         results["error"] = str(exc)
         raise
@@ -207,5 +230,7 @@ if __name__ == "__main__":
                         help="parent for a new test installation, evidence and disposable learner data")
     parser.add_argument("--check-print", action="store_true",
                         help="also inspect the installed studio’s exercise and edition using Safari’s Save as PDF; no printer required")
+    parser.add_argument("--curriculum", choices=("studio", "core", "pilot"), default="studio",
+                        help="build this profile and also qualify all workshop projects for core")
     args = parser.parse_args()
-    run(args.results_dir, check_print=args.check_print)
+    run(args.results_dir, check_print=args.check_print, curriculum=args.curriculum)
