@@ -1297,12 +1297,21 @@ impl TechniqueDemo {
     ) -> Stateful<Div> {
         let label: SharedString = label.into();
         let focus = self.button_focus(id, cx);
+        let accessible_focus = focus.clone();
+        let press = Rc::new(press);
+        let accessible_press = press.clone();
+        let owner = cx.entity().downgrade();
         div()
             .id(id)
             .track_focus(&focus)
             .relative()
             .child(self.follow_focus(&focus))
             .studio_control(label.clone())
+            .on_a11y_action(AccessibleAction::Click, move |_, window, cx| {
+                crate::player::accessibility::activate_for_accessibility(window, cx);
+                accessible_focus.focus(window, cx);
+                let _ = owner.update(cx, |this, cx| accessible_press(this, window, cx));
+            })
             .cursor_pointer()
             .px(crate::theme::CONTROL_PAD_X)
             .py(crate::theme::CONTROL_PAD_Y)

@@ -241,6 +241,15 @@ pub(crate) fn stage(keys: WindowKeys, cx: &mut App) -> Entity<Tile> {
     })
 }
 
+impl Tile {
+    fn mark_cursor(&mut self, cx: &mut Context<Self>) {
+        if !self.points.contains(&self.cursor) {
+            self.points.push(self.cursor);
+        }
+        cx.notify();
+    }
+}
+
 impl Focusable for Tile {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.keyboard.clone()
@@ -358,9 +367,17 @@ impl Render for Tile {
             },
         )
         .size_full();
+        let accessible_grid = cx.entity().downgrade();
         let mut grid = div()
             .id("outline-grid")
             .studio_control("Outline grid")
+            .on_a11y_action(AccessibleAction::Click, move |_, window, cx| {
+                crate::player::accessibility::activate_for_accessibility(window, cx);
+                let _ = accessible_grid.update(cx, |this, cx| {
+                    this.keyboard.focus(window, cx);
+                    this.mark_cursor(cx);
+                });
+            })
             // The grid is drawn, so its state is told in words.
             .aria_description(grid_words(self.cursor, self.points.len()))
             .track_focus(&self.keyboard)
@@ -376,10 +393,7 @@ impl Render for Tile {
                 cx.notify();
             }))
             .on_action(cx.listener(|this, _: &MarkPoint, _, cx| {
-                if !this.points.contains(&this.cursor) {
-                    this.points.push(this.cursor);
-                }
-                cx.notify();
+                this.mark_cursor(cx);
             }));
         for y in -2..=10 {
             let mut row = div().flex();
@@ -427,10 +441,7 @@ impl Render for Tile {
                         .on_click(cx.listener(move |this, _, win, cx| {
                             this.cursor = (x, y);
                             this.keyboard.focus(win, cx);
-                            if !this.points.contains(&(x, y)) {
-                                this.points.push((x, y));
-                            }
-                            cx.notify();
+                            this.mark_cursor(cx);
                         })),
                 );
             }

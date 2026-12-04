@@ -156,3 +156,16 @@ The nine tool windows still open as their own windows: the Bench and the Desk li
 On the Easel, press F8 or choose **View → Across the Desk**. The current instruction uses 48 logical pixels at the default text size and 96 at 200%. Enter activates the single Next control. F8 or Escape returns to the regular lesson at the step now on screen.
 
 On December 4, 2026, the Linux Wayland keyboard pass opened the mug lesson at step one, advanced to the handle instruction, returned to that same step and repeated the check at 200%. A physical one-metre reading check on a 13-inch laptop remains open. [Default size](../docs/evidence/studio/across-desk.webp) · [200%](../docs/evidence/studio/across-desk-200.webp)
+
+
+### Native accessible actions, 4 December 2026 (Linux Wayland)
+
+The pinned GPUI studio was exercised through an isolated AT-SPI registry with a disposable learner library. The probe called the named control's `click` action, read the updated tree and subscribed to `object:announcement`. The regular lesson window was 900 × 740. The Bench test used 600 × 430.
+
+- From All lessons, the last radio button, **An atlas of one square block**, was selected by name while below the fold. Its updated AT-SPI state was checked.
+- On the Desk, **Start this study** opened the suggested exercise. In a second library containing a fictional reader observation, the Desk exposed the earlier study, its line-weight rationale and the quoted observation. **Try the short exercise** opened the recommended exercise and its lesson slider.
+- AT-SPI reported the studio frame inactive. Pressing **File** and **Record Drawing…** opened the record form. Pressing the named details button exposed the advanced photo path and caption fields.
+- In the form, dropping a text file posted an `object:announcement` giving the PNG/JPEG requirement. The same words were exposed by a status bar.
+- In Tile preview, three Page Downs moved **New outline** above the viewport. An accessible press cleared all ten sample boundary points. An accessible press on **Outline grid** marked the cursor's top-left point.
+
+The compositor can suspend frames for a fully covered window. A request to activate the window lets GPUI draw the next tree when the desktop grants it. Until then, assistive technology sees the last completed frame and changes to live regions wait for a repaint. The inactive-frame test exercised action delivery on Wayland. A current macOS tree/action capture with a fully covered window, VoiceOver listening and a screen-reader participant remain external follow-ups. [Recorded AT-SPI actions and results](../docs/evidence/studio/atspi-actions.json)
