@@ -744,6 +744,25 @@ impl Player {
         self.mount_easel_tool("Review a drawing", view, window, cx);
     }
 
+    pub(super) fn open_light_table(
+        &mut self,
+        pair: crate::revision::Pair,
+        library: studio_library::Library,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
+        let view = crate::revision::stage(
+            pair,
+            library,
+            keys,
+            self.presentation.reduced_motion(),
+            window,
+            cx,
+        );
+        self.mount_easel_tool("Light table", view, window, cx);
+    }
+
     fn mount_bench_stage<V: Render + Focusable>(
         &mut self,
         title: &'static str,

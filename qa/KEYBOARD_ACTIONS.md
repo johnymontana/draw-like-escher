@@ -16,10 +16,11 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides on the Easel |
+| `LightTable && !Input` | The light table on the Easel, outside its text fields |
 | `Terrain` | The terrain profile on the Bench |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | Tonight’s study on the Desk, while one of its controls has focus |
-| `SecondaryWindow` | Every window other than the main studio window: compare two studies |
+| `Studio > ToolFrame` | A mounted room tool while its frame, buttons or fields hold focus |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
@@ -85,6 +86,9 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `8` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 8 |
 | `9` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 9 |
 | `backspace` | `studio::PreviousSelection` | `Catalog` | Return to the previous selection |
+| `m` | `studio::CycleComparison` | `LightTable && !Input` | Cycle split, onion skin and A/B blink |
+| `left` | `studio::MoveCursor` | `LightTable && !Input` | Move the divider left, reduce opacity or show the earlier drawing |
+| `right` | `studio::MoveCursor` | `LightTable && !Input` | Move the divider right, increase opacity or show the later drawing |
 | `escape` | `studio::Dismiss` | `Guides` | Close the comparison guides |
 | `left` | `studio::MoveCursor` | `Guides` | Move the cursor left |
 | `right` | `studio::MoveCursor` | `Guides` | Move the cursor right |
@@ -141,9 +145,8 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `end` | `studio::DemoEnd` | `Demo` | Go to the end, or the last still |
 | `up` | `studio::DemoFaster` | `Demo` | Faster, up to full speed |
 | `down` | `studio::DemoSlower` | `Demo` | Slower, down to a quarter speed |
-| `escape` | `studio::Dismiss` | `SecondaryWindow` | Close this window |
-| `tab` | `studio::FocusNext` | `SecondaryWindow` | Move focus to the next control |
-| `shift-tab` | `studio::FocusPrevious` | `SecondaryWindow` | Move focus to the previous control |
+| `tab` | `studio::FocusNext` | `Studio > ToolFrame` | Move focus to the next control |
+| `shift-tab` | `studio::FocusPrevious` | `Studio > ToolFrame` | Move focus to the previous control |
 | `m` | `studio::ToggleClock` | `Lesson` | Hide the studio clock for this session, or show it again |
 | `w` | `studio::PauseClock` | `Lesson` | Pause or resume the studio clock |
 | `x` | `studio::ExtendClock` | `Lesson` | Add a minute to the studio clock |

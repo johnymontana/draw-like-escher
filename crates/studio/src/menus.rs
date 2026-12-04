@@ -237,6 +237,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
             ),
             item("Repeat Unaided", RepeatUnaided),
             item("Change Zoom", ToggleZoom),
+            item("Next Light Table View", CycleComparison),
             item("Start Again", StartAgain),
             Separator,
             item("West–East Example Path", WestEast),

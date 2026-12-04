@@ -1533,9 +1533,6 @@ impl Player {
                 "Choose two different drawings to review a revision.",
             ));
         }
-        if left.attempt.skill_id != right.attempt.skill_id {
-            return div().text_sm().child(words("revision-hint", format!("These drawings practise {} and {}. Choose two studies of the same skill for a revision review.",self.skill_title(&left.attempt.skill_id),self.skill_title(&right.attempt.skill_id))));
-        }
         let Some(library) = self.desk.library.clone() else {
             return div();
         };
@@ -1548,30 +1545,20 @@ impl Player {
             (pair(right), pair(left))
         };
         let titles = (self.attempt_title(&earlier.0), self.attempt_title(&later.0));
-        let skill = self.skill_title(&left.attempt.skill_id);
-        let shared = skill.clone();
-        div()
-            .flex()
-            .gap(crate::theme::GAP_ROW)
-            .items_center()
-            .child(
-                self.link("review-revision", "Review revision")
-                    .on_click(cx.listener(move |_, _, _, cx| {
-                        crate::revision::open(
-                            earlier.clone(),
-                            later.clone(),
-                            titles.clone(),
-                            skill.clone(),
-                            library.clone(),
-                            cx,
-                        )
-                    })),
-            )
-            .child(
-                div()
-                    .text_sm()
-                    .child(words("revision-skill", format!("Both practise {shared}"))),
-            )
+        let skill = (left.attempt.skill_id == right.attempt.skill_id)
+            .then(|| self.skill_title(&left.attempt.skill_id));
+        div().child(
+            self.link("review-revision", "Open light table")
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let pair = crate::revision::Pair {
+                        earlier: earlier.clone(),
+                        later: later.clone(),
+                        titles: titles.clone(),
+                        skill: skill.clone(),
+                    };
+                    this.open_light_table(pair, library.clone(), window, cx);
+                })),
+        )
     }
 
     fn sketchbook(&self, compact: bool, cx: &mut Context<Self>) -> Div {
