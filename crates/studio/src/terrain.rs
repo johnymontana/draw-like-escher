@@ -195,7 +195,7 @@ pub fn open(cx: &mut App) -> anyhow::Result<()> {
         ))),
         ..Default::default()
     };
-    cx.open_window(options, |window, cx| {
+    crate::open_window(cx, options, |window, cx| {
         cx.new(|cx| {
             let focus = cx.focus_handle();
             focus.focus(window, cx);

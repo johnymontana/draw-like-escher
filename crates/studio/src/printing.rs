@@ -384,10 +384,20 @@ pub(crate) fn open_export(
         .unwrap_or_else(std::env::temp_dir);
     let file = folder.join(name);
     let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
-    if let Err(err)=cx.open_window(WindowOptions {window_bounds:Some(WindowBounds::Windowed(bounds)),titlebar:Some(TitlebarOptions{title:Some(title.clone().into()),..Default::default()}),..Default::default()},move|window,cx|{
-        let focus=cx.focus_handle();
-        focus.focus(window, cx);
-        let export=cx.new(|cx|{
+    if let Err(err) = crate::open_window(
+        cx,
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(TitlebarOptions {
+                title: Some(title.clone().into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        move |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            let export=cx.new(|cx|{
             let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
             let output=cx.background_spawn(async move{render()});
             cx.spawn(async move|this,cx|{
@@ -402,8 +412,11 @@ pub(crate) fn open_export(
             }).detach();
             Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None,focus,keys:WindowKeys::default()}
         });
-        cx.new(|cx|Root::new(export,window,cx))
-    }){eprintln!("Could not open print export: {err:#}");}
+            cx.new(|cx| Root::new(export, window, cx))
+        },
+    ) {
+        eprintln!("Could not open print export: {err:#}");
+    }
 }
 
 impl Export {

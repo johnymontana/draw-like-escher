@@ -81,7 +81,7 @@ fn open(
         }),
         ..Default::default()
     };
-    if let Err(err) = cx.open_window(options, move |window, cx| {
+    if let Err(err) = crate::open_window(cx, options, move |window, cx| {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         let tool = cx.new(|cx| {
