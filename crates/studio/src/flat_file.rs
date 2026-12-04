@@ -120,15 +120,9 @@ impl Player {
         .detach();
     }
 
-    fn sheet_tile(&mut self, index: usize, cx: &mut Context<Self>) -> Stateful<Div> {
-        let drawing = &self.desk.history[index];
-        let a = &drawing.attempt;
-        let id = a.id;
+    pub(super) fn file_preview(&self, a: &Attempt, cx: &mut Context<Self>) -> Div {
         let media = a.media.clone();
         let paper = a.paper_page.clone().unwrap_or_else(|| "Paper study".into());
-        let (subject, details) = self.desk.flat.labels[index].clone();
-        let label = format!("{subject}, {details}");
-        let selected = self.desk.left == Some(id) || self.desk.right == Some(id);
         let thumb = media
             .as_ref()
             .and_then(|m| self.desk.flat.previews.get(&m.digest));
@@ -140,7 +134,7 @@ impl Player {
             .items_center()
             .justify_center()
             .bg(rgb(crate::theme::BENCH));
-        let preview = if let Some(Preview::Ready(path)) = thumb {
+        if let Some(Preview::Ready(path)) = thumb {
             preview.child(
                 img(path.clone())
                     .absolute()
@@ -152,7 +146,12 @@ impl Player {
         } else if matches!(thumb, Some(Preview::Missing)) {
             preview.child(div().text_sm().child("Preview unavailable"))
         } else if let Some(media) = media {
-            self.request_preview(media, cx);
+            if thumb.is_none() {
+                let player = cx.weak_entity();
+                cx.defer(move |cx| {
+                    let _ = player.update(cx, |this, cx| this.request_preview(media, cx));
+                });
+            }
             preview.child(div().text_sm().child("Photo preview"))
         } else {
             preview.child(
@@ -170,7 +169,17 @@ impl Player {
                     .child(div().text_xs().child(paper))
                     .child(div().text_xs().child("Paper only")),
             )
-        };
+        }
+    }
+
+    fn sheet_tile(&mut self, index: usize, cx: &mut Context<Self>) -> Stateful<Div> {
+        let drawing = &self.desk.history[index];
+        let a = &drawing.attempt;
+        let id = a.id;
+        let (subject, details) = self.desk.flat.labels[index].clone();
+        let label = format!("{subject}, {details}");
+        let selected = self.desk.left == Some(id) || self.desk.right == Some(id);
+        let preview = self.file_preview(a, cx);
         let key = SharedString::from(format!("flat-page-{id}"));
         self.presentation.keys.handle(key.clone(), cx);
         self.presentation

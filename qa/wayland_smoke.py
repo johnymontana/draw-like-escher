@@ -289,13 +289,18 @@ class Display:
         now = int(time.monotonic() * 1000)
         if name == "wait":
             return
-        if name.startswith("click@"):
-            x, y = map(int, name.removeprefix("click@").split(","))
-            self.emit(self.pointer, "enter", self.serial, self.window, x * 256, y * 256)
+        if name.startswith(("press@", "move@", "release@", "click@")):
+            action, coords = name.split("@")
+            x, y = map(int, coords.split(","))
+            if action in ("click", "press"):
+                self.emit(self.pointer, "enter", self.serial, self.window, x * 256, y * 256)
             self.emit(self.pointer, "motion", now, x * 256, y * 256)
-            self.emit(self.pointer, "button", self.serial + 1, now, 272, 1)
-            self.emit(self.pointer, "frame")
-            self.emit(self.pointer, "button", self.serial + 2, now + 20, 272, 0)
+            if action in ("click", "press"):
+                self.emit(self.pointer, "button", self.serial + 1, now, 272, 1)
+            if action == "click":
+                self.emit(self.pointer, "frame")
+            if action in ("click", "release"):
+                self.emit(self.pointer, "button", self.serial + 2, now + 20, 272, 0)
             self.emit(self.pointer, "frame")
             return
         self.emit(self.keyboard, "enter", self.serial, self.window, b"")
@@ -331,7 +336,7 @@ def main():
     parser.add_argument("--interrupt", action="store_true", help="end the test with SIGKILL to exercise recovery")
     parser.add_argument("--size", default="980x720", help="window size in pixels")
     parser.add_argument("--data", type=Path, help="reuse this isolated learner data directory across runs")
-    parser.add_argument("keys", nargs="*", help="keys or click@X,Y inputs to send before Ctrl-Q")
+    parser.add_argument("keys", nargs="*", help="keys or click, press, move and release inputs at @X,Y before Ctrl-Q")
     args = parser.parse_intermixed_args()
     for key in args.keys:
         if key.startswith("expect=") and re.fullmatch(r"[A-Za-z0-9 -]+", key[7:]):
@@ -340,7 +345,7 @@ def main():
             continue
         if key.startswith("type=") and all(char in TYPING for char in key[5:]):
             continue
-        if key != "wait" and key not in CHORDS and key not in KEYS and not re.fullmatch(r"click@[0-9]+,[0-9]+", key):
+        if key != "wait" and key not in CHORDS and key not in KEYS and not re.fullmatch(r"(?:click|press|move|release)@[0-9]+,[0-9]+", key):
             parser.error(f"Unknown input {key}")
     if not re.fullmatch(r"[1-9][0-9]{1,3}x[1-9][0-9]{1,3}", args.size):
         parser.error("Specify --size as WIDTHxHEIGHT")
