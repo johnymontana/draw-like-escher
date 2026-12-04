@@ -1153,7 +1153,6 @@ impl Player {
                 "motion-note",
                 "With reduced motion on, demonstrations show their stills, each with its text step, instead of moving, and the studio clock shows its time in words, without the draining arc.",
             )))
-
             .child(
                 self.display_link("reader", "Reading view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
