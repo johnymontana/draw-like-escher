@@ -72,11 +72,11 @@ impl Player {
 
 fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
     keys.control(label, label, cx)
-        .px_3()
-        .py_1()
+        .px(crate::theme::CHIP_PAD_X)
+        .py(crate::theme::CHIP_PAD_Y)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_ARCHIVE))
-        .rounded_md()
+        .rounded(crate::theme::RADIUS_CONTROL)
         .cursor_pointer()
         .child(label)
 }
@@ -233,19 +233,19 @@ impl Archives {
 
 impl Render for Archives {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.keys.frame("archives", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p_6()
-            .flex().flex_col().gap_3()
+        self.keys.frame("archives", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p(crate::theme::WINDOW_PAD_WIDE)
+            .flex().flex_col().gap(crate::theme::GAP_BLOCK)
             .child(heading("archives-title", 1, "Sketchbook archives").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
             .child(words("archives-intro", "A backup includes your studies, page photos, reader notes, and editions."))
             .child(words("archive-file", "Archive file"))
             .child(self.keys.field(&self.zip, "Archive file", cx))
-            .child(div().flex().flex_wrap().gap_2()
+            .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW)
                 .child(button(&self.keys, "Choose new ZIP", cx).on_click(cx.listener(|this,_,win,cx| this.pick_new(win,cx))))
                 .child(button(&self.keys, "Choose existing ZIP", cx).on_click(cx.listener(|this,_,win,cx|this.pick(false,win,cx))))
                 .when(self.source.is_some(), |row|row.child(button(&self.keys, "Export backup", cx).on_click(cx.listener(|this,_,_,cx|this.process(true,cx))))))
             .child(words("restore-destination", "Restore destination"))
             .child(self.keys.field(&self.directory, "Restore destination", cx))
-            .child(div().flex().flex_wrap().gap_2()
+            .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW)
                 .child(button(&self.keys, "Choose folder", cx).on_click(cx.listener(|this,_,win,cx|this.pick(true,win,cx))))
                 .child(button(&self.keys, "Restore backup", cx).on_click(cx.listener(|this,_,_,cx|this.process(false,cx))))
                 .when(self.restored.is_some(), |row|row.child(button(&self.keys, "Open restored library", cx).on_click(cx.listener(|this,_,_,cx|this.activate(cx))))))

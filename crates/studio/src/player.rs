@@ -16,11 +16,6 @@ use std::path::PathBuf;
 use studio_curriculum::{Asset, Lesson, Pack, StepKind};
 use study::StudyDesk;
 
-const PAPER: u32 = crate::theme::SURFACE;
-const INK: u32 = crate::theme::TEXT;
-const GREEN: u32 = crate::theme::ACCENT;
-const RULE: u32 = crate::theme::BORDER;
-
 #[derive(Clone, Copy, Debug)]
 enum Command {
     Back,
@@ -219,11 +214,11 @@ impl Player {
             .keys
             .control(id, label)
             .cursor_pointer()
-            .px_3()
-            .py_2()
+            .px(crate::theme::CONTROL_PAD_X)
+            .py(crate::theme::CONTROL_PAD_Y)
             .text_sm()
             .whitespace_nowrap()
-            .rounded_md()
+            .rounded(crate::theme::RADIUS_CONTROL)
             .border_1()
             .child(label);
         if self.quiet {
@@ -234,16 +229,24 @@ impl Player {
                 .hover(|el| el.bg(rgb(crate::theme::LAMP_HOVER)));
         }
         button
-            .border_color(rgb(if primary { GREEN } else { RULE }))
-            .bg(rgb(if primary { GREEN } else { PAPER }))
-            .text_color(rgb(if primary {
-                crate::theme::ON_ACCENT
+            .border_color(rgb(if primary {
+                crate::theme::PRIMARY
             } else {
-                INK
+                crate::theme::BORDER
+            }))
+            .bg(rgb(if primary {
+                crate::theme::PRIMARY
+            } else {
+                crate::theme::CONTROL_FILL
+            }))
+            .text_color(rgb(if primary {
+                crate::theme::ON_PRIMARY
+            } else {
+                crate::theme::ON_CONTROL
             }))
             .hover(|el| {
                 el.bg(rgb(if primary {
-                    crate::theme::ACCENT_HOVER
+                    crate::theme::PRIMARY_HOVER
                 } else {
                     crate::theme::HOVER_CONTROL
                 }))
@@ -278,6 +281,8 @@ impl Player {
             .id("reference-scroll")
             .relative()
             .overflow_scroll()
+            // The plate is a sheet on the bench; the art keeps its own baked paper colour.
+            .map(crate::theme::sheet)
             .bg(rgb(crate::theme::SURFACE_STAGE))
             .child(
                 // The picture takes the image's place and size, so zoom and scrolling are as
@@ -293,7 +298,10 @@ impl Player {
                             .size_full()
                             .object_fit(ObjectFit::Contain)
                             .with_fallback(move || {
-                                div().p_4().child(caption.clone()).into_any_element()
+                                div()
+                                    .p(crate::theme::CARD_PAD)
+                                    .child(caption.clone())
+                                    .into_any_element()
                             }),
                     ),
             )
@@ -302,7 +310,7 @@ impl Player {
     fn reference_controls(&self, cx: &mut Context<Self>) -> Div {
         div()
             .flex()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .items_center()
             .flex_wrap()
             .when(self.zoom > 0, |row| {
@@ -374,8 +382,8 @@ impl Player {
             .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(PAPER))
-            .text_color(rgb(INK))
+            .bg(rgb(crate::theme::BENCH))
+            .text_color(rgb(crate::theme::TEXT_ON_BENCH))
             .child(self.presentation.keys.settle(&self.focus, settle));
         let whole_page = compact && self.browser.is_none() && !self.quiet;
         // In a small window the whole page scrolls, header and footer included.
@@ -412,13 +420,13 @@ impl Player {
             return base
                 .bg(rgb(crate::theme::LAMP_BENCH))
                 .text_color(rgb(crate::theme::LAMP_TEXT))
-                .p_4()
-                .gap_2()
+                .p(crate::theme::LAMP_PAD)
+                .gap(crate::theme::GAP_ROW)
                 .child(self.reference(div().w_full().flex_1().min_h_0()))
                 .child(
                     div()
                         .flex()
-                        .gap_2()
+                        .gap(crate::theme::GAP_ROW)
                         .child(self.button("lamp-return", "Return", Command::Return, true, cx))
                         .child(self.reference_controls(cx)),
                 );
@@ -454,7 +462,7 @@ impl Player {
         let instructions = div()
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .child(heading("lesson-title", 1, lesson.title.clone()).when_else(
                 opening,
                 |el| {
@@ -467,7 +475,7 @@ impl Player {
             .child(
                 status("step-position", position)
                     .text_sm()
-                    .text_color(rgb(GREEN)),
+                    .text_color(rgb(crate::theme::ACCENT)),
             )
             .child(
                 heading("step-headline", 2, step_words.headline.to_string())
@@ -506,7 +514,7 @@ impl Player {
         let example_controls = self.asset().is_some().then(|| {
             div()
                 .flex()
-                .gap_2()
+                .gap(crate::theme::GAP_ROW)
                 .flex_wrap()
                 .child(self.button(
                     "toggle-example",
@@ -534,17 +542,26 @@ impl Player {
                 .flex_1()
                 .min_h_0()
                 .flex()
-                .gap_8()
-                .px_8()
-                .py_5()
+                .gap(crate::theme::GAP_STAGE)
+                .px(crate::theme::GUTTER)
+                .py(crate::theme::STAGE_PAD_Y)
                 .child(
+                    // The instructions lie on a sheet; their text keeps a definite width
+                    // inside its hairline and margin.
                     div()
                         .id("stage-scroll")
                         .flex_none()
                         .w(px(instruction_width))
                         .overflow_y_scroll()
                         .track_scroll(&self.scroll)
-                        .child(instructions.w(px(instruction_width))),
+                        .map(crate::theme::sheet)
+                        .p(crate::theme::SHEET_PAD)
+                        .child(
+                            instructions.w(px((instruction_width
+                                - 2.
+                                - 2. * crate::theme::SHEET_PAD.0 * text)
+                                .max(text))),
+                        ),
                 )
                 .child(
                     div()
@@ -552,7 +569,7 @@ impl Player {
                         .min_w_0()
                         .flex()
                         .flex_col()
-                        .gap_3()
+                        .gap(crate::theme::GAP_BLOCK)
                         .child(
                             self.reference(
                                 div()
@@ -582,12 +599,18 @@ impl Player {
                 .child(
                     div()
                         .mx_auto()
+                        .my(crate::theme::GAP_SECTION)
                         .w(column)
-                        .when_else(compact, |el| el.px_3(), |el| el.px_8())
-                        .py_5()
+                        .map(crate::theme::sheet)
+                        .when_else(
+                            compact,
+                            |el| el.px(crate::theme::GUTTER_COMPACT),
+                            |el| el.px(crate::theme::GUTTER),
+                        )
+                        .py(crate::theme::STAGE_PAD_Y)
                         .flex()
                         .flex_col()
-                        .gap_3()
+                        .gap(crate::theme::GAP_BLOCK)
                         .child(instructions)
                         .when(active_reference, |el| {
                             el.child(self.reference(div().w_full().h(px(art_height.max(0.)))))
@@ -617,10 +640,14 @@ impl Player {
                 .justify_between()
                 .flex_wrap()
                 .border_b_1()
-                .border_color(rgb(RULE))
-                .px_8()
-                .py_3()
-                .child(div().text_color(rgb(GREEN)).child("Drawing studio"))
+                .border_color(rgb(crate::theme::BORDER))
+                .px(crate::theme::GUTTER)
+                .py(crate::theme::BAND_PAD_Y)
+                .child(
+                    div()
+                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
+                        .child("Drawing studio"),
+                )
                 .child(self.display_toggle(cx))
                 .child(
                     self.presentation
@@ -629,7 +656,7 @@ impl Player {
                         .studio_link()
                         .cursor_pointer()
                         .text_sm()
-                        .text_color(rgb(GREEN))
+                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
                         .underline()
                         .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
                         .child("Sketchbook"),
@@ -641,7 +668,7 @@ impl Player {
                         .studio_link()
                         .cursor_pointer()
                         .text_sm()
-                        .text_color(rgb(GREEN))
+                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
                         .underline()
                         .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx)))
                         .child("All lessons"),
@@ -649,7 +676,11 @@ impl Player {
         )
         // A tool that could not open says so, and assistive technology announces it.
         .when_some(self.tool_error.clone(), |el, error| {
-            el.child(status("tool-error", error).px_8().text_sm())
+            el.child(
+                status("tool-error", error)
+                    .px(crate::theme::GUTTER)
+                    .text_sm(),
+            )
         })
         .child(stage)
         .children(check_card)
@@ -657,13 +688,13 @@ impl Player {
     }
 }
 
-/// The gutters either side of the self-check card (`px_8`), in multiples of the base text size.
-const CHECK_MARGINS_REMS: f32 = 4.;
+/// The gutters either side of the self-check card, in multiples of the base text size.
+const CHECK_MARGINS_REMS: f32 = 2. * crate::theme::GUTTER.0;
 /// Width of the card's label column, in multiples of the base text size.
 const CHECK_LABEL_REMS: f32 = 8.;
-/// The card's padding (`p_3`), left border and the gap after its label (`gap_4`), together,
-/// in multiples of the base text size, with a little to spare for the border.
-const CHECK_INSET_REMS: f32 = 2.75;
+/// The card's padding on both sides, left border and the gap after its label, together, in
+/// multiples of the base text size, with a little to spare for the border.
+const CHECK_INSET_REMS: f32 = 2. * crate::theme::INSET_PAD.0 + crate::theme::GAP_SECTION.0 + 0.25;
 
 /// The lesson's self-check as one card, pinned between the stage and the footer on every step
 /// that uses it. It keeps the same place and width whether the step shows art or only text, so
@@ -688,38 +719,45 @@ fn self_check_card(
         (label, width - label - CHECK_INSET_REMS * rem)
     };
     let name = format!("Self-check · {skill}");
-    div().flex_none().px_8().pb_3().child(
-        group("self-check", name)
-            .w(px(width))
-            .flex()
-            .when(compact, |card| card.flex_col())
-            .gap_4()
-            .p_3()
-            .rounded_md()
-            .border_l_2()
-            .border_color(rgb(GREEN))
-            .bg(rgb(crate::theme::SURFACE_STAGE))
-            .child(
-                div()
-                    .flex_none()
-                    .w(px(label_width.max(0.)))
-                    .flex()
-                    .flex_col()
-                    .text_sm()
-                    .child(
-                        div()
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(rgb(GREEN))
-                            .child("Self-check"),
-                    )
-                    .child(skill),
-            )
-            .child(
-                div()
-                    .w(px(question.max(rem)))
-                    .child(words("self-check-question", prompt)),
-            ),
-    )
+    div()
+        .flex_none()
+        .px(crate::theme::GUTTER)
+        .pb(crate::theme::BAND_PAD_Y)
+        .child(
+            group("self-check", name)
+                .w(px(width))
+                .flex()
+                .when(compact, |card| card.flex_col())
+                .gap(crate::theme::GAP_SECTION)
+                .p(crate::theme::INSET_PAD)
+                // A sheet with a hairline edge; the blue bar sits on its label, since one
+                // element draws one border colour.
+                .map(crate::theme::sheet)
+                .bg(rgb(crate::theme::SURFACE_STAGE))
+                .child(
+                    div()
+                        .flex_none()
+                        .w(px(label_width.max(0.)))
+                        .flex()
+                        .flex_col()
+                        .border_l_2()
+                        .border_color(rgb(crate::theme::ACCENT))
+                        .pl(crate::theme::INDENT_NARROW)
+                        .text_sm()
+                        .child(
+                            div()
+                                .font_weight(FontWeight::BOLD)
+                                .text_color(rgb(crate::theme::ACCENT))
+                                .child("Self-check"),
+                        )
+                        .child(skill),
+                )
+                .child(
+                    div()
+                        .w(px(question.max(rem)))
+                        .child(words("self-check-question", prompt)),
+                ),
+        )
 }
 
 /// The drawing kit from [`crate::kit`], one line per kind of supply, under the first lesson's
@@ -728,15 +766,16 @@ fn kit_list() -> Stateful<Div> {
     group("drawing-kit", crate::kit::TITLE)
         .flex()
         .flex_col()
-        .gap_1()
-        .pt_3()
+        .gap(crate::theme::GAP_TIGHT)
+        .pt(crate::theme::GAP_BLOCK)
         .border_t_1()
-        .border_color(rgb(RULE))
+        .border_color(rgb(crate::theme::BORDER))
         .text_sm()
         .child(
+            // The kit sits in the instruction column, a sheet, where accent text is allowed.
             heading("drawing-kit-title", 2, crate::kit::TITLE)
                 .font_weight(FontWeight::BOLD)
-                .text_color(rgb(GREEN)),
+                .text_color(rgb(crate::theme::ACCENT)),
         )
         .child(words("drawing-kit-introduction", crate::kit::INTRODUCTION))
         .children(crate::kit::KIT.iter().enumerate().map(|(n, group)| {
@@ -815,9 +854,9 @@ fn first_sentence_end(text: &str) -> usize {
     text.len()
 }
 
-/// The gutters either side of the lesson stage (`px_8`) and the gap between its columns
-/// (`gap_8`), together, in multiples of the base text size.
-const STAGE_MARGINS_REMS: f32 = 6.;
+/// The gutters either side of the lesson stage and the gap between its columns, together, in
+/// multiples of the base text size.
+const STAGE_MARGINS_REMS: f32 = 2. * crate::theme::GUTTER.0 + crate::theme::GAP_STAGE.0;
 
 /// How the lesson stage divides a window `window_width` wide at base text size `rem`: the
 /// instruction column's width when the art stands on its own plate beside it, or `None` when

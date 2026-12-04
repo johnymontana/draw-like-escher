@@ -7,10 +7,6 @@ use crate::player::accessibility::{StudioControl, WindowKeys, group, heading, st
 use gpui::{prelude::*, *};
 use std::path::PathBuf;
 
-const GREEN: u32 = crate::theme::GUIDE_CONSTRUCTION;
-const RUST: u32 = crate::theme::GUIDE_REFERENCE;
-const PAPER: u32 = crate::theme::SURFACE;
-
 struct Measurement {
     ab: f64,
     ac: f64,
@@ -229,11 +225,16 @@ impl Guide {
             if phase == Phase::Shown
                 && let [a, b, c] = marks.as_slice()
             {
-                stroke(win, &[screen(*b), screen(*a), screen(*c)], GREEN, 2.5);
+                stroke(
+                    win,
+                    &[screen(*b), screen(*a), screen(*c)],
+                    crate::theme::GUIDE_CONSTRUCTION,
+                    2.5,
+                );
                 stroke(
                     win,
                     &[screen(Pixel::new(a.x, 0.)), screen(Pixel::new(a.x, dims.y))],
-                    RUST,
+                    crate::theme::GUIDE_REFERENCE,
                     1.5,
                 );
             }
@@ -248,13 +249,13 @@ impl Guide {
                     })
                     .collect();
                 stroke(win, &ring, crate::theme::GUIDE_HALO, 4.);
-                stroke(win, &ring, GREEN, 2.);
+                stroke(win, &ring, crate::theme::GUIDE_MARK, 2.);
             }
             if phase == Phase::Mark {
                 // The marking cursor: a 3 px cross over a light halo, so it reads on any
                 // image (I-state-contrast).
                 let p = screen(cursor);
-                crate::canvas::cursor_cross(win, p, 6., RUST);
+                crate::canvas::cursor_cross(win, p, 6., crate::theme::GUIDE_CURSOR);
             }
         });
         let mut surface = crate::canvas::image_stage(
@@ -277,9 +278,9 @@ impl Guide {
                         .absolute()
                         .left(px(pos.x as f32 + 7.))
                         .top(px(pos.y as f32 - 16.))
-                        .px_1()
-                        .bg(rgb(PAPER))
-                        .text_color(rgb(GREEN))
+                        .px(crate::theme::TAG_PAD_X)
+                        .bg(rgb(crate::theme::SURFACE))
+                        .text_color(rgb(crate::theme::GUIDE_MARK))
                         .text_xs()
                         .child(["A", "B", "C"][i]),
                 );
@@ -303,9 +304,9 @@ fn stroke(win: &mut Window, points: &[Point<Pixels>], color: u32, width: f32) {
 
 fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
     keys.control(label, label, cx)
-        .px_2()
-        .py_1()
-        .rounded_md()
+        .px(crate::theme::SMALL_CONTROL_PAD_X)
+        .py(crate::theme::SMALL_CONTROL_PAD_Y)
+        .rounded(crate::theme::RADIUS_CONTROL)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_GUIDES_CONTROL))
         .text_sm()
@@ -321,7 +322,7 @@ impl Render for Guide {
             (f64::from(f32::from(win.viewport_size().height)) * 0.47).clamp(150., 460.),
         );
         let retry = self.phase == Phase::Unaided;
-        self.keys.frame("comparison-guides", &self.focus, Some("Guides")).size_full().p_4().flex().flex_col().gap_2().bg(rgb(PAPER)).text_color(rgb(crate::theme::TEXT_GUIDES))
+        self.keys.frame("comparison-guides", &self.focus, Some("Guides")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_ROW).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_GUIDES))
             .on_action(cx.listener(|this,_:&ToggleZoom,_,cx|{this.zoom();cx.notify()}))
             .on_action(cx.listener(|this,_:&MarkPoint,_,cx|{this.place(this.cursor);cx.notify()}))
             .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.reveal();cx.notify()}))
@@ -340,8 +341,8 @@ impl Render for Guide {
             .when_some(image.clone(),|el,path|el.child(self.picture(path,panel,cx))
                 .child(div().text_sm().child(words("image-hint", format!("{} The arrow keys move the cursor; Space marks a point.",if self.zoom{"Enlarged twice around your marks."}else{"The whole picture, as it was drawn."})))))
             .when(image.is_none()&&!retry,|el|el.child(words("paper-check", "Paper check. Choose one corner A and mark B and C on its two edges. Predict which span is longer before you measure.")))
-            .when(self.phase==Phase::Mark,|el|el.child(group("predictions", "Your prediction").role(Role::RadioGroup).flex().flex_wrap().gap_2().children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(&self.keys, pred, cx).studio_choice(self.prediction==Some(pred)).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN)).text_color(rgb(crate::theme::ON_SELECTED))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
-                .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "Reveal check", cx).on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
+            .when(self.phase==Phase::Mark,|el|el.child(group("predictions", "Your prediction").role(Role::RadioGroup).flex().flex_wrap().gap(crate::theme::GAP_ROW).children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(&self.keys, pred, cx).studio_choice(self.prediction==Some(pred)).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN)).text_color(rgb(crate::theme::ON_SELECTED))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
+                .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(button(&self.keys, "Reveal check", cx).on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
             .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(words("prediction", format!("Your prediction • {pred}")))).when_some(self.result(),|el,result|el.child(words("result", result))).when(image.is_none(),|el|el.child(words("paper-procedure", "Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle."))).child(button(&self.keys, "Hide the check and repeat unaided", cx).on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
             .when(image.is_some()&&!retry,|el|el.child(button(&self.keys, "Change zoom", cx).on_click(cx.listener(|this,_,_,cx|{this.zoom();cx.notify()}))))
             // Announced whenever the guidance changes, after a mark, a reveal or a reset.

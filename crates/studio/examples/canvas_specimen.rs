@@ -64,7 +64,7 @@ fn paint(bounds: Bounds<Pixels>, window: &mut Window) {
             pressure: 1.,
         })
         .collect();
-    layer.ribbon(&even, 0., 6., theme::TERRAIN_END);
+    layer.ribbon(&even, 0., 6., theme::TERRAIN_ROUTE);
     layer.paint(window);
     for t in ribbon_triangles(&coarse, 2., 24.) {
         let [a, b, c] = t.map(|(u, v)| at(u, v));
@@ -73,7 +73,7 @@ fn paint(bounds: Bounds<Pixels>, window: &mut Window) {
     stroke(
         window,
         &[at(x + 300., y + 265.), at(x + 540., y + 265.)],
-        theme::TERRAIN_END,
+        theme::TERRAIN_ROUTE,
         6.,
     );
 }

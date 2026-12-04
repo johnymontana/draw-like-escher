@@ -28,8 +28,6 @@ pub fn open(studies: Vec<PrintStudy>, cx: &mut App) {
     )
 }
 
-const STYLE: &str = crate::theme::ATLAS_SHEET;
-
 /// Keep type legible on a fixed-width pocket panel. Overflow is printed verbatim in the keyed notes.
 fn preview(text: &str, limit: usize) -> (String, bool) {
     let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -127,8 +125,9 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
             "<aside class='notes'><h1>Field atlas · caption notes</h1>{notes}</aside>"
         ));
     }
+    let style = crate::theme::atlas_sheet();
     Ok(format!(
-        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>An atlas of one square block</title><style>{STYLE}</style></head><body>{body}</body></html>"
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>An atlas of one square block</title><style>{style}</style></head><body>{body}</body></html>"
     ))
 }
 

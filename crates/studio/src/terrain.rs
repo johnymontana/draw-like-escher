@@ -7,10 +7,6 @@ use crate::player::accessibility::{WindowKeys, heading, status, words};
 use gpui::{prelude::*, *};
 use std::f64::consts::TAU;
 
-const INK: u32 = crate::theme::TEXT_TOOL;
-const PAPER: u32 = crate::theme::SURFACE;
-const GREEN: u32 = crate::theme::TERRAIN_ROUTE;
-const RUST: u32 = crate::theme::TERRAIN_END;
 const CONTOURS: [(f64, f64, f64, i32); 5] = [
     // Center x, horizontal radius, vertical radius, surveyed elevation.
     (390., 280., 124., 100),
@@ -304,7 +300,7 @@ impl Terrain {
         {
             self.checked = true;
             self.message = format!(
-                "{} of {} survey marks placed. Green dots are yours. Rust diagonal crosses show the others. {}",
+                "{} of {} survey marks placed. Filled dots are yours. Diagonal crosses show the others. {}",
                 self.ticks.len(),
                 p.points.len(),
                 p.summary()
@@ -389,23 +385,33 @@ impl Terrain {
                             f.screen(Site(cx + rx * a.cos(), CENTER_Y + ry * a.sin()))
                         })
                         .collect();
-                    layer.stroke(&ring, false, INK, 1.6);
+                    layer.stroke(&ring, false, crate::theme::TEXT_TOOL, 1.6);
                 }
             });
-            cross(win, f.screen(Site(515., CENTER_Y)), 3., INK);
+            cross(
+                win,
+                f.screen(Site(515., CENTER_Y)),
+                3.,
+                crate::theme::TEXT_TOOL,
+            );
             if let Some(p) = &profile {
-                line(win, [f.screen(p.start), f.screen(p.end)], GREEN, 2.);
-                square(win, f.screen(p.end), 5., RUST);
+                line(
+                    win,
+                    [f.screen(p.start), f.screen(p.end)],
+                    crate::theme::TERRAIN_ROUTE,
+                    2.,
+                );
+                square(win, f.screen(p.end), 5., crate::theme::TERRAIN_ROUTE);
                 for (i, c) in p.points.iter().enumerate() {
                     if ticks.contains(&i) {
-                        dot(win, f.screen(c.site), 4.5, GREEN)
+                        dot(win, f.screen(c.site), 4.5, crate::theme::TERRAIN_ROUTE)
                     } else if checked {
-                        diagonal_cross(win, f.screen(c.site), 3.5, RUST)
+                        diagonal_cross(win, f.screen(c.site), 3.5, crate::theme::TERRAIN_CHECK)
                     }
                 }
             }
             if let Some(s) = start {
-                ring(win, f.screen(s), 6., GREEN);
+                ring(win, f.screen(s), 6., crate::theme::TERRAIN_ROUTE);
             }
             cursor_cross(win, f.screen(cursor), 5., crate::theme::TERRAIN_CURSOR);
         })
@@ -468,9 +474,9 @@ impl Terrain {
                     .filter(|(i, _)| checked || ticks.contains(i))
                     .map(|(_, p)| pos(p.distance, p.height))
                     .collect();
-                line(win, pts.iter().copied(), GREEN, 2.);
+                line(win, pts.iter().copied(), crate::theme::TERRAIN_ROUTE, 2.);
                 for &p in &pts {
-                    cross(win, p, 2.5, INK);
+                    cross(win, p, 2.5, crate::theme::TEXT_TOOL);
                 }
             },
         )
@@ -482,9 +488,9 @@ impl Terrain {
 
 fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
     keys.control(label, label, cx)
-        .px_2()
-        .py_1()
-        .rounded_md()
+        .px(crate::theme::SMALL_CONTROL_PAD_X)
+        .py(crate::theme::SMALL_CONTROL_PAD_Y)
+        .rounded(crate::theme::RADIUS_CONTROL)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_TERRAIN_CONTROL))
         .cursor_pointer()
@@ -494,7 +500,7 @@ fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
 
 impl Render for Terrain {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.keys.frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p_4().bg(rgb(PAPER)).text_color(rgb(INK)).flex().flex_col().gap_2()
+        self.keys.frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TOOL)).flex().flex_col().gap(crate::theme::GAP_ROW)
             .on_action(cx.listener(|this,_:&StartAgain,_,cx|{this.new_path();cx.notify()}))
             .on_action(cx.listener(|this,_:&WestEast,_,cx|{this.example();cx.notify()}))
             .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.check();cx.notify()}))
@@ -508,9 +514,9 @@ impl Render for Terrain {
             }))
             .child(div().flex().justify_between().child(heading("terrain-title", 1, "Terrain profile").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
             .child(words("terrain-intro", "Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps."))
-            .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "West to east", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
+            .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(button(&self.keys, "West to east", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))
-            .child(div().text_sm().child(words("terrain-key", "Green ring = start   ·   Rust square = end   ·   Arrow keys move the cursor   ·   Space marks its position")))
+            .child(div().text_sm().child(words("terrain-key", "Ring = start   ·   Square = end   ·   Arrow keys move the cursor   ·   Space marks its position")))
             // Announced after each mark, check and record.
             .child(status("terrain-message", self.message.clone()))
             .child(div().text_sm().child(words("plot-caption", "Elevation profile • vertical range 100–145 m • horizontal distance along your transect")))

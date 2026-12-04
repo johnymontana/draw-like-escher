@@ -3,6 +3,7 @@ mod canvas;
 mod coach;
 mod drills;
 mod guides;
+mod icons;
 mod keymap;
 mod kit;
 mod menus;
@@ -24,7 +25,9 @@ use studio_curriculum::{Pack, studio_resources};
 
 fn main() -> anyhow::Result<()> {
     let pack = Pack::load(studio_resources()?)?;
-    gpui_platform::application().run(move |cx: &mut App| {
+    // The bundled icons, served without networking or an installed asset folder.
+    let app = gpui_platform::application().with_assets(icons::StudioAssets);
+    app.run(move |cx: &mut App| {
         gpui_component::init(cx);
         Theme::change(ThemeMode::Light, None, cx);
         // Text field edges and their focused edge, at 3:1 or more on the studio ground.
@@ -34,11 +37,19 @@ fn main() -> anyhow::Result<()> {
         // A focused field shows only its edge in the ring colour, without gpui-component's
         // outer ring.
         colors.focus_ring = false;
+        // A field's white fill and its typed text, and the faces every window sets in.
+        colors.background = rgb(theme::FIELD_FILL).into();
+        colors.foreground = rgb(theme::TEXT).into();
+        colors.font_family = theme::BODY_FAMILY.into();
+        colors.mono_font_family = theme::MONO_FAMILY.into();
         cx.text_system()
-            .add_fonts(vec![Cow::Borrowed(include_bytes!(
-                "../assets/LiberationSerif-Regular.ttf"
-            ))])
-            .expect("load bundled studio typeface");
+            .add_fonts(
+                theme::BUNDLED_FONTS
+                    .iter()
+                    .map(|bytes| Cow::Borrowed(*bytes))
+                    .collect(),
+            )
+            .expect("load bundled studio typefaces");
         keymap::bind(cx);
         menus::install(cx);
         cx.on_action(|_: &QuitStudio, cx| cx.quit());

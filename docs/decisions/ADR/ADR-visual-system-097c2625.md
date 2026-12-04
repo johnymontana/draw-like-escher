@@ -64,3 +64,12 @@ A preview built on a throwaway branch (`issue/identity-preview`) showed ten scre
 Open points for the implementation issue `I-visual-identity`, which this decision does not settle: how blue and sanguine apply when the studio points at a learner's mistake or draws a reference line that is not the learner's mark; the fill of text fields; and lesson art, which keeps its baked paper colour and the earlier green until it is repainted.
 
 Outcome (2026-12-03): accepted by the project owner for the daylight look with the amendments above.
+
+## Open points settled in the implementation (I-visual-identity, 2026-12-03)
+
+These are implementation choices under the accepted decision, recorded in `crates/studio/src/theme.rs` and checked by the contrast table in `qa/CONTRAST.md`.
+
+- **When the studio points at a mistake or draws a reference line, it is blue.** Blue is everything the studio shows: guides, reference lines, overlays, crossings checks and the unmatched seams of a tile. Mistakes are told apart from the guides by weight or shape, never by a third colour: an unmatched seam is a heavier line than the tile edge, and a survey check is a diagonal cross. A reference line is thinner than the angle line beside it. The learner's own marks, rings, routes and revisions are sanguine. Keyboard cursors on a canvas are the blue focus colour. Learner-facing text names marks by shape, not colour.
+- **Text fields are filled white** (`FIELD_FILL`, `#FFFFFF`), so a field reads as a slot in the sheet. The edge is graphite `#5F5E5A`, 6.49:1 against white and 6.12:1 against the sheet.
+- **Lesson art is shown as painted.** Plates keep their baked paper colour and the earlier green until they are repainted. The studio frames a plate as a sheet with a graphite edge and does not tint it.
+- **Printed pages are unchanged.** The print, drill, atlas and reading stylesheets keep their earlier palette and faces. The decision covers the screen.

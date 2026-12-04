@@ -1,33 +1,68 @@
-//! Design tokens: the one place that holds the studio's colours, type and print styles.
+//! Design tokens: the one place that holds the studio's colours, type, spacing and print styles.
 //!
 //! Every view reads its values from here. Names describe the role a value plays, not the
-//! colour it happens to be, so the identity can change without touching the views. The values
-//! are today's, except where a state or boundary had to reach 3:1 (I-state-contrast): the
-//! control borders, dividers and card edges now share [`BORDER`], selection is an accent fill,
-//! and the tile grid's cells, repeat square and points were darkened. Several roles still carry
-//! near-identical per-window variants (`TEXT_*`, the accent greens); they are the first
-//! candidates for unification.
+//! colour it happens to be, so the identity can change without touching the views.
+//!
+//! The values are the daylight identity of ADR-visual-system (accepted for the daylight look,
+//! with the amendments in the note): paper sheets with a graphite hairline edge on a mid-tone
+//! bench, a graphite scale for text and lines, construction blue for what the studio shows and
+//! sanguine for what the learner did, Newsreader 72pt for titles, Atkinson Hyperlegible for
+//! everything else and IBM Plex Mono for keycaps, timers and dates. Dim and high-contrast
+//! themes are not decided (I-themes): this module has one look.
+//!
+//! Rules the tokens keep:
+//!
+//! - Accent-coloured and secondary text sits only on paper: both accents and `#5F5E5A` fall
+//!   to about 3.2:1 and 3.8:1 on the bench, so text on the bench is graphite.
+//! - Lines on the bench (sheet edges, dividers, control borders) are `#5F5E5A`; the lighter
+//!   rule `#8A8883` is for rules on paper only.
+//! - The one primary action and a selected control are graphite with cream text. Sanguine is
+//!   never a pressed state.
+//! - Blue is the studio and sanguine is the learner, also where the two meet: when the studio
+//!   points at a learner's mistake (an unmatched tile seam, a crossing the learner missed) or
+//!   draws a reference line (the vertical through the corner in the comparison guides), it
+//!   draws in blue, and a mistake is told apart by weight or shape as well as colour. The
+//!   learner's own marks (their points, their route and its ends, their ticks) are sanguine.
+//!   Keyboard cursors are focus indicators, so they are blue.
+//! - Text fields keep a white fill ([`FIELD_FILL`]): a slip a shade lighter than the sheet it
+//!   lies on, with a graphite edge carrying the 3:1 boundary.
+//! - Lesson art is shown as painted, on a paper plate: its baked paper colour and the earlier
+//!   sage green stay until the art is repainted.
+//! - State is never colour alone: start and end marks differ by shape or letter, the selected
+//!   control by fill and the pressed toggle by its accessible state as well.
 //!
 //! `qa/CONTRAST.md` is generated from these tokens by the tests below, which fail when a text
 //! pair falls under 4.5:1 or a boundary, selection, focus or mark pair under 3:1.
 //!
-//! Spacing and radii use GPUI's named steps at the call sites (`p_1`..`p_8`, `gap_1`..`gap_3`
-//! on a 4 px grid at the default text size; `rounded_md` for controls and cards,
-//! `rounded_sm` for paper-screen controls). Type sizes other than the roles below use GPUI's
-//! named scale (`text_xs`, `text_sm`, `text_lg`, `text_xl`, `text_2xl`, `text_3xl`).
+//! Spacing and radii are role tokens too (see "Spacing" and "Corners" below): a view writes
+//! `.gap(theme::GAP_ROW)`, never GPUI's named steps such as `gap_2` or `rounded_md`. Type sizes
+//! other than the roles below use GPUI's named scale (`text_xs`, `text_sm`, `text_lg`,
+//! `text_xl`, `text_2xl`, `text_3xl`).
+//!
+//! The print, drill, atlas and reading stylesheets are built from the print tokens at the end
+//! of this module, so a change of identity reaches printed pages as well as the screen. The
+//! printed pages keep their earlier look: the decision covers the screen.
 
-use gpui::Rems;
+use gpui::{Pixels, Rems, Styled, px, rgb};
+use std::sync::LazyLock;
 
 // Grounds
 
-/// Ground of every studio window.
-pub const SURFACE: u32 = 0xf7f4ec;
+/// The main window's ground: the bench the sheets lie on.
+pub const BENCH: u32 = 0xc9c6be;
+/// A paper sheet on the bench: the lesson's instruction column, art plate and self-check card,
+/// the lesson close, the catalogue's lesson detail and the desk.
+pub const SHEET: u32 = 0xfbf8f1;
+/// The graphite hairline round every sheet: paper on the bench is only 1.61:1.
+pub const SHEET_EDGE: u32 = 0x5f5e5a;
+/// Ground of every secondary window: each is one sheet of paper.
+pub const SURFACE: u32 = SHEET;
 /// Ground of the sketchbook archive window.
-pub const SURFACE_ARCHIVE: u32 = 0xfaf8f2;
-/// A paper card laid on the ground (paper screen cards).
-pub const SURFACE_CARD: u32 = 0xfffef8;
-/// Backdrop behind the enlarged lesson reference image.
-pub const SURFACE_STAGE: u32 = 0xede9df;
+pub const SURFACE_ARCHIVE: u32 = SHEET;
+/// A paper card laid on a sheet (paper screen cards).
+pub const SURFACE_CARD: u32 = 0xfffdf8;
+/// The plate behind lesson art, the self-check card and the close's page prompt.
+pub const SURFACE_STAGE: u32 = SHEET;
 /// Lamp mode: the dimmed bench around the lit reference (the plan's lamp bench).
 pub const LAMP_BENCH: u32 = 0x171614;
 /// Lamp mode: labels on the bench, 12.22:1.
@@ -37,45 +72,63 @@ pub const LAMP_RULE: u32 = 0x807c74;
 /// Lamp mode: a hovered control on the bench; lamp text on it is 9.93:1.
 pub const LAMP_HOVER: u32 = 0x2a2825;
 /// Backdrop behind the image in the comparison guides.
-pub const SURFACE_GUIDE_IMAGE: u32 = 0xe6e3d9;
+pub const SURFACE_GUIDE_IMAGE: u32 = 0xefebe2;
 /// Ground of the terrain plan drawing.
-pub const SURFACE_TERRAIN_PLAN: u32 = 0xfbf9f2;
+pub const SURFACE_TERRAIN_PLAN: u32 = SHEET;
 
 // Text
 
-/// Body text in the lesson, desk and print windows.
-pub const TEXT: u32 = 0x262e2a;
+/// Body text, on paper and on the bench alike.
+pub const TEXT: u32 = 0x1e1e1d;
+/// Text straight on the bench: the header, the footer, captions under the art plate and the
+/// catalogue's lesson list. Graphite, never an accent.
+pub const TEXT_ON_BENCH: u32 = TEXT;
 /// Body text in the sketchbook archive window.
-pub const TEXT_ARCHIVE: u32 = 0x253b30;
+pub const TEXT_ARCHIVE: u32 = TEXT;
 /// Body text in the drawing review and revision review windows.
-pub const TEXT_REVIEW: u32 = 0x303c35;
+pub const TEXT_REVIEW: u32 = TEXT;
 /// Body text in the paper screens and terrain windows; also terrain contour lines.
-pub const TEXT_TOOL: u32 = 0x303a32;
+pub const TEXT_TOOL: u32 = 0x3b3a38;
 /// Body text in the comparison guides window.
-pub const TEXT_GUIDES: u32 = 0x2d392e;
+pub const TEXT_GUIDES: u32 = TEXT;
 /// Body text in the practice suggestions window.
-pub const TEXT_SUGGESTIONS: u32 = 0x303b33;
+pub const TEXT_SUGGESTIONS: u32 = TEXT;
 /// Body text in the tile tool; also tile outlines and the pivot cross.
-pub const TEXT_TILE: u32 = 0x35423b;
+pub const TEXT_TILE: u32 = 0x3b3a38;
 
-// Accent
+// Accents (on paper only)
 
-/// The studio accent: primary actions, links, labels and the self-check bar.
-pub const ACCENT: u32 = 0x365d4d;
-/// Primary action under the pointer.
-pub const ACCENT_HOVER: u32 = 0x274637;
-/// Text on an accent fill.
-pub const ON_ACCENT: u32 = 0xffffff;
+/// Construction blue: the studio showing something. The step line, the self-check bar and
+/// label, the catalogue's skills and prerequisites, next-step labels, guides and overlays.
+pub const ACCENT: u32 = 0x1f6fa8;
+/// Sanguine: what the learner did. Their drawings' labels and dates, their route, points and
+/// ticks in the tools, their earlier observations.
+pub const LEARNER: u32 = 0xb5432a;
 /// Action links inside the drawing review window.
-pub const ACCENT_REVIEW_LINK: u32 = 0x356353;
+pub const ACCENT_REVIEW_LINK: u32 = ACCENT;
 /// Card labels on the paper screens.
-pub const ACCENT_CARD_LABEL: u32 = 0x346449;
+pub const ACCENT_CARD_LABEL: u32 = ACCENT;
+
+// Controls
+
+/// The one primary action's fill and edge: graphite.
+pub const PRIMARY: u32 = 0x3b3a38;
+/// The primary action under the pointer.
+pub const PRIMARY_HOVER: u32 = TEXT;
+/// Text and keycap edges on the primary action: cream.
+pub const ON_PRIMARY: u32 = SHEET;
+/// A secondary control's fill, on the bench and on paper.
+pub const CONTROL_FILL: u32 = SHEET;
+/// A secondary control's label.
+pub const ON_CONTROL: u32 = TEXT;
+/// A text field's fill: white, a shade lighter than the sheet it lies on.
+pub const FIELD_FILL: u32 = 0xffffff;
 
 // Boundaries
 
-/// Control borders and dividers in the lesson and desk: 3.46:1 on the ground and 3.14:1 on
-/// the stage, the darkest ground a control sits on.
-pub const BORDER: u32 = 0x828477;
+/// Control borders, dividers and sheet edges: `#5F5E5A`, 3.80:1 on the bench and 6.12:1 on
+/// paper.
+pub const BORDER: u32 = SHEET_EDGE;
 /// Control borders in the sketchbook archive window.
 pub const BORDER_ARCHIVE: u32 = BORDER;
 /// Control borders and section rules in the review windows.
@@ -96,30 +149,31 @@ pub const BORDER_TILE_CONTROL: u32 = BORDER;
 pub const BORDER_SUGGESTIONS_CONTROL: u32 = BORDER;
 /// Section rule in the practice suggestions window.
 pub const RULE_SUGGESTIONS: u32 = BORDER;
+/// A light rule on paper only, 3.34:1 there and 2.07:1 on the bench: grid cell edges.
+pub const RULE_ON_PAPER: u32 = 0x8a8883;
 /// Edge of a text field (the component library's own edge is 1.15:1 on the ground).
 pub const INPUT_EDGE: u32 = BORDER;
-/// Side bar beside a quoted reader note on the paper screens.
-pub const QUOTE_BAR_NOTES: u32 = 0x627861;
-/// Side bar beside a quoted earlier observation in practice suggestions.
-pub const QUOTE_BAR_STUDY: u32 = 0x607b62;
+/// Side bar beside a quoted reader note: someone else's words, in graphite.
+pub const QUOTE_BAR_NOTES: u32 = SHEET_EDGE;
+/// Side bar beside the learner's own earlier observation, in sanguine.
+pub const QUOTE_BAR_STUDY: u32 = LEARNER;
 
 // States
 
-/// Selected row, chip or catalogue entry: an accent fill, 6.75:1 on the ground. The old pale
-/// tint was 1.16:1, too faint to show which chip was chosen.
-pub const SELECTED: u32 = ACCENT;
+/// Selected row, chip or catalogue entry: a graphite fill with cream text.
+pub const SELECTED: u32 = PRIMARY;
 /// Text on a selected row or chip.
-pub const ON_SELECTED: u32 = ON_ACCENT;
-/// Catalogue row under the pointer.
-pub const HOVER_ROW: u32 = 0xe4e8df;
+pub const ON_SELECTED: u32 = ON_PRIMARY;
+/// Catalogue row under the pointer, on the bench.
+pub const HOVER_ROW: u32 = 0xd6d3cb;
 /// Secondary lesson control under the pointer.
-pub const HOVER_CONTROL: u32 = 0xe9e7df;
+pub const HOVER_CONTROL: u32 = 0xefebe2;
 /// Desk control under the pointer.
-pub const HOVER_DESK_CONTROL: u32 = 0xe5e7de;
+pub const HOVER_DESK_CONTROL: u32 = HOVER_CONTROL;
 /// Paper screen control under the pointer.
-pub const HOVER_SCREENS_CONTROL: u32 = 0xe6eee3;
-/// Keyboard focus ring; also the tile grid cursor.
-pub const FOCUS_RING: u32 = 0x193e73;
+pub const HOVER_SCREENS_CONTROL: u32 = HOVER_CONTROL;
+/// Keyboard focus ring; also the tile grid cursor: construction blue.
+pub const FOCUS_RING: u32 = ACCENT;
 /// The light edge on both sides of the focus ring and under every keyboard cursor, so the
 /// ring reads against any ground, fill or image, the lamp bench included.
 pub const FOCUS_HALO: u32 = 0xffffff;
@@ -128,17 +182,22 @@ pub const CURSOR_STROKE: f32 = 3.;
 /// Width of the halo each side of a cursor stroke, in pixels.
 pub const CURSOR_HALO_WIDTH: f32 = 1.5;
 /// Fill behind the photo drop area while a file is held over it.
-pub const FOCUS_FILL: u32 = 0xd9e9ff;
+pub const FOCUS_FILL: u32 = 0xd6e7f3;
 /// Space between a text field's edge and its text, in pixels: gpui-component 0.5's inset,
 /// which 0.12 narrowed to 10.
 pub const INPUT_INSET: f32 = 12.;
 
 // Comparison guides
 
-/// The measured angle, vertex rings and point labels the studio draws over the image.
-pub const GUIDE_CONSTRUCTION: u32 = 0x205b42;
-/// The vertical reference through the corner and the marking cursor.
-pub const GUIDE_REFERENCE: u32 = 0xa44730;
+/// The measured angle the studio draws between the learner's points.
+pub const GUIDE_CONSTRUCTION: u32 = ACCENT;
+/// The vertical reference through the corner: the studio's line, so blue, and thinner than the
+/// measured angle.
+pub const GUIDE_REFERENCE: u32 = ACCENT;
+/// The rings and letters A, B and C on the points the learner placed.
+pub const GUIDE_MARK: u32 = LEARNER;
+/// The marking cursor: a focus indicator.
+pub const GUIDE_CURSOR: u32 = FOCUS_RING;
 /// Halo under each vertex ring so it reads on any image.
 pub const GUIDE_HALO: u32 = 0xffffff;
 /// The prediction the learner chose (a selected chip).
@@ -146,44 +205,77 @@ pub const GUIDE_PREDICTION_CHOSEN: u32 = SELECTED;
 
 // Terrain tool
 
-/// The transect, its start, matched crossings and the plotted profile.
-pub const TERRAIN_ROUTE: u32 = 0x36654e;
-/// The transect end and unmatched crossings.
-pub const TERRAIN_END: u32 = 0xa74f39;
+/// The learner's transect, its start ring and end square, their ticks and the profile plotted
+/// from them. Start and end differ by shape.
+pub const TERRAIN_ROUTE: u32 = LEARNER;
+/// The crossings the check found that the learner did not tick, drawn as diagonal crosses.
+pub const TERRAIN_CHECK: u32 = ACCENT;
 /// The keyboard cursor on the plan.
-pub const TERRAIN_CURSOR: u32 = 0x8a796b;
+pub const TERRAIN_CURSOR: u32 = FOCUS_RING;
 /// Height lines behind the profile plot.
-pub const TERRAIN_PROFILE_GRID: u32 = 0xdadcd3;
+pub const TERRAIN_PROFILE_GRID: u32 = 0xd9d6ce;
 
 // Tile tool
 
 /// Fill of tiles on even positions in the preview.
-pub const TILE_FILL_EVEN: u32 = 0xc4d5c2;
+pub const TILE_FILL_EVEN: u32 = 0xd9d6ce;
 /// Fill of tiles on odd positions in the preview.
-pub const TILE_FILL_ODD: u32 = 0xe4e9da;
-/// An edge segment of the centre tile with no matching neighbour.
-pub const TILE_SEAM_ERROR: u32 = 0x9e442c;
+pub const TILE_FILL_ODD: u32 = 0xefebe2;
+/// An edge segment of the centre tile with no matching neighbour: the studio pointing at it,
+/// in blue, at more than twice the outline's weight.
+pub const TILE_SEAM_ERROR: u32 = ACCENT;
 /// Edge of an outline grid cell.
-pub const GRID_CELL_BORDER: u32 = 0x868f80;
+pub const GRID_CELL_BORDER: u32 = RULE_ON_PAPER;
 /// Empty outline grid cell.
-pub const GRID_CELL: u32 = 0xf8f6ee;
-/// Cell on the repeat square.
-pub const GRID_REPEAT: u32 = 0x7d9277;
-/// A chosen boundary point: 3:1 on the repeat square as well as on an empty cell.
-pub const GRID_POINT: u32 = 0x2a4436;
+pub const GRID_CELL: u32 = SHEET;
+/// Cell on the repeat square: the studio showing where the tile repeats.
+pub const GRID_REPEAT: u32 = 0x5b8db5;
+/// A boundary point the learner chose: 3:1 on the repeat square as well as on an empty cell.
+pub const GRID_POINT: u32 = 0x5a2416;
 /// The first boundary point. It also carries a letter, so it never differs by hue alone.
-pub const GRID_FIRST_POINT: u32 = 0x6a2b1c;
+pub const GRID_FIRST_POINT: u32 = 0x3b1810;
 /// The letter on the first and the latest boundary point.
 pub const GRID_MARK_TEXT: u32 = 0xffffff;
 /// Size of that letter, in pixels: the grid cells have a fixed size of 18 px.
 pub const GRID_MARK_SIZE: f32 = 11.;
 /// Outline grid cell under the pointer.
-pub const GRID_HOVER: u32 = 0x9eb6a6;
+pub const GRID_HOVER: u32 = 0xc9d9e6;
 
 // Type
 
-/// Display face for window, lesson and plate titles.
-pub const DISPLAY_FAMILY: &str = "Liberation Serif";
+/// Display face for window, lesson and plate titles: the decision's "Newsreader Display",
+/// which the publisher ships as the static family `Newsreader 72pt`.
+pub const DISPLAY_FAMILY: &str = "Newsreader 72pt";
+/// Face for instructions, body text and controls: set as the component theme's font.
+pub const BODY_FAMILY: &str = "Atkinson Hyperlegible";
+/// Face for keycaps, timers and dates only. Not for the step line, which it wrapped.
+pub const MONO_FAMILY: &str = "IBM Plex Mono";
+/// Every typeface the studio bundles, registered at start. Each family's SIL Open Font
+/// License sits beside it in `assets/fonts/`, with its source in `assets/fonts/SOURCES.md`;
+/// the package assembler installs every licence there.
+pub const BUNDLED_FONTS: &[&[u8]] = &[
+    include_bytes!("../assets/fonts/Newsreader72pt-Regular.ttf"),
+    include_bytes!("../assets/fonts/Newsreader72pt-Medium.ttf"),
+    include_bytes!("../assets/fonts/AtkinsonHyperlegible-Regular.ttf"),
+    include_bytes!("../assets/fonts/AtkinsonHyperlegible-Bold.ttf"),
+    include_bytes!("../assets/fonts/AtkinsonHyperlegible-Italic.ttf"),
+    include_bytes!("../assets/fonts/IBMPlexMono-Regular.ttf"),
+    include_bytes!("../assets/fonts/IBMPlexMono-Medium.ttf"),
+];
+
+/// A paper sheet on the bench: paper fill, a graphite hairline edge and graphite text.
+pub fn sheet<E: Styled>(el: E) -> E {
+    el.bg(rgb(SHEET))
+        .border_1()
+        .border_color(rgb(SHEET_EDGE))
+        .rounded(RADIUS_SHEET)
+        .text_color(rgb(TEXT))
+}
+
+/// Metadata in the mono face: keycaps, timers and dates.
+pub fn mono<E: Styled>(el: E) -> E {
+    el.font_family(MONO_FAMILY)
+}
 /// Lesson title on the lesson screen. It is shown at this size only on the lesson's opening
 /// step, and stays smaller than the step headline so the instruction is the largest text.
 pub const LESSON_TITLE_SIZE: Rems = Rems(1.5);
@@ -197,6 +289,130 @@ pub const CATALOG_TITLE_SIZE: Rems = Rems(2.);
 pub const TEXT_SIZE_STEPS: [f32; 5] = [16., 20., 24., 28., 32.];
 /// The base text size, in pixels, shown as 100%.
 pub const TEXT_SIZE_REFERENCE: f32 = 16.;
+
+// Spacing
+//
+// Every gap, padding and margin in the views is one of these roles. They are in rems, so they
+// grow with the studio's text size; at 100% text a rem is 16 px and the values sit on a 4 px
+// grid. A role names the job, so two roles may share a value today and part later.
+
+/// Between the lines of one item: a title and its meta line, the entries of the tray, a
+/// drawing and its caption.
+pub const GAP_TIGHT: Rems = Rems(0.25);
+/// Between controls in a row and items of a list or panel.
+pub const GAP_ROW: Rems = Rems(0.5);
+/// Between the blocks of a column: the lesson title, step line, headline and body; the panels
+/// of the sketchbook and the secondary windows.
+pub const GAP_BLOCK: Rems = Rems(0.75);
+/// Between sections and cards: drawings side by side, the next-step cards, the catalogue's
+/// lesson detail.
+pub const GAP_SECTION: Rems = Rems(1.);
+/// Between the instruction column and the art plate on the lesson stage.
+pub const GAP_STAGE: Rems = Rems(2.);
+
+/// Inside a button or link control, across.
+pub const CONTROL_PAD_X: Rems = Rems(0.75);
+/// Inside a button or link control, down.
+pub const CONTROL_PAD_Y: Rems = Rems(0.5);
+/// Inside a small bordered control (the Display toggle, the guides and terrain buttons, a
+/// keyboard help row), across.
+pub const SMALL_CONTROL_PAD_X: Rems = Rems(0.5);
+/// Inside a small bordered control, down.
+pub const SMALL_CONTROL_PAD_Y: Rems = Rems(0.25);
+/// Inside a title of the in-window menu bar, across.
+pub const MENU_TITLE_PAD_X: Rems = Rems(0.5);
+/// Inside a title of the in-window menu bar, down.
+pub const MENU_TITLE_PAD_Y: Rems = Rems(0.125);
+/// Inside a one-line chip button (the archive and paper screens windows), across.
+pub const CHIP_PAD_X: Rems = Rems(0.75);
+/// Inside a one-line chip button, down.
+pub const CHIP_PAD_Y: Rems = Rems(0.25);
+/// Either side of a keycap's key or a point letter over a drawing.
+pub const TAG_PAD_X: Rems = Rems(0.25);
+/// Inside the display controls bar under the header, across.
+pub const TOOLBAR_PAD_X: Rems = Rems(0.75);
+/// Inside the display controls bar, down.
+pub const TOOLBAR_PAD_Y: Rems = Rems(0.5);
+
+/// The main window's side gutters: the header, the stage, the self-check card, the lesson
+/// close and the footer all start this far in.
+pub const GUTTER: Rems = Rems(2.);
+/// The side gutters of the stacked lesson in a narrow window.
+pub const GUTTER_COMPACT: Rems = Rems(0.75);
+/// Above and below the header and footer bands of the main window; also the space between the
+/// self-check card and the footer.
+pub const BAND_PAD_Y: Rems = Rems(0.75);
+/// Above and below the lesson stage and the lesson close.
+pub const STAGE_PAD_Y: Rems = Rems(1.25);
+/// Side padding of the catalogue's and the desk's header bands and of the catalogue's key hint.
+pub const DESK_BAND_PAD_X: Rems = Rems(1.25);
+/// Above and below the catalogue's and the desk's header bands.
+pub const DESK_BAND_PAD_Y: Rems = Rems(0.75);
+/// Above and below the catalogue's key hint band.
+pub const HINT_BAND_PAD_Y: Rems = Rems(0.5);
+/// Inside a row of the catalogue's lesson list, across.
+pub const CATALOG_ROW_PAD_X: Rems = Rems(1.);
+/// Inside a row of the catalogue's lesson list, down.
+pub const CATALOG_ROW_PAD_Y: Rems = Rems(0.75);
+/// Side padding of the desk's column (sketchbook, record form, portfolio, skill evidence).
+pub const DESK_PAD_X: Rems = Rems(1.5);
+/// Above and below the desk's column.
+pub const DESK_PAD_Y: Rems = Rems(1.);
+/// Inside the edge of a secondary window and of the catalogue's lesson detail.
+pub const WINDOW_PAD: Rems = Rems(1.25);
+/// Inside the edge of the sketchbook archive window.
+pub const WINDOW_PAD_WIDE: Rems = Rems(1.5);
+/// Inside the edge of a window that gives its room to a drawing (comparison guides, terrain).
+pub const CANVAS_WINDOW_PAD: Rems = Rems(1.);
+/// Round the lit reference in lamp mode.
+pub const LAMP_PAD: Rems = Rems(1.);
+/// Inside a card: a next-step card, the drawings on the lesson close, the photo drop area, the
+/// paper screen deck, an art plate's fallback caption.
+pub const CARD_PAD: Rems = Rems(1.);
+/// Inside an inset panel: the self-check card and the sketchbook's comparison side.
+pub const INSET_PAD: Rems = Rems(0.75);
+/// Inside the More tray.
+pub const TRAY_PAD: Rems = Rems(0.5);
+/// Inside a sheet on the bench: the instruction column beside the art plate.
+pub const SHEET_PAD: Rems = Rems(1.25);
+/// Between a quote bar or accent rule and the text beside it.
+pub const INDENT: Rems = Rems(0.75);
+/// Between a reader note's bar and its text on the paper screens.
+pub const INDENT_NARROW: Rems = Rems(0.5);
+/// Between a skill evidence study's accent rule and its text.
+pub const INDENT_WIDE: Rems = Rems(1.);
+/// Above and below a row of the sketchbook list.
+pub const ROW_PAD_Y: Rems = Rems(0.5);
+/// Above and below an entry between rules: a portfolio entry, a check in the drawing review.
+pub const ENTRY_PAD_Y: Rems = Rems(0.75);
+/// Above and below a row of the edition list.
+pub const LINE_ROW_PAD_Y: Rems = Rems(0.25);
+/// Between a section rule and what follows it, or above a section heading.
+pub const SECTION_SPACE: Rems = Rems(0.75);
+/// The same, for a smaller step: a kept note, the next-step heading, the paper screen deck.
+pub const SECTION_SPACE_SMALL: Rems = Rems(0.5);
+/// Under the skill evidence header, above its rule.
+pub const SECTION_SPACE_LARGE: Rems = Rems(1.);
+
+// Corners
+
+/// Corner of a control: buttons, links, chips and choices.
+pub const RADIUS_CONTROL: Rems = Rems(0.375);
+/// Corner of a card or panel: next-step cards, the tray, the self-check card, the photo drop.
+pub const RADIUS_CARD: Rems = Rems(0.375);
+/// Corner of a paper sheet on the bench: nearly square, as paper is.
+pub const RADIUS_SHEET: Rems = Rems(0.25);
+/// Side of an icon beside a label. Icons are sized in rems, so they grow with the type size.
+pub const ICON_SIZE: Rems = Rems(1.25);
+
+/// Corner of a keycap.
+pub const RADIUS_KEYCAP: Rems = Rems(0.25);
+/// Corner of a control on the paper screens.
+pub const RADIUS_SCREENS_CONTROL: Rems = Rems(0.25);
+/// How far the focus ring stands outside its control.
+pub const FOCUS_RING_OUTSET: Pixels = px(4.);
+/// Outer corner of the focus ring. Its inner edges follow it inward by their border widths.
+pub const FOCUS_RING_RADIUS: f32 = 10.;
 
 // Lesson stage
 
@@ -214,49 +430,154 @@ pub const STACKED_ART_HEIGHT_SHARE: f32 = 0.55;
 /// Width-to-height ratio assumed for art whose own size cannot be read.
 pub const ART_FALLBACK_RATIO: f32 = 5. / 3.;
 
+// Print palette and type
+//
+// Printed pages, the atlas booklet and the reading view are styled from these tokens. They are
+// CSS values, so each is the text that lands in the stylesheet.
+
+/// The page ground of printed sheets, and the hollow end mark on a drill sheet.
+pub const PRINT_PAPER: &str = "white";
+/// Body text, titles and drill marks on printed exercise, review and drill sheets.
+pub const PRINT_INK: &str = "#202421";
+/// Captions, metadata and drill numbers on printed sheets.
+pub const PRINT_INK_QUIET: &str = "#373b38";
+/// Cell borders of a printed comparison table.
+pub const PRINT_RULE: &str = "#89918b";
+/// The dashed edge of a blank drawing space on a printed sheet.
+pub const PRINT_BLANK_EDGE: &str = "#788078";
+/// Guide lines on a drill sheet.
+pub const PRINT_GUIDE: &str = "#5d655f";
+/// Body text in the atlas booklet.
+pub const ATLAS_INK: &str = "#202820";
+/// The outer edge of the atlas strip.
+pub const ATLAS_EDGE: &str = "#262c27";
+/// Fold lines between the atlas panels.
+pub const ATLAS_FOLD: &str = "#555d55";
+/// The dashed edge of an atlas drawing space.
+pub const ATLAS_SPACE_EDGE: &str = "#7b807b";
+/// The prompt inside an atlas drawing space.
+pub const ATLAS_SPACE_TEXT: &str = "#3e443e";
+/// The page ground of the reading view.
+pub const READING_PAPER: &str = "#fff";
+/// Body text in the reading view.
+pub const READING_INK: &str = "#192c23";
+/// The focus outline of a link in the reading view.
+pub const READING_FOCUS: &str = "#124272";
+/// Body face on printed sheets and the atlas booklet.
+pub const PRINT_BODY_FACE: &str = "Arial,sans-serif";
+/// Title face on printed sheets, the atlas booklet and the reading view.
+pub const PRINT_DISPLAY_FACE: &str = "Georgia,serif";
+/// Body face in the reading view.
+pub const READING_BODY_FACE: &str = "system-ui,sans-serif";
+
+/// Body size and leading on printed exercise and review sheets.
+pub const PRINT_BODY_SIZE: &str = "11pt/1.42";
+/// Sheet title on printed exercise and review sheets.
+pub const PRINT_TITLE_SIZE: &str = "22pt";
+/// Section heading on printed exercise and review sheets.
+pub const PRINT_HEADING_SIZE: &str = "15pt";
+/// Captions and metadata on printed exercise and review sheets.
+pub const PRINT_META_SIZE: &str = "9pt";
+/// Body size and leading on a drill sheet.
+pub const DRILL_BODY_SIZE: &str = "10pt/1.35";
+/// Title of a drill sheet.
+pub const DRILL_TITLE_SIZE: &str = "18pt";
+/// Heading of one drill.
+pub const DRILL_HEADING_SIZE: &str = "12.5pt";
+/// How-to line under a drill heading.
+pub const DRILL_HOW_SIZE: &str = "9.5pt";
+/// Metadata on a drill sheet.
+pub const DRILL_META_SIZE: &str = "8.5pt";
+/// Labels inside a drill drawing, in drawing units (millimetres).
+pub const DRILL_LABEL_SIZE: &str = "3.4px";
+/// Numbers inside a drill drawing, in drawing units (millimetres).
+pub const DRILL_NUMBER_SIZE: &str = "2.8px";
+/// Body size and leading in the atlas booklet.
+pub const ATLAS_BODY_SIZE: &str = "10pt/1.27";
+/// Panel captions in the atlas booklet, in the title face.
+pub const ATLAS_CAPTION_SIZE: &str = "11pt/1.18";
+/// Title of the atlas booklet.
+pub const ATLAS_TITLE_SIZE: &str = "19pt";
+/// Panel headings in the atlas booklet.
+pub const ATLAS_HEADING_SIZE: &str = "13pt";
+/// Metadata, page references and space prompts in the atlas booklet.
+pub const ATLAS_META_SIZE: &str = "8.5pt";
+/// The edition line and fold labels in the atlas booklet.
+pub const ATLAS_SMALL_SIZE: &str = "8pt";
+/// Body size and leading in the reading view.
+pub const READING_BODY_SIZE: &str = "1.15rem/1.55";
+
 // Print and export stylesheets
 
 /// Stylesheet for printed exercises, review sheets and paper screens.
-pub const PRINT_SHEET: &str = r#"
-@page { margin: 16mm; }
-* { box-sizing:border-box; } body { margin: 12mm auto; max-width: 185mm; color:#202421; background:white; font:11pt/1.42 Arial,sans-serif; overflow-wrap:anywhere; }
-h1,h2 {font-family:Georgia,serif; font-weight:normal; page-break-after:avoid;} h1 {font-size:22pt;margin:0 0 4mm} h2 {font-size:15pt;margin:4mm 0 2mm}
-p {margin:1.5mm 0 3mm} figure {margin:3mm 0;break-inside:avoid} img {max-width:100%;object-fit:contain} figcaption,.meta {font-size:9pt;color:#373b38}
-table {width:100%;table-layout:fixed;border-collapse:collapse} td {width:50%;vertical-align:top;padding:3mm;border:1px solid #89918b} .blank {height:42mm;border:1px dashed #788078;padding:3mm}
-@media print {body {margin:0;max-width:none} .page {page-break-before:always;break-before:page}}
-"#;
+pub fn print_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"
+@page {{ margin: 16mm; }}
+* {{ box-sizing:border-box; }} body {{ margin: 12mm auto; max-width: 185mm; color:{PRINT_INK}; background:{PRINT_PAPER}; font:{PRINT_BODY_SIZE} {PRINT_BODY_FACE}; overflow-wrap:anywhere; }}
+h1,h2 {{font-family:{PRINT_DISPLAY_FACE}; font-weight:normal; page-break-after:avoid;}} h1 {{font-size:{PRINT_TITLE_SIZE};margin:0 0 4mm}} h2 {{font-size:{PRINT_HEADING_SIZE};margin:4mm 0 2mm}}
+p {{margin:1.5mm 0 3mm}} figure {{margin:3mm 0;break-inside:avoid}} img {{max-width:100%;object-fit:contain}} figcaption,.meta {{font-size:{PRINT_META_SIZE};color:{PRINT_INK_QUIET}}}
+table {{width:100%;table-layout:fixed;border-collapse:collapse}} td {{width:50%;vertical-align:top;padding:3mm;border:1px solid {PRINT_RULE}}} .blank {{height:42mm;border:1px dashed {PRINT_BLANK_EDGE};padding:3mm}}
+@media print {{body {{margin:0;max-width:none}} .page {{page-break-before:always;break-before:page}}}}
+"#
+        )
+    });
+    &SHEET
+}
 
 /// Stylesheet for warm-up drill sheets. Drawings are sized in millimetres and the page keeps
 /// the browser's paper size, so a sheet prints at actual size on Letter or A4.
-pub const DRILL_SHEET: &str = r#"
-@page { margin: 12mm; }
-* { box-sizing:border-box; } body { margin: 8mm auto; max-width: 180mm; color:#202421; background:white; font:10pt/1.35 Arial,sans-serif; }
-h1,h2 {font-family:Georgia,serif; font-weight:normal; margin:0; page-break-after:avoid;} h1 {font-size:18pt} h2 {font-size:12.5pt;margin-top:3.5mm}
-p {margin:1mm 0 1.5mm} .meta {font-size:8.5pt;color:#373b38} .how {font-size:9.5pt}
-section {break-inside:avoid} svg {display:block;overflow:visible}
-svg .guide {fill:none;stroke:#5d655f;stroke-width:.35} svg .tick, svg .sample {stroke:#202421;stroke-width:.5;stroke-linecap:round}
-svg .start {fill:#202421} svg .end {fill:white;stroke:#202421;stroke-width:.45}
-svg .label {font:3.4px Arial,sans-serif;fill:#202421} svg .end-left {text-anchor:end} svg .number {font:2.8px Arial,sans-serif;fill:#373b38}
-@media print {body {margin:0;max-width:none}}
-"#;
+pub fn drill_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"
+@page {{ margin: 12mm; }}
+* {{ box-sizing:border-box; }} body {{ margin: 8mm auto; max-width: 180mm; color:{PRINT_INK}; background:{PRINT_PAPER}; font:{DRILL_BODY_SIZE} {PRINT_BODY_FACE}; }}
+h1,h2 {{font-family:{PRINT_DISPLAY_FACE}; font-weight:normal; margin:0; page-break-after:avoid;}} h1 {{font-size:{DRILL_TITLE_SIZE}}} h2 {{font-size:{DRILL_HEADING_SIZE};margin-top:3.5mm}}
+p {{margin:1mm 0 1.5mm}} .meta {{font-size:{DRILL_META_SIZE};color:{PRINT_INK_QUIET}}} .how {{font-size:{DRILL_HOW_SIZE}}}
+section {{break-inside:avoid}} svg {{display:block;overflow:visible}}
+svg .guide {{fill:none;stroke:{PRINT_GUIDE};stroke-width:.35}} svg .tick, svg .sample {{stroke:{PRINT_INK};stroke-width:.5;stroke-linecap:round}}
+svg .start {{fill:{PRINT_INK}}} svg .end {{fill:{PRINT_PAPER};stroke:{PRINT_INK};stroke-width:.45}}
+svg .label {{font:{DRILL_LABEL_SIZE} {PRINT_BODY_FACE};fill:{PRINT_INK}}} svg .end-left {{text-anchor:end}} svg .number {{font:{DRILL_NUMBER_SIZE} {PRINT_BODY_FACE};fill:{PRINT_INK_QUIET}}}
+@media print {{body {{margin:0;max-width:none}}}}
+"#
+        )
+    });
+    &SHEET
+}
 
 /// Stylesheet for the folded atlas booklet.
-pub const ATLAS_SHEET: &str = r#"
-@page{size:landscape;margin:10mm}
-*{box-sizing:border-box}body{margin:0 auto;max-width:280mm;color:#202820;background:white;font:10pt/1.27 Arial,sans-serif}
-h1,h2,p{margin:0 0 2mm}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:19pt}h2{font-size:13pt}
-header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.45mm solid #262c27;width:100%;height:105mm;break-inside:avoid}
-.panel{min-width:0;padding:3.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm;overflow-wrap:anywhere}
-.panel+.panel{border-left:.35mm dashed #555d55}.panel:nth-child(3){border-left-style:dotted}
-.meta{font-size:8.5pt}.panel h2{margin:0}.drawing{display:block;height:48mm;width:100%;object-fit:contain}
-.space{height:48mm;flex-shrink:0;border:1px dashed #7b807b;padding:2mm;color:#3e443e;font-size:8.5pt}
-.caption{font:11pt/1.18 Georgia,serif;margin:0}.page-ref{font-size:8.5pt;margin:0}.edition-line{margin:auto 0 0;font-size:8pt}
-.assembly{max-width:250mm}.notes{break-before:page;page-break-before:always;overflow-wrap:anywhere}.notes p{white-space:pre-wrap}.folds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:8pt}
-.folds span{padding-left:1mm}.notes section{margin:5mm 0}@media screen{body{padding:6mm}.strip{min-height:105mm;height:auto}.assembly{margin-top:4mm}}
-"#;
+pub fn atlas_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"
+@page{{size:landscape;margin:10mm}}
+*{{box-sizing:border-box}}body{{margin:0 auto;max-width:280mm;color:{ATLAS_INK};background:{PRINT_PAPER};font:{ATLAS_BODY_SIZE} {PRINT_BODY_FACE}}}
+h1,h2,p{{margin:0 0 2mm}}h1,h2{{font-family:{PRINT_DISPLAY_FACE};font-weight:normal}}h1{{font-size:{ATLAS_TITLE_SIZE}}}h2{{font-size:{ATLAS_HEADING_SIZE}}}
+header,.assembly,.notes{{padding:3mm 0}}.strip{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.45mm solid {ATLAS_EDGE};width:100%;height:105mm;break-inside:avoid}}
+.panel{{min-width:0;padding:3.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm;overflow-wrap:anywhere}}
+.panel+.panel{{border-left:.35mm dashed {ATLAS_FOLD}}}.panel:nth-child(3){{border-left-style:dotted}}
+.meta{{font-size:{ATLAS_META_SIZE}}}.panel h2{{margin:0}}.drawing{{display:block;height:48mm;width:100%;object-fit:contain}}
+.space{{height:48mm;flex-shrink:0;border:1px dashed {ATLAS_SPACE_EDGE};padding:2mm;color:{ATLAS_SPACE_TEXT};font-size:{ATLAS_META_SIZE}}}
+.caption{{font:{ATLAS_CAPTION_SIZE} {PRINT_DISPLAY_FACE};margin:0}}.page-ref{{font-size:{ATLAS_META_SIZE};margin:0}}.edition-line{{margin:auto 0 0;font-size:{ATLAS_SMALL_SIZE}}}
+.assembly{{max-width:250mm}}.notes{{break-before:page;page-break-before:always;overflow-wrap:anywhere}}.notes p{{white-space:pre-wrap}}.folds{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:{ATLAS_SMALL_SIZE}}}
+.folds span{{padding-left:1mm}}.notes section{{margin:5mm 0}}@media screen{{body{{padding:6mm}}.strip{{min-height:105mm;height:auto}}.assembly{{margin-top:4mm}}}}
+"#
+        )
+    });
+    &SHEET
+}
 
 /// Stylesheet for the fresh reading view opened in the browser.
-pub const READING_SHEET: &str = "body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1.15rem/1.55 system-ui,sans-serif;color:#192c23;background:#fff}h1,h2{font-family:Georgia,serif}img{display:block;max-width:100%;max-height:27rem}a:focus-visible{outline:3px solid #124272}section{margin:2.5em 0}";
+pub fn reading_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"body{{max-width:52rem;margin:2rem auto;padding:0 1rem;font:{READING_BODY_SIZE} {READING_BODY_FACE};color:{READING_INK};background:{READING_PAPER}}}h1,h2{{font-family:{PRINT_DISPLAY_FACE}}}img{{display:block;max-width:100%;max-height:27rem}}a:focus-visible{{outline:3px solid {READING_FOCUS}}}section{{margin:2.5em 0}}"#
+        )
+    });
+    &SHEET
+}
 
 /// The contrast table: every text, boundary, selection, focus and mark pair the studio draws,
 /// with its WCAG 2.2 contrast ratio computed from the tokens above.
@@ -310,9 +631,15 @@ mod contrast {
 
     pub(super) fn pairs() -> Vec<Pair> {
         pairs![
-            Text TEXT on SURFACE: "Body text in the lesson, desk and print windows";
-            Text TEXT on SURFACE_STAGE: "Lesson close text on the stage";
-            Text TEXT on HOVER_CONTROL: "Secondary lesson control label under the pointer";
+            Text TEXT on SHEET: "Body text on a sheet: the instruction column, close, desk and lesson detail";
+            Text TEXT_ON_BENCH on BENCH: "Header, footer, art captions and the lesson list on the bench";
+            Text TEXT_ON_BENCH on HOVER_ROW: "Lesson list row under the pointer";
+            Text TEXT on SURFACE_STAGE: "Text on the art plate, self-check card and page prompt";
+            Text ON_CONTROL on CONTROL_FILL: "Secondary control label";
+            Text ON_CONTROL on HOVER_CONTROL: "Secondary control label under the pointer";
+            Text ON_CONTROL on HOVER_DESK_CONTROL: "Desk control label under the pointer";
+            Text ON_CONTROL on HOVER_SCREENS_CONTROL: "Paper screen control label under the pointer";
+            Text TEXT on FIELD_FILL: "Text typed in a field";
             Text TEXT on FOCUS_FILL: "Photo drop area while a file is held over it";
             Text TEXT_ARCHIVE on SURFACE_ARCHIVE: "Sketchbook archive window";
             Text TEXT_REVIEW on SURFACE: "Drawing review and revision review windows";
@@ -321,22 +648,21 @@ mod contrast {
             Text TEXT_GUIDES on SURFACE: "Comparison guides window";
             Text TEXT_SUGGESTIONS on SURFACE: "Practice suggestions window";
             Text TEXT_TILE on SURFACE: "Tile tool";
-            Text ACCENT on SURFACE: "Links, labels and desk control labels";
-            Text ACCENT on SURFACE_STAGE: "Labels on the lesson stage";
-            Text ACCENT on HOVER_DESK_CONTROL: "Desk control label under the pointer";
-            Text ACCENT on HOVER_ROW: "Catalogue row under the pointer";
-            Text ON_ACCENT on ACCENT: "Primary action label";
-            Text ON_ACCENT on ACCENT_HOVER: "Primary action label under the pointer";
-            Text ON_SELECTED on SELECTED: "Selected row, chip or prediction";
+            Text ACCENT on SHEET: "Step line, self-check label, skills and next-step labels on paper";
+            Text LEARNER on SHEET: "The learner's drawing labels, dates and draft title on paper";
+            Text ON_PRIMARY on PRIMARY: "Primary action label";
+            Text ON_PRIMARY on PRIMARY_HOVER: "Primary action label under the pointer";
+            Text ON_SELECTED on SELECTED: "Selected row, chip, prediction or pressed toggle";
             Text ACCENT_REVIEW_LINK on SURFACE: "Action links in the drawing review window";
             Text ACCENT_CARD_LABEL on SURFACE_CARD: "Card labels on the paper screens";
-            Text GUIDE_CONSTRUCTION on SURFACE: "Point letters A, B and C over the image";
+            Text GUIDE_MARK on SURFACE: "Point letters A, B and C over the image";
             Text GRID_MARK_TEXT on GRID_FIRST_POINT: "Start letter on the first tile point";
             Text GRID_MARK_TEXT on GRID_POINT: "End letter on the latest tile point";
             Text LAMP_TEXT on LAMP_BENCH: "Lamp mode labels";
             Text LAMP_TEXT on LAMP_HOVER: "Lamp mode label under the pointer";
-            Boundary BORDER on SURFACE: "Control borders and dividers in the lesson and desk";
-            Boundary BORDER on SURFACE_STAGE: "Lesson close controls on the stage";
+            Boundary SHEET_EDGE on BENCH: "Edge of every sheet on the bench";
+            Boundary BORDER on BENCH: "Control borders and dividers on the bench";
+            Boundary BORDER on SHEET: "Control borders and dividers on a sheet";
             Boundary BORDER on SURFACE_CARD: "Controls on a paper screen card";
             Boundary BORDER_ARCHIVE on SURFACE_ARCHIVE: "Sketchbook archive controls";
             Boundary BORDER_REVIEW on SURFACE: "Review window controls and section rules";
@@ -348,40 +674,45 @@ mod contrast {
             Boundary BORDER_TILE_CONTROL on SURFACE: "Tile tool controls";
             Boundary BORDER_SUGGESTIONS_CONTROL on SURFACE: "Practice suggestions controls";
             Boundary RULE_SUGGESTIONS on SURFACE: "Section rule in practice suggestions";
-            Boundary INPUT_EDGE on SURFACE: "Text field edge on the ground";
-            Boundary INPUT_EDGE on ON_ACCENT: "Text field edge against the field's white fill";
-            Boundary ACCENT on SURFACE: "Primary action fill";
+            Boundary RULE_ON_PAPER on SHEET: "A light rule on paper";
+            Boundary INPUT_EDGE on SHEET: "Text field edge on a sheet";
+            Boundary INPUT_EDGE on FIELD_FILL: "Text field edge against the field's white fill";
+            Boundary PRIMARY on BENCH: "Primary action fill on the bench";
+            Boundary PRIMARY on SHEET: "Primary action fill on a sheet";
+            Boundary ACCENT on SURFACE_STAGE: "Blue bar of the self-check card and the page prompt";
+            Boundary LEARNER on SHEET: "Sanguine bar beside the learner's study";
             Boundary LAMP_RULE on LAMP_BENCH: "Lamp mode control edges";
             Boundary QUOTE_BAR_NOTES on SURFACE: "Bar beside a quoted reader note";
-            Boundary QUOTE_BAR_STUDY on SURFACE: "Bar beside a quoted earlier observation";
+            Boundary QUOTE_BAR_STUDY on SURFACE: "Bar beside the learner's earlier observation";
             Boundary GRID_CELL_BORDER on GRID_CELL: "Edge of an outline grid cell";
             Boundary GRID_REPEAT on GRID_CELL: "Cells on the repeat square";
             Boundary TEXT_TILE on TILE_FILL_EVEN: "Tile outline on a shaded tile";
+            Boundary TEXT_TILE on TILE_FILL_ODD: "Tile outline on a light tile";
             Boundary TEXT_TILE on SURFACE: "Tile outline on the ground";
-            Selection SELECTED on SURFACE: "Selected row, chip or prediction on the ground";
-            Selection SELECTED on SURFACE_STAGE: "Selected chip on the stage";
+            Selection SELECTED on BENCH: "Selected lesson row or pressed toggle on the bench";
+            Selection SELECTED on SHEET: "Selected chip, prediction or pressed toggle on paper";
             Selection GRID_POINT on GRID_CELL: "A chosen tile point on an empty cell";
             Selection GRID_POINT on GRID_REPEAT: "A chosen tile point on the repeat square";
             Selection GRID_FIRST_POINT on GRID_CELL: "The first tile point on an empty cell";
             Selection GRID_FIRST_POINT on GRID_REPEAT: "The first tile point on the repeat square";
-            Focus FOCUS_RING on SURFACE: "Focus ring on the studio ground";
-            Focus FOCUS_RING on SURFACE_ARCHIVE: "Focus ring in the sketchbook archive";
-            Focus FOCUS_RING on SURFACE_STAGE: "Focus ring on the lesson stage";
+            Focus FOCUS_RING on BENCH: "Focus ring on the bench";
+            Focus FOCUS_RING on SHEET: "Focus ring on a sheet and in the secondary windows";
             Focus FOCUS_RING on SURFACE_CARD: "Focus ring on a paper screen card";
             Focus FOCUS_RING on FOCUS_HALO: "Focus ring and cursors against their halo";
             Focus FOCUS_HALO on LAMP_BENCH: "Focus halo on the lamp bench";
-            Focus FOCUS_HALO on ACCENT: "Focus halo beside a primary action or selected chip";
+            Focus FOCUS_HALO on PRIMARY: "Focus halo beside a primary action or selected chip";
             Focus FOCUS_HALO on GRID_POINT: "Tile cursor halo over a chosen point";
             Focus FOCUS_HALO on GRID_FIRST_POINT: "Tile cursor halo over the first point";
             Focus FOCUS_HALO on GRID_REPEAT: "Tile cursor halo over the repeat square";
             Focus FOCUS_RING on GRID_CELL: "Tile cursor on an empty cell";
-            Focus GUIDE_REFERENCE on FOCUS_HALO: "Guides cursor against its halo";
+            Focus GUIDE_CURSOR on FOCUS_HALO: "Guides cursor against its halo";
             Focus TERRAIN_CURSOR on FOCUS_HALO: "Terrain cursor against its halo";
             Focus TERRAIN_CURSOR on SURFACE_TERRAIN_PLAN: "Terrain cursor on the plan";
-            Mark TERRAIN_ROUTE on SURFACE_TERRAIN_PLAN: "Transect, start ring and your ticks";
-            Mark TERRAIN_END on SURFACE_TERRAIN_PLAN: "End square and the other crossings";
+            Mark TERRAIN_ROUTE on SURFACE_TERRAIN_PLAN: "The learner's transect, start ring, end square and ticks";
+            Mark TERRAIN_CHECK on SURFACE_TERRAIN_PLAN: "Crossings the check found that the learner missed";
             Mark TEXT_TOOL on SURFACE_TERRAIN_PLAN: "Contour lines and the summit cross";
-            Mark GUIDE_CONSTRUCTION on FOCUS_HALO: "Measured angle and vertex rings on their halo";
+            Mark GUIDE_MARK on GUIDE_HALO: "Rings on the learner's points, on their halo";
+            Mark GUIDE_CONSTRUCTION on SURFACE_GUIDE_IMAGE: "Measured angle beside the image";
             Mark GUIDE_REFERENCE on SURFACE_GUIDE_IMAGE: "Vertical reference beside the image";
             Mark TILE_SEAM_ERROR on TILE_FILL_EVEN: "Unmatched seam on a shaded tile";
             Mark TILE_SEAM_ERROR on TILE_FILL_ODD: "Unmatched seam on a light tile";
@@ -419,12 +750,19 @@ Every pair the studio draws, with its WCAG 2.2 contrast ratio computed from the 
 selection, focus indicators and marks in the drawing tools must reach 3:1 (1.4.11). A test \
 fails when any pair falls short or this file is stale.
 
+The values are the daylight look of ADR-visual-system: paper sheets edged in graphite on a \
+mid-tone bench, construction blue for what the studio shows and sanguine for what the learner \
+did. Accent and secondary text appear only on paper, so no accent pair on `BENCH` is listed: \
+both accents fall to about 3.2:1 there. Text on the bench is graphite.
+
 The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FOCUS_HALO` \
 edge on each side, so its neighbours are always the halo. The tile, terrain and guides \
 cursors are 3 px strokes over a halo. Start and end marks differ by shape or letter as well \
 as colour: the tile grid writes S and E on its first and latest points, and the terrain plan \
 draws a ring at the start, a square at the end, filled dots for the learner's ticks and \
-diagonal crosses for the others.
+diagonal crosses for the crossings the check found. Blue marks are the studio's, sanguine \
+marks the learner's; an unmatched tile seam is drawn in blue at more than twice the \
+outline's weight.
 
 | Kind | Foreground | Background | Ratio | Minimum | Where |
 | --- | --- | --- | --- | --- | --- |
@@ -450,6 +788,42 @@ diagonal crosses for the others.
 #[cfg(test)]
 mod tests {
     use super::contrast;
+
+    /// The stylesheets as they were before they were built from tokens (I-token-call-sites).
+    /// Update these only when a printed page is meant to change.
+    pub(super) const PRINT_SHEET_BEFORE: &str = r#"
+@page { margin: 16mm; }
+* { box-sizing:border-box; } body { margin: 12mm auto; max-width: 185mm; color:#202421; background:white; font:11pt/1.42 Arial,sans-serif; overflow-wrap:anywhere; }
+h1,h2 {font-family:Georgia,serif; font-weight:normal; page-break-after:avoid;} h1 {font-size:22pt;margin:0 0 4mm} h2 {font-size:15pt;margin:4mm 0 2mm}
+p {margin:1.5mm 0 3mm} figure {margin:3mm 0;break-inside:avoid} img {max-width:100%;object-fit:contain} figcaption,.meta {font-size:9pt;color:#373b38}
+table {width:100%;table-layout:fixed;border-collapse:collapse} td {width:50%;vertical-align:top;padding:3mm;border:1px solid #89918b} .blank {height:42mm;border:1px dashed #788078;padding:3mm}
+@media print {body {margin:0;max-width:none} .page {page-break-before:always;break-before:page}}
+"#;
+    pub(super) const DRILL_SHEET_BEFORE: &str = r#"
+@page { margin: 12mm; }
+* { box-sizing:border-box; } body { margin: 8mm auto; max-width: 180mm; color:#202421; background:white; font:10pt/1.35 Arial,sans-serif; }
+h1,h2 {font-family:Georgia,serif; font-weight:normal; margin:0; page-break-after:avoid;} h1 {font-size:18pt} h2 {font-size:12.5pt;margin-top:3.5mm}
+p {margin:1mm 0 1.5mm} .meta {font-size:8.5pt;color:#373b38} .how {font-size:9.5pt}
+section {break-inside:avoid} svg {display:block;overflow:visible}
+svg .guide {fill:none;stroke:#5d655f;stroke-width:.35} svg .tick, svg .sample {stroke:#202421;stroke-width:.5;stroke-linecap:round}
+svg .start {fill:#202421} svg .end {fill:white;stroke:#202421;stroke-width:.45}
+svg .label {font:3.4px Arial,sans-serif;fill:#202421} svg .end-left {text-anchor:end} svg .number {font:2.8px Arial,sans-serif;fill:#373b38}
+@media print {body {margin:0;max-width:none}}
+"#;
+    pub(super) const ATLAS_SHEET_BEFORE: &str = r#"
+@page{size:landscape;margin:10mm}
+*{box-sizing:border-box}body{margin:0 auto;max-width:280mm;color:#202820;background:white;font:10pt/1.27 Arial,sans-serif}
+h1,h2,p{margin:0 0 2mm}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:19pt}h2{font-size:13pt}
+header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.45mm solid #262c27;width:100%;height:105mm;break-inside:avoid}
+.panel{min-width:0;padding:3.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm;overflow-wrap:anywhere}
+.panel+.panel{border-left:.35mm dashed #555d55}.panel:nth-child(3){border-left-style:dotted}
+.meta{font-size:8.5pt}.panel h2{margin:0}.drawing{display:block;height:48mm;width:100%;object-fit:contain}
+.space{height:48mm;flex-shrink:0;border:1px dashed #7b807b;padding:2mm;color:#3e443e;font-size:8.5pt}
+.caption{font:11pt/1.18 Georgia,serif;margin:0}.page-ref{font-size:8.5pt;margin:0}.edition-line{margin:auto 0 0;font-size:8pt}
+.assembly{max-width:250mm}.notes{break-before:page;page-break-before:always;overflow-wrap:anywhere}.notes p{white-space:pre-wrap}.folds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:8pt}
+.folds span{padding-left:1mm}.notes section{margin:5mm 0}@media screen{body{padding:6mm}.strip{min-height:105mm;height:auto}.assembly{margin-top:4mm}}
+"#;
+    pub(super) const READING_SHEET_BEFORE: &str = r#"body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1.15rem/1.55 system-ui,sans-serif;color:#192c23;background:#fff}h1,h2{font-family:Georgia,serif}img{display:block;max-width:100%;max-height:27rem}a:focus-visible{outline:3px solid #124272}section{margin:2.5em 0}"#;
 
     #[test]
     fn contrast_ratios_follow_the_wcag_formula() {
@@ -492,7 +866,8 @@ mod tests {
         );
     }
 
-    /// Colour literals and raw type sizes belong in this module, not in the views.
+    /// Colour literals, raw type sizes and typeface names belong in this module, not in the
+    /// views.
     #[test]
     fn views_hold_no_colour_or_size_literals() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
@@ -522,7 +897,7 @@ mod tests {
                 let css_size = (1..b.len())
                     .any(|i| b[i - 1].is_ascii_digit() && (unit(i, b"pt") || unit(i, b"rem")));
                 let raw_size =
-                    css_size || line.contains("rems(") || line.contains("Liberation Serif");
+                    css_size || line.contains("rems(") || line.contains("font_family(\"");
                 if literal || raw_size {
                     found.push(format!("{}:{}", path.display(), n + 1));
                 }
@@ -532,5 +907,92 @@ mod tests {
             found.is_empty(),
             "move these values into theme.rs: {found:?}"
         );
+    }
+
+    /// Spacing and corners come from the roles in this module: no view calls GPUI's named
+    /// steps (`gap_2`, `px_3`, `rounded_md`) or passes a raw length to a spacing or corner
+    /// method, and no view keeps its own alias for a colour token.
+    #[test]
+    fn views_route_spacing_radii_and_colours_through_tokens() {
+        const SPACING: &[&str] = &[
+            "p", "px", "py", "pt", "pb", "pl", "pr", "m", "mx", "my", "mt", "mb", "ml", "mr",
+            "gap", "gap_x", "gap_y",
+        ];
+        const CORNERS: &[&str] = &["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+        let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut found = Vec::new();
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") || path.ends_with("theme.rs") {
+                continue;
+            }
+            let source = std::fs::read_to_string(&path).unwrap();
+            for (n, line) in source.lines().enumerate() {
+                let b = line.as_bytes();
+                let mut bad = line.contains("const ") && line.contains(": u32 =");
+                for i in (0..b.len()).filter(|&i| b[i] == b'.') {
+                    let end = (i + 1..b.len()).find(|&j| !ident(b[j])).unwrap_or(b.len());
+                    if b.get(end) != Some(&b'(') {
+                        continue;
+                    }
+                    let name = &line[i + 1..end];
+                    let arg = &line[end + 1..];
+                    let step = name.rsplit_once('_').is_some_and(|(method, size)| {
+                        (SPACING.contains(&method)
+                            && size.bytes().next().is_some_and(|c| c.is_ascii_digit()))
+                            || (method == "rounded" && CORNERS.contains(&size))
+                    });
+                    let raw = (SPACING.contains(&name) || name == "rounded")
+                        && ["px(", "rems(", ""].iter().any(|unit| {
+                            arg.strip_prefix(unit)
+                                .and_then(|rest| rest.bytes().next())
+                                .is_some_and(|c| c.is_ascii_digit())
+                        });
+                    bad |= step || raw;
+                }
+                if bad {
+                    found.push(format!("{}:{}", path.display(), n + 1));
+                }
+            }
+        }
+        assert!(
+            found.is_empty(),
+            "use the spacing, corner and colour roles in theme.rs: {found:?}"
+        );
+    }
+
+    /// Every typeface file is bundled, every family has its licence beside it, and the package
+    /// assembler installs every licence in that folder.
+    #[test]
+    fn every_bundled_typeface_ships_its_licence() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let names: Vec<String> = std::fs::read_dir(root.join("assets/fonts"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        let faces: Vec<_> = names.iter().filter(|n| n.ends_with(".ttf")).collect();
+        let licences: Vec<_> = names
+            .iter()
+            .filter_map(|n| n.strip_suffix("-OFL.txt"))
+            .collect();
+        assert_eq!(faces.len(), super::BUNDLED_FONTS.len());
+        for face in &faces {
+            assert!(
+                licences.iter().any(|family| face.starts_with(family)),
+                "{face} has no licence beside it"
+            );
+        }
+        let assembler = std::fs::read_to_string(root.join("../../packaging/assemble.py")).unwrap();
+        assert!(assembler.contains(r#"crates/studio/assets/fonts").glob("*-OFL.txt")"#));
+    }
+
+    /// Building the stylesheets from print tokens changed no byte of them.
+    #[test]
+    fn stylesheets_built_from_print_tokens_match_the_earlier_sheets() {
+        assert_eq!(super::print_sheet(), PRINT_SHEET_BEFORE);
+        assert_eq!(super::drill_sheet(), DRILL_SHEET_BEFORE);
+        assert_eq!(super::atlas_sheet(), ATLAS_SHEET_BEFORE);
+        assert_eq!(super::reading_sheet(), READING_SHEET_BEFORE);
     }
 }

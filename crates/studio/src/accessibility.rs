@@ -268,23 +268,24 @@ fn focus_ring() -> impl IntoElement {
 /// nothing covers it and it may extend past the control's own bounds. Call during prepaint.
 fn paint_ring_later(edge: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
     let (ring, halo) = (rgb(crate::theme::FOCUS_RING), rgb(crate::theme::FOCUS_HALO));
-    let outer = edge.dilate(px(4.));
+    let outer = edge.dilate(crate::theme::FOCUS_RING_OUTSET);
+    let radius = crate::theme::FOCUS_RING_RADIUS;
     let ring = div()
         .w(outer.size.width)
         .h(outer.size.height)
-        .rounded(px(10.))
+        .rounded(px(radius))
         .border_1()
         .border_color(halo)
         .child(
             div()
                 .size_full()
-                .rounded(px(9.))
+                .rounded(px(radius - 1.))
                 .border_2()
                 .border_color(ring)
                 .child(
                     div()
                         .size_full()
-                        .rounded(px(7.))
+                        .rounded(px(radius - 3.))
                         .border_1()
                         .border_color(halo),
                 ),
@@ -994,7 +995,7 @@ impl Player {
                 file,
                 r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>This page is a transcript of the lesson. To work in the studio, return to the Drawing Studio window. Tab and Shift–Tab move between controls, and Enter or Space activates a focused button. The menu bar lists every command with its shortcut.</p><p>On the lesson, Left and Right move one step at a time, and Space moves through the stages of a worked example. H hides and shows the example, and R dims the window to the reference until you press Escape or R again. The footer holds Back and one main action: Next stage, Next, or Finish lesson on the last step. More, at the footer's left, opens a tray with the lesson's other commands: record a drawing, print the exercise card, the comparison guides, and the lesson's own tools.</p><p>Press S to record a drawing. The notebook page is already filled in with the page after your last drawing, so saving can take one key: Control–Enter on Linux or Command–Enter on Mac. You may add one thing you noticed and a photo of your page first. You can answer the drawing's check later, from the sketchbook.</p><p>After the last step, Finish lesson shows your first and latest drawings of this lesson side by side, with a button to record a drawing and cards for what to draw next. B opens your sketchbook and L lists all lessons. F2 shows display controls for type size, and F1 opens a fresh reading view.</p></aside></body></html>"##,
                 html(&title),
-                crate::theme::READING_SHEET
+                crate::theme::reading_sheet()
             )?;
             file.flush()?;
             let mut url = Url::from_file_path(file.path())
@@ -1060,10 +1061,10 @@ impl Player {
             .keys
             .control(id, label.clone())
             .border_1()
-            .border_color(rgb(super::RULE))
-            .rounded_md()
-            .px_2()
-            .py_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .rounded(crate::theme::RADIUS_CONTROL)
+            .px(crate::theme::SMALL_CONTROL_PAD_X)
+            .py(crate::theme::SMALL_CONTROL_PAD_Y)
             .text_sm()
             .cursor_pointer()
             .child(label)
@@ -1074,11 +1075,11 @@ impl Player {
             .flex()
             .flex_wrap()
             .items_center()
-            .gap_2()
-            .px_3()
-            .py_2()
+            .gap(crate::theme::GAP_ROW)
+            .px(crate::theme::TOOLBAR_PAD_X)
+            .py(crate::theme::TOOLBAR_PAD_Y)
             .border_b_1()
-            .border_color(rgb(super::RULE))
+            .border_color(rgb(crate::theme::BORDER))
             .child(words(
                 "text-size",
                 format!(

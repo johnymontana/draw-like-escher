@@ -1,4 +1,4 @@
-use super::{Draft, GREEN, Player, RULE, Review, SavedDrawing, Screen};
+use super::{Draft, Player, Review, SavedDrawing, Screen};
 use crate::player::accessibility::{StudioControl, group, heading, words};
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
@@ -138,7 +138,7 @@ impl Player {
 
     pub(super) fn evidence_view(&self, cx: &mut Context<Self>) -> Div {
         let evidence = &self.desk.evidence;
-        let body = div().flex().flex_col().gap_4();
+        let body = div().flex().flex_col().gap(crate::theme::GAP_SECTION);
         if evidence.loading {
             return body.child(words("loading", "Reading your skill checks…"));
         }
@@ -162,10 +162,10 @@ impl Player {
             )
             .flex()
             .flex_col()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .border_b_1()
-            .border_color(rgb(RULE))
-            .pb_4()
+            .border_color(rgb(crate::theme::BORDER))
+            .pb(crate::theme::SECTION_SPACE_LARGE)
             .child(
                 heading("name", 2, name.clone())
                     .font_family(crate::theme::DISPLAY_FAMILY)
@@ -177,7 +177,7 @@ impl Player {
                 Level::AcrossProjects,
                 Level::Pending,
             ];
-            let mut buttons = div().flex().flex_wrap().gap_2();
+            let mut buttons = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
             for level in levels {
                 let rows = level.attempts(skill);
                 if rows.is_empty() {
@@ -207,12 +207,12 @@ impl Player {
                             SharedString::from(format!("study-{}", attempt.id)),
                             title.clone(),
                         )
-                        .pl_4()
+                        .pl(crate::theme::INDENT_WIDE)
                         .border_l_2()
-                        .border_color(rgb(GREEN))
+                        .border_color(rgb(crate::theme::LEARNER))
                         .flex()
                         .flex_col()
-                        .gap_1()
+                        .gap(crate::theme::GAP_TIGHT)
                         .child(words("title", title.clone()))
                         .child(div().text_sm().child(words(
                             "made",
@@ -260,7 +260,7 @@ impl Player {
             .pack
             .lesson(&draft.attempt.lesson_id)
             .filter(|l| l.version == draft.attempt.version);
-        let mut panel = div().flex().flex_col().gap_2();
+        let mut panel = div().flex().flex_col().gap(crate::theme::GAP_ROW);
         if let Some(lesson) = lesson
             && lesson.criteria.len() > 1
         {
@@ -268,7 +268,7 @@ impl Player {
                 .role(Role::RadioGroup)
                 .flex()
                 .flex_wrap()
-                .gap_2();
+                .gap(crate::theme::GAP_ROW);
             for criterion in &lesson.criteria {
                 let (id, skill, prompt) = (
                     criterion.id.clone(),
@@ -311,7 +311,7 @@ impl Player {
         let mut sources = group("review-sources", "Who checked it?")
             .role(Role::RadioGroup)
             .flex()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .flex_wrap();
         for source in [
             JudgmentSource::SelfReview,
@@ -340,7 +340,7 @@ impl Player {
         let mut outcomes = group("review-outcomes", "What did you find?")
             .role(Role::RadioGroup)
             .flex()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .flex_wrap();
         for outcome in [Outcome::Observed, Outcome::Uncertain] {
             let title = outcome_name(&outcome);
@@ -362,10 +362,10 @@ impl Player {
         group("review", "Answer the check")
             .flex()
             .flex_col()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .border_l_2()
-            .border_color(rgb(GREEN))
-            .pl_3()
+            .border_color(rgb(crate::theme::ACCENT))
+            .pl(crate::theme::INDENT)
             .child(div().text_sm().child("Who checked it?"))
             .child(sources)
             .child(div().text_sm().child("What did you find?"))
@@ -380,7 +380,7 @@ impl Player {
                 div()
                     .flex()
                     .flex_wrap()
-                    .gap_2()
+                    .gap(crate::theme::GAP_ROW)
                     .child(
                         self.link("keep-review", "Keep answer")
                             .on_click(cx.listener(|this, _, _, cx| this.keep_review(cx))),
@@ -426,7 +426,7 @@ impl Player {
             .flex()
             .flex_wrap()
             .items_center()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .child(div().text_sm().child(words("unchecked", "Not checked yet")))
             .child(
                 self.link(

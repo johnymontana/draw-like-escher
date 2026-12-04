@@ -62,7 +62,7 @@ fn photo(path: &Path, description: &str, max_width: u32, max_height: u32) -> Res
 }
 
 pub(crate) fn document(title: &str, body: &str) -> String {
-    styled_document(title, crate::theme::PRINT_SHEET, body)
+    styled_document(title, crate::theme::print_sheet(), body)
 }
 
 fn styled_document(title: &str, style: &str, body: &str) -> String {
@@ -119,7 +119,7 @@ pub(crate) fn lesson_list_document(pack: &Pack) -> String {
 
 /// A warm-up drill sheet as a standalone document, with its own actual-size stylesheet.
 pub(crate) fn drill_document(sheet: &crate::drills::DrillSheet) -> String {
-    styled_document(&sheet.title(), crate::theme::DRILL_SHEET, &sheet.body())
+    styled_document(&sheet.title(), crate::theme::drill_sheet(), &sheet.body())
 }
 
 struct Card {
@@ -434,9 +434,13 @@ impl Render for Export {
             keys.control(id, label, cx)
                 .cursor_pointer()
                 .border_1()
-                .rounded_md()
-                .px_3()
-                .py_2()
+                .border_color(rgb(crate::theme::BORDER))
+                .bg(rgb(crate::theme::CONTROL_FILL))
+                .text_color(rgb(crate::theme::ON_CONTROL))
+                .hover(|s| s.bg(rgb(crate::theme::HOVER_CONTROL)))
+                .rounded(crate::theme::RADIUS_CONTROL)
+                .px(crate::theme::CONTROL_PAD_X)
+                .py(crate::theme::CONTROL_PAD_Y)
                 .child(label)
         };
         self.keys
@@ -444,10 +448,10 @@ impl Render for Export {
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT))
-            .p_5()
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .child(
                 heading("print-title", 1, self.title.clone())
                     .font_family(crate::theme::DISPLAY_FAMILY)
@@ -468,7 +472,7 @@ impl Render for Export {
             .child(
                 div()
                     .flex()
-                    .gap_2()
+                    .gap(crate::theme::GAP_ROW)
                     .flex_wrap()
                     .child(
                         button("choose-location", "Choose location…", cx).on_click(cx.listener(
@@ -543,7 +547,8 @@ mod tests {
         let html = super::drill_document(&sheet);
         assert!(html.starts_with("<!doctype html>"));
         assert!(
-            html.contains(crate::theme::DRILL_SHEET) && !html.contains(crate::theme::PRINT_SHEET)
+            html.contains(crate::theme::drill_sheet())
+                && !html.contains(crate::theme::print_sheet())
         );
         assert!(html.contains("<title>Warm-up drill sheet 4821</title>"));
         assert_eq!(
