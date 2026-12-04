@@ -1,7 +1,7 @@
 //! The capstone is a single upright four-panel accordion read from left to right.
 use crate::printing::{PrintStudy, escape_html, image_data, open_export};
 use anyhow::{Context, Result, ensure};
-use gpui::App;
+use gpui::{App, Window};
 
 const ROLES: [(&str, &str); 4] = [
     ("The walk", "Mark the start, one choice and the stop."),
@@ -19,11 +19,12 @@ const ROLES: [(&str, &str); 4] = [
     ),
 ];
 
-pub fn open(studies: Vec<PrintStudy>, cx: &mut App) {
+pub fn open(studies: Vec<PrintStudy>, window: &mut Window, cx: &mut App) {
     open_export(
         "Export foldable field guide",
         "field-guide.html",
         move || render(&studies),
+        window,
         cx,
     )
 }

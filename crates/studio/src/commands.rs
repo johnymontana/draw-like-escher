@@ -209,8 +209,8 @@ impl Player {
         )
         .on_action_in(
             ctx,
-            cx.listener(|this, _: &PrintExercise, _, cx| {
-                crate::printing::open_lesson(this.lesson(), this.stage, cx)
+            cx.listener(|this, _: &PrintExercise, window, cx| {
+                crate::printing::open_lesson(this.lesson(), this.stage, window, cx)
             }),
         )
         .on_action_in(
@@ -283,6 +283,11 @@ impl Player {
             ctx,
             cx.listener(|this, _: &PreviousSelection, _, cx| {
                 this.catalog_command(CatalogCommand::Back, cx)
+            }),
+        )
+        .on_action(
+            cx.listener(|_, _: &crate::keymap::PrintDrillSheet, window, cx| {
+                crate::printing::open_drills(window, cx)
             }),
         )
         .on_action_in(

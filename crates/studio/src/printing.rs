@@ -1,13 +1,10 @@
 //! Portable print documents keep the authored text and printable grayscale drawings in one file.
-use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::player::accessibility::{WindowKeys, present_sheet, status, words};
 use crate::theme::rgb;
 use anyhow::{Context as _, Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::{Input, InputState},
-};
+use gpui_component::input::{Input, InputState};
 use std::{
     io::{Cursor, Write},
     path::{Path, PathBuf},
@@ -284,12 +281,13 @@ pub(crate) fn edition_document(studies: &[PrintStudy]) -> Result<String> {
     Ok(document("Sketchbook edition", &body))
 }
 
-pub(crate) fn open_lesson(lesson: &Lesson, stage: usize, cx: &mut App) {
+pub(crate) fn open_lesson(lesson: &Lesson, stage: usize, window: &mut Window, cx: &mut App) {
     let card = Card::for_lesson(lesson, stage);
     open_export(
         "Print exercise card",
         &format!("{} - exercise card.html", file_title(&lesson.title)),
         move || card.render(),
+        window,
         cx,
     );
 }
@@ -308,33 +306,36 @@ fn file_title(title: &str) -> String {
         .collect()
 }
 
-pub(crate) fn open_edition(studies: Vec<PrintStudy>, cx: &mut App) {
+pub(crate) fn open_edition(studies: Vec<PrintStudy>, window: &mut Window, cx: &mut App) {
     open_export(
         "Print edition",
         "Sketchbook edition.html",
         move || edition_document(&studies),
+        window,
         cx,
     );
 }
 
 /// Print the list of every lesson under its topic.
-pub(crate) fn open_lesson_list(pack: &Pack, cx: &mut App) {
+pub(crate) fn open_lesson_list(pack: &Pack, window: &mut Window, cx: &mut App) {
     let list = lesson_list_document(pack);
     open_export(
         "Print lesson list",
         "Drawing Studio lessons.html",
         move || Ok(list),
+        window,
         cx,
     );
 }
 
 /// Print a new five-minute warm-up sheet; each call draws a fresh one from a new seed.
-pub(crate) fn open_drills(cx: &mut App) {
+pub(crate) fn open_drills(window: &mut Window, cx: &mut App) {
     let sheet = crate::drills::DrillSheet::fresh();
     open_export(
         "Print warm-up drill sheet",
         &format!("Warm-up drill sheet {}.html", sheet.seed),
         move || Ok(drill_document(&sheet)),
+        window,
         cx,
     );
 }
@@ -361,7 +362,6 @@ pub(crate) fn write_new(path: &Path, contents: &str) -> Result<()> {
 }
 
 struct Export {
-    title: String,
     path: Entity<InputState>,
     contents: Option<String>,
     status: String,
@@ -375,9 +375,9 @@ pub(crate) fn open_export(
     title: &str,
     name: &str,
     render: impl FnOnce() -> Result<String> + Send + 'static,
+    window: &mut Window,
     cx: &mut App,
 ) {
-    let title = title.to_owned();
     let dirs = directories::UserDirs::new();
     let folder = dirs
         .as_ref()
@@ -389,21 +389,7 @@ pub(crate) fn open_export(
         })
         .unwrap_or_else(std::env::temp_dir);
     let file = folder.join(name);
-    let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
-    if let Err(err) = crate::open_window(
-        cx,
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            titlebar: Some(TitlebarOptions {
-                title: Some(title.clone().into()),
-                ..Default::default()
-            }),
-            ..Default::default()
-        },
-        move |window, cx| {
-            let focus = cx.focus_handle();
-            focus.focus(window, cx);
-            let export=cx.new(|cx|{
+    let export=cx.new(|cx|{
             let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
             let output=cx.background_spawn(async move{render()});
             cx.spawn(async move|this,cx|{
@@ -416,13 +402,10 @@ pub(crate) fn open_export(
                     cx.notify();
                 });
             }).detach();
-            Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None,focus,keys:WindowKeys::default()}
+            Export{path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None,focus:cx.focus_handle(),keys:WindowKeys::default()}
         });
-            cx.new(|cx| Root::new(export, window, cx))
-        },
-    ) {
-        eprintln!("Could not open print export: {err:#}");
-    }
+    let first = export.read(cx).path.focus_handle(cx);
+    present_sheet(title, export, first, window, cx);
 }
 
 impl Export {
@@ -479,7 +462,7 @@ impl Render for Export {
                 .child(label)
         };
         self.keys
-            .frame("print-export", &self.focus, None)
+            .embedded_frame("print-export", &self.focus, None)
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT))
@@ -487,11 +470,6 @@ impl Render for Export {
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_BLOCK)
-            .child(
-                heading("print-title", 1, self.title.clone())
-                    .font_family(crate::theme::DISPLAY_FAMILY)
-                    .text_2xl(),
-            )
             .child(words("save-as", "Save printable document as"))
             .child(
                 div()

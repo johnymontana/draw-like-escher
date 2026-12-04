@@ -509,7 +509,7 @@ impl Render for Tile {
             .bg(rgb(crate::theme::SURFACE))
             .overflow_hidden()
             .child(plot);
-        self.keys.bench_frame("tile-tool", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TILE)).p(crate::theme::WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_BLOCK)
+        self.keys.embedded_frame("tile-tool", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TILE)).p(crate::theme::WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_BLOCK)
             .child(heading("tile-title", 1, "Tile preview").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
             .child(words("tile-intro", "Choose grid points in boundary order. Move one square with an arrow key, or four with Shift and an arrow. Press Enter to add the point. The shaded square sets the repeat distance. The cross marks the center pivot."))
             .child(controls)

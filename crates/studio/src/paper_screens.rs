@@ -384,7 +384,7 @@ impl Render for Screens {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = self
             .keys
-            .bench_frame("screens-scroll", &self.focus, None)
+            .embedded_frame("screens-scroll", &self.focus, None)
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_TOOL))
@@ -464,12 +464,13 @@ impl Render for Screens {
                 .child(self.render_test(deck, cx))
                 .child(
                     button(&self.keys, "print-cards", "Export cut cards", cx).on_click(
-                        move |_, _, cx| {
+                        move |_, window, cx| {
                             let cards = cards.clone();
                             open_export(
                                 "Export screen cards",
                                 "paper-screens.html",
                                 move || cut_cards(&cards),
+                                window,
                                 cx,
                             );
                         },

@@ -103,19 +103,24 @@ fn main() -> anyhow::Result<()> {
                         theme::follow_system(window.appearance(), cx)
                     })
                     .detach();
-                let studio = cx.new(|cx| Player::new(pack, window, cx));
-                if menus::in_window() {
-                    let shell = menus::Shell::new(studio.into(), cx);
-                    let shell = cx.new(|_| shell);
-                    return cx.new(|cx| Root::new(shell, window, cx));
-                }
-                cx.new(|cx| Root::new(studio, window, cx))
+                cx.new(|cx| studio_root(pack, window, cx))
             },
         )
         .expect("open the Drawing Studio window");
         cx.activate(true);
     });
     Ok(())
+}
+
+/// The application root is rebuilt the same way when a restored sketchbook becomes active.
+fn studio_root(pack: Pack, window: &mut Window, cx: &mut gpui::Context<Root>) -> Root {
+    let studio = cx.new(|cx| Player::new(pack, window, cx));
+    if menus::in_window() {
+        let shell = menus::Shell::new(studio.into(), cx);
+        Root::new(cx.new(|_| shell), window, cx)
+    } else {
+        Root::new(studio, window, cx)
+    }
 }
 
 #[cfg(test)]
@@ -150,13 +155,19 @@ mod tests {
                 if line.contains(".open_window(") {
                     direct.push(format!("{}: {}", path.display(), line.trim()));
                 }
-                if ["tile.rs", "terrain.rs", "paper_screens.rs"]
-                    .iter()
-                    .any(|file| path.ends_with(file))
+                if [
+                    "tile.rs",
+                    "terrain.rs",
+                    "paper_screens.rs",
+                    "archive.rs",
+                    "printing.rs",
+                ]
+                .iter()
+                .any(|file| path.ends_with(file))
                 {
                     assert!(
                         !line.contains("open_window(") && !line.contains("remove_window("),
-                        "{} belongs to the Bench",
+                        "{} belongs in the studio window",
                         path.display()
                     );
                 }

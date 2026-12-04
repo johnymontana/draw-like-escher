@@ -573,7 +573,7 @@ fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
 
 impl Render for Terrain {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.keys.bench_frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TOOL)).flex().flex_col().gap(crate::theme::GAP_ROW)
+        self.keys.embedded_frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TOOL)).flex().flex_col().gap(crate::theme::GAP_ROW)
             .on_action(cx.listener(|this,_:&StartAgain,_,cx|{this.new_path();cx.notify()}))
             .on_action(cx.listener(|this,_:&WestEast,_,cx|{this.example();cx.notify()}))
             .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.check();cx.notify()}))

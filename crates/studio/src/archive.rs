@@ -1,10 +1,10 @@
 //! Local sketchbook backup, restore and startup selection.
 use super::super::Player;
-use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::player::accessibility::{WindowKeys, present_sheet, status, words};
 use crate::theme::rgb;
 use anyhow::{Result, ensure};
 use gpui::{prelude::*, *};
-use gpui_component::{Root, input::InputState};
+use gpui_component::input::InputState;
 use std::path::PathBuf;
 use studio_curriculum::{Pack, studio_resources};
 use studio_library::Library;
@@ -31,43 +31,23 @@ impl Player {
         let owner = cx.entity().downgrade();
         let main_window = window.window_handle();
         let library = self.desk.library.clone();
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                None,
-                size(px(690.), px(555.)),
-                cx,
-            ))),
-            titlebar: Some(TitlebarOptions {
-                title: Some("Sketchbook archives".into()),
-                ..Default::default()
+        let archive = cx.new(|cx| Archives {
+            source: library,
+            player: owner,
+            main_window,
+            zip: cx
+                .new(|cx| InputState::new(window, cx).placeholder("Absolute path to a ZIP file")),
+            directory: cx.new(|cx| {
+                InputState::new(window, cx).placeholder("Absolute path to a new or empty folder")
             }),
-            ..Default::default()
-        };
-        if let Err(error) = crate::open_window(cx, options, move |window, cx| {
-            let focus = cx.focus_handle();
-            focus.focus(window, cx);
-            let archive = cx.new(|cx| Archives {
-                source: library,
-                player: owner,
-                main_window,
-                zip: cx.new(|cx| {
-                    InputState::new(window, cx).placeholder("Absolute path to a ZIP file")
-                }),
-                directory: cx.new(|cx| {
-                    InputState::new(window, cx)
-                        .placeholder("Absolute path to a new or empty folder")
-                }),
-                restored: None,
-                busy: false,
-                status: String::new(),
-                focus,
-                keys: WindowKeys::default(),
-            });
-            cx.new(|cx| Root::new(archive, window, cx))
-        }) {
-            self.desk.message = Some(format!("Could not open sketchbook archives. {error}"));
-            cx.notify();
-        }
+            restored: None,
+            busy: false,
+            status: String::new(),
+            focus: cx.focus_handle(),
+            keys: WindowKeys::default(),
+        });
+        let first = archive.read(cx).zip.focus_handle(cx);
+        present_sheet("Sketchbook archives", archive, first, window, cx);
     }
 }
 
@@ -210,10 +190,7 @@ impl Archives {
                 main.update(cx, move |_, win,cx| -> Result<()> {
                     ensure!(player.read_with(cx, |p,_| !p.desk.saving && p.desk.draft.is_none())?,
                         "The restored sketchbook will open on the next launch. Finish your current drawing first.");
-                    win.replace_root(cx, move |win,cx| {
-                        let studio=cx.new(|cx| Player::new(pack,win,cx));
-                        Root::new(studio,win,cx)
-                    });
+                    win.replace_root(cx, move |win,cx| crate::studio_root(pack, win, cx));
                     win.activate_window();
                     Ok(())
                 })??;
@@ -234,9 +211,8 @@ impl Archives {
 
 impl Render for Archives {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.keys.frame("archives", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p(crate::theme::WINDOW_PAD_WIDE)
+        self.keys.embedded_frame("archives", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p(crate::theme::WINDOW_PAD_WIDE)
             .flex().flex_col().gap(crate::theme::GAP_BLOCK)
-            .child(heading("archives-title", 1, "Sketchbook archives").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
             .child(words("archives-intro", "A backup includes your studies, page photos, reader notes, and editions."))
             .child(words("archive-file", "Archive file"))
             .child(self.keys.field(&self.zip, "Archive file", cx))

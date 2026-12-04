@@ -425,7 +425,6 @@ pub fn install(cx: &mut App) {
     cx.on_action(|_: &HideStudio, cx| cx.hide());
     cx.on_action(|_: &HideOtherApps, cx| cx.hide_other_apps());
     cx.on_action(|_: &ShowAllApps, cx| cx.unhide_other_apps());
-    cx.on_action(|_: &PrintDrillSheet, cx| crate::printing::open_drills(cx));
     cx.on_action(|_: &KeyboardShortcuts, cx| {
         if let Err(error) = open_keyboard_help(cx) {
             eprintln!("Could not open the keyboard shortcuts page: {error:#}");

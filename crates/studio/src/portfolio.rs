@@ -257,9 +257,9 @@ impl Player {
             .text_xl(),
         );
         edition = edition.child(self.link("atlas-booklet", "Foldable field guide").on_click(
-            cx.listener(|this, _, _, cx| {
+            cx.listener(|this, _, window, cx| {
                 if let Some(studies) = this.print_studies(cx) {
-                    crate::atlas_booklet::open(studies, cx);
+                    crate::atlas_booklet::open(studies, window, cx);
                 }
             }),
         ));
@@ -271,9 +271,9 @@ impl Player {
         }
         edition = edition.child(
             self.link("print-edition", "Print edition")
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(|this, _, window, cx| {
                     if let Some(studies) = this.print_studies(cx) {
-                        crate::printing::open_edition(studies, cx);
+                        crate::printing::open_edition(studies, window, cx);
                     }
                 })),
         );
