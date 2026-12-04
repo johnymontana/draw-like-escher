@@ -25,7 +25,7 @@ use engine::Engine;
 use futures_channel::oneshot;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
 use std::{fs, thread};
 
 type Job = Box<dyn FnOnce(&mut Repository) + Send>;
@@ -52,11 +52,30 @@ enum Command {
     Close(oneshot::Sender<()>),
 }
 
+/// Dropping the final library handle must finish the native engine's checkpoint before
+/// process exit. The command queue is unbounded, so signalling close never waits on a job.
+struct LibraryWriter {
+    commands: mpsc::Sender<Command>,
+    thread: Option<thread::JoinHandle<()>>,
+}
+
+impl Drop for LibraryWriter {
+    fn drop(&mut self) {
+        let (reply, _) = oneshot::channel();
+        let _ = self.commands.send(Command::Close(reply));
+        if let Some(worker) = self.thread.take()
+            && worker.join().is_err()
+        {
+            eprintln!("The learner library worker stopped unexpectedly.");
+        }
+    }
+}
+
 /// All clones submit to the same ordered worker queue. Database handles never cross threads.
 /// Thumbnails are made on a second thread so a wall of previews never delays a save.
 #[derive(Clone)]
 pub struct Library {
-    commands: mpsc::Sender<Command>,
+    writer: Arc<LibraryWriter>,
     previews: mpsc::Sender<PreviewJob>,
 }
 
@@ -69,7 +88,7 @@ impl Library {
         let (commands, incoming) = mpsc::channel();
         let (ready, result) = oneshot::channel();
         let preview_root = root.clone();
-        thread::Builder::new()
+        let worker = thread::Builder::new()
             .name("learner-library".into())
             .spawn(move || {
                 let mut repo = match Repository::open(root) {
@@ -93,6 +112,10 @@ impl Library {
                     }
                 }
             })?;
+        let writer = Arc::new(LibraryWriter {
+            commands,
+            thread: Some(worker),
+        });
         result
             .await
             .context("Learner library worker stopped while opening")??;
@@ -104,7 +127,7 @@ impl Library {
                     job(&preview_root);
                 }
             })?;
-        Ok(Self { commands, previews })
+        Ok(Self { writer, previews })
     }
 
     async fn dispatch<T: Send + 'static>(
@@ -112,7 +135,8 @@ impl Library {
         work: impl FnOnce(&mut Repository) -> Result<T> + Send + 'static,
     ) -> Result<T> {
         let (reply, result) = oneshot::channel();
-        self.commands
+        self.writer
+            .commands
             .send(Command::Run(Box::new(move |repo| {
                 let _ = reply.send(work(repo));
             })))
@@ -465,7 +489,8 @@ impl Library {
     /// Flush queued work and release the writer, including when another clone exists.
     pub async fn close(self) -> Result<()> {
         let (reply, result) = oneshot::channel();
-        self.commands
+        self.writer
+            .commands
             .send(Command::Close(reply))
             .map_err(|_| anyhow::anyhow!("Learner library is closed"))?;
         result.await.context("Learner library worker stopped")

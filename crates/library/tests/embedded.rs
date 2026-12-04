@@ -28,6 +28,24 @@ fn example() -> Attempt {
 }
 
 #[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+fn dropping_the_last_handle_finishes_the_native_checkpoint() -> anyhow::Result<()> {
+    block_on(async {
+        let dir = tempfile::tempdir()?;
+        let library = Library::open(dir.path().into()).await?;
+        let view = library.clone();
+        let drawing = example();
+        library.save(drawing.clone()).await?;
+        drop(library);
+        assert_eq!(view.history(1).await?[0].id, drawing.id);
+        drop(view);
+        let reopened = Library::open(dir.path().into()).await?;
+        assert_eq!(reopened.history(1).await?[0].id, drawing.id);
+        reopened.close().await
+    })
+}
+
+#[test]
 #[ignore = "requires packaged librelate_ffi or RELATE_LIB; run with --ignored"]
 fn embedded_restart_retry_and_rollback() -> anyhow::Result<()> {
     block_on(async {
