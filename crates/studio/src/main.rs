@@ -15,6 +15,7 @@ mod printing;
 mod revision;
 mod saved_work;
 mod system_motion;
+mod technique_library;
 mod terrain;
 mod theme;
 mod tile;

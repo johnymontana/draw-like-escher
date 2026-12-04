@@ -74,6 +74,12 @@ impl Player {
         }));
         el.on_action_in(
             ctx,
+            cx.listener(|this, _: &crate::keymap::TechniqueLibrary, window, cx| {
+                this.open_techniques(window, cx);
+            }),
+        )
+        .on_action_in(
+            ctx,
             cx.listener(|this, _: &crate::keymap::AcrossDesk, window, cx| {
                 if !this.closing() {
                     this.toggle_across_desk(window, cx);

@@ -39,6 +39,7 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `f1` | `studio::ReadingView` | `Studio` | Open the reading view, a transcript of the screen, in the browser |
 | `f2` | `studio::DisplayControls` | `Studio` | Show or hide display controls |
 | `f8` | `studio::AcrossDesk` | `Lesson || AcrossDesk` | Show the current instruction in large type or return to the Easel |
+| `f6` | `studio::TechniqueLibrary` | `Lesson` | Browse the techniques in this lesson pack |
 | `ctrl-=` | `studio::LargerText` | `Studio` | Larger studio text |
 | `ctrl-+` | `studio::LargerText` | `Studio` | Larger studio text |
 | `cmd-=` | `studio::LargerText` | `Studio` | Larger studio text |

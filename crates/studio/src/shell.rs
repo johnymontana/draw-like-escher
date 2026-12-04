@@ -792,6 +792,19 @@ impl Player {
         self.mount_easel_tool("Pencil comparison", view, window, cx);
     }
 
+    pub(super) fn open_techniques(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let view = cx.new(|cx| {
+            crate::technique_library::Techniques::new(
+                self.pack.clone(),
+                self.lesson,
+                self.stage,
+                self.rooms.scroll.clone(),
+                cx,
+            )
+        });
+        self.mount_easel_tool("Technique library", view, window, cx);
+    }
+
     pub(super) fn review_for(
         &mut self,
         subject: crate::coach::Subject,

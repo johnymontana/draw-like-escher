@@ -110,6 +110,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         Separator,
         item("Reference View", ReferenceView),
         item("Across the Desk", AcrossDesk),
+        item("Technique Library", TechniqueLibrary),
         Separator,
         item("Scroll Up a Page", ScrollPageUp),
         item("Scroll Down a Page", ScrollPageDown),
