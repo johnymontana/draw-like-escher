@@ -216,7 +216,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         "Help",
         vec![
             item("Keyboard Shortcuts", KeyboardShortcuts),
-            item("Screen-Reader View", ReadingView),
+            item("Reading View", ReadingView),
         ],
     ));
     bar

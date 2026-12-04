@@ -142,7 +142,7 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "f1",
             ReadingView,
             STUDIO,
-            "Open the local screen-reader view in the browser",
+            "Open the reading view, a transcript of the screen, in the browser",
         ),
         row(
             "f2",

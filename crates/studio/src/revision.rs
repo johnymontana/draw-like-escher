@@ -1,4 +1,4 @@
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
@@ -7,11 +7,13 @@ use studio_library::{Attempt, Library, RevisionNote, Uuid};
 
 type Study = (Attempt, Option<PathBuf>);
 
-/// `titles` names the earlier and the later drawing as the sketchbook does.
+/// `titles` names the earlier and the later drawing as the sketchbook does, and `skill` is the
+/// title of the skill both practise.
 pub(crate) fn open(
     earlier: Study,
     later: Study,
     titles: (String, String),
+    skill: String,
     library: Library,
     cx: &mut App,
 ) {
@@ -31,6 +33,7 @@ pub(crate) fn open(
             earlier,
             later,
             titles,
+            skill,
             library,
             reflection: cx.new(|cx| InputState::new(win, cx)),
             manifest: cx.new(|cx| {
@@ -56,6 +59,7 @@ struct Comparison {
     earlier: Study,
     later: Study,
     titles: (String, String),
+    skill: String,
     library: Library,
     reflection: Entity<InputState>,
     manifest: Entity<InputState>,
@@ -142,8 +146,7 @@ impl Comparison {
         };
         let path = self.manifest.read(cx).value();
         if path.trim().is_empty() {
-            self.message =
-                "Enter the path to the installed vision-pack.json for local image review.".into();
+            self.message = "Choose the local coach model file to compare the photographs.".into();
             cx.notify();
             return;
         }
@@ -228,7 +231,7 @@ impl Comparison {
 }
 
 fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
-    keys.control(label, cx)
+    keys.control(label, label, cx)
         .px_3()
         .py_2()
         .rounded_md()
@@ -237,7 +240,7 @@ fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
         .cursor_pointer()
         .child(label)
 }
-fn study(label: &'static str, title: &str, (attempt, image): &Study) -> Div {
+fn study(label: &'static str, title: &str, (_, image): &Study) -> Div {
     // `min_w_0` lets a long title wrap inside its half of the row.
     let mut card = div()
         .flex_1()
@@ -255,9 +258,6 @@ fn study(label: &'static str, title: &str, (attempt, image): &Study) -> Div {
                 .object_fit(ObjectFit::Contain),
         );
     }
-    if let Some(page) = &attempt.paper_page {
-        card = card.child(format!("Paper page · {page}"));
-    }
     card
 }
 fn note_view(note: &RevisionNote) -> Div {
@@ -274,7 +274,7 @@ fn note_view(note: &RevisionNote) -> Div {
             div().font_weight(FontWeight::BOLD).child(
                 note.model
                     .as_ref()
-                    .map(|m| format!("Experimental local comparison · {m}"))
+                    .map(|_| "Experimental comparison by the local coach".to_owned())
                     .unwrap_or_else(|| "Authored paper comparison".into()),
             ),
         )
@@ -288,12 +288,14 @@ impl Render for Comparison {
             .flex_col()
             .gap_3()
             .child(
-                div()
+                heading("compare-title", 1, "Compare two studies")
                     .text_3xl()
-                    .font_family(crate::theme::DISPLAY_FAMILY)
-                    .child("Compare two studies"),
+                    .font_family(crate::theme::DISPLAY_FAMILY),
             )
-            .child(format!("Shared skill · {}", self.later.0.skill_id))
+            .child(words(
+                "compare-skill",
+                format!("Both practise {}", self.skill),
+            ))
             .child(
                 div()
                     .flex()
@@ -314,8 +316,11 @@ impl Render for Comparison {
             } else if !self.saving {
                 if self.earlier.1.is_some() && self.later.1.is_some() && note.model.is_none() {
                     body = body
-                        .child("Local vision pack path (optional)")
-                        .child(self.keys.field(&self.manifest, cx))
+                        .child("Local coach model (optional)")
+                        .child(
+                            self.keys
+                                .field(&self.manifest, "Local coach model (optional)", cx),
+                        )
                         .child(
                             action(&self.keys, "Compare photographs with local model", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.model(cx))),
@@ -341,17 +346,21 @@ impl Render for Comparison {
         } else {
             body = body
                 .child("What do you notice when you look from the earlier study to the later one?")
-                .child(self.keys.field(&self.reflection, cx))
+                .child(self.keys.field(
+                    &self.reflection,
+                    "What do you notice when you look from the earlier study to the later one?",
+                    cx,
+                ))
                 .child(
                     action(&self.keys, "Reveal comparison", cx)
                         .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
                 );
         }
         if !self.message.is_empty() {
-            body = body.child(self.message.clone());
+            body = body.child(status("compare-message", self.message.clone()));
         }
         if !self.kept.is_empty() {
-            body = body.child(div().text_xl().child("Kept notes for these studies"));
+            body = body.child(heading("kept-heading", 2, "Kept notes for these studies").text_xl());
         }
         for note in &self.kept {
             body = body.child(

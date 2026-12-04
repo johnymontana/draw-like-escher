@@ -1,7 +1,7 @@
 //! Build an exact lattice boundary and inspect it against its eight neighbors.
 use crate::canvas::{Coord, Frame, SharedPaths};
 use crate::keymap::{MarkPoint, MoveCursor};
-use crate::player::accessibility::{StudioControl, WindowKeys};
+use crate::player::accessibility::{StudioControl, WindowKeys, heading, picture, status, words};
 use gpui::{prelude::*, *};
 use std::collections::HashSet;
 
@@ -160,7 +160,7 @@ pub(crate) fn open(cx: &mut App) {
 
 /// `id` stays the same when a toggle changes its label, so the toggle keeps keyboard focus.
 fn control(keys: &WindowKeys, id: &'static str, name: &'static str, cx: &mut App) -> Stateful<Div> {
-    keys.control(id, cx)
+    keys.control(id, name, cx)
         .px_3()
         .py_2()
         .border_1()
@@ -271,7 +271,14 @@ impl Render for Tile {
         .size_full();
         let mut grid = div()
             .id("outline-grid")
-            .studio_control()
+            .studio_control("Outline grid")
+            // The grid is drawn, so its state is told in words.
+            .aria_description(format!(
+                "Cursor at grid point {}, {}. {} boundary points marked.",
+                self.cursor.0,
+                self.cursor.1,
+                self.points.len()
+            ))
             .track_focus(&self.keyboard)
             .relative()
             .child(self.keys.follow(&self.keyboard))
@@ -405,13 +412,26 @@ impl Render for Tile {
                 control(&self.keys, "Return to study", "Return to study", cx)
                     .on_click(|_, window, _| window.remove_window()),
             );
-        let preview = div().w(px(380.)).h(px(326.)).overflow_hidden().child(plot);
+        let description = format!(
+            "Your tile repeated around the center tile{}. {message}",
+            if self.rotated {
+                ", turned in quarter turns about the pivot"
+            } else {
+                ""
+            }
+        );
+        let preview = picture("tile-preview", description)
+            .w(px(380.))
+            .h(px(326.))
+            .overflow_hidden()
+            .child(plot);
         self.keys.frame("tile-tool", &self.focus, None).size_full().bg(rgb(PAPER)).text_color(rgb(INK)).p_5().flex().flex_col().gap_3()
-            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Tile preview"))
-            .child("Choose grid points in boundary order. Use the arrow keys to move the outlined point and Enter to add it. The shaded square sets the repeat distance. The cross marks the center pivot.")
+            .child(heading("tile-title", 1, "Tile preview").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
+            .child(words("tile-intro", "Choose grid points in boundary order. Use the arrow keys to move the outlined point and Enter to add it. The shaded square sets the repeat distance. The cross marks the center pivot."))
             .child(controls)
             .child(div().flex().flex_wrap().gap_4().child(grid).child(preview))
-            .child(format!("Grid point ({}, {}). {} boundary points. {message}", self.cursor.0, self.cursor.1, self.points.len()))
+            // Announced as the cursor moves and points are added.
+            .child(status("tile-status", format!("Grid point ({}, {}). {} boundary points. {message}", self.cursor.0, self.cursor.1, self.points.len())))
     }
 }
 

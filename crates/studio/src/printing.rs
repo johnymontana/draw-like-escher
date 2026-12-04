@@ -1,5 +1,5 @@
 //! Portable print documents keep the authored text and printable grayscale drawings in one file.
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use anyhow::{Context as _, Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{prelude::*, *};
@@ -17,6 +17,8 @@ use studio_library::Attempt;
 #[derive(Clone)]
 pub(crate) struct PrintStudy {
     pub attempt: Attempt,
+    /// The drawing's title in the sketchbook, such as "The shape inside a handle, 2nd attempt".
+    pub title: String,
     pub image: Option<PathBuf>,
 }
 
@@ -77,7 +79,7 @@ pub(crate) fn drill_document(sheet: &crate::drills::DrillSheet) -> String {
 
 struct Card {
     title: String,
-    version: u32,
+    /// Where the exercise sits in the lesson, such as "Step 2 · Worked example".
     exercise: String,
     prompt: String,
     criterion: String,
@@ -88,7 +90,14 @@ struct Card {
 impl Card {
     fn for_lesson(lesson: &Lesson, stage: usize) -> Self {
         let step = lesson.steps.get(stage);
-        let exercise = step.map(|s| &s.id).unwrap_or(&lesson.transfer.id).clone();
+        let exercise = match step {
+            Some(s) => format!(
+                "Step {} · {}",
+                stage + 1,
+                crate::player::stage_name(&s.kind)
+            ),
+            None => "Independent drawing".to_owned(),
+        };
         let prompt = step
             .map(|s| &s.prompt)
             .unwrap_or(&lesson.transfer.prompt)
@@ -105,7 +114,6 @@ impl Card {
             .map(|a| (a.file.clone(), a.description.clone(), a.attribution.clone()));
         Self {
             title: lesson.title.clone(),
-            version: lesson.version,
             exercise,
             prompt,
             criterion: criterion.prompt.clone(),
@@ -116,8 +124,7 @@ impl Card {
 
     fn render(&self) -> Result<String> {
         let mut body = format!(
-            "<p class=\"meta\">Drawing Studio · Exercise card · version {}</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2><p>{}</p>",
-            self.version,
+            "<p class=\"meta\">Drawing Studio · Exercise card</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2><p>{}</p>",
             escape_html(&self.title),
             escape_html(&self.exercise),
             escape_html(&self.prompt)
@@ -148,22 +155,19 @@ impl Card {
 fn study_panel(study: &PrintStudy, number: usize) -> Result<String> {
     let a = &study.attempt;
     let mut panel = format!(
-        "<td width=\"50%\"><p class=\"meta\">Study {number} · {} · v{} · {}</p><h2>{}</h2>",
-        escape_html(&a.lesson_id),
-        a.version,
-        escape_html(&a.exercise_id),
-        escape_html(&a.caption)
+        "<td width=\"50%\"><p class=\"meta\">Study {number}</p><h2>{}</h2>",
+        escape_html(&study.title)
     );
     match &study.image {
         Some(path) => panel.push_str(&format!(
             "<figure><p>{}</p></figure>",
-            photo(path, &a.caption, 265, 205)?
+            photo(path, &study.title, 265, 205)?
         )),
         None => {
             ensure!(
                 a.media.is_none(),
                 "The stored photo for '{}' is unavailable",
-                a.caption
+                study.title
             );
             let page = a.paper_page.as_deref().unwrap_or("Paper drawing");
             let panel_image = image::GrayImage::from_fn(480, 260, |x, y| {
@@ -176,11 +180,6 @@ fn study_panel(study: &PrintStudy, number: usize) -> Result<String> {
                 escape_html(page)
             ));
         }
-    }
-    if let Some(page) = &a.paper_page
-        && study.image.is_some()
-    {
-        panel.push_str(&format!("<p>Notebook · {}</p>", escape_html(page)));
     }
     panel.push_str(&format!(
         "<p><b>Check</b> {}</p>",
@@ -221,16 +220,30 @@ pub(crate) fn open_lesson(lesson: &Lesson, stage: usize, cx: &mut App) {
     let card = Card::for_lesson(lesson, stage);
     open_export(
         "Print exercise card",
-        &format!("{}-card.html", lesson.id),
+        &format!("{} - exercise card.html", file_title(&lesson.title)),
         move || card.render(),
         cx,
     );
 }
 
+/// `title` made safe to use as a file name.
+fn file_title(title: &str) -> String {
+    title
+        .chars()
+        .map(|c| {
+            if matches!(c, '/' | '\\' | ':') {
+                '-'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 pub(crate) fn open_edition(studies: Vec<PrintStudy>, cx: &mut App) {
     open_export(
         "Print edition",
-        "sketchbook-edition.html",
+        "Sketchbook edition.html",
         move || edition_document(&studies),
         cx,
     );
@@ -241,7 +254,7 @@ pub(crate) fn open_drills(cx: &mut App) {
     let sheet = crate::drills::DrillSheet::fresh();
     open_export(
         "Print warm-up drill sheet",
-        &format!("warm-up-drills-{}.html", sheet.seed),
+        &format!("Warm-up drill sheet {}.html", sheet.seed),
         move || Ok(drill_document(&sheet)),
         cx,
     );
@@ -250,7 +263,7 @@ pub(crate) fn open_drills(cx: &mut App) {
 pub(crate) fn write_new(path: &Path, contents: &str) -> Result<()> {
     ensure!(
         path.is_absolute(),
-        "Enter an absolute path for the new HTML document"
+        "Choose a folder and a name for the printable page"
     );
     let parent = path
         .parent()
@@ -261,7 +274,7 @@ pub(crate) fn write_new(path: &Path, contents: &str) -> Result<()> {
     temporary.as_file().sync_all()?;
     temporary.persist_noclobber(path).with_context(|| {
         format!(
-            "Write {} (choose a new filename if it exists)",
+            "Write {} (choose a new name if one already exists)",
             path.display()
         )
     })?;
@@ -308,7 +321,7 @@ pub(crate) fn open_export(
                 let result=output.await;
                 let _=this.update(cx,|this:&mut Export,cx|{
                     match result {
-                        Ok(contents)=>{this.contents=Some(contents);this.status="Choose a new HTML file. Open the saved document to print or save it as a PDF.".into();}
+                        Ok(contents)=>{this.contents=Some(contents);this.status="Choose where to save the printable page, then open it to print or save it as a PDF.".into();}
                         Err(err)=>this.status=format!("Could not prepare the document. {err:#}"),
                     }
                     cx.notify();
@@ -342,7 +355,9 @@ impl Export {
                 this.contents = Some(document);
                 match result {
                     Ok(()) => {
-                        this.status = format!("Saved {}", target.display());
+                        this.status =
+                            "Saved. Show saved file finds it, ready to print or save as a PDF."
+                                .into();
                         this.saved = Some(target);
                     }
                     Err(err) => this.status = format!("{err:#}"),
@@ -359,7 +374,7 @@ impl Render for Export {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let keys = self.keys.clone();
         let button = |id: &'static str, label: &'static str, cx: &mut App| {
-            keys.control(id, cx)
+            keys.control(id, label, cx)
                 .cursor_pointer()
                 .border_1()
                 .rounded_md()
@@ -377,17 +392,17 @@ impl Render for Export {
             .flex_col()
             .gap_3()
             .child(
-                div()
+                heading("print-title", 1, self.title.clone())
                     .font_family(crate::theme::DISPLAY_FAMILY)
-                    .text_2xl()
-                    .child(self.title.clone()),
+                    .text_2xl(),
             )
-            .child("Save printable document as")
+            .child(words("save-as", "Save printable document as"))
             .child(
                 div()
                     .relative()
                     .child(
                         Input::new(&self.path)
+                            .aria_label("Save printable document as")
                             .disabled(self.writing)
                             .px(px(crate::theme::INPUT_INSET)),
                     )
@@ -438,7 +453,12 @@ impl Render for Export {
                         )
                     }),
             )
-            .child(div().text_sm().child(self.status.clone()))
+            // Announced when the page is saved or cannot be.
+            .child(
+                div()
+                    .text_sm()
+                    .child(status("print-status", self.status.clone())),
+            )
     }
 }
 

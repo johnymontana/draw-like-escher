@@ -4,7 +4,7 @@ use crate::keymap::{
     AllLessons, DelayedRevisit, NextChoice, OpenEarlierStudy, OpenOriginalStudy, OpenProject,
     OpenSuggested,
 };
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status};
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},
@@ -303,7 +303,7 @@ impl Choices {
         let Some(found) = self.options.get(self.current) else {
             return base.child(div().text_xl().child(self.lessons[&self.starter].title.clone()))
                 .child("Start with a short drawing from life. Keep the first sketch so you can compare it with your revision.")
-                .child(self.action("foundation","Open foundation · Enter",Destination::Lesson(self.starter.clone(),0),cx));
+                .child(self.action("foundation","Open foundation",Destination::Lesson(self.starter.clone(),0),cx));
         };
         let target = &self.lessons[&found.route.lesson];
         let project = &self.lessons[&found.route.project];
@@ -317,9 +317,9 @@ impl Choices {
         base.child(div().text_xl().child(target.title.clone()))
             .child(format!("Your study “{}{page}” records {}. This exercise uses the same skill in preparation for “{}”.",earlier.caption,skill.to_lowercase(),project.title))
             .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl_3().child(earlier.judgment.observation.clone()))
-            .child(self.action("earlier","Open earlier study · E",Destination::Earlier(earlier.id),cx))
-            .child(self.action("short-drill","Try the short exercise · Enter",self.short_exercise(found),cx))
-            .child(self.action("related-project","Open the project · P",Destination::Lesson(found.route.project.clone(),0),cx))
+            .child(self.action("earlier","Open earlier study",Destination::Earlier(earlier.id),cx))
+            .child(self.action("short-drill","Try the short exercise",self.short_exercise(found),cx))
+            .child(self.action("related-project","Open the project",Destination::Lesson(found.route.project.clone(),0),cx))
     }
 }
 
@@ -329,7 +329,7 @@ fn control(
     label: SharedString,
     cx: &mut App,
 ) -> Stateful<Div> {
-    keys.control(id, cx)
+    keys.control(id, label.clone(), cx)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_SUGGESTIONS_CONTROL))
         .rounded_md()
@@ -358,20 +358,19 @@ impl Render for Choices {
                     .flex()
                     .justify_between()
                     .child(
-                        div()
+                        heading("practice-title", 1, "Choose a practice")
                             .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_3xl()
-                            .child("Choose a practice"),
+                            .text_3xl(),
                     )
                     .child(
-                        control(&self.keys, "return", "Return · Esc".into(), cx)
+                        control(&self.keys, "return", "Return".into(), cx)
                             .on_click(|_, w, _| w.remove_window()),
                     ),
             )
             .child(self.body(cx));
         if !self.options.is_empty() {
             content = content.child(
-                control(&self.keys, "skip", "Show another choice · ↓".into(), cx).on_click(
+                control(&self.keys, "skip", "Show another choice".into(), cx).on_click(
                     cx.listener(|this, _, _, cx| {
                         this.current = (this.current + 1) % (this.options.len() + 1);
                         cx.notify();
@@ -383,17 +382,12 @@ impl Render for Choices {
             let lesson = &self.lessons[&older.lesson_id];
             content=content.child(div().border_t_1().border_color(rgb(crate::theme::RULE_SUGGESTIONS)).pt_3().flex().flex_col().gap_1()
                 .child(format!("Revisit “{}” after a week or more. Try the current independent prompt, then compare with that page.",older.caption))
-                .child(self.action("delayed","Try a delayed revisit · D",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
-                .child(self.action("old-page","Open the original study · O",Destination::Earlier(older.id),cx)));
+                .child(self.action("delayed","Try a delayed revisit",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
+                .child(self.action("old-page","Open the original study",Destination::Earlier(older.id),cx)));
         }
         if !self.message.is_empty() {
-            content = content.child(self.message.clone());
+            content = content.child(status("practice-message", self.message.clone()));
         }
-        content.child(self.action(
-            "all-lessons",
-            "Choose any lesson · L",
-            Destination::Catalog,
-            cx,
-        ))
+        content.child(self.action("all-lessons", "Choose any lesson", Destination::Catalog, cx))
     }
 }

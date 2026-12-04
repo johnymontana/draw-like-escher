@@ -1,5 +1,5 @@
 //! Rehearse a paper interface with the learner's own ordered study cards.
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status};
 use crate::printing::{document, escape_html, image_data, open_export};
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
@@ -170,7 +170,8 @@ fn button(
     label: impl Into<SharedString>,
     cx: &mut App,
 ) -> Stateful<Div> {
-    keys.control(id.into(), cx)
+    let label: SharedString = label.into();
+    keys.control(id.into(), label.clone(), cx)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_SCREENS_CONTROL))
         .rounded_sm()
@@ -178,7 +179,7 @@ fn button(
         .py_1()
         .cursor_pointer()
         .hover(|s| s.bg(rgb(crate::theme::HOVER_SCREENS_CONTROL)))
-        .child(label.into())
+        .child(label)
 }
 
 impl Screens {
@@ -369,10 +370,9 @@ impl Render for Screens {
                     .items_center()
                     .justify_between()
                     .child(
-                        div()
+                        heading("paper-title", 1, "Paper screens")
                             .text_2xl()
-                            .font_family(crate::theme::DISPLAY_FAMILY)
-                            .child("Paper screens"),
+                            .font_family(crate::theme::DISPLAY_FAMILY),
                     )
                     .child(
                         button(&self.keys, "back", "Back to portfolio", cx)
@@ -380,7 +380,7 @@ impl Render for Screens {
                     ),
             );
         let Some(deck) = &self.deck else {
-            return body.child(self.message.clone());
+            return body.child(status("paper-message", self.message.clone()));
         };
         let ids = deck.edition.iter().take(4).copied().collect::<Vec<_>>();
         if ids.len() < 3 {
@@ -469,13 +469,18 @@ impl Render for Screens {
                         .child(note.clone()),
                 );
             }
-            body = body.child(self.keys.field(&self.editor, cx)).child(
-                button(&self.keys, "save-note", "Save reader note", cx)
-                    .on_click(cx.listener(|this, _, win, cx| this.note(win, cx))),
-            );
+            body = body
+                .child(
+                    self.keys
+                        .field(&self.editor, "Which action did the reader try?", cx),
+                )
+                .child(
+                    button(&self.keys, "save-note", "Save reader note", cx)
+                        .on_click(cx.listener(|this, _, win, cx| this.note(win, cx))),
+                );
         }
         if !self.message.is_empty() {
-            body = body.child(self.message.clone());
+            body = body.child(status("paper-message", self.message.clone()));
         }
         body
     }

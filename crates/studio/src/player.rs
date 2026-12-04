@@ -1,6 +1,6 @@
 #[path = "accessibility.rs"]
 pub(crate) mod accessibility;
-use accessibility::{Presentation, Settle};
+use accessibility::{Presentation, Settle, StudioControl, group, heading, picture, status, words};
 #[path = "browser.rs"]
 mod browser;
 #[path = "commands.rs"]
@@ -217,7 +217,7 @@ impl Player {
         let button = self
             .presentation
             .keys
-            .control(id)
+            .control(id, label)
             .cursor_pointer()
             .px_3()
             .py_2()
@@ -280,14 +280,22 @@ impl Player {
             .overflow_scroll()
             .bg(rgb(crate::theme::SURFACE_STAGE))
             .child(
-                img(asset.file.clone())
+                // The picture takes the image's place and size, so zoom and scrolling are as
+                // before; the image fills it.
+                picture("reference-art", asset.description.clone())
                     .absolute()
                     .top_0()
                     .left_0()
                     .w(relative(scale))
                     .h(relative(scale))
-                    .object_fit(ObjectFit::Contain)
-                    .with_fallback(move || div().p_4().child(caption.clone()).into_any_element()),
+                    .child(
+                        img(asset.file.clone())
+                            .size_full()
+                            .object_fit(ObjectFit::Contain)
+                            .with_fallback(move || {
+                                div().p_4().child(caption.clone()).into_any_element()
+                            }),
+                    ),
             )
     }
 
@@ -433,13 +441,13 @@ impl Player {
         // The lesson title leads only the opening step; afterwards it is a small breadcrumb and
         // the step's own instruction is the largest text on screen.
         let opening = self.stage == 0;
-        let words = step_text(prompt);
+        let step_words = step_text(prompt);
         let mut position = format!(
             "{phase}    ·    Step {} of {}",
             self.stage + 1,
             lesson.steps.len() + 1
         );
-        if let Some(duration) = words.duration {
+        if let Some(duration) = step_words.duration {
             position.push_str("    ·    ");
             position.push_str(duration);
         }
@@ -447,28 +455,32 @@ impl Player {
             .flex()
             .flex_col()
             .gap_3()
+            .child(heading("lesson-title", 1, lesson.title.clone()).when_else(
+                opening,
+                |el| {
+                    el.font_family(crate::theme::DISPLAY_FAMILY)
+                        .text_size(crate::theme::LESSON_TITLE_SIZE)
+                },
+                |el| el.text_sm(),
+            ))
+            // Announced on every step change, so the learner hears where they are.
             .child(
-                div()
-                    .when_else(
-                        opening,
-                        |el| {
-                            el.font_family(crate::theme::DISPLAY_FAMILY)
-                                .text_size(crate::theme::LESSON_TITLE_SIZE)
-                        },
-                        |el| el.text_sm(),
-                    )
-                    .child(lesson.title.clone()),
+                status("step-position", position)
+                    .text_sm()
+                    .text_color(rgb(GREEN)),
             )
-            .child(div().text_sm().text_color(rgb(GREEN)).child(position))
             .child(
-                div()
+                heading("step-headline", 2, step_words.headline.to_string())
                     .font_weight(FontWeight::BOLD)
                     .text_size(crate::theme::STEP_HEADLINE_SIZE)
-                    .line_height(relative(crate::theme::STEP_HEADLINE_LEADING))
-                    .child(words.headline.to_string()),
+                    .line_height(relative(crate::theme::STEP_HEADLINE_LEADING)),
             )
-            .when(!words.body.is_empty(), |el| {
-                el.child(div().text_xl().child(words.body.to_string()))
+            .when(!step_words.body.is_empty(), |el| {
+                el.child(
+                    div()
+                        .text_xl()
+                        .child(words("step-body", step_words.body.to_string())),
+                )
             });
         let check_card = criterion.and_then(|id| lesson.criterion(id)).map(|c| {
             self_check_card(
@@ -611,7 +623,8 @@ impl Player {
                 .child(
                     self.presentation
                         .keys
-                        .control("open-sketchbook")
+                        .control("open-sketchbook", "Sketchbook")
+                        .studio_link()
                         .cursor_pointer()
                         .text_sm()
                         .text_color(rgb(GREEN))
@@ -622,7 +635,8 @@ impl Player {
                 .child(
                     self.presentation
                         .keys
-                        .control("open-catalog")
+                        .control("open-catalog", "All lessons")
+                        .studio_link()
                         .cursor_pointer()
                         .text_sm()
                         .text_color(rgb(GREEN))
@@ -631,8 +645,9 @@ impl Player {
                         .child("All lessons"),
                 ),
         )
-        .when_some(self.tool_error.as_ref(), |el, error| {
-            el.child(div().px_8().text_sm().child(error.clone()))
+        // A tool that could not open says so, and assistive technology announces it.
+        .when_some(self.tool_error.clone(), |el, error| {
+            el.child(status("tool-error", error).px_8().text_sm())
         })
         .child(stage)
         .children(check_card)
@@ -670,8 +685,9 @@ fn self_check_card(
         let label = CHECK_LABEL_REMS * rem;
         (label, width - label - CHECK_INSET_REMS * rem)
     };
+    let name = format!("Self-check · {skill}");
     div().flex_none().px_8().pb_3().child(
-        div()
+        group("self-check", name)
             .w(px(width))
             .flex()
             .when(compact, |card| card.flex_col())
@@ -696,7 +712,11 @@ fn self_check_card(
                     )
                     .child(skill),
             )
-            .child(div().w(px(question.max(rem))).child(prompt)),
+            .child(
+                div()
+                    .w(px(question.max(rem)))
+                    .child(words("self-check-question", prompt)),
+            ),
     )
 }
 
@@ -792,7 +812,7 @@ pub(crate) fn column_width(window: &Window, max: f32) -> Pixels {
     px(f32::from(window.viewport_size().width).min(max))
 }
 
-fn stage_name(kind: &StepKind) -> &'static str {
+pub(crate) fn stage_name(kind: &StepKind) -> &'static str {
     match kind {
         StepKind::Example => "Worked example",
         StepKind::Practice => "Practice",

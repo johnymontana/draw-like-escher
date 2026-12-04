@@ -26,7 +26,7 @@ Nothing in a lesson advances on a timer. Left and Right move one step at a time 
 | Keys | Action | Context | What it does |
 | --- | --- | --- | --- |
 | `secondary-q` | `studio::QuitStudio` | global | Quit the studio |
-| `f1` | `studio::ReadingView` | `Studio` | Open the local screen-reader view in the browser |
+| `f1` | `studio::ReadingView` | `Studio` | Open the reading view, a transcript of the screen, in the browser |
 | `f2` | `studio::DisplayControls` | `Studio` | Show or hide display controls |
 | `ctrl-=` | `studio::LargerText` | `Studio` | Larger studio text |
 | `ctrl-+` | `studio::LargerText` | `Studio` | Larger studio text |

@@ -40,11 +40,11 @@ The assembler takes a new output path, verifies the engine archive, and bundles 
 | --- | --- |
 | Choose a lesson | **L** opens the catalog. Use **↑/↓** to select, **Enter** for the guided sequence, or **I** for the independent exercise. **G** shows related lessons, **E** opens the worked example, and **Backspace** returns to the previous selection. |
 | Draw at your own pace | **←/→** move between stages. **H** hides or reveals the example. **Space** plays or pauses a worked sequence at five-second intervals. **R** opens a quiet full-screen reference, **+/−** zoom it, and **Esc** returns to the prompt. |
-| Record a study | **S** opens the capture form. Enter a notebook and page or select a local PNG or JPEG. Save with **Ctrl–Enter** on Linux or **Command–Enter** on Mac. An interrupted save can be retried with the original drawing ID. |
+| Record a study | **S** opens the record form with the next notebook page already filled in. Add a photo of your page if you like. Save with **Ctrl–Enter** on Linux or **Command–Enter** on Mac. An interrupted save can be retried with the original drawing ID. |
 | Compare and review | **B** opens the sketchbook. Select two studies of the same skill and choose **Review revision**. Write what you noticed before revealing the comparison. **Keep this note** attaches the reflection to those studies and their versioned criterion. |
 | Follow progress | **Skill evidence** opens the studies and judgments behind a skill. **Practice suggestions** draws on earlier work. **Portfolio** filters by skill or project and lets you order studies into an edition. Reader feedback stays with its drawing. |
 | Print or transfer | **K** exports an exercise card. **Print edition** exports two studies per sheet, with grayscale photos or space to attach a drawing. Print the self-contained HTML from a browser or save it as PDF. **Backup / restore** transfers the graph, photos, and edition together. |
-| Adjust the display | **F2** changes type size or reduced motion. **F1** opens an offline reading view with stage headings, image descriptions, and comparison links. **Ctrl–Q** or **Command–Q** quits. |
+| Adjust the display | **F2** changes type size. **F1** opens the Reading view, an offline transcript with stage headings, image descriptions, and comparison links. **Ctrl–Q** or **Command–Q** quits. |
 
 The mug lesson’s optional vision coach can review a selected drawing and reference with a locally installed model. Model feedback is experimental. For revisions, the app offers a location to inspect when the model and a separate image comparison agree. An authored self-check is always available. [Vision pack setup and evaluation](research/vision/README.md)
 

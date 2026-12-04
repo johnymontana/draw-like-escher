@@ -1,4 +1,4 @@
-use super::accessibility::StudioControl;
+use super::accessibility::{StudioControl, heading, words};
 use super::{GREEN, INK, PAPER, Player, RULE};
 use gpui::{prelude::*, *};
 use studio_curriculum::StepKind;
@@ -180,7 +180,7 @@ impl Player {
     ) -> Stateful<Div> {
         div()
             .id(id)
-            .studio_control()
+            .studio_control(label)
             .cursor_pointer()
             .rounded_md()
             .border_1()
@@ -224,9 +224,12 @@ impl Player {
             .children(browser.entries.iter().copied().map(|index| {
                 let item = &self.pack.lessons[index];
                 let active = selected == index;
-                div()
-                    .id(("lesson", index))
-                    .studio_control()
+                // A lasting focus handle, so a press from assistive technology reaches a row
+                // scrolled out of the list.
+                self.presentation
+                    .keys
+                    .control(("lesson", index), item.title.clone())
+                    .studio_choice(active)
                     .cursor_pointer()
                     .px_4()
                     .py_3()
@@ -254,23 +257,26 @@ impl Player {
                     .gap_4()
                     .child(div().text_sm().text_color(rgb(GREEN)).child(skills))
                     .child(
-                        div()
+                        heading("catalog-lesson", 2, lesson.title.clone())
                             .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_size(crate::theme::CATALOG_TITLE_SIZE)
-                            .child(lesson.title.clone()),
+                            .text_size(crate::theme::CATALOG_TITLE_SIZE),
                     )
-                    .child(div().w_full().child(lesson.steps[0].prompt.clone()))
+                    .child(
+                        div()
+                            .w_full()
+                            .child(words("catalog-prompt", lesson.steps[0].prompt.clone())),
+                    )
                     .child(
                         div()
                             .flex()
                             .items_start()
                             .flex_wrap()
                             .gap_2()
-                            .child(self.catalog_button("open", "Open lesson ↵", true).on_click(
+                            .child(self.catalog_button("open", "Open lesson", true).on_click(
                                 cx.listener(|this, _, _, cx| this.open_catalog_lesson(false, cx)),
                             ))
                             .child(
-                                self.catalog_button("independent", "Independent prompt · I", false)
+                                self.catalog_button("independent", "Independent prompt", false)
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.open_catalog_lesson(true, cx)
                                     })),
@@ -282,25 +288,19 @@ impl Player {
                             .flex_wrap()
                             .gap_2()
                             .child(
-                                self.catalog_button(
-                                    "reference-exercise",
-                                    "Worked example · E",
-                                    false,
-                                )
-                                .on_click(
-                                    cx.listener(|this, _, _, cx| this.open_reference_exercise(cx)),
-                                ),
+                                self.catalog_button("reference-exercise", "Worked example", false)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.open_reference_exercise(cx)
+                                    })),
                             )
                             .when(!self.next_lessons(selected).is_empty(), |row| {
                                 row.child(
-                                    self.catalog_button(
-                                        "next-studies",
-                                        "Use this skill · G",
-                                        false,
-                                    )
-                                    .on_click(
-                                        cx.listener(|this, _, _, cx| this.show_next_lessons(cx)),
-                                    ),
+                                    self.catalog_button("next-studies", "Use this skill", false)
+                                        .on_click(
+                                            cx.listener(|this, _, _, cx| {
+                                                this.show_next_lessons(cx)
+                                            }),
+                                        ),
                                 )
                             }),
                     )
@@ -312,32 +312,25 @@ impl Player {
                                     Some(
                                         div()
                                             .id(("prerequisite", index))
-                                            .studio_control()
+                                            .studio_control(prerequisite.title.clone())
+                                            .studio_link()
                                             .cursor_pointer()
                                             .underline()
                                             .text_color(rgb(GREEN))
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 this.follow_prerequisite(index, cx)
                                             }))
-                                            .child(format!(
-                                                "{}  ·  {}",
-                                                prerequisite.title,
-                                                index + 1
-                                            )),
+                                            .child(prerequisite.title.clone()),
                                     )
                                 },
                             ))
                     })
                     .when(!browser.trail.is_empty(), |el| {
                         el.child(
-                            self.catalog_button(
-                                "previous-lesson",
-                                "Previous selection · Backspace",
-                                false,
-                            )
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.catalog_command(CatalogCommand::Back, cx)
-                            })),
+                            self.catalog_button("previous-lesson", "Previous selection", false)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.catalog_command(CatalogCommand::Back, cx)
+                                })),
                         )
                     }),
             );
@@ -355,20 +348,19 @@ impl Player {
                     .items_center()
                     .justify_between()
                     .child(
-                        div()
-                            .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_2xl()
-                            .child(
-                                browser
-                                    .source
-                                    .map(|source| {
-                                        format!("From {}", self.pack.lessons[source].title)
-                                    })
-                                    .unwrap_or_else(|| "Your lessons".into()),
-                            ),
+                        heading(
+                            "catalog-title",
+                            1,
+                            browser
+                                .source
+                                .map(|source| format!("From {}", self.pack.lessons[source].title))
+                                .unwrap_or_else(|| "Your lessons".into()),
+                        )
+                        .font_family(crate::theme::DISPLAY_FAMILY)
+                        .text_2xl(),
                     )
                     .child(
-                        self.catalog_button("resume", "Return to drawing · Esc", false)
+                        self.catalog_button("resume", "Return to drawing", false)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.catalog_command(CatalogCommand::Close, cx)
                             })),

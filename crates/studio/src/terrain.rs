@@ -3,7 +3,7 @@ use crate::canvas::{
     CachedBounds, Coord, Frame, SharedPaths, cursor_cross, diagonal_cross, dot, ring, square,
 };
 use crate::keymap::{CheckWork, CopyProfiles, MarkPoint, MoveCursor, Record, StartAgain, WestEast};
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use gpui::{prelude::*, *};
 use std::f64::consts::TAU;
 
@@ -356,6 +356,21 @@ impl Terrain {
         self.message = "Copied recorded profiles, crossings and slope comparisons.".into();
     }
 
+    /// The plan's state in words: the hill, the marked endpoints and where the cursor is.
+    fn describe(&self) -> String {
+        let east = (100. * (self.cursor.0 - 30.) / 720.).round();
+        let south = (100. * (self.cursor.1 - 65.) / 307.).round();
+        let path = match (&self.start, &self.profile) {
+            (_, Some(_)) => "Start and end marked; the path crosses the contours.",
+            (Some(_), None) => "Start marked; mark the end.",
+            (None, None) => "No points marked.",
+        };
+        format!(
+            "Contour map of a hill, rising inward from 100 to 140 metres. {path} The cursor is \
+             {east}% of the way east and {south}% of the way south."
+        )
+    }
+
     fn plan(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let bounds = self.plan.clone();
         let contours = self.contours.clone();
@@ -397,6 +412,9 @@ impl Terrain {
         .size_full();
         div()
             .id("terrain-plan")
+            // The map is drawn, so its state is told in words.
+            .role(Role::Image)
+            .aria_label(self.describe())
             .w_full()
             .h(px(230.))
             .flex_shrink_0()
@@ -463,7 +481,7 @@ impl Terrain {
 }
 
 fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
-    keys.control(label, cx)
+    keys.control(label, label, cx)
         .px_2()
         .py_1()
         .rounded_md()
@@ -488,17 +506,22 @@ impl Render for Terrain {
                 match step.1{-1=>this.cursor.1=(this.cursor.1-5.).max(65.),1=>this.cursor.1=(this.cursor.1+5.).min(372.),_=>{}}
                 cx.notify()
             }))
-            .child(div().flex().justify_between().child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Terrain profile")).child(button(&self.keys, "Close · Esc", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
-            .child("Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps.")
-            .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "West–east · W", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path · N", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings · Enter", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path · S", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
+            .child(div().flex().justify_between().child(heading("terrain-title", 1, "Terrain profile").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(words("terrain-intro", "Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps."))
+            .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "West to east", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))
-            .child(div().text_sm().child("Green ring = start   ·   Rust square = end   ·   Arrow keys move the cursor   ·   Space marks its position"))
-            .child(self.message.clone())
-            .child(div().text_sm().child("Elevation profile • vertical range 100–145 m • horizontal distance along your transect"))
-            .child(self.plot())
-            .when(self.checked,|el|el.child(div().text_sm().child(self.profile.as_ref().map(|p|p.reading()).unwrap_or_default())))
-            .child(div().text_sm().child("Compare the plotted turn with the profile on your paper strip. Straight segments connect the measured points."))
-            .when(!self.saved.is_empty(),|el|el.child(button(&self.keys, "Copy recorded profiles · C", cx).on_click(cx.listener(|this,_,_,cx|{this.copy(cx);cx.notify()}))).children(self.saved.iter().enumerate().map(|(i,p)|div().text_sm().child(format!("Path {}. {}",i+1,p.report())))))
+            .child(div().text_sm().child(words("terrain-key", "Green ring = start   ·   Rust square = end   ·   Arrow keys move the cursor   ·   Space marks its position")))
+            // Announced after each mark, check and record.
+            .child(status("terrain-message", self.message.clone()))
+            .child(div().text_sm().child(words("plot-caption", "Elevation profile • vertical range 100–145 m • horizontal distance along your transect")))
+            .child(div().id("terrain-plot").flex_shrink_0().role(Role::Image).aria_label(match (&self.profile, self.checked) {
+                (Some(profile), true) => format!("Elevation profile: {}", profile.reading()),
+                (Some(_), false) => "Elevation profile of your path, before the check.".to_owned(),
+                (None, _) => "Elevation profile, empty until you mark a path.".to_owned(),
+            }).child(self.plot()))
+            .when(self.checked,|el|el.child(div().text_sm().child(words("reading", self.profile.as_ref().map(|p|p.reading()).unwrap_or_default()))))
+            .child(div().text_sm().child(words("plot-note", "Compare the plotted turn with the profile on your paper strip. Straight segments connect the measured points.")))
+            .when(!self.saved.is_empty(),|el|el.child(button(&self.keys, "Copy recorded profiles", cx).on_click(cx.listener(|this,_,_,cx|{this.copy(cx);cx.notify()}))).children(self.saved.iter().enumerate().map(|(i,p)|div().text_sm().child(words(("saved", i), format!("Path {}. {}",i+1,p.report()))))))
     }
 }
 
