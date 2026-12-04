@@ -154,6 +154,7 @@ fn imported_drawing_reopens_and_survives_moving_its_source() -> anyhow::Result<(
         let pending = PendingSave {
             attempt: study.clone(),
             photo: Some(source.clone()),
+            page_corners: None,
         };
         lib.prepare_save(pending.clone()).await?;
         lib.prepare_save(pending.clone()).await?;
@@ -330,6 +331,7 @@ fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> any
         lib.prepare_save(PendingSave {
             attempt: interrupted.clone(),
             photo: None,
+            page_corners: None,
         })
         .await?;
         lib.save(interrupted.clone()).await?;

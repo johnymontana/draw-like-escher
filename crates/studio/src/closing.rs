@@ -183,7 +183,8 @@ impl Player {
                 let mut drawings = vec![];
                 for attempt in session_ends(&attempts, &lesson, local_day) {
                     let image = match attempt.media.clone() {
-                        Some(media) => library.media_path(media).await.ok(),
+                        // Straightened photos line up side by side; others show as taken.
+                        Some(media) => library.display_path(media).await.ok(),
                         None => None,
                     };
                     drawings.push(SessionDrawing {

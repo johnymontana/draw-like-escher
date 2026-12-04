@@ -18,12 +18,36 @@ mod terrain;
 mod theme;
 mod tile;
 
-use gpui::{App, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, rgb, size};
+use gpui::{
+    App, Bounds, Entity, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,
+    prelude::*, px, rgb, size,
+};
 use gpui_component::{Root, Theme, ThemeMode};
 use keymap::QuitStudio;
 use player::Player;
 use std::borrow::Cow;
 use studio_curriculum::{Pack, studio_resources};
+
+/// The Wayland app_id and X11 WM_CLASS of every studio window. It names the Linux desktop
+/// entry and icon that packaging/assemble.py installs, so that every window groups under the
+/// studio and shows its icon.
+pub const APP_ID: &str = "org.drawlikeescher.DrawingStudio";
+
+/// Opens a studio window. Every window opens through here so that each carries the app id.
+pub fn open_window<V: 'static + Render>(
+    cx: &mut App,
+    options: WindowOptions,
+    build_root_view: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+) -> anyhow::Result<WindowHandle<V>> {
+    cx.open_window(with_app_id(options), build_root_view)
+}
+
+fn with_app_id(options: WindowOptions) -> WindowOptions {
+    WindowOptions {
+        app_id: Some(APP_ID.into()),
+        ..options
+    }
+}
 
 fn main() -> anyhow::Result<()> {
     let pack = Pack::load(studio_resources()?)?;
@@ -62,15 +86,14 @@ fn main() -> anyhow::Result<()> {
         })
         .detach();
         let bounds = Bounds::centered(None, size(px(980.), px(720.)), cx);
-        cx.open_window(
+        open_window(
+            cx,
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: Some(TitlebarOptions {
                     title: Some("Drawing Studio".into()),
                     ..Default::default()
                 }),
-                // Wayland app_id and X11 WM_CLASS: matches the Linux desktop entry and icon.
-                app_id: Some("org.drawlikeescher.DrawingStudio".into()),
                 ..Default::default()
             },
             move |window, cx| {
@@ -87,4 +110,52 @@ fn main() -> anyhow::Result<()> {
         cx.activate(true);
     });
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_window_option_set_gains_the_app_id() {
+        assert_eq!(
+            with_app_id(WindowOptions::default()).app_id.as_deref(),
+            Some(APP_ID)
+        );
+        let elsewhere = WindowOptions {
+            app_id: Some("some.other.App".into()),
+            ..Default::default()
+        };
+        assert_eq!(with_app_id(elsewhere).app_id.as_deref(), Some(APP_ID));
+    }
+
+    /// A window opened any other way would group apart from the studio on Linux and show a
+    /// generic icon, so the platform call appears once, inside `open_window`.
+    #[test]
+    fn every_window_opens_through_the_app_id_helper() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        let mut direct = Vec::new();
+        let mut helper = 0;
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            // The application code, without its test module.
+            let code = source.split("#[cfg(test)]").next().unwrap();
+            for line in code.lines() {
+                if line.contains(".open_window(") {
+                    direct.push(format!("{}: {}", path.display(), line.trim()));
+                }
+                if line.contains("crate::open_window(") {
+                    helper += 1;
+                }
+            }
+        }
+        assert_eq!(
+            direct,
+            ["cx.open_window(with_app_id(options), build_root_view)"]
+                .map(|line| format!("{dir}/main.rs: {line}")),
+            "open windows with crate::open_window so that each carries the app id"
+        );
+        assert_eq!(helper, 9, "secondary windows opened through the helper");
+    }
 }

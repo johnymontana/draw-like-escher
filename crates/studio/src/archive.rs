@@ -42,7 +42,7 @@ impl Player {
             }),
             ..Default::default()
         };
-        if let Err(error) = cx.open_window(options, move |window, cx| {
+        if let Err(error) = crate::open_window(cx, options, move |window, cx| {
             let focus = cx.focus_handle();
             focus.focus(window, cx);
             let archive = cx.new(|cx| Archives {

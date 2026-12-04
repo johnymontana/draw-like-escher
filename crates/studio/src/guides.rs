@@ -63,17 +63,15 @@ pub fn open(cx: &mut App, image: Option<PathBuf>, title: String) -> anyhow::Resu
         Some(_)=>(None,Pixel::new(1.,1.),"This local image could not be read. You can carry out the same landmark test on paper.".into()),
         None=>(None,Pixel::new(1.,1.),String::new()),
     };
-    cx.open_window(
+    let bounds = Bounds::centered(None, size(px(880.), px(730.)), cx);
+    crate::open_window(
+        cx,
         WindowOptions {
             titlebar: Some(TitlebarOptions {
                 title: Some("Pencil comparison".into()),
                 ..Default::default()
             }),
-            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                None,
-                size(px(880.), px(730.)),
-                cx,
-            ))),
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
             ..Default::default()
         },
         |win, cx| {

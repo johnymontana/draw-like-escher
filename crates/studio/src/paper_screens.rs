@@ -137,7 +137,7 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
         ))),
         ..Default::default()
     };
-    cx.open_window(options, move |window, cx| {
+    crate::open_window(cx, options, move |window, cx| {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         let tool = cx.new(|cx| {
