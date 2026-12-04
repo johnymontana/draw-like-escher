@@ -6,6 +6,8 @@ pub mod flows;
 pub mod suggestions;
 pub use evidence::SkillEvidence;
 mod media;
+mod orientation;
+pub use orientation::raster_corners;
 mod reviews;
 pub use reviews::{RevisionNote, SavedReview};
 mod thumbnail;
@@ -149,7 +151,18 @@ impl Library {
     }
 
     /// Import and decode the original on the worker, then commit the complete drawing.
-    pub async fn import_and_save(&self, mut attempt: Attempt, source: PathBuf) -> Result<Uuid> {
+    pub async fn import_and_save(&self, attempt: Attempt, source: PathBuf) -> Result<Uuid> {
+        self.import_framed(attempt, source, None).await
+    }
+
+    /// Commit the original and this particular drawing's framing together. Corners
+    /// are in encoded raster space, as in pending saves from earlier releases.
+    pub async fn import_framed(
+        &self,
+        mut attempt: Attempt,
+        source: PathBuf,
+        corners: Option<PageCorners>,
+    ) -> Result<Uuid> {
         self.dispatch(move |repo| {
             attempt.validate()?;
             // A crash after commit can leave an acknowledged source outside the
@@ -157,6 +170,7 @@ impl Library {
             if let Some(pending) = repo.pending()?
                 && pending.attempt == attempt
                 && pending.photo.as_ref() == Some(&source)
+                && pending.page_corners == corners
                 && let Some(mut saved) = repo.attempt(attempt.id)?
             {
                 let media = saved
@@ -165,12 +179,22 @@ impl Library {
                     .context("Saved drawing has no imported image")?;
                 saved.media = attempt.media.clone();
                 ensure!(saved == attempt, "This drawing ID has different saved data");
-                media_path(&repo.root, &media)?;
+                let framing = repo.frame(&media, corners.as_ref())?;
+                // A pre-change interrupted save may have linked the image before applying
+                // the crop. Pin its confirmed choice even when the source has moved.
+                repo.pin_framing(attempt.id, &media, framing.as_ref())?;
                 return Ok(attempt.id);
             }
             let media = media::stage(&repo.root, &source)?;
             attempt.media = Some(media.clone());
-            let saved = repo.save(&attempt)?;
+            let framing = repo.frame(&media, corners.as_ref())?;
+            if let Some(existing) = repo.attempt(attempt.id)? {
+                ensure!(
+                    existing == attempt && repo.drawing_framing(attempt.id, &media)? == framing,
+                    "This drawing already exists with different data or framing"
+                );
+            }
+            let saved = repo.save_framed(&attempt, framing.as_ref())?;
             media::committed(&repo.root, &media)?;
             Ok(saved)
         })
@@ -188,6 +212,59 @@ impl Library {
     pub async fn thumbnail_path(&self, media: MediaRef) -> Result<PathBuf> {
         self.derive(move |root| thumbnail::ensure_for(root, &media))
             .await
+    }
+
+    /// Display or export the image framed for this drawing. Historic entries without a
+    /// framing choice use the shared crop recorded by their release.
+    pub async fn drawing_display_path(&self, id: Uuid, media: MediaRef) -> Result<PathBuf> {
+        self.drawing_picture(Some(id), media, false).await
+    }
+
+    pub async fn drawing_thumbnail_path(&self, id: Uuid, media: MediaRef) -> Result<PathBuf> {
+        self.drawing_picture(Some(id), media, true).await
+    }
+
+    async fn drawing_picture(
+        &self,
+        id: Option<Uuid>,
+        media: MediaRef,
+        thumbnail: bool,
+    ) -> Result<PathBuf> {
+        let record = self
+            .dispatch({
+                let media = media.clone();
+                move |repo| match id {
+                    Some(id) => repo.drawing_framing(id, &media),
+                    None => repo.straightened(&media),
+                }
+            })
+            .await?;
+        self.derive(move |root| {
+            let original = media_path(root, &media)?;
+            let source = match record {
+                Some(record) => {
+                    straighten::ensure_for(root, &media, &record).unwrap_or_else(|error| {
+                        eprintln!("Could not rebuild the page crop: {error:#}");
+                        original.clone()
+                    })
+                }
+                None => original.clone(),
+            };
+            let orientation = orientation::read(&original)?;
+            if thumbnail {
+                thumbnail::from_path(root, &source, orientation)
+            } else {
+                Ok(
+                    orientation::display(root, &source, orientation).unwrap_or_else(|error| {
+                        eprintln!(
+                            "Could not prepare the upright copy. Showing the source: {error:#}"
+                        );
+                        source
+                    }),
+                )
+            }
+        })
+        .await
     }
 
     async fn derive(
@@ -223,8 +300,12 @@ impl Library {
             if let Some(previous) = previous
                 && previous.path != record.path
             {
-                // The graph no longer names it; reconciliation would also remove it.
-                let _ = straighten::remove(&repo.root, &previous.path);
+                // A drawing can retain this crop even if a legacy caller updates the shared crop.
+                let kept = repo.engine()?.query(
+                    "MATCH (:Attempt)-[r:SHOWS]->(:Media) WHERE r.framing=$prior RETURN r.framing LIMIT 1",
+                    &[("prior", json!(serde_json::to_string(&previous)?))],
+                )?;
+                if kept.is_empty() {let _ = straighten::remove(&repo.root, &previous.path);}
             }
             Ok(path.canonicalize()?)
         })
@@ -243,25 +324,7 @@ impl Library {
     /// recorded corners first. If that fails the original is returned, because a derived
     /// file never hides the learner's drawing.
     pub async fn display_path(&self, media: MediaRef) -> Result<PathBuf> {
-        let (original, record) = self
-            .dispatch({
-                let media = media.clone();
-                move |repo| Ok((media_path(&repo.root, &media)?, repo.straightened(&media)?))
-            })
-            .await?;
-        let Some(record) = record else {
-            return Ok(original);
-        };
-        match self
-            .derive(move |root| straighten::ensure_for(root, &media, &record))
-            .await
-        {
-            Ok(path) => Ok(path),
-            Err(error) => {
-                eprintln!("Show the original photo; its straightened copy failed: {error:#}");
-                Ok(original)
-            }
-        }
+        self.drawing_picture(None, media, false).await
     }
 
     pub async fn prepare_save(&self, pending: PendingSave) -> Result<()> {
@@ -581,20 +644,23 @@ impl Repository {
             "MATCH (:Attempt)-[:SHOWS]->(m:Media) RETURN DISTINCT m.relative_path AS path",
             &[],
         )?;
-        media::reconcile(&root, paths.into_iter().collect())?;
         // Straightened photos are derived data: their cleanup never blocks opening.
-        let _ = engine
-            .query(
-                "MATCH (m:Media) WHERE m.straightened IS NOT NULL RETURN m.straightened AS straightened",
+        let _ = (|| -> Result<()> {
+            let mut rows = engine.query(
+                "MATCH (m:Media) WHERE m.straightened IS NOT NULL RETURN m.straightened AS framing",
                 &[],
-            )
-            .and_then(|rows| {
-                let kept = rows
-                    .iter()
-                    .map(|row| Ok(serde_json::from_str::<straighten::Straightened>(row)?.path))
-                    .collect::<Result<std::collections::HashSet<_>>>()?;
-                straighten::reconcile(&root, &kept)
-            });
+            )?;
+            rows.extend(engine.query(
+                "MATCH (:Attempt)-[r:SHOWS]->(:Media) WHERE r.framing IS NOT NULL AND r.framing <> 'null' RETURN r.framing AS framing",
+                &[],
+            )?);
+            let kept = rows
+                .iter()
+                .map(|row| Ok(serde_json::from_str::<straighten::Straightened>(row)?.path))
+                .collect::<Result<std::collections::HashSet<_>>>()?;
+            straighten::reconcile(&root, &kept)
+        })();
+        media::reconcile(&root, paths.into_iter().collect())?;
         Ok(Self {
             root,
             engine: Some(engine),
@@ -642,7 +708,64 @@ impl Repository {
             .transpose()
     }
 
+    fn frame(
+        &self,
+        media: &MediaRef,
+        corners: Option<&PageCorners>,
+    ) -> Result<Option<straighten::Straightened>> {
+        let path = media_path(&self.root, media)?;
+        corners
+            .map(|corners| {
+                let (w, h) = image::image_dimensions(&path)?;
+                straighten::framing_record(media, corners, w, h)
+            })
+            .transpose()
+    }
+
+    fn drawing_framing(
+        &mut self,
+        id: Uuid,
+        media: &MediaRef,
+    ) -> Result<Option<straighten::Straightened>> {
+        let row = one(self.engine()?.query(
+            include_str!("../queries/drawing_framing.cypher"),
+            &[
+                ("id", json!(id)),
+                ("digest", json!(media.digest)),
+                ("path", json!(media.relative_path)),
+            ],
+        )?)?;
+        serde_json::from_str(&row).context("Read drawing framing")
+    }
+
+    fn pin_framing(
+        &mut self,
+        id: Uuid,
+        media: &MediaRef,
+        frame: Option<&straighten::Straightened>,
+    ) -> Result<()> {
+        let serialized = serde_json::to_string(&frame)?;
+        one(self.engine()?.query(
+            include_str!("../queries/pin_framing.cypher"),
+            &[
+                ("id", json!(id)),
+                ("digest", json!(media.digest)),
+                ("framing", json!(serialized)),
+            ],
+        )?)
+        .context("This drawing already has a different framing")?;
+        Ok(())
+    }
+
     fn save(&mut self, attempt: &Attempt) -> Result<Uuid> {
+        self.save_framed(attempt, None)
+    }
+
+    fn save_framed(
+        &mut self,
+        attempt: &Attempt,
+        frame: Option<&straighten::Straightened>,
+    ) -> Result<Uuid> {
         attempt.validate()?;
         let payload = serde_json::to_string(attempt)?;
         if let Some(media) = &attempt.media {
@@ -698,6 +821,7 @@ impl Repository {
                         ("attempt_id", json!(attempt.id)),
                         ("digest", json!(media.digest)),
                         ("relative_path", json!(media.relative_path)),
+                        ("framing", json!(serde_json::to_string(&frame)?)),
                     ],
                 )?)?;
             }

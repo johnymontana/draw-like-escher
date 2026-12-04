@@ -145,7 +145,7 @@ impl DeskPractice {
         let mut recent = Vec::new();
         for attempt in saved.iter().take(3) {
             let thumbnail = match attempt.media.clone() {
-                Some(media) => library.thumbnail_path(media).await.ok(),
+                Some(media) => library.drawing_thumbnail_path(attempt.id, media).await.ok(),
                 None => None,
             };
             recent.push(RecentPage {

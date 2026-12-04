@@ -144,7 +144,13 @@ impl Comparison {
     /// A Flat file grid loads only thumbnails. Resolve the two originals (or their
     /// straightened derivatives) off the UI thread after the stage has opened.
     fn load_pages(&mut self, cx: &mut Context<Self>) {
-        let needed = |page: &Study| page.0.media.clone().filter(|_| page.1.is_none());
+        let needed = |page: &Study| {
+            page.0
+                .media
+                .clone()
+                .filter(|_| page.1.is_none())
+                .map(|m| (page.0.id, m))
+        };
         let earlier = needed(&self.pair.earlier);
         let later = needed(&self.pair.later);
         if earlier.is_none() && later.is_none() {
@@ -154,11 +160,11 @@ impl Comparison {
         let library = self.library.clone();
         cx.spawn(async move |this, cx| {
             let earlier = match earlier {
-                Some(media) => library.display_path(media).await.ok(),
+                Some((id, media)) => library.drawing_display_path(id, media).await.ok(),
                 None => None,
             };
             let later = match later {
-                Some(media) => library.display_path(media).await.ok(),
+                Some((id, media)) => library.drawing_display_path(id, media).await.ok(),
                 None => None,
             };
             let _ = this.update(cx, |view, cx| {

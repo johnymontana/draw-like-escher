@@ -26,10 +26,11 @@ const SMALL_STEP: f64 = 0.002;
 /// Where the corners start when nothing was found: a page inset this far from each edge.
 const START_INSET: f64 = 0.1;
 
-#[derive(Clone, Debug, PartialEq)]
 pub(super) struct PageMarks {
     /// The photo these marks belong to; a photo chosen later starts over.
     pub photo: PathBuf,
+    pub preview: Option<std::sync::Arc<gpui::Image>>,
+    orientation: image::metadata::Orientation,
     pub width: u32,
     pub height: u32,
     found: Option<PageCorners>,
@@ -58,6 +59,8 @@ impl PageMarks {
         };
         Self {
             photo,
+            preview: None,
+            orientation: examined.orientation,
             width: examined.width,
             height: examined.height,
             found,
@@ -147,7 +150,14 @@ impl PageMarks {
 
     /// The corners to straighten the saved photo to, if any.
     pub fn to_save(&self) -> Option<PageCorners> {
-        (self.choice != Choice::AsTaken && self.problem().is_none()).then(|| self.as_corners())
+        (self.choice != Choice::AsTaken && self.problem().is_none()).then(|| {
+            studio_library::raster_corners(
+                self.as_corners(),
+                self.width,
+                self.height,
+                self.orientation,
+            )
+        })
     }
 
     /// One sentence for the status line: what saving will do with the photo.
@@ -194,6 +204,7 @@ mod tests {
         PagePhoto {
             width: 1000,
             height: 800,
+            orientation: image::metadata::Orientation::NoTransforms,
             detection: Detection::Found(PageCorners {
                 points: [[200., 100.], [800., 120.], [780., 700.], [220., 690.]],
             }),
@@ -204,6 +215,7 @@ mod tests {
         PagePhoto {
             width: 1000,
             height: 800,
+            orientation: image::metadata::Orientation::NoTransforms,
             detection: Detection::Declined(Decline::LowContrast),
         }
     }
