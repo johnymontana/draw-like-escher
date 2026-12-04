@@ -284,6 +284,11 @@ fn format_2_lessons_check_demo_references_drills_and_unknown_fields() {
         ("/steps/0/seconds", json!(30), "unknown field `seconds`"),
         ("/demos/0/licence", json!("CC0"), "unknown field `licence`"),
         (
+            "/assets",
+            json!([{"id":"detail","path":"near-edge.demo.json","creator":"A","source":"S","rights":"R","description":"D","attribution":"B","master_study":{"title":"Copy","prompt":" "}}]),
+            "needs a master-study title and copying prompt",
+        ),
+        (
             "/demos/0/rights",
             json!(""),
             "demo 'near-edge': rights is empty",
@@ -596,6 +601,11 @@ fn a_format_1_pack_refuses_what_format_2_added() {
             "/steps/0/headline",
             json!("Look"),
             "steps[0]: field `headline` needs format_version 2",
+        ),
+        (
+            "/assets",
+            json!([{"master_study":{}}]),
+            "assets[0]: field `master_study` needs format_version 2",
         ),
         (
             "/steps/1/minutes",

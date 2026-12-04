@@ -65,6 +65,17 @@ pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
             needs(format!("field `{field}`"))?;
         }
     }
+    for (n, asset) in lesson
+        .get("assets")
+        .and_then(|a| a.as_array())
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        if asset.get("master_study").is_some() {
+            needs(format!("assets[{n}]: field `master_study`"))?;
+        }
+    }
     let steps = lesson.get("steps").and_then(|s| s.as_array());
     for (n, step) in steps.into_iter().flatten().enumerate() {
         for field in FORMAT_2_STEP_FIELDS {
@@ -155,6 +166,13 @@ impl Lesson {
                 ensure!(
                     !text.trim().is_empty(),
                     "asset '{}': {field} is empty",
+                    asset.id
+                );
+            }
+            if let Some(study) = &asset.master_study {
+                ensure!(
+                    !study.title.trim().is_empty() && !study.prompt.trim().is_empty(),
+                    "asset '{}' needs a master-study title and copying prompt",
                     asset.id
                 );
             }

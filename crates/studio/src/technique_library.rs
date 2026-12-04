@@ -1,6 +1,6 @@
 //! Browse the pack's demonstrations without changing the learner's place on the Easel.
 use crate::demo_player::{Source, TechniqueDemo};
-use crate::player::accessibility::{WindowKeys, heading, words};
+use crate::player::accessibility::{WindowKeys, heading, picture, words};
 use crate::theme::{self, rgb};
 use gpui::{prelude::*, *};
 use std::sync::Arc;
@@ -45,6 +45,7 @@ pub(crate) struct Techniques {
     selected: Option<Entry>,
     demo: Option<Entity<TechniqueDemo>>,
     listing: bool,
+    master_study: Option<usize>,
     warmup: bool,
     focus: FocusHandle,
     keys: WindowKeys,
@@ -92,6 +93,7 @@ impl Techniques {
             selected: None,
             demo: None,
             listing: false,
+            master_study: None,
             warmup,
             focus: cx.focus_handle(),
             keys: WindowKeys::for_room(scroll.clone()),
@@ -145,6 +147,112 @@ impl Render for Techniques {
                 .font_family(theme::DISPLAY_FAMILY)
                 .text_2xl(),
             );
+        let studies: Vec<_> = self
+            .pack
+            .lessons
+            .iter()
+            .flat_map(|l| &l.assets)
+            .filter_map(|a| a.master_study.as_ref().map(|s| (a, s)))
+            .collect();
+        if !self.warmup && !studies.is_empty() {
+            let reading = self.master_study.is_some();
+            let label = if reading {
+                "Return to techniques"
+            } else {
+                "Master studies"
+            };
+            body = body.child(
+                self.keys
+                    .control("master-studies", label, cx)
+                    .map(button)
+                    .self_start()
+                    .aria_expanded(reading)
+                    .child(label)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.master_study = this.master_study.is_none().then_some(0);
+                        this.scroll.set_offset(Default::default());
+                        cx.notify();
+                    })),
+            );
+        }
+        if let Some(selected) = self.master_study {
+            let (asset, study) = studies[selected];
+            let mut choices = div().flex().flex_wrap().gap(theme::GAP_ROW);
+            for (i, (_, item)) in studies.iter().enumerate() {
+                choices = choices.child(
+                    self.keys
+                        .control(
+                            SharedString::from(format!("master-study-{i}")),
+                            item.title.clone(),
+                            cx,
+                        )
+                        .map(button)
+                        .aria_expanded(i == selected)
+                        .when(i == selected, |control| {
+                            control
+                                .bg(rgb(theme::PRIMARY))
+                                .text_color(rgb(theme::ON_PRIMARY))
+                        })
+                        .child(item.title.clone())
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.master_study = Some(i);
+                            this.scroll.set_offset(Default::default());
+                            cx.notify();
+                        })),
+                );
+            }
+            let room_width = crate::player::framed_room_width(window);
+            let side = (f32::from(window.viewport_size().height) * 0.44)
+                .min(room_width * 0.87)
+                .max(64.);
+            let plate = picture("master-study-image", asset.description.clone())
+                .relative()
+                .w(px(side))
+                .h(px(side))
+                .overflow_hidden()
+                .child(
+                    img(asset.file.clone())
+                        .absolute()
+                        .inset_0()
+                        .w(px(side))
+                        .h(px(side))
+                        .object_fit(ObjectFit::Contain),
+                );
+            let instructions = div()
+                .flex()
+                .flex_col()
+                .flex_1()
+                .min_w_0()
+                .gap(theme::GAP_BLOCK)
+                .child(heading("master-study-title", 3, study.title.clone()).text_lg())
+                .child(words("master-study-prompt", study.prompt.clone()))
+                .child(
+                    div()
+                        .text_sm()
+                        .child(words("master-study-credit", asset.attribution.clone())),
+                )
+                .child(
+                    div()
+                        .text_sm()
+                        .child(words("master-study-rights", asset.rights.clone())),
+                );
+            return body
+                .child(heading("study-collection", 2, "Copy a 5 cm detail").text_xl())
+                .child(choices)
+                .child(
+                    div()
+                        .flex()
+                        .when(room_width < 640., |el| el.flex_col())
+                        .gap(theme::GAP_SECTION)
+                        .child(plate)
+                        .child(instructions),
+                )
+                .child(
+                    div()
+                        .text_sm()
+                        .child(words("master-study-source", asset.source.clone())),
+                );
+        }
         let Some((lesson, index)) = self.selected else {
             return body.child(words(
                 "no-techniques",
