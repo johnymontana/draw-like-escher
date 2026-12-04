@@ -570,7 +570,7 @@ impl WindowKeys {
             .on_action(|_: &CloseWindow, window, _| window.remove_window())
     }
 
-    pub(crate) fn for_bench(scroll: ScrollHandle) -> Self {
+    pub(crate) fn for_room(scroll: ScrollHandle) -> Self {
         Self {
             scroll,
             ..Self::default()

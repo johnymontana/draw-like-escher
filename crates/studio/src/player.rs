@@ -125,18 +125,16 @@ impl Player {
         player
     }
 
-    fn open_guides(&mut self, cx: &mut Context<Self>) {
+    fn open_guides(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let image = self
             .asset()
             .filter(|_| !self.hidden)
-            .map(|a| a.file.clone());
-        if let Err(err) = crate::guides::open(cx, image, self.lesson().title.clone()) {
-            self.tool_error = Some(format!(
-                "Could not open the comparison guides. {}",
-                crate::trouble::plain(&err)
-            ));
-            cx.notify();
-        }
+            .map(|asset| asset.file.clone());
+        self.guides_for(image, self.lesson().title.clone(), window, cx);
+    }
+
+    fn open_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.review_for(crate::coach::Subject::lesson(self.lesson()), window, cx);
     }
 
     fn terrain_lesson(&self) -> bool {
@@ -915,14 +913,10 @@ fn instruction_column(window_width: f32, rem: f32, compact: bool) -> Option<f32>
     (!compact && width >= crate::theme::INSTRUCTION_MIN_REMS * rem).then_some(width)
 }
 
-/// The width of a centred reading column: the window width, up to `max`.
-///
-/// Wrapping columns need a definite width. With only a maximum, the layout
-/// engine measures a paragraph at more than one width, and GPUI paints the
-/// lines from its last measurement, so text can overflow its box sideways or
-/// downward. A definite width makes every measurement agree.
-pub(crate) fn column_width(window: &Window, max: f32) -> Pixels {
-    px(f32::from(window.viewport_size().width).min(max))
+/// Available stage width beside the shell rail and its one-pixel border.
+pub(crate) fn framed_room_width(window: &Window) -> f32 {
+    let rail = crate::theme::RAIL_WIDTH.0 * f32::from(window.rem_size()) + 1.;
+    (f32::from(window.viewport_size().width) - rail).max(0.)
 }
 
 pub(crate) fn stage_name(kind: &StepKind) -> &'static str {

@@ -37,7 +37,7 @@ enum Phase {
     Shown,
     Unaided,
 }
-struct Guide {
+pub(crate) struct Guide {
     focus: FocusHandle,
     keys: WindowKeys,
     image: Option<PathBuf>,
@@ -53,7 +53,12 @@ struct Guide {
     message: String,
 }
 
-pub fn open(cx: &mut App, image: Option<PathBuf>, title: String) -> anyhow::Result<()> {
+pub(crate) fn stage(
+    image: Option<PathBuf>,
+    title: String,
+    keys: WindowKeys,
+    cx: &mut App,
+) -> Entity<Guide> {
     let source_size = image.as_ref().map(|file| {
         ::image::ImageReader::open(file)?
             .with_guessed_format()?
@@ -64,40 +69,27 @@ pub fn open(cx: &mut App, image: Option<PathBuf>, title: String) -> anyhow::Resu
         Some(_)=>(None,Pixel::new(1.,1.),"This local image could not be read. You can carry out the same landmark test on paper.".into()),
         None=>(None,Pixel::new(1.,1.),String::new()),
     };
-    let bounds = Bounds::centered(None, size(px(880.), px(730.)), cx);
-    crate::open_window(
-        cx,
-        WindowOptions {
-            titlebar: Some(TitlebarOptions {
-                title: Some("Pencil comparison".into()),
-                ..Default::default()
-            }),
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            ..Default::default()
-        },
-        |win, cx| {
-            cx.new(|cx| {
-                let focus = cx.focus_handle();
-                focus.focus(win, cx);
-                Guide {
-                    focus,
-                    keys: WindowKeys::default(),
-                    image,
-                    dimensions,
-                    title,
-                    marks: Vec::new(),
-                    prediction: None,
-                    phase: Phase::Mark,
-                    zoom: false,
-                    anchor: Pixel::new(dimensions.x / 2., dimensions.y / 2.),
-                    cursor: Pixel::new(dimensions.x / 2., dimensions.y / 2.),
-                    screen_bounds: CachedBounds::default(),
-                    message,
-                }
-            })
-        },
-    )?;
-    Ok(())
+    cx.new(|cx| Guide {
+        focus: cx.focus_handle(),
+        keys,
+        image,
+        dimensions,
+        title,
+        marks: Vec::new(),
+        prediction: None,
+        phase: Phase::Mark,
+        zoom: false,
+        anchor: Pixel::new(dimensions.x / 2., dimensions.y / 2.),
+        cursor: Pixel::new(dimensions.x / 2., dimensions.y / 2.),
+        screen_bounds: CachedBounds::default(),
+        message,
+    })
+}
+
+impl Focusable for Guide {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
 }
 
 const PREDICTIONS: [&str; 3] = ["AC is shorter", "About equal", "AC is longer"];
@@ -317,11 +309,14 @@ impl Render for Guide {
     fn render(&mut self, win: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let image = self.image.clone();
         let panel = Pixel::new(
-            (f64::from(f32::from(win.viewport_size().width)) - 40.).max(96.),
+            (f64::from(crate::player::framed_room_width(win))
+                - 2. * f64::from(crate::theme::CANVAS_WINDOW_PAD.0 * f32::from(win.rem_size()))
+                - 4.)
+                .max(96.),
             (f64::from(f32::from(win.viewport_size().height)) * 0.47).clamp(150., 460.),
         );
         let retry = self.phase == Phase::Unaided;
-        self.keys.frame("comparison-guides", &self.focus, Some("Guides")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_ROW).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_GUIDES))
+        self.keys.embedded_frame("comparison-guides", &self.focus, Some("Guides")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_ROW).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_GUIDES))
             .on_action(cx.listener(|this,_:&ToggleZoom,_,cx|{this.zoom();cx.notify()}))
             .on_action(cx.listener(|this,_:&MarkPoint,_,cx|{this.place(this.cursor);cx.notify()}))
             .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.reveal();cx.notify()}))
@@ -335,7 +330,7 @@ impl Render for Guide {
                 match step.1{-1=>this.cursor.y=(this.cursor.y-step_y).max(0.),1=>this.cursor.y=(this.cursor.y+step_y).min(this.dimensions.y),_=>{}}
                 cx.notify()
             }))
-            .child(div().flex().justify_between().child(heading("guides-title", 1, "Pencil comparison").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(div().flex().justify_between().child(heading("guides-title", 1, "Pencil comparison").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(|_,win,cx|win.dispatch_action(Box::new(crate::keymap::Dismiss),cx))))
             .child(words("drawing-title", self.title.clone()))
             .when_some(image.clone(),|el,path|el.child(self.picture(path,panel,cx))
                 .child(div().text_sm().child(words("image-hint", format!("{} The arrow keys move the cursor; Space marks a point.",if self.zoom{"Enlarged twice around your marks."}else{"The whole picture, as it was drawn."})))))
