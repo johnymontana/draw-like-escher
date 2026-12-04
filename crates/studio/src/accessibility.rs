@@ -918,10 +918,14 @@ pub(super) fn lesson_body(
 ) -> Result<String> {
     let len = lesson.steps.len() + 1;
     let step_level = level + 1;
+    let position = if index < lesson.steps.len() {
+        format!("You are on step {} of {}.", index + 1, lesson.steps.len())
+    } else {
+        "You are on the independent drawing.".into()
+    };
     let mut body = format!(
-        "<h{level}>{}</h{level}><p>You are on step {} of {len}.</p><nav aria-label=\"Lesson steps\"><ol>",
-        html(&lesson.title),
-        index + 1
+        "<h{level}>{}</h{level}><p>{position}</p><nav aria-label=\"Lesson steps\"><ol>",
+        html(&lesson.title)
     );
     for (i, step) in lesson.steps.iter().enumerate() {
         body.push_str(&format!(
@@ -931,7 +935,7 @@ pub(super) fn lesson_body(
         ));
     }
     body.push_str(&format!(
-        "<li><a href=\"#stage-{}\">Step {len} · Independent drawing</a></li></ol></nav>",
+        "<li><a href=\"#stage-{}\">Independent drawing</a></li></ol></nav>",
         len - 1
     ));
     for n in 0..len {
@@ -939,7 +943,12 @@ pub(super) fn lesson_body(
         let (name, criterion) = step
             .map(|s| (stage_name(&s.kind), s.criterion.as_deref()))
             .unwrap_or(("Independent drawing", Some(&lesson.transfer.criterion)));
-        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h{step_level}>",n+1));
+        let section = if step.is_some() {
+            format!("Step {} · {name}", n + 1)
+        } else {
+            name.to_owned()
+        };
+        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">{section}</h{step_level}>"));
         // The step's words as the lesson screen shows them; the clock paragraph below says the
         // suggested time, so it is not repeated here.
         body.push_str(&super::step_html(&super::lesson_step(lesson, n)));

@@ -111,8 +111,11 @@ impl Player {
         // The system's reduce-motion setting can change while the studio runs: read it again
         // whenever the window comes forward.
         cx.observe_window_activation(window, |this, window, cx| {
-            if window.is_window_active() && this.presentation.follow_system_motion(cx) {
-                cx.notify();
+            if window.is_window_active() {
+                this.refresh_home_day(cx);
+                if this.presentation.follow_system_motion(cx) {
+                    cx.notify();
+                }
             }
         })
         .detach();
@@ -179,6 +182,20 @@ impl Player {
                 .is_some_and(|step| step.kind == StepKind::Example)
     }
 
+    /// The independent exercise is reached from the Desk or catalogue. The guided pass
+    /// ends on its last authored step.
+    fn at_finish(&self) -> bool {
+        self.stage + 1 >= self.lesson().steps.len()
+    }
+
+    fn stage_position(&self) -> String {
+        if self.stage < self.lesson().steps.len() {
+            format!("Step {} of {}", self.stage + 1, self.lesson().steps.len())
+        } else {
+            "Independent drawing".into()
+        }
+    }
+
     fn go_to(&mut self, stage: usize) {
         self.stage = stage.min(self.lesson().steps.len());
         self.leave_close();
@@ -198,9 +215,7 @@ impl Player {
             // After the last step, Next opens the lesson close; Back leaves it for that step.
             Command::Back if self.closing() => self.leave_close(),
             Command::Next if self.closing() => {}
-            Command::Next if !self.quiet && self.stage == self.lesson().steps.len() => {
-                self.open_close(cx)
-            }
+            Command::Next if !self.quiet && self.at_finish() => self.open_close(cx),
             Command::Back if !self.quiet => self.go_to(self.stage.saturating_sub(1)),
             Command::Next if !self.quiet => self.go_to(self.stage + 1),
             Command::Reveal if !self.quiet && self.asset().is_some() => self.hidden = !self.hidden,
@@ -512,11 +527,11 @@ impl Player {
         // the step's own instruction is the largest text on screen.
         let opening = self.stage == 0;
         let step_words = lesson_step(lesson, self.stage);
-        let mut position = format!(
-            "{phase}    ·    Step {} of {}",
-            self.stage + 1,
-            lesson.steps.len() + 1
-        );
+        let mut position = if step.is_some() {
+            format!("{phase}    ·    {}", self.stage_position())
+        } else {
+            self.stage_position()
+        };
         for part in step_words.line_parts() {
             position.push_str("    ·    ");
             position.push_str(part);

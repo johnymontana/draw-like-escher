@@ -572,14 +572,14 @@ impl Player {
     /// The current lesson, a practice grounded in earlier work, and the latest saved pages.
     fn desk_home(&self, cx: &mut Context<Self>) -> Div {
         let lesson = self.lesson();
-        let steps = lesson.steps.len() + 1;
+        let steps = lesson.steps.len();
         let place = match lesson.steps.get(self.stage) {
             Some(step) => format!(
                 "{}    ·    Step {} of {steps}",
                 stage_name(&step.kind),
                 self.stage + 1
             ),
-            None => format!("Independent drawing    ·    Step {steps} of {steps}"),
+            None => "Independent drawing".into(),
         };
         let resume = group("desk-resume", "Continue where you stopped")
             .flex()
@@ -637,6 +637,7 @@ impl Player {
             .flex_col()
             .gap(crate::theme::GAP_SECTION)
             .child(resume)
+            .children(self.home_returns(cx))
             .child(self.home_practice(cx))
             .child(self.recent_pages(cx))
             .child(elsewhere)
@@ -714,10 +715,9 @@ impl Player {
                 Some((
                     "Desk".into(),
                     format!(
-                        "<h1>Desk</h1><h2>Continue where you stopped</h2><p>{}, step {} of {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue. Sketchbook opens the Flat file.</p>{}",
+                        "<h1>Desk</h1><h2>Continue where you stopped</h2><p>{} · {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue. Sketchbook opens the Flat file.</p>{}",
                         html(&lesson.title),
-                        (self.stage + 1).min(lesson.steps.len() + 1),
-                        lesson.steps.len() + 1,
+                        self.stage_position(),
                         self.home_transcript()
                     ),
                 ))

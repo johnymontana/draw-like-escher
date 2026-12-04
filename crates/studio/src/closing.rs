@@ -3,7 +3,7 @@
 use crate::player::Player;
 use crate::player::accessibility::{group, heading, picture, status, words};
 use crate::theme::rgb;
-use chrono::{Local, NaiveDate, TimeZone};
+use chrono::{Datelike, Local, NaiveDate, TimeZone};
 use gpui::{prelude::*, *};
 use std::path::PathBuf;
 use studio_curriculum::{Lesson, StepKind};
@@ -112,7 +112,7 @@ fn session_ends<'a>(
     }
 }
 
-fn local_day(ms: i64) -> Option<NaiveDate> {
+pub(super) fn local_day(ms: i64) -> Option<NaiveDate> {
     Local
         .timestamp_millis_opt(ms)
         .single()
@@ -166,10 +166,39 @@ impl Player {
     /// Show the close of the current lesson and read the session's drawings for it.
     pub(in crate::player) fn open_close(&mut self, cx: &mut Context<Self>) {
         self.desk.close.open = true;
+        self.checkpoint(cx);
         self.desk.close.drawings.clear();
         self.desk.close.error = None;
         self.scroll.set_offset(Default::default());
         self.load_close(cx);
+        if self.stage < self.lesson().steps.len()
+            && let Some(library) = self.desk.library.clone()
+        {
+            let practice = studio_library::suggestions::ReturnPractice {
+                lesson: self.lesson().id.clone(),
+                exercise: self.lesson().transfer.id.clone(),
+                finished_day: Local::now().date_naive().num_days_from_ce(),
+            };
+            cx.spawn(async move |this, cx| {
+                let result = library.finish_for_return(practice).await;
+                let _ = this.update(cx, |this, cx| {
+                    match result {
+                        Ok(()) if this.rooms.room == crate::player::shell::Room::Desk => {
+                            this.refresh_home(cx)
+                        }
+                        Err(error) => {
+                            this.tool_error = Some(format!(
+                                "Could not keep the return practice. {}",
+                                crate::trouble::plain(&error)
+                            ))
+                        }
+                        _ => {}
+                    }
+                    cx.notify();
+                });
+            })
+            .detach();
+        }
     }
 
     pub(in crate::player) fn load_close(&mut self, cx: &mut Context<Self>) {
@@ -533,7 +562,8 @@ impl Player {
                     .when(close.loading, |el| {
                         el.child(status("close-status", "Finding today’s drawings…"))
                     })
-                    .when_some(close.error.clone(), |el, error| {
+                    .when(self.stage < lesson.steps.len(), |el| el.child(words("close-return", "Come back to the Desk in one, three or seven days to draw this from memory.")))
+                    .when_some(close.error.clone().or_else(|| self.tool_error.clone()), |el, error| {
                         el.child(status("close-status", error))
                     })
                     .when(!close.loading && !close.drawings.is_empty(), |el| {

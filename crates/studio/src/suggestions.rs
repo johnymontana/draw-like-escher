@@ -7,6 +7,7 @@ use crate::paper_screens::{Namer, Names};
 use crate::player::accessibility::{group, heading, picture, status, words};
 use crate::player::shell::Room;
 use crate::theme::rgb;
+use chrono::{Datelike, Local, NaiveDate};
 use gpui::{prelude::*, *};
 use std::path::PathBuf;
 use std::{
@@ -16,7 +17,7 @@ use std::{
 use studio_curriculum::{Lesson, Pack, StepKind};
 use studio_library::{
     Attempt, Library, Uuid,
-    suggestions::{NotEvidence, PracticeMatch, PracticeRoute},
+    suggestions::{NotEvidence, PracticeMatch, PracticeRoute, ReturnPractice},
 };
 
 /// Where "Try the short exercise" opens `lesson` to practise `skill`. The rule is stated in the
@@ -94,6 +95,8 @@ struct RecentPage {
 
 #[derive(Default)]
 pub(super) struct DeskPractice {
+    returns: Vec<ReturnPractice>,
+    day: Option<NaiveDate>,
     options: Vec<PracticeMatch>,
     current: usize,
     revisit: Option<Attempt>,
@@ -133,7 +136,16 @@ impl DeskPractice {
         excluded: Vec<NotEvidence>,
         namer: Namer,
     ) -> anyhow::Result<Self> {
+        let today = Local::now().date_naive();
         let saved = library.portfolio().await?;
+        let mut returns = library.due_returns(today.num_days_from_ce()).await?;
+        returns.retain(|invitation| {
+            !saved.iter().any(|a| {
+                invitation.answered_by(a)
+                    && super::closing::local_day(a.captured_at_ms) == Some(today)
+            })
+        });
+
         let mut recent = Vec::new();
         for attempt in saved.iter().take(3) {
             let thumbnail = match attempt.media.clone() {
@@ -150,6 +162,8 @@ impl DeskPractice {
             });
         }
         let mut desk = Self {
+            returns,
+            day: Some(today),
             recent,
             ..Default::default()
         };
@@ -208,6 +222,76 @@ impl Player {
                 cx.notify();
             });
         }));
+    }
+
+    pub(in crate::player) fn refresh_home_day(&mut self, cx: &mut Context<Self>) {
+        if self.rooms.room == Room::Desk
+            && self.desk.home_load.is_none()
+            && self.desk.practice.day != Some(Local::now().date_naive())
+        {
+            self.refresh_home(cx);
+        }
+    }
+
+    fn skip_today(&mut self, practice: ReturnPractice, cx: &mut Context<Self>) {
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        let Some(day) = self.desk.practice.day else {
+            return;
+        };
+        cx.spawn(async move |this, cx| {
+            let result = library.skip_return(practice, day.num_days_from_ce()).await;
+            let _ = this.update(cx, |this, cx| {
+                match result {
+                    Ok(()) => this.refresh_home(cx),
+                    Err(error) => {
+                        this.desk.practice.message = Some(format!(
+                            "Could not skip today's practice. {}",
+                            crate::trouble::plain(&error)
+                        ))
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn return_lessons(&self) -> impl Iterator<Item = (&ReturnPractice, &Lesson)> {
+        self.desk.practice.returns.iter().filter_map(|r| {
+            let lesson = self.pack.lesson(&r.lesson)?;
+            (lesson.transfer.id == r.exercise).then_some((r, lesson))
+        })
+    }
+
+    pub(in crate::player) fn home_returns(&self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+        let day = self.desk.practice.day?.num_days_from_ce();
+        let mut invitations = self.return_lessons().peekable();
+        invitations.peek()?;
+        Some(group("desk-returns", "Draw from memory")
+            .flex().flex_col().gap(crate::theme::GAP_ROW)
+            .pt(crate::theme::GAP_SECTION).border_t_1().border_color(rgb(crate::theme::RULE_ON_PAPER))
+            .child(heading("return-heading", 2, "Draw from memory").font_family(crate::theme::DISPLAY_FAMILY).text_xl())
+            .children(invitations.enumerate().map(|(n,(r, lesson))| {
+                let days = day - r.finished_day;
+                let when = if days == 1 {"yesterday".to_owned()} else {format!("{days} days ago")};
+                let note = format!("You finished “{}” {when}. Try its independent drawing with the example put away.", lesson.title);
+                let practice = r.clone();
+                let id = lesson.id.clone();
+                let stage = lesson.steps.len();
+                div().flex().flex_col().gap(crate::theme::GAP_ROW)
+                    .child(words(("return-why",n), note))
+                    .child(words(("return-task",n), lesson.transfer.prompt.clone()))
+                    .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW)
+                        .child(self.link(("return-start",n),format!("Draw from memory · {}",lesson.title))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.open_practice_lesson(&id, stage, cx);
+                                this.hidden = true;
+                            })))
+                        .child(self.link(("return-skip",n),"Skip today")
+                            .on_click(cx.listener(move |this, _, _, cx| this.skip_today(practice.clone(),cx)))))
+            })))
     }
 
     fn open_home_page(&mut self, id: Uuid, cx: &mut Context<Self>) {
@@ -488,6 +572,17 @@ impl Player {
         use crate::printing::escape_html as html;
         let (lesson, _) = self.practice_lesson();
         let (time, reason) = self.practice_words();
+        let mut returns = String::new();
+        for (_, lesson) in self.return_lessons() {
+            if returns.is_empty() {
+                returns.push_str("<h2>Draw from memory</h2>");
+            }
+            returns.push_str(&format!(
+                "<h3>{}</h3><p>{}</p>",
+                html(&lesson.title),
+                html(&lesson.transfer.prompt)
+            ));
+        }
         let pages = self
             .desk
             .practice
@@ -496,7 +591,7 @@ impl Player {
             .map(|p| format!("<li>{}</li>", html(&p.name.title)))
             .collect::<String>();
         format!(
-            "<h2>Tonight’s study</h2><h3>{}</h3><p>{} {}</p><h2>Last three pages</h2><ol>{pages}</ol>",
+            "{returns}<h2>Tonight’s study</h2><h3>{}</h3><p>{} {}</p><h2>Last three pages</h2><ol>{pages}</ol>",
             html(&lesson.title),
             html(&time),
             html(&reason)

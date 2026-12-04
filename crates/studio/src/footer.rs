@@ -281,10 +281,9 @@ impl Player {
     /// The lesson footer: the tray toggle on the left, Back and the step's one primary action on
     /// the right. It never wraps.
     pub(super) fn lesson_footer(&self, cx: &mut Context<Self>) -> Div {
-        let last = self.lesson().steps.len();
         let (label, command, keycap) = if self.example_follows() {
             ("Next stage", Command::NextExampleStage, Some("Space"))
-        } else if self.stage == last {
+        } else if self.at_finish() {
             ("Finish lesson", Command::Next, None)
         } else {
             ("Next", Command::Next, None)
