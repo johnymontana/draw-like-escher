@@ -13,7 +13,7 @@ const MAX_HEADLINE_WORDS: usize = 9;
 /// Lessons still written in lesson format 1, with no headlines yet, because an unmerged branch
 /// owns their files. They are outside this check while none of their steps has a headline.
 /// Author their headlines once those branches merge, then remove them from this list.
-const STILL_FORMAT_1: &[(&str, &str)] = &[("marks", "issue/demo-marks"), ("mug", "issue/demo-mug")];
+const STILL_FORMAT_1: &[(&str, &str)] = &[("mug", "issue/demo-mug")];
 
 /// Words a headline cannot open with, because they put something before the action.
 const NOT_A_VERB: &[&str] = &[

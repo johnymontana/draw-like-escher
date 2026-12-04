@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 3,
+  "version": 4,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -47,6 +47,35 @@
       "description": "Left: a page with the target band near the top and the new band lower down, and two dashed fold lines between them. Right: the page folded along those lines so the strip between them tucks behind and the new band's top edge touches the target's lower edge. A green bar marks where the two widths match; a red circle marks the point toward the right where the new band grows wider. A schematic diagram, not a graphite scan."
     }
   ],
+  "demos": [
+    {
+      "id": "ramp",
+      "path": "demos/ramp.demo.json",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Stroke demonstration authored by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03: the strokes were drawn as vector lines in demos/ramp.strokes.svg and timed, ordered and pressured by hand in the stroke plan demos/ramp.strokes.json, then built with svg-strokes. It is not a recording of a real hand. It awaits review by a drawing educator.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
+      "description": "A 2H line starts at the lightest touch and grows smoothly wider as the pressure rises. Below it, the common mistake: pressure that rises in jumps, leaving steps in the line. Last, the faintest continuous line, held at the lightest touch."
+    },
+    {
+      "id": "taper",
+      "path": "demos/taper.demo.json",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Stroke demonstration authored by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03: the strokes were drawn as vector lines in demos/taper.strokes.svg and timed, ordered and pressured by hand in the stroke plan demos/taper.strokes.json, then built with svg-strokes. It is not a recording of a real hand. It awaits review by a drawing educator.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
+      "description": "A light 2H guide line, then an HB taper at drawing speed and the same taper four times slower: firm at the start, rising off the paper over the last third. Below, the common mistake: a line that stops at full pressure and is flicked off into a hook."
+    },
+    {
+      "id": "hatching",
+      "path": "demos/hatching.demo.json",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Stroke demonstration authored by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03: the strokes were drawn as vector lines in demos/hatching.strokes.svg and timed, ordered and pressured by hand in the stroke plan demos/hatching.strokes.json, then built with svg-strokes. It is not a recording of a real hand. It awaits review by a drawing educator.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
+      "description": "Two HB guide strokes, a stroke halfway between them, the halves divided again, then the rest in a steady rhythm, each pulled the same way with the pencil lifted between. Beside it, the common mistake: a zigzag drawn down and back up without lifting."
+    }
+  ],
   "criteria": [
     {
       "id": "match-strip",
@@ -58,23 +87,30 @@
     {
       "id": "sample",
       "kind": "practice",
-      "prompt": "Draw four thumb-length boxes. In the first make the faintest continuous line your 2H pencil can leave. Keep this first strip."
+      "headline": "Draw the faintest continuous line your 2H allows",
+      "prompt": "Draw four thumb-length boxes. In the first make the faintest continuous line your 2H pencil can leave. Keep this first strip.",
+      "demo": "ramp"
     },
     {
       "id": "lift",
       "kind": "example",
+      "headline": "Pull three HB tapers lifting over the last third",
       "prompt": "Look at the taper under the construction line. Pull your HB pencil toward you. Let it rise gradually from the paper at the last third. Draw three tapers with the point finishing in different places.",
-      "asset": "taper"
+      "asset": "taper",
+      "demo": "taper"
     },
     {
       "id": "repeat",
       "kind": "example",
+      "headline": "Hatch box three, then glide the 4B's side",
       "prompt": "Fill box three with parallel HB strokes. Place two guide strokes, then divide the interval by eye. For the fourth box, bare a long lead on your 4B with the craft knife and sandpaper block. Lower the pencil and glide the long side of the graphite across the paper. Rotate the pencil until the band broadens.",
-      "asset": "families"
+      "asset": "families",
+      "demo": "hatching"
     },
     {
       "id": "compare",
       "kind": "error",
+      "headline": "Find two ways the middle band misses the target",
       "prompt": "Cover the right-hand band on the example. Decide which two differences keep the middle band from matching the target. Compare the widths at the midpoint, then squint to compare darkness.",
       "asset": "match",
       "criterion": "match-strip"
@@ -82,12 +118,14 @@
     {
       "id": "adjust",
       "kind": "revision",
+      "headline": "Set the width by angle, then match the tone",
       "prompt": "Make a fresh band below your first side stroke with the same 4B. Change the angle to set its width. Keep that angle and adjust pressure, or make one additional light pass, to match the tone.",
       "criterion": "match-strip"
     },
     {
       "id": "inspect",
       "kind": "self_check",
+      "headline": "Fold the bands together and mark where widths part",
       "prompt": "Fold the page so the new band touches the target edge to edge. Mark the point where the width diverges with your HB and name one pressure change that worked.",
       "asset": "pleat",
       "criterion": "match-strip"

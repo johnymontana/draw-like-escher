@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340">
+  <title>Pressure ramp: stroke source for a demonstration</title>
+  <desc>Authoring source for ramp.demo.json, drawn by an AI agent. Top: one line whose pressure grows smoothly from the lightest touch to firm. Middle: the common mistake, pressure that grows in jumps. Bottom: the faintest continuous line, held at the lightest touch.</desc>
+  <rect width="720" height="340" fill="#faf7ef"/>
+  <path id="ramp" d="M 70 94 L 650 86" stroke="#383831" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path id="stepped" d="M 70 184 L 650 176" stroke="#383831" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path id="faintest" d="M 70 274 L 650 266" stroke="#383831" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

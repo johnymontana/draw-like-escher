@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340">
+  <title>Parallel hatching: stroke source for a demonstration</title>
+  <desc>Authoring source for hatching.demo.json, drawn by an AI agent. Left: thirteen parallel strokes, each pulled the same way, with even gaps. Right: the common mistake, a zigzag that runs down and back up without lifting, one path per leg because each turn doubles back on the line it just made.</desc>
+  <rect width="720" height="340" fill="#faf7ef"/>
+  <path id="h1" d="M 120 90 L 70 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h2" d="M 140 90 L 90 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h3" d="M 160 90 L 110 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h4" d="M 180 90 L 130 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h5" d="M 200 90 L 150 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h6" d="M 220 90 L 170 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h7" d="M 240 90 L 190 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h8" d="M 260 90 L 210 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h9" d="M 280 90 L 230 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h10" d="M 300 90 L 250 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h11" d="M 320 90 L 270 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h12" d="M 340 90 L 290 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="h13" d="M 360 90 L 310 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z1" d="M 456 90 L 406 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z2" d="M 406 250 L 478 92" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z3" d="M 478 92 L 428 249" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z4" d="M 428 249 L 509 89" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z5" d="M 509 89 L 459 252" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z6" d="M 459 252 L 526 93" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z7" d="M 526 93 L 476 248" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z8" d="M 476 248 L 553 90" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z9" d="M 553 90 L 503 251" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z10" d="M 503 251 L 588 88" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z11" d="M 588 88 L 538 249" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z12" d="M 538 249 L 606 92" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z13" d="M 606 92 L 556 250" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z14" d="M 556 250 L 635 91" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="z15" d="M 635 91 L 585 252" stroke="#383831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>

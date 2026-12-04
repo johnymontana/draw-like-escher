@@ -50,7 +50,7 @@ It has five commands:
    }]
    ```
 
-   Then add `"demo": "taper"` to the step that shows it. Keep the plan, `taper.strokes.json`, in the lesson folder beside the demonstration, as the SVG source sits beside its PNG, so that the next author can change it. Say in `creator` and `source` who drew the art. A demonstration converted from art an AI agent drew is AI-drawn too: say so, and never describe it as a recording of a real hand.
+   Then add `"demo": "taper"` to the step that shows it. Keep the plan, `taper.strokes.json`, in the lesson folder beside the demonstration, as the SVG source sits beside its PNG, so that the next author can change it. A drawing made only to be converted, rather than lesson art, is named with the plan, as `taper.strokes.svg`. Packages leave out every `*.strokes.json` plan and `*.strokes.svg` drawing and carry only the built demonstration (`packaging/profiles.py`). Say in `creator` and `source` who drew the art. A demonstration converted from art an AI agent drew is AI-drawn too: say so, and never describe it as a recording of a real hand.
 
 ## The stroke plan
 
@@ -162,7 +162,7 @@ When several steps share one demonstration, each teaching a later part of it, ad
 
 ## Worked examples
 
-Three plates from the bundled lessons are converted in `tools/svg-strokes/worked-examples`, each as a plan and the demonstration it builds. They are examples and are not shown in any lesson. The line-weight plate was drawn by an AI agent and awaits an illustrator's review ([inventory](../../qa/STEP_ART_INVENTORY.md)), so the demonstration built from it is AI-drawn too. A test rebuilds each one and fails when a committed demonstration no longer matches its plan.
+Three plates from the bundled lessons are converted in `tools/svg-strokes/worked-examples`, each as a plan and the demonstration it builds. They are examples and are not shown in any lesson. The first demonstrations shown in a lesson are the marks lesson's pressure ramp, taper and hatching in `content/studio/foundations/marks/demos`, each drawn for the purpose as a `.strokes.svg` with its plan beside it. They were authored by an AI agent and await a drawing educator's review. The line-weight plate was drawn by an AI agent and awaits an illustrator's review ([inventory](../../qa/STEP_ART_INVENTORY.md)), so the demonstration built from it is AI-drawn too. A test rebuilds each one and fails when a committed demonstration no longer matches its plan.
 
 | Plan | From | Shows how to |
 | --- | --- | --- |

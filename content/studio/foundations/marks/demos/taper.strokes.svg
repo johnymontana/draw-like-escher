@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340">
+  <title>Taper and lift-off: stroke source for a demonstration</title>
+  <desc>Authoring source for taper.demo.json, drawn by an AI agent. Top to bottom: a light guide line, a taper drawn at full speed, the same taper drawn at a quarter of the speed, and the common mistake, a line that stops and is flicked off into a hook.</desc>
+  <rect width="720" height="340" fill="#faf7ef"/>
+  <path id="guide" d="M 80 70 L 640 64" stroke="#bcb7a8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path id="fast" d="M 80 134 Q 340 122 600 126" stroke="#383831" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path id="slow" d="M 80 204 Q 340 192 600 196" stroke="#383831" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path id="stopped" d="M 80 284 Q 290 274 492 278" stroke="#383831" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path id="hook" d="M 492 278 Q 510 280 516 268 Q 520 258 512 250" stroke="#383831" stroke-width="10" fill="none" stroke-linecap="round"/>
+</svg>

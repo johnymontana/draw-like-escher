@@ -1,0 +1,83 @@
+{
+  "svg": "taper.strokes.svg",
+  "title": "Taper and lift-off",
+  "speed": 600,
+  "pause_ms": 900,
+  "strokes": [
+    {
+      "shape": "1",
+      "skip": true,
+      "note": "The page colour, not a mark."
+    },
+    {
+      "shape": "#guide",
+      "pressure": "even",
+      "pace": "steady",
+      "duration_ms": 1100,
+      "pause_ms": 0,
+      "tone": 0.22,
+      "width": [0.4, 1.6],
+      "caption": "With the 2H, pull a light guide line across the top.",
+      "still": "A light 2H guide line runs across the top of the page.",
+      "note": "Construction line, as in the lesson's taper picture."
+    },
+    {
+      "shape": "#fast",
+      "pressure": [0.85, 1, 1, 1, 1, 1, 1, 0.8, 0.5, 0.2, 0],
+      "pace": "steady",
+      "duration_ms": 420,
+      "pause_ms": 1100,
+      "tone": 0.75,
+      "width": [0.3, 9],
+      "caption": "Now the HB at drawing speed: land firmly, pull, and let the pencil rise as it travels.",
+      "still": "At drawing speed the whole HB taper takes less than half a second. It starts dark and wide and ends in a fine point.",
+      "note": "Real time. Steady pace on purpose: a taper keeps moving as it lifts, it does not slow to a stop. Full pressure for the first two thirds, then rising off the paper over the last third, as the lesson step says."
+    },
+    {
+      "shape": "#slow",
+      "pressure": [0.85, 1, 1, 1, 1, 1, 1, 0.8, 0.5, 0.2, 0],
+      "pace": "steady",
+      "duration_ms": 1680,
+      "pause_ms": 1400,
+      "tone": 0.75,
+      "width": [0.3, 9],
+      "caption": "The same taper four times slower. The pencil starts to rise in the last third and is still moving when it leaves the paper.",
+      "still": "Finished slow taper: the same shape as the fast one. Speed does not change the mark, only how easy it is to watch.",
+      "note": "Exactly four times the duration of the fast taper, same pressure profile."
+    },
+    {
+      "shape": "#stopped",
+      "pressure": "press",
+      "pace": "ease",
+      "duration_ms": 1300,
+      "pause_ms": 1600,
+      "tone": 0.75,
+      "width": [0.3, 9],
+      "caption": "A common mistake: the pencil keeps full pressure and slows to a stop.",
+      "still": "The mistake: this line kept full pressure and stopped dead, so its end is blunt and dark.",
+      "note": "The error, drawn at a natural pace. Ease pace so the pencil visibly slows and halts."
+    },
+    {
+      "shape": "#hook",
+      "pressure": [1, 0.9, 0.6, 0.3, 0],
+      "pace": "steady",
+      "duration_ms": 160,
+      "pause_ms": 500,
+      "tone": 0.75,
+      "width": [0.3, 9],
+      "caption": "Then it is flicked off the paper, which bends the end into a hook.",
+      "still": "Finished. Above: two tapers that thin to a fine point. Below: the stopped line, blunt, with a hook where the pencil was flicked off.",
+      "note": "A separate quick stroke after a pause: the stop, then the flick."
+    }
+  ],
+  "stills": [
+    {
+      "at_ms": 5028,
+      "text": "Slowed down, two thirds of the way along: the line is still dark and wide, and the pencil is about to start rising."
+    },
+    {
+      "at_ms": 5532,
+      "text": "Near the end the pencil is almost off the paper but still moving, so the line thins to a point instead of stopping."
+    }
+  ]
+}
