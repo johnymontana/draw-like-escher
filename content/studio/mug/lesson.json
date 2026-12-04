@@ -98,7 +98,7 @@
       "source": "Demonstration drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03 from the lesson's own mug diagrams, then converted with svg-strokes. The order, timing, pressure and where the illustrator looks were authored by the agent: it is not a recording of a real hand or of real eye movements. It awaits review by a drawing educator. Editable sources: art/opening-gaze.svg and the stroke plan opening-gaze.strokes.json.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn demonstration, awaiting a drawing educator's review",
-      "description": "The mug on the left, a page on the right. A blue ring shows where the illustrator looks: round the patch of table seen through the handle, then back and forth between mug and page as three dots land on the top, the lowest point and the right end of the widest span. The right side is chosen, drawn lightly, checked against a vertical line and gone over firmly; then the opening closes and the handle and cup are built around it."
+      "description": "The mug on the left, a page on the right. A blue ring shows where the illustrator looks: round the patch of table seen through the handle, then back and forth between mug and page as three dots land on the top, the lowest point and the right end of the widest span. The right side is chosen and lit in blue on the mug and the page, drawn lightly, checked against a vertical line and gone over firmly; then the opening closes and the handle and cup are built around it."
     }
   ],
   "criteria": [
@@ -139,7 +139,7 @@
     {
       "id": "connect",
       "kind": "example",
-      "headline": "Draw only the opening between your three dots",
+      "headline": "Connect your three dots into the opening alone",
       "prompt": "1 minute · Draw only the opening between those marks. On the sample, follow the short upper edge into the sloping right side. Where does the boundary of your shape turn?",
       "minutes": 1,
       "asset": "opening",
@@ -157,7 +157,7 @@
     {
       "id": "remembered-oval",
       "kind": "error",
-      "headline": "Find the widest span in each opening",
+      "headline": "Compare where the oval and the opening are widest",
       "prompt": "1 minute · Find the widest span in each drawing. The oval on the right could be drawn from memory. The dashed guide on the left shows where the example mug is actually widest. Look for this difference on your own page.",
       "minutes": 1,
       "asset": "compare",
@@ -192,7 +192,7 @@
     {
       "id": "next-study",
       "kind": "reflection",
-      "headline": "Pick one next study to revisit",
+      "headline": "Choose where to use negative space next",
       "prompt": "30 seconds · Pick an optional next study. For Escher, draw one boundary that gives a dark tile and the empty tile beside it a distinctive shape. For interface design, sketch two buttons and use the gap between them to show which belong together. For cartography, map a fork in a route using the space between its paths. For nature journaling, draw the daylight between two twigs. Mark the one you want to revisit.",
       "minutes": 0.5,
       "asset": "next-study"

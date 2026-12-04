@@ -7,9 +7,9 @@
 </g>
 <rect id="sheet" x="262" y="6" width="272" height="218" fill="none" stroke="#b9b5ab" stroke-width="0.8"/>
 <g id="page" transform="translate(214 -50)" fill="none" stroke="#34332f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-<path id="dot-top" d="M250.2 109.6 L251.8 110.4"/>
-<path id="dot-bottom" d="M223.2 198.6 L224.8 199.4"/>
-<path id="dot-wide" d="M264.2 118.6 L265.8 119.4"/>
+<path id="dot-top" d="M249 109 L253 111"/>
+<path id="dot-bottom" d="M222 198 L226 200"/>
+<path id="dot-wide" d="M263 118 L267 120"/>
 <path id="upper-edge" d="M222 121 Q224 112 244 110 L261 109 Q267 109 265 117"/>
 <path id="right-side" d="M265 117 L246 190"/>
 <path id="plumb" d="M265 119 L265 197" stroke="#9a968c" stroke-width="0.8"/>
