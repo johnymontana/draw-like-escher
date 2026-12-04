@@ -69,6 +69,8 @@ Format 2 adds the step kind `drill`: marks repeated and counted, such as thirty 
 
 A drill counts repetitions. Learners can complete the drill or save its drawing without answering the self-check. Even when the step names a `criterion` and the learner marks it as observed, the drawing stays practice-only.
 
+New drawings record whether the source step was a drill or worked example. That designation follows the page across lesson upgrades, curriculum profiles and sketchbook restores. For earlier bundled drawings, the studio looks up the kind of step in the version originally used. For an older custom drawing saved without this designation, the matching lesson version supplies the step kind when available. If that definition is missing, the studio preserves the earlier reporting behavior because the stored judgment alone cannot establish whether the page was a rehearsal.
+
 A demonstration shows how a mark is made: its speed, taper, direction and order. It is not a tonal target, and a lesson must stay completable from the stills and text alone. The [format 2 fixture](fixtures/format-2/strip/lesson.json) is the strip lesson with a demonstration, headlines, suggested minutes and a drill step added. Its exercise and check IDs are unchanged, so saved work stays with the lesson (see "Saved work across versions" below).
 
 ## Demonstration files

@@ -23,12 +23,19 @@ The core profile contains fifteen foundation units, sixteen workshop exercises a
 
 ## Integrated release artifacts
 
-The local release handoff includes the 38-unit studio at `dist/drawing-studio/bin/drawing-studio` and the portable 35-unit core at `dist/drawing-studio-core-linux-x64.tar.gz`. Extract the archive and run `drawing-studio-core/bin/drawing-studio` from the extracted tree. The engine, curriculum, photographs, teaching diagrams, fonts and notices are bundled with it. Both distributions use the same executable. On the final executable, a second disconnected Wayland walkthrough visited all 229 guided steps and reached the correct named completion screen in all 35 lessons. The desktop entry on X11 reopened the two new mug pages, numbered 1 and 2. The full studio opened the technique library, and its opt-in recall returned the three expected saved captions. All 412 archived files matched the installed bytes and executable flags. [Final per-lesson screen readings](studio/core-completion.json)
+The local release handoff includes the 38-unit studio at `dist/drawing-studio/bin/drawing-studio` and the portable 35-unit core at `dist/drawing-studio-core-linux-x64.tar.gz`. Extract the archive and run `drawing-studio-core/bin/drawing-studio` from the extracted tree. The engine, curriculum, photographs, teaching diagrams, fonts and notices are bundled with it. Both distributions use the same executable. On the preceding release (`497885e6bb4cf4193b183d62e92612af26f3acac511c694c8b0f06a169850148`), the X11 desktop entry reopened two new mug pages and the full studio returned three saved captions in its opt-in recall trial.
 
 | Final Linux x86-64 artifact | SHA-256 |
 | --- | --- |
-| Core distribution, tar.gz | `6a95210b5b6465174bc50e9fef39f8c401a70a10402c689dfc9f9ec37629e419` |
-| Drawing Studio executable | `497885e6bb4cf4193b183d62e92612af26f3acac511c694c8b0f06a169850148` |
+| Core distribution, tar.gz | `c1c909238aad8db241f34a6daea85cf095858dfc76fd340b5396b6a80e4fa2ad` |
+| Drawing Studio executable | `7edc43e3e142d50a9566adf718e492a6d9f6cfbc4afd519dc1dc6c5aff688f6b` |
 | Bundled Relate engine | `dc5948c7adee9509ac210639a547764b105b022e9511c5a5a79e963c2ae18256` |
 
+On this build, all 35 installed core lessons reached their named completion screen over 229 guided steps on disconnected Wayland. All 412 files in the archive matched the tested tree. [Per-lesson screen readings](studio/core-completion.json)
+
 The package is assembled for Linux x86-64 and was exercised with SwiftShader. macOS build and signing instructions and the core qualification runner are available. The remaining Mac installation, archive exchange, assistive-technology, hardware and physical checks have independent issues in the tracker. [Packaging and Mac runner](../../packaging/README.md) · [Optional coaching decisions](../../research/vision/README.md)
+
+
+## Private practice checks across profiles
+
+An Ellipses drill saved before the studio recorded exercise kind had an observed self-check reading “the far end is rounder.” On the updated Linux build, the full studio and the nine-unit pilot both reopened that page and its answer in the Flat file. The full studio showed zero Ellipses studies in Skill evidence. The pilot, which omits Ellipses, still counted the ordinary mug drawing as one negative-space study. In the full studio, a new Ellipses drill saved “the small turn stays round.” In the pilot, a new mug example saved “the handle gap narrows.” Both answers showed **Self-review · Observed** on their pages and stayed out of the skill counts. [Native practice self-checks](studio/practice-self-checks.webp) A separate interrupted-save test restored one Ellipses page after switching to the pilot. The library regression also covered an older assessed step whose name was reused for a drill and a private judgment that survived archive restoration. [Practice self-check decision](../decisions/ADR/ADR-learner-library-e4fb4238.md#practice-self-checks) · [Library regression](../../crates/library/tests/embedded.rs)

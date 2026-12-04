@@ -10,6 +10,7 @@ issue_ids:
   - I-portable-library
   - I-drill-evidence
   - I-confirm-practice-self-checks
+  - I-practice-evidence-across-packs
 name: ADR-learner-library-e4fb4238
 proposed_on: 2026-12-02
 status: accepted
@@ -38,4 +39,4 @@ Each attempt has a stable UUID. A pending save survives a restart, and retrying 
 
 ## Practice self-checks
 
-On December 4, 2026, the project owner chose to “Keep the self-check for practice.” When learners save a drawing from a format 2 drill or worked example, they can answer the self-check or skip it. The sketchbook keeps their answer with that drawing so they can revisit what they noticed. Skill evidence and practice recommendations exclude both kinds of drawing, including those marked as observed. The embedded library test saves both kinds, reads their judgments back and verifies that only the separately assessed drawing contributes evidence. [Curriculum rule](../../../content/schema/README.md#pack-format-2) · [Native library regression](../../../crates/library/tests/practice_matches.rs)
+On December 4, 2026, the project owner chose to “Keep the self-check for practice.” Learners can save a drawing from a format 2 drill or worked example immediately. From the Flat file, they can answer the self-check later or leave it unanswered. The sketchbook keeps their answer with the drawing, including in a sketchbook backup. Skill evidence and practice recommendations exclude both kinds of drawing, including those marked as observed. The embedded library test saves both kinds, reads their judgments back and verifies that only the separately assessed drawing contributes evidence. [Curriculum rule](../../../content/schema/README.md#pack-format-2) · [Native library regression](../../../crates/library/tests/practice_matches.rs)
