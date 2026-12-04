@@ -129,6 +129,11 @@ mod tests {
                 assert_eq!(
                     reading.matches("data:image/").count(),
                     file.photographs.len() * 2
+                        + if file.dissolve.is_some() {
+                            file.stills.len() * 2
+                        } else {
+                            0
+                        }
                 );
                 if let Some(dir) = &out {
                     let file = dir.join(format!("{}-{id}.html", lesson.id));

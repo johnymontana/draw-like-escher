@@ -50,6 +50,9 @@ pub struct Demonstration {
     pub title: String,
     pub plate: Plate,
     pub strokes: Vec<Stroke>,
+    /// A timed photographic study on a plate of the same aspect ratio.
+    #[serde(default)]
+    pub dissolve: Option<Dissolve>,
     pub stills: Vec<Still>,
     #[serde(default)]
     pub gaze: Vec<Gaze>,
@@ -66,6 +69,41 @@ pub struct Demonstration {
     /// the first mark. Each is shown from `at_ms` until the next caption of either kind.
     #[serde(default)]
     pub captions: Vec<TimedCaption>,
+}
+
+/// Two registered views of one subject. Their mix moves from sharp to grouped and back.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dissolve {
+    pub sharp: String,
+    pub grouped: String,
+    /// Piecewise-linear mixing timeline. Zero shows the photograph, one the grouped image.
+    pub keyframes: Vec<MixPoint>,
+    #[serde(skip)]
+    pub sharp_file: PathBuf,
+    #[serde(skip)]
+    pub grouped_file: PathBuf,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MixPoint {
+    pub at_ms: u32,
+    pub mix: f32,
+}
+
+impl Dissolve {
+    pub fn mix_at(&self, at_ms: f32) -> f32 {
+        for pair in self.keyframes.windows(2) {
+            let (a, b) = (&pair[0], &pair[1]);
+            if at_ms <= b.at_ms as f32 {
+                let fraction =
+                    ((at_ms - a.at_ms as f32) / (b.at_ms - a.at_ms) as f32).clamp(0., 1.);
+                return a.mix + (b.mix - a.mix) * fraction;
+            }
+        }
+        self.keyframes.last().map_or(0., |p| p.mix)
+    }
 }
 
 /// Right- and left-hand views of the same captioned movement. Files are resolved inside
@@ -206,9 +244,15 @@ impl Demonstration {
         let bytes = fs::read(file)?;
         let mut demo =
             Self::from_json(&bytes).map_err(|err| anyhow::anyhow!("{}: {err}", file.display()))?;
+        let parent = file.canonicalize()?;
+        let root = parent.parent().expect("a demonstration is a file");
+        if let Some(dissolve) = &mut demo.dissolve {
+            dissolve.sharp_file =
+                crate::validation::local_file(root, &dissolve.sharp, "dissolve.sharp")?;
+            dissolve.grouped_file =
+                crate::validation::local_file(root, &dissolve.grouped, "dissolve.grouped")?;
+        }
         if !demo.photographs.is_empty() {
-            let root = file.canonicalize()?;
-            let root = root.parent().expect("a demonstration is a file");
             for (i, photo) in demo.photographs.iter_mut().enumerate() {
                 let field = format!("{} photograph {}", file.display(), i + 1);
                 photo.right_file = crate::validation::local_file(root, &photo.right, &field)?;
@@ -253,7 +297,13 @@ impl Demonstration {
 
     /// When the last stroke ends.
     pub fn end_ms(&self) -> u32 {
-        self.strokes.iter().map(Stroke::end_ms).max().unwrap_or(0)
+        self.dissolve
+            .as_ref()
+            .and_then(|d| d.keyframes.last())
+            .map_or_else(
+                || self.strokes.iter().map(Stroke::end_ms).max().unwrap_or(0),
+                |point| point.at_ms,
+            )
     }
 
     /// Check every rule of the format (content/schema/README.md, "Demonstration files").
@@ -282,7 +332,35 @@ impl Demonstration {
                 "plate {name} {side} must be above 0 and at most {MAX_PLATE_SIDE}"
             );
         }
-        ensure!(!self.strokes.is_empty(), "strokes must contain an entry");
+        if let Some(d) = &self.dissolve {
+            ensure!(
+                self.strokes.is_empty()
+                    && self.backdrop.is_empty()
+                    && self.highlights.is_empty()
+                    && self.gaze.is_empty(),
+                "a photographic dissolve has no pencil marks or drawing guides"
+            );
+            for path in [&d.sharp, &d.grouped] {
+                crate::validation::relative_path(path, "dissolve image")?;
+            }
+            ensure!(
+                (2..=32).contains(&d.keyframes.len()),
+                "dissolve requires 2 to 32 keyframes"
+            );
+            ensure!(d.keyframes[0].at_ms == 0, "dissolve must begin at zero");
+            for (n, p) in d.keyframes.iter().enumerate() {
+                ensure!(
+                    (0.0..=1.0).contains(&p.mix),
+                    "dissolve keyframe {n} mix must be between zero and one"
+                );
+                ensure!(
+                    n == 0 || p.at_ms > d.keyframes[n - 1].at_ms,
+                    "dissolve keyframe times must increase"
+                );
+            }
+        } else {
+            ensure!(!self.strokes.is_empty(), "strokes must contain an entry");
+        }
         if self.strokes.len() > MAX_STROKES && self.backdrop.is_empty() {
             bail!(
                 "{} strokes is over the budget of {MAX_STROKES} strokes per demonstration \

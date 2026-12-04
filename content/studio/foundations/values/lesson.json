@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 5,
+  "version": 6,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -76,7 +76,8 @@
       "kind": "example",
       "headline": "Make a five-step value scale from HB to 6B",
       "prompt": "Make five touching squares. Leave the first bare and darken the fifth with several light layers of 6B. Put a middle value in square three with the 2B, then bridge each gap: HB for square two and 4B for square four. Squint and check that adjacent squares stay distinct.",
-      "asset": "scale"
+      "asset": "scale",
+      "demo": "middle-out"
     },
     {
       "id": "three-planes",
@@ -105,12 +106,33 @@
       "kind": "self_check",
       "headline": "Step back, squint and point to three masses",
       "prompt": "Back away one pace and squint until the wrinkles disappear. Point to the largest light, middle and dark regions on the real tent and then on the drawing. Note any split or missing mass.",
-      "criterion": "three-masses"
+      "criterion": "three-masses",
+      "demo": "squint"
     }
   ],
   "transfer": {
     "id": "turn-the-fold",
     "prompt": "Reverse the tent so the other face catches the light. Without the example, block this arrangement in three tones: bare paper or a touch of HB for the light face, 2B for the turning face and 4B for the cast shadow. Use your five-step strip and the squint test to check the new value groups.",
     "criterion": "three-masses"
-  }
+  },
+  "demos": [
+    {
+      "id": "middle-out",
+      "path": "demos/middle-out.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original vector pencil paths and timing plan in demos/middle-out.strokes.svg and demos/middle-out.strokes.json, compiled with svg-strokes. Drawing educator review pending.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original teaching demonstration",
+      "description": "Five boxes read from paper to darkest graphite. The middle square appears first, with the pencil changing direction between layers."
+    },
+    {
+      "id": "squint",
+      "path": "demos/squint/squint.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "The previously credited generated side-light photograph of a folded sheet is paired with an aligned, low-pass, three-value derivative. The studio interpolates their opacity. Technical details in docs/evidence/generated-drawing-references.md. Educator review pending.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original teaching demonstration",
+      "description": "The same tent moves between a detailed photograph and a simplified three-value study while its position and lighting stay fixed."
+    }
+  ]
 }

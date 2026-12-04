@@ -1,0 +1,79 @@
+{
+  "kind": "strokes",
+  "title": "Squint a paper fold into three masses",
+  "plate": {
+    "width": 506,
+    "height": 506
+  },
+  "strokes": [],
+  "dissolve": {
+    "sharp": "fold.jpg",
+    "grouped": "fold-grouped.png",
+    "keyframes": [
+      {
+        "at_ms": 0,
+        "mix": 0
+      },
+      {
+        "at_ms": 2400,
+        "mix": 0
+      },
+      {
+        "at_ms": 5000,
+        "mix": 1
+      },
+      {
+        "at_ms": 7800,
+        "mix": 1
+      },
+      {
+        "at_ms": 10200,
+        "mix": 0
+      },
+      {
+        "at_ms": 12100,
+        "mix": 0
+      }
+    ]
+  },
+  "stills": [
+    {
+      "at_ms": 0,
+      "text": "In focus: the tent has a pale face, a shadowed side and a cast shadow, with small creases and paper grain."
+    },
+    {
+      "at_ms": 5000,
+      "text": "Squinted: tone joins into three masses. Find the large light and middle shapes before following the dark."
+    },
+    {
+      "at_ms": 7800,
+      "text": "Keep the three masses visible. Trace the dark shape across the table with a finger, then compare its size with the light face."
+    },
+    {
+      "at_ms": 12100,
+      "text": "Back in focus: the large shapes stay in place as the folds and smaller surface detail return."
+    }
+  ],
+  "captions": [
+    {
+      "at_ms": 0,
+      "text": "Study the fold in focus. Notice the creases, the paper texture and the spread of its cast shadow."
+    },
+    {
+      "at_ms": 2400,
+      "text": "Let the small distinctions melt together. Search for the palest face and the connected middle grey."
+    },
+    {
+      "at_ms": 5000,
+      "text": "Hold the grouped view. Point to one light mass, one middle mass and the dark opening and shadow."
+    },
+    {
+      "at_ms": 7800,
+      "text": "Open your eyes. Keep these three shapes in mind as the surface detail returns."
+    },
+    {
+      "at_ms": 10200,
+      "text": "Back in focus, check which small differences you can leave out of a three-value drawing."
+    }
+  ]
+}

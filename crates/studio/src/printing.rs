@@ -51,17 +51,21 @@ fn encoded_png(image: &image::DynamicImage) -> Result<String> {
 /// Preserve the small authored files in a two-handed sequence. Re-encoding every frame
 /// while opening a full lesson's reading view would block the studio on image processing.
 pub(crate) fn hand_photo(path: &Path, description: &str) -> Result<String> {
+    Ok(format!(
+        "<img alt=\"{}\" style=\"width:100%;max-width:20em;height:auto;filter:grayscale(1)\" src=\"{}\">",
+        escape_html(description),
+        photo_data_url(path)?
+    ))
+}
+
+pub(crate) fn photo_data_url(path: &Path) -> Result<String> {
     let bytes = std::fs::read(path)?;
     let mime = match image::guess_format(&bytes)? {
         image::ImageFormat::Png => "image/png",
         image::ImageFormat::Jpeg => "image/jpeg",
-        _ => anyhow::bail!("A hand photograph must be a JPEG or PNG"),
+        _ => anyhow::bail!("A demonstration photograph must be a JPEG or PNG"),
     };
-    Ok(format!(
-        "<img alt=\"{}\" style=\"width:100%;max-width:20em;height:auto;filter:grayscale(1)\" src=\"data:{mime};base64,{}\">",
-        escape_html(description),
-        STANDARD.encode(bytes)
-    ))
+    Ok(format!("data:{mime};base64,{}", STANDARD.encode(bytes)))
 }
 
 fn photo(path: &Path, description: &str, max_width: u32, max_height: u32) -> Result<String> {

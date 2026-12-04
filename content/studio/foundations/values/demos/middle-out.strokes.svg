@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 284">
+  <title>Build a value scale from its middle square</title>
+  <path id="box0" d="M 48 97 H 138 V 187 H 48 Z" stroke="#49463e" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="box1" d="M 138 97 H 228 V 187 H 138 Z" stroke="#49463e" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="box2" d="M 228 97 H 318 V 187 H 228 Z" stroke="#49463e" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="box3" d="M 318 97 H 408 V 187 H 318 Z" stroke="#49463e" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="box4" d="M 408 97 H 498 V 187 H 408 Z" stroke="#49463e" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-0" d="M 233 105 L 313 105.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-1" d="M 313 115.7 L 233 115" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-2" d="M 233 125 L 313 125.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-3" d="M 313 135.7 L 233 135" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-4" d="M 233 145 L 313 145.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-5" d="M 313 155.7 L 233 155" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-6" d="M 233 165 L 313 165.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-first-7" d="M 313 175.7 L 233 175" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-0" d="M 233 114 L 245 102" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-1" d="M 257 102 L 233 126" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-2" d="M 233 138 L 269 102" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-3" d="M 281 102 L 233 150" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-4" d="M 233 162 L 293 102" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-5" d="M 305 102 L 233 174" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-6" d="M 237 182 L 313 106" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-7" d="M 313 118 L 249 182" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-8" d="M 261 182 L 313 130" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-9" d="M 313 142 L 273 182" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-10" d="M 285 182 L 313 154" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-11" d="M 313 166 L 297 182" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="middle-cross-12" d="M 309 182 L 313 178" stroke="#49463e" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-0" d="M 143 105 L 223 105.7" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-1" d="M 223 113.7 L 143 113" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-2" d="M 143 121 L 223 121.7" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-3" d="M 223 129.7 L 143 129" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-4" d="M 143 137 L 223 137.7" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-5" d="M 223 145.7 L 143 145" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-6" d="M 143 153 L 223 153.7" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-7" d="M 223 161.7 L 143 161" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-8" d="M 143 169 L 223 169.7" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="pale-9" d="M 223 177.7 L 143 177" stroke="#49463e" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-0" d="M 323 105 L 403 105.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-1" d="M 403 114.7 L 323 114" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-2" d="M 323 123 L 403 123.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-3" d="M 403 132.7 L 323 132" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-4" d="M 323 141 L 403 141.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-5" d="M 403 150.7 L 323 150" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-6" d="M 323 159 L 403 159.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-7" d="M 403 168.7 L 323 168" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-base-8" d="M 323 177 L 403 177.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-0" d="M 323 171 L 334 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-1" d="M 345 182 L 323 160" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-2" d="M 323 149 L 356 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-3" d="M 367 182 L 323 138" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-4" d="M 323 127 L 378 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-5" d="M 389 182 L 323 116" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-6" d="M 323 105 L 400 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-7" d="M 403 174 L 331 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-8" d="M 342 102 L 403 163" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-9" d="M 403 152 L 353 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-10" d="M 364 102 L 403 141" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-11" d="M 403 130 L 375 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-12" d="M 386 102 L 403 119" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="dark-cross-13" d="M 403 108 L 397 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-0" d="M 413 105 L 493 105.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-1" d="M 493 114.7 L 413 114" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-2" d="M 413 123 L 493 123.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-3" d="M 493 132.7 L 413 132" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-4" d="M 413 141 L 493 141.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-5" d="M 493 150.7 L 413 150" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-6" d="M 413 159 L 493 159.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-7" d="M 493 168.7 L 413 168" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-base-8" d="M 413 177 L 493 177.7" stroke="#49463e" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-0" d="M 413 112 L 423 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-1" d="M 433 102 L 413 122" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-2" d="M 413 132 L 443 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-3" d="M 453 102 L 413 142" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-4" d="M 413 152 L 463 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-5" d="M 473 102 L 413 162" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-6" d="M 413 172 L 483 102" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-7" d="M 493 102 L 413 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-8" d="M 423 182 L 493 112" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-9" d="M 493 122 L 433 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-10" d="M 443 182 L 493 132" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-11" d="M 493 142 L 453 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-12" d="M 463 182 L 493 152" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-13" d="M 493 162 L 473 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-cross-14" d="M 483 182 L 493 172" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-0" d="M 416 103 L 416.6 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-1" d="M 425.6 182 L 425 103" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-2" d="M 434 103 L 434.6 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-3" d="M 443.6 182 L 443 103" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-4" d="M 452 103 L 452.6 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-5" d="M 461.6 182 L 461 103" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-6" d="M 470 103 L 470.6 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-7" d="M 479.6 182 L 479 103" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="deep-finish-8" d="M 488 103 L 488.6 182" stroke="#49463e" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

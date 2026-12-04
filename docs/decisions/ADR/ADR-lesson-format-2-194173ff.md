@@ -12,6 +12,7 @@ issue_ids:
   - I-studio-clock
   - I-linux-demo-gate
   - I-hand-photos
+  - I-demo-values
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
 status: accepted
@@ -66,3 +67,5 @@ Outcome (2026-12-03): accepted by the project owner on the macOS evidence above,
 - **Clock.** On a timed step the studio clock is visible and silent by default, and one key hides it. It never advances the lesson and never records lateness.
 
 Implementation (2026-12-04, I-linux-demo-gate). Linux packages retain the authored, manually stepped storyboards. The assembler marks each installed demonstration as stills-only across all profiles. The source pack stays available for frame-time measurements. [Release rule and qualification](../../../packaging/README.md#linux-demonstration-playback)
+
+Implementation for I-demo-values on 2026-12-04 adds a local photographic dissolve to the demonstration timeline. The Values squint exercise pairs a generated photograph with its aligned, low-pass, three-value derivative. Learner-controlled playback interpolates the two opacities. Reduced motion, Linux storyboard packaging and the reading and print routes use authored stills. The native player uses two ordinary image layers and its existing clock and controls. [Squint comparison](../../evidence/generated-drawing-references.md#squint-comparison)
