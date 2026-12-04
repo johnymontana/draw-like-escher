@@ -33,6 +33,10 @@ impl Browser {
 
 /// The catalog as the reading view shows it: `title`, the `listed` lessons under their topic
 /// headings with `selected` marked, then the selected lesson's transcript.
+/// Where the catalogue's reading view opens: the selected lesson, as the catalogue shows it,
+/// with the list of lessons above it for anyone who scrolls up.
+pub(super) const SELECTED_LESSON: &str = "selected-lesson";
+
 fn catalog_transcript(
     pack: &studio_curriculum::Pack,
     listed: &[usize],
@@ -42,7 +46,7 @@ fn catalog_transcript(
     use crate::printing::escape_html as html;
     let lesson = &pack.lessons[selected];
     Ok(format!(
-        "<h1>{}</h1><p>The selected lesson is {}. Up and Down choose a lesson, and Enter opens it.</p><nav aria-label=\"Lessons by topic\">{}</nav><article aria-label=\"Selected lesson\">{}</article>",
+        "<h1>{}</h1><p>The selected lesson is <a href=\"#{SELECTED_LESSON}\">{}</a>. Up and Down choose a lesson, and Enter opens it.</p><nav aria-label=\"Lessons by topic\">{}</nav><article id=\"{SELECTED_LESSON}\" tabindex=\"-1\" aria-label=\"Selected lesson\">{}</article>",
         html(title),
         html(&lesson.title),
         crate::printing::lessons_by_topic(pack, listed, Some(selected), 2),
@@ -233,11 +237,12 @@ impl Player {
     }
 
     /// The catalog's reading view: the list under its topic headings, then the selected lesson.
-    pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String)> {
+    /// The catalogue's reading view: its title, its body and the fragment it opens at.
+    pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String, String)> {
         let browser = self.browser.as_ref().unwrap();
         let title = self.catalog_title();
         let body = catalog_transcript(&self.pack, &browser.entries, browser.selected, &title)?;
-        Ok((title, body))
+        Ok((title, body, SELECTED_LESSON.to_owned()))
     }
 
     /// "Your lessons", or the lesson whose next lessons are listed.
@@ -593,6 +598,22 @@ mod tests {
         let html = super::catalog_transcript(&pack, &order, edge, "Your lessons").unwrap();
         // One top-level heading, topics at level 2, the selected lesson at level 2 below them.
         assert_eq!(html.matches("<h1>").count(), 1);
+        // The page opens at the selected lesson, which the catalogue shows, below the list.
+        let anchor = format!("<article id=\"{}\"", super::SELECTED_LESSON);
+        assert_eq!(html.matches(&anchor).count(), 1);
+        let article = html.find(&anchor).unwrap();
+        let edge_title = crate::printing::escape_html(&pack.lessons[edge].title);
+        assert!(html[article..].starts_with(&format!(
+            "{anchor} tabindex=\"-1\" aria-label=\"Selected lesson\"><h2>{edge_title}</h2>"
+        )));
+        assert!(html.contains(&format!(
+            "The selected lesson is <a href=\"#{}\">{edge_title}</a>.",
+            super::SELECTED_LESSON
+        )));
+        assert!(html.find("Lessons by topic").unwrap() < article);
+        if let Some(path) = std::env::var_os("DLE_CATALOG_READING_OUT") {
+            std::fs::write(path, &html).unwrap();
+        }
         let foundations = html.find(">Foundations</h2>").unwrap();
         let escher = html.find(">Escher</h2>").unwrap();
         let selected = html.find("aria-current=\"true\"").unwrap();

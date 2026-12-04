@@ -145,11 +145,11 @@ impl Player {
                                 rows.retain(|row|seen.insert(row.route.lesson.clone()));
                                 this.options=rows;
                             }
-                            Err(err)=>this.message=format!("Could not look up earlier pages. {err:#}"),
+                            Err(err)=>this.message=format!("Could not look up earlier pages. {}", crate::trouble::plain(&err)),
                         }
                         match revisit{
                             Ok(a)=>this.revisit=a.filter(|a|this.lessons.contains_key(&a.lesson_id)),
-                            Err(err)=>this.message=format!("Could not check older studies. {err:#}"),
+                            Err(err)=>this.message=format!("Could not check older studies. {}", crate::trouble::plain(&err)),
                         }
                         cx.notify();
                     });
@@ -160,7 +160,10 @@ impl Player {
         })
         });
         if let Err(err) = result {
-            self.tool_error = Some(format!("Open practice choices: {err:#}"));
+            self.tool_error = Some(format!(
+                "Open practice choices: {}",
+                crate::trouble::plain(&err)
+            ));
             cx.notify();
         }
     }

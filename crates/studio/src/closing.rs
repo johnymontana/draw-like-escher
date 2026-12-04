@@ -209,7 +209,10 @@ impl Player {
                     }
                     Err(error) => {
                         close.drawings.clear();
-                        close.error = Some(format!("Could not read your drawings. {error:#}"));
+                        close.error = Some(format!(
+                            "Could not read your drawings. {}",
+                            crate::trouble::plain(&error)
+                        ));
                     }
                 }
                 cx.notify();

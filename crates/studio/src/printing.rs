@@ -19,6 +19,8 @@ pub(crate) struct PrintStudy {
     pub attempt: Attempt,
     /// The drawing's title in the sketchbook, such as "The shape inside a handle, 2nd attempt".
     pub title: String,
+    /// The caption the learner wrote, if any: never an older automatic caption.
+    pub caption: Option<String>,
     pub image: Option<PathBuf>,
 }
 
@@ -405,7 +407,7 @@ pub(crate) fn open_export(
                 let _=this.update(cx,|this:&mut Export,cx|{
                     match result {
                         Ok(contents)=>{this.contents=Some(contents);this.status="Choose where to save the printable page, then open it to print or save it as a PDF.".into();}
-                        Err(err)=>this.status=format!("Could not prepare the document. {err:#}"),
+                        Err(err)=>this.status=format!("Could not prepare the document. {}", crate::trouble::plain(&err)),
                     }
                     cx.notify();
                 });

@@ -114,7 +114,10 @@ impl Player {
             .filter(|_| !self.hidden)
             .map(|a| a.file.clone());
         if let Err(err) = crate::guides::open(cx, image, self.lesson().title.clone()) {
-            self.tool_error = Some(format!("Could not open the comparison guides. {err:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the comparison guides. {}",
+                crate::trouble::plain(&err)
+            ));
             cx.notify();
         }
     }
@@ -127,7 +130,10 @@ impl Player {
     }
     fn open_terrain(&mut self, cx: &mut Context<Self>) {
         if let Err(error) = crate::terrain::open(cx) {
-            self.tool_error = Some(format!("Could not open the terrain profile. {error:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the terrain profile. {}",
+                crate::trouble::plain(&error)
+            ));
             cx.notify();
         }
     }
