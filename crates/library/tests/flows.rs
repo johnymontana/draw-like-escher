@@ -21,6 +21,7 @@ fn screen_deck_preserves_order_notes_and_previous_flow_when_a_save_fails() -> an
                 criterion_prompt: "Did the reader return to the field?".into(),
                 skill_id: "reader-test".into(),
                 mode: PracticeMode::Independent,
+                practice_only: None,
                 caption: caption.to_string(),
                 paper_page: Some(format!("Page {}", index + 1)),
                 project_id: Some("ui-project".into()),

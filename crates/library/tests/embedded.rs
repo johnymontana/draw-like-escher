@@ -15,6 +15,7 @@ fn example() -> Attempt {
         criterion_prompt: "Which edge of the opening changed?".into(),
         skill_id: "negative-space".into(),
         mode: PracticeMode::Guided,
+        practice_only: None,
         caption: "Angular handle".into(),
         paper_page: Some("B / 14".into()),
         project_id: None,

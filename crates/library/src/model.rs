@@ -49,6 +49,9 @@ pub struct Attempt {
     pub criterion_prompt: String,
     pub skill_id: String,
     pub mode: PracticeMode,
+    /// Captured with the drawing. Earlier records use their curriculum exercise as a fallback.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub practice_only: Option<bool>,
     pub caption: String,
     pub paper_page: Option<String>,
     pub project_id: Option<String>,

@@ -668,6 +668,7 @@ impl Repository {
             ("criterion_prompt", json!(attempt.criterion_prompt)),
             ("skill_id", json!(attempt.skill_id)),
             ("mode", json!(attempt.mode)),
+            ("practice_only", json!(attempt.practice_only)),
             ("caption", json!(attempt.caption)),
             ("paper_page", json!(attempt.paper_page)),
             ("source", json!(attempt.judgment.source)),

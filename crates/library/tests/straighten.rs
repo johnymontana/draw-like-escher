@@ -27,6 +27,7 @@ fn photo_attempt(n: i64) -> Attempt {
         criterion_prompt: "Which edge of the opening changed?".into(),
         skill_id: "negative-space".into(),
         mode: PracticeMode::Independent,
+        practice_only: None,
         caption: format!("Page photo {n}"),
         paper_page: Some(format!("S / {n}")),
         project_id: None,

@@ -51,6 +51,7 @@ bindings! {
     relate_params_new() -> Handle;
     relate_params_free(Handle) -> ();
     relate_params_put_null(Handle, Text, ErrorOut) -> Status;
+    relate_params_put_bool(Handle, Text, u8, ErrorOut) -> Status;
     relate_params_put_int(Handle, Text, i64, ErrorOut) -> Status;
     relate_params_put_string(Handle, Text, Text, usize, ErrorOut) -> Status;
     relate_query_params(Handle, Text, Handle, Out, ErrorOut) -> Status;
@@ -171,6 +172,9 @@ impl Engine {
             unsafe {
                 match value {
                     Value::Null => api.call(|e| (api.relate_params_put_null)(p, n, e))?,
+                    Value::Bool(b) => {
+                        api.call(|e| (api.relate_params_put_bool)(p, n, u8::from(*b), e))?
+                    }
                     Value::String(s) => api.call(|e| {
                         (api.relate_params_put_string)(p, n, s.as_ptr().cast(), s.len(), e)
                     })?,
