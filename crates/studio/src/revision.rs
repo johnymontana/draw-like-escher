@@ -28,6 +28,7 @@ pub(crate) fn stage(
         pair,
         library,
         reflection: cx.new(|cx| InputState::new(window, cx)),
+        edge: None,
         manifest: cx.new(|cx| {
             InputState::new(window, cx)
                 .default_value(std::env::var("DLE_VISION_PACK").unwrap_or_default())
@@ -85,6 +86,25 @@ impl Mode {
     }
 }
 
+struct EdgePad {
+    size: (u32, u32),
+    bounds: crate::canvas::CachedBounds,
+    selected: Option<(u8, u8)>,
+}
+
+fn edge_observation(x: u8, y: u8) -> String {
+    format!(
+        "I marked a changed edge on the later drawing, {x}% from the left and {y}% from the top."
+    )
+}
+
+const OBSERVATIONS: [&str; 4] = [
+    "The outline changed",
+    "The space between edges changed",
+    "The light and dark changed",
+    "I can’t tell yet",
+];
+
 pub(crate) struct Comparison {
     pair: Pair,
     mode: Mode,
@@ -95,6 +115,7 @@ pub(crate) struct Comparison {
     loading_pages: bool,
     library: Library,
     reflection: Entity<InputState>,
+    edge: Option<EdgePad>,
     manifest: Entity<InputState>,
     result: Option<RevisionNote>,
     kept: Vec<RevisionNote>,
@@ -182,7 +203,8 @@ impl Comparison {
         let reflection = self.reflection.read(cx).value().trim().to_owned();
         if reflection.is_empty() {
             self.message =
-                "Write what changed, or describe what you cannot tell from the two pages.".into();
+                "Choose an observation, mark an edge or write what you notice before revealing."
+                    .into();
         } else {
             self.message.clear();
             let later = &self.pair.later.0;
@@ -205,6 +227,136 @@ impl Comparison {
             });
         }
         cx.notify();
+    }
+
+    fn set_answer(&mut self, answer: String, win: &mut Window, cx: &mut Context<Self>) {
+        self.reflection
+            .update(cx, |input, cx| input.set_value(answer, win, cx));
+        self.message.clear();
+        cx.notify();
+    }
+
+    fn edge_pad(&self, window: &Window, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+        let pad = self.edge.as_ref()?;
+        let photo = self.pair.later.1.as_ref()?;
+        let rem = f32::from(window.rem_size());
+        let available =
+            (crate::player::framed_room_width(window) - 2. * crate::theme::WINDOW_PAD.0 * rem - 4.)
+                .max(1.);
+        let scale = (available / pad.size.0 as f32)
+            .min(f32::from(window.viewport_size().height) * 0.38 / pad.size.1 as f32);
+        let bounds = pad.bounds.clone();
+        let selected = pad
+            .selected
+            .filter(|&(x, y)| self.reflection.read(cx).value().as_ref() == edge_observation(x, y));
+        Some(
+            div()
+                .id("mark-later-page")
+                .relative()
+                .w(px(pad.size.0 as f32 * scale))
+                .h(px(pad.size.1 as f32 * scale))
+                .cursor(CursorStyle::Crosshair)
+                .child(
+                    img(photo.clone())
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .size_full()
+                        .object_fit(ObjectFit::Contain),
+                )
+                .child(
+                    canvas(move |rect, _, _| bounds.record(rect), |_, _, _, _| {})
+                        .absolute()
+                        .size_full(),
+                )
+                .when_some(selected, |el, (x, y)| {
+                    el.child(
+                        div()
+                            .absolute()
+                            .left(relative(f32::from(x) / 100.))
+                            .top(relative(f32::from(y) / 100.))
+                            .w(crate::theme::GAP_BLOCK)
+                            .h(crate::theme::GAP_BLOCK)
+                            .border_2()
+                            .border_color(rgb(crate::theme::LEARNER))
+                            .rounded_full(),
+                    )
+                })
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|this, event: &MouseDownEvent, win, cx| {
+                        let Some(pad) = &mut this.edge else { return };
+                        let Some(rect) = pad.bounds.get() else { return };
+                        let x = (((event.position.x - rect.left()) / rect.size.width) * 100.)
+                            .round()
+                            .clamp(0., 100.) as u8;
+                        let y = (((event.position.y - rect.top()) / rect.size.height) * 100.)
+                            .round()
+                            .clamp(0., 100.) as u8;
+                        pad.selected = Some((x, y));
+                        this.set_answer(edge_observation(x, y), win, cx);
+                    }),
+                ),
+        )
+    }
+
+    fn answer_form(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let current = self.reflection.read(cx).value();
+        let choices = div()
+            .flex()
+            .flex_wrap()
+            .gap(crate::theme::GAP_ROW)
+            .children(OBSERVATIONS.into_iter().map(|label| {
+                action(&self.keys, label, cx)
+                    .studio_pressed(current.as_ref() == label)
+                    .when(current.as_ref() == label, |el| el.studio_selected())
+                    .on_click(cx.listener(move |this, _, win, cx| {
+                        this.edge = None;
+                        this.set_answer(label.into(), win, cx);
+                    }))
+            }));
+        let mut form = div()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .child(
+                heading(
+                    "observation-prompt",
+                    2,
+                    "What changed between your drawings?",
+                )
+                .text_xl(),
+            )
+            .child(choices);
+        if let Some(path) = self.pair.later.1.clone() {
+            form=form.child(action(&self.keys,"Mark a changed edge",cx)
+                .studio_pressed(self.edge.is_some()).on_click(cx.listener(move|this,_,_,cx|{
+                    if this.edge.is_some(){this.edge=None;} else {
+                        match image::image_dimensions(&path){
+                            Ok((w,h)) if w>0 && h>0 => this.edge=Some(EdgePad{size:(w,h),bounds:Default::default(),selected:None}),
+                            _ => this.message="Could not open the later photo for marking. Choose an observation or write one.".into()
+                        }
+                    }
+                    cx.notify();
+                })));
+        }
+        if let Some(pad) = self.edge_pad(window, cx) {
+            form = form
+                .child(words(
+                    "mark-edge-help",
+                    "Tap the changed edge on the later drawing.",
+                ))
+                .child(pad);
+        }
+        form.child(words(
+            "write-answer",
+            "Your observation · edit or write your own",
+        ))
+        .child(self.keys.field(&self.reflection, "Your observation", cx))
+        .child(
+            action(&self.keys, "Reveal comparison", cx)
+                .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
+        )
     }
 
     fn model(&mut self, cx: &mut Context<Self>) {
@@ -587,19 +739,7 @@ impl Render for Comparison {
                     );
                 }
             } else {
-                body = body
-                    .child(
-                        "What do you notice when you look from the earlier study to the later one?",
-                    )
-                    .child(self.keys.field(
-                        &self.reflection,
-                        "What do you notice when you look from the earlier study to the later one?",
-                        cx,
-                    ))
-                    .child(
-                        action(&self.keys, "Reveal comparison", cx)
-                            .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
-                    );
+                body = body.child(self.answer_form(window, cx));
             }
         }
         if !self.message.is_empty() {
