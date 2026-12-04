@@ -382,43 +382,87 @@ impl Library {
         .await
     }
 
-    /// Answer the check of a drawing that was saved unreviewed. The judgment keeps
-    /// its node and its HAS_EVIDENCE and AGAINST edges; only its answer changes, once.
+    /// Answer an unreviewed drawing. An uncertain answer can be revisited with the exact
+    /// judgment the learner opened on screen.
     pub async fn review_judgment(&self, id: Uuid, judgment: Judgment) -> Result<Attempt> {
+        self.answer_check(id, None, judgment).await
+    }
+
+    pub async fn reassess_judgment(
+        &self,
+        id: Uuid,
+        previous: Judgment,
+        judgment: Judgment,
+    ) -> Result<Attempt> {
+        self.answer_check(id, Some(previous), judgment).await
+    }
+
+    async fn answer_check(
+        &self,
+        id: Uuid,
+        expected: Option<Judgment>,
+        judgment: Judgment,
+    ) -> Result<Attempt> {
         self.dispatch(move |repo| {
+            ensure!(judgment.outcome != Outcome::Unreviewed, "Choose what the check found");
             ensure!(
-                judgment.outcome != Outcome::Unreviewed,
-                "Choose what the check found"
-            );
-            ensure!(
-                repo.pending()?
-                    .is_none_or(|pending| pending.attempt.id != id),
+                repo.pending()?.is_none_or(|pending| pending.attempt.id != id),
                 "Finish the interrupted save of this drawing first"
             );
             let mut attempt = repo.attempt(id)?.context("This drawing was not found")?;
+            let previous = &attempt.judgment;
             ensure!(
-                attempt.judgment.outcome == Outcome::Unreviewed,
-                "This drawing's check already has an answer"
+                match &expected {
+                    Some(expected) => expected == previous && previous.outcome == Outcome::Uncertain,
+                    None => previous.outcome == Outcome::Unreviewed,
+                },
+                "This check has changed. Open the drawing to see the current answer."
             );
+            ensure!(previous != &judgment, "The same answer is already recorded.");
             let prior = serde_json::to_string(&attempt)?;
+            let archive = previous.outcome != Outcome::Unreviewed || !previous.observation.is_empty();
+            let previous_answer = serde_json::to_string(previous)?;
             attempt.judgment = judgment;
             attempt.validate()?;
-            let rows = repo.engine()?.query(
-                include_str!("../queries/review_judgment.cypher"),
-                &[
-                    ("attempt_id", json!(id)),
-                    ("prior", json!(prior)),
-                    ("payload", json!(serde_json::to_string(&attempt)?)),
-                    ("source", json!(attempt.judgment.source)),
-                    ("outcome", json!(attempt.judgment.outcome)),
-                    ("observation", json!(attempt.judgment.observation)),
-                ],
-            )?;
-            ensure!(
-                rows.len() == 1,
-                "This drawing changed while its check was answered"
-            );
+            repo.engine()?.transaction(|engine| {
+                if archive {
+                    one(engine.query(
+                        "MATCH (j:Judgment {id:$attempt_id})
+                         SET j.revisions=coalesce(j.revisions,0)+1
+                         CREATE (j)-[:PREVIOUS_ANSWER]->(:CheckAnswer {ordinal:j.revisions, payload:$answer})
+                         RETURN j.id",
+                        &[("attempt_id", json!(id)), ("answer", json!(previous_answer))],
+                    )?)?;
+                }
+                one(engine.query(
+                    include_str!("../queries/review_judgment.cypher"),
+                    &[
+                        ("attempt_id", json!(id)),
+                        ("prior", json!(prior)),
+                        ("payload", json!(serde_json::to_string(&attempt)?)),
+                        ("source", json!(attempt.judgment.source)),
+                        ("outcome", json!(attempt.judgment.outcome)),
+                        ("observation", json!(attempt.judgment.observation)),
+                    ],
+                )?)?;
+                Ok(())
+            })?;
             Ok(attempt)
+        }).await
+    }
+
+    /// Prior judgments of this drawing in the order they were recorded.
+    pub async fn previous_answers(&self, id: Uuid) -> Result<Vec<Judgment>> {
+        self.dispatch(move |repo| {
+            repo.engine()?
+                .query(
+                    "MATCH (:Judgment {id:$id})-[:PREVIOUS_ANSWER]->(h:CheckAnswer)
+                 RETURN h.payload ORDER BY h.ordinal",
+                    &[("id", json!(id))],
+                )?
+                .iter()
+                .map(|row| Ok(serde_json::from_str(row)?))
+                .collect()
         })
         .await
     }
@@ -577,6 +621,14 @@ impl Repository {
         {
             engine.query(statement, &[])?;
         }
+        // Earlier Atlas attempts had neither a project link nor a project in their payload.
+        // An interrupted save can still retry its original payload after this repair.
+        engine.query(
+            "MATCH (a:Attempt)-[:TRIED]->(:ExerciseVersion {lesson_id:'atlas-block'})
+             WHERE NOT EXISTS { MATCH (a)-[:IN_PROJECT]->(:Project) }
+             MERGE (p:Project {id:'atlas-block'}) MERGE (a)-[:IN_PROJECT]->(p)",
+            &[],
+        )?;
         let paths = engine.query(
             "MATCH (:Attempt)-[:SHOWS]->(m:Media) RETURN DISTINCT m.relative_path AS path",
             &[],
@@ -685,7 +737,7 @@ impl Repository {
             }
             one(engine.query(include_str!("../queries/exercise.cypher"), params)?)?;
             one(engine.query(include_str!("../queries/create_attempt.cypher"), params)?)?;
-            if let Some(id) = &attempt.project_id {
+            if let Some(id) = attempt.project_context() {
                 one(engine.query(
                     include_str!("../queries/attach_project.cypher"),
                     &[("attempt_id", json!(attempt.id)), ("project_id", json!(id))],

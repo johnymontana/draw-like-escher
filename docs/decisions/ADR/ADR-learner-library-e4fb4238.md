@@ -11,6 +11,9 @@ issue_ids:
   - I-drill-evidence
   - I-confirm-practice-self-checks
   - I-practice-evidence-across-packs
+  - I-audit-atlas-project
+  - I-audit-check-reassessment
+  - I-audit-draft-retention
 name: ADR-learner-library-e4fb4238
 proposed_on: 2026-12-02
 status: accepted
@@ -40,3 +43,11 @@ Each attempt has a stable UUID. A pending save survives a restart, and retrying 
 ## Practice self-checks
 
 On December 4, 2026, the project owner chose to “Keep the self-check for practice.” Learners can save a drawing from a format 2 drill or worked example immediately. From the Flat file, they can answer the self-check later or leave it unanswered. The sketchbook keeps their answer with the drawing, including in a sketchbook backup. Skill evidence and practice recommendations exclude both kinds of drawing, including those marked as observed. The embedded library test saves both kinds, reads their judgments back and verifies that only the separately assessed drawing contributes evidence. [Curriculum rule](../../../content/schema/README.md#pack-format-2) · [Native library regression](../../../crates/library/tests/practice_matches.rs)
+
+## Reassessment and project context
+
+An uncertain self-check can acquire a later reader or geometric observation on the same paper drawing. The current judgment continues to identify the evidence used in progress. The worker appends the prior judgment to the drawing’s check history before updating that evidence, in the same transaction. A learner can record a known miss and see the drawing in their sketchbook. A known miss closes the check. Only an observed result can establish independent use or transfer. A restored archive retains the judgment history.
+
+The Atlas capstone supplies a fifth project context for its four shared workshop checks. Earlier Atlas attempts can recover that context from their stable lesson identifier. Restoring their missing graph links preserves their original capture payloads and pending save identities. Format 2 drills and worked examples retain their practice-only classification.
+
+During a studio session the capture form retains unfinished drafts by lesson version and exercise. Saving or explicitly discarding a draft clears it. Interrupted saves retain their existing durable recovery path. Ordinary unsubmitted drafts live only in the open studio. [Storage contract](../../../crates/library/STORAGE.md) · [Embedded learner-library tests](../../../crates/library/tests/embedded.rs)

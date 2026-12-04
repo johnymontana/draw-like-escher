@@ -27,17 +27,7 @@ impl Level {
 
     fn attempts(self, skill: &SkillEvidence) -> Vec<&Attempt> {
         match self {
-            Self::Saved => {
-                let mut drawings: Vec<_> = skill
-                    .practiced
-                    .iter()
-                    .chain(&skill.independent)
-                    .chain(&skill.pending)
-                    .collect();
-                drawings.sort_by_key(|a| (std::cmp::Reverse(a.captured_at_ms), a.id));
-                drawings.dedup_by_key(|a| a.id);
-                drawings
-            }
+            Self::Saved => skill.saved.iter().collect(),
             Self::Practiced => skill.practiced.iter().collect(),
             Self::Independent => skill.independent.iter().collect(),
             Self::AcrossProjects => skill.across_projects.iter().collect(),
@@ -53,8 +43,15 @@ pub(super) struct EvidenceView {
     loading: bool,
 }
 
-pub(super) fn workshop(lesson: &str) -> Option<String> {
-    let (workshop, _) = lesson.split_once('-')?;
+pub(super) fn project_for_lesson(lesson: &studio_curriculum::Lesson) -> Option<String> {
+    // The format 1 workshop had no authored topic.
+    let workshop = lesson
+        .topic
+        .as_deref()
+        .or_else(|| lesson.id.split_once('-').map(|(name, _)| name))?;
+    if workshop == "atlas" {
+        return Some("atlas-block".to_owned());
+    }
     ["escher", "ui", "maps", "nature"]
         .contains(&workshop)
         .then(|| format!("{workshop}-project"))
@@ -69,7 +66,7 @@ pub(super) fn source_name(source: &JudgmentSource) -> &'static str {
 }
 
 /// Who checked a drawing and what they found, or that nobody has yet.
-fn checked(judgment: &studio_library::Judgment) -> String {
+pub(super) fn checked(judgment: &studio_library::Judgment) -> String {
     match judgment.outcome {
         Outcome::Unreviewed => "Not checked yet".into(),
         _ => format!(
@@ -80,9 +77,19 @@ fn checked(judgment: &studio_library::Judgment) -> String {
     }
 }
 
+pub(super) fn earlier_answer(previous: &studio_library::Judgment) -> String {
+    let mut label = format!("Earlier answer · {}", checked(previous));
+    if !previous.observation.is_empty() {
+        label.push_str(" · ");
+        label.push_str(&previous.observation);
+    }
+    label
+}
+
 fn outcome_name(outcome: &Outcome) -> &'static str {
     match outcome {
         Outcome::Observed => "Observed",
+        Outcome::NotObserved => "Not observed",
         Outcome::Uncertain => "Uncertain",
         Outcome::Unreviewed => "Unreviewed",
     }
@@ -171,10 +178,7 @@ impl Player {
                     .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_xl(),
             );
-            if skill.practiced.is_empty()
-                && skill.independent.is_empty()
-                && skill.pending.is_empty()
-            {
+            if skill.saved.is_empty() {
                 let empty_strip = div()
                     .flex()
                     .gap(crate::theme::GAP_TIGHT)
@@ -385,7 +389,7 @@ impl Player {
             .flex()
             .gap(crate::theme::GAP_ROW)
             .flex_wrap();
-        for outcome in [Outcome::Observed, Outcome::Uncertain] {
+        for outcome in [Outcome::Observed, Outcome::NotObserved, Outcome::Uncertain] {
             let title = outcome_name(&outcome);
             let selected = review.outcome.as_ref() == Some(&outcome);
             outcomes = outcomes.child(
@@ -446,15 +450,20 @@ impl Player {
         cx: &mut Context<Self>,
     ) -> Div {
         let judgment = &saved.attempt.judgment;
-        if judgment.outcome != Outcome::Unreviewed {
-            return div().text_sm().child(words(
-                "checked",
-                format!(
-                    "{} · {}",
-                    source_name(&judgment.source),
-                    outcome_name(&judgment.outcome)
-                ),
-            ));
+        let previous_answers = saved
+            .previous_answers
+            .iter()
+            .enumerate()
+            .map(|(index, previous)| words(("previous-check", index), earlier_answer(previous)));
+        let summary = div()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_TIGHT)
+            .text_sm()
+            .child(words("checked", checked(judgment)))
+            .children(previous_answers);
+        if !matches!(judgment.outcome, Outcome::Unreviewed | Outcome::Uncertain) {
+            return summary;
         }
         if let Some(review) = self
             .desk
@@ -462,51 +471,72 @@ impl Player {
             .as_ref()
             .filter(|r| r.id == saved.attempt.id && r.side == side)
         {
-            return div().child(self.review_controls(review, cx));
+            return summary.child(self.review_controls(review, cx));
         }
-        let (id, note) = (saved.attempt.id, judgment.observation.clone());
-        div()
+        let id = saved.attempt.id;
+        let previous = judgment.clone();
+        let reassessing = previous.outcome == Outcome::Uncertain;
+        let label = if reassessing {
+            "Reassess this check"
+        } else {
+            "Answer the check"
+        };
+        summary
             .flex()
             .flex_wrap()
             .items_center()
             .gap(crate::theme::GAP_ROW)
-            .child(div().text_sm().child(words("unchecked", "Not checked yet")))
             .child(
-                self.link(
-                    SharedString::from(format!("answer-{side}")),
-                    "Answer the check",
-                )
-                .aria_label(format!(
-                    "Answer the check: {}",
-                    self.attempt_title(&saved.attempt)
-                ))
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    let observation =
-                        cx.new(|cx| InputState::new(window, cx).default_value(note.clone()));
-                    let first = cx.focus_handle().tab_stop(true);
-                    first.focus(window, cx);
-                    this.desk.review = Some(Review {
-                        id,
-                        side,
-                        source: JudgmentSource::SelfReview,
-                        outcome: None,
-                        observation,
-                        first,
-                    });
-                    cx.notify();
-                })),
+                self.link(SharedString::from(format!("answer-{side}")), label)
+                    .aria_label(format!("{label}: {}", self.attempt_title(&saved.attempt)))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        let observation = cx.new(|cx| {
+                            let field = InputState::new(window, cx);
+                            if reassessing {
+                                field
+                            } else {
+                                field.default_value(previous.observation.clone())
+                            }
+                        });
+                        let first = cx.focus_handle().tab_stop(true);
+                        first.focus(window, cx);
+                        this.desk.review = Some(Review {
+                            id,
+                            side,
+                            source: JudgmentSource::SelfReview,
+                            previous: previous.clone(),
+                            outcome: None,
+                            observation,
+                            first,
+                        });
+                        cx.notify();
+                    })),
             )
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::workshop;
+    use super::project_for_lesson;
+
     #[test]
-    fn foundations_and_workshops_have_distinct_practice_contexts() {
-        assert_eq!(workshop("escher-edge").as_deref(), Some("escher-project"));
-        assert_eq!(workshop("ui-project").as_deref(), Some("ui-project"));
-        assert_eq!(workshop("mug"), None);
-        assert_eq!(workshop("line-weight-warmup"), None);
+    fn foundations_workshops_and_atlas_have_distinct_contexts() {
+        let pack = studio_curriculum::Pack::load(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../content/studio"
+        ))
+        .unwrap();
+        for (id, project) in [
+            ("escher-edge", Some("escher-project")),
+            ("ui-project", Some("ui-project")),
+            ("atlas-block", Some("atlas-block")),
+            ("mug", None),
+            ("line-weight-warmup", None),
+        ] {
+            assert_eq!(
+                project_for_lesson(pack.lesson(id).unwrap()).as_deref(),
+                project
+            );
+        }
     }
 }

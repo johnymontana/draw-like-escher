@@ -90,11 +90,12 @@ fn default_pair(
     (left, right)
 }
 
-/// An answer being given, in the sketchbook, to the check of a drawing saved unreviewed.
+/// A first answer or a reassessment of an uncertain check in the sketchbook.
 struct Review {
     id: Uuid,
     side: &'static str,
     source: JudgmentSource,
+    previous: Judgment,
     outcome: Option<Outcome>,
     observation: Entity<InputState>,
     /// The first question's first answer takes focus when the questions open.
@@ -168,6 +169,7 @@ impl Draft {
 }
 
 struct SavedDrawing {
+    previous_answers: Vec<Judgment>,
     attempt: Attempt,
     image: Option<PathBuf>,
     image_error: Option<String>,
@@ -186,6 +188,7 @@ pub(super) struct StudyDesk {
     opening_error: Option<(String, String)>,
     pub(super) message: Option<String>,
     draft: Option<Draft>,
+    parked_drafts: std::collections::HashMap<(String, u32, String), Draft>,
     /// The page reference offered to the next drawing, read from the library.
     next_page: Option<String>,
     photo_watch: Option<Subscription>,
@@ -410,18 +413,22 @@ impl Player {
             self.presentation.desk_origin = window.focused(cx).filter(|f| *f != self.focus);
         }
         self.browser = None;
-        // A failed save keeps its original identity and input while the learner
-        // checks the library or returns to the page. Any other draft left behind
-        // starts over, so new typing never lands after an earlier visit's text.
-        if self.desk.screen != Some(Screen::Capture)
-            && self
-                .desk
-                .draft
-                .as_ref()
-                .is_some_and(|d| d.pending.is_none())
-        {
-            self.desk.draft = None;
-            self.desk.message = None;
+        let position = self.position();
+        let key = (position.lesson_id, position.version, position.exercise_id);
+        // An interrupted save always owns the form until it is acknowledged. Ordinary
+        // drafts stay with the exact lesson step while the learner works elsewhere.
+        if let Some(draft) = &self.desk.draft {
+            let a = &draft.attempt;
+            let old_key = (a.lesson_id.clone(), a.version, a.exercise_id.clone());
+            if draft.pending.is_none()
+                && old_key != key
+                && let Some(draft) = self.desk.draft.take()
+            {
+                self.desk.parked_drafts.insert(old_key, draft);
+            }
+        }
+        if self.desk.draft.is_none() {
+            self.desk.draft = self.desk.parked_drafts.remove(&key);
         }
         if self.desk.draft.is_none() && !self.desk.opening {
             self.desk.message = None;
@@ -477,7 +484,7 @@ impl Player {
                     },
                     caption: String::new(),
                     paper_page: None,
-                    project_id: evidence::workshop(&lesson.id),
+                    project_id: evidence::project_for_lesson(lesson),
                     media: None,
                     judgment: Judgment {
                         source: JudgmentSource::SelfReview,
@@ -498,6 +505,13 @@ impl Player {
             });
         }
         self.watch_typed_photo(cx);
+        if let Some(draft) = &self.desk.draft
+            && draft.pending.is_none()
+            && draft.marks.is_none()
+            && let Ok(path) = accept_photo(&[PathBuf::from(draft.photo.read(cx).value().trim())])
+        {
+            self.examine_photo(path, cx);
+        }
         self.show_screen(Screen::Capture);
         // The form's title counts the drawings already saved from this lesson.
         self.load_history(cx);
@@ -579,7 +593,13 @@ impl Player {
                         },
                         None => (None, None),
                     };
+                    let previous_answers = if selected.contains(&Some(attempt.id)) {
+                        library.previous_answers(attempt.id).await?
+                    } else {
+                        Vec::new()
+                    };
                     saved.push(SavedDrawing {
+                        previous_answers,
                         attempt,
                         image,
                         image_error,
@@ -918,6 +938,7 @@ impl Player {
             return;
         }
         let id = review.id;
+        let previous = review.previous.clone();
         let judgment = Judgment {
             source: review.source.clone(),
             outcome,
@@ -925,7 +946,13 @@ impl Player {
         };
         self.desk.saving = true;
         cx.spawn(async move |this, cx| {
-            let reviewed = library.review_judgment(id, judgment).await;
+            let reviewed = if previous.outcome == Outcome::Uncertain {
+                library
+                    .reassess_judgment(id, previous.clone(), judgment)
+                    .await
+            } else {
+                library.review_judgment(id, judgment).await
+            };
             let _ = this.update(cx, |this, cx| {
                 this.desk.saving = false;
                 match reviewed {
@@ -933,6 +960,11 @@ impl Player {
                         if let Some(saved) =
                             this.desk.history.iter_mut().find(|d| d.attempt.id == id)
                         {
+                            if previous.outcome != Outcome::Unreviewed
+                                || !previous.observation.is_empty()
+                            {
+                                saved.previous_answers.push(previous);
+                            }
                             saved.attempt = attempt;
                         }
                         this.desk.review = None;
@@ -1163,6 +1195,8 @@ impl Player {
         // nothing typed, the offered page.
         let mut titled = draft.attempt.clone();
         titled.paper_page = draft.paper_page(cx);
+        let choose_panel =
+            titled.lesson_id == "atlas-block" && !frozen && titled.practice_only != Some(true);
         let practice_only = titled.practice_only.unwrap_or_else(|| {
             studio_library::suggestions::NotEvidence::classifies(
                 &titled,
@@ -1204,6 +1238,7 @@ impl Player {
             .when(frozen && draft.no_page, |el| {
                 el.child(words("saved-no-page", "No notebook page"))
             })
+            .when(choose_panel, |el| el.child(self.criterion_choices(draft, cx)))
             .child(self.check_disclosure(
                 "form",
                 &draft.attempt,
@@ -1221,6 +1256,8 @@ impl Player {
                             "more-details",
                             if details {
                                 "Fewer details"
+                            } else if choose_panel {
+                                "More details: caption, typed path"
                             } else {
                                 "More details: caption, skill, typed path"
                             },
@@ -1235,7 +1272,7 @@ impl Player {
             })
             .when(details, |el| {
                 el.child(field("Caption", &draft.caption))
-                    .child(self.criterion_choices(draft, cx))
+                    .when(!choose_panel, |el| el.child(self.criterion_choices(draft, cx)))
                     .child(field(
                         "Or type the photo's full path (advanced)",
                         &draft.photo,
@@ -2025,6 +2062,13 @@ impl Player {
                     html(&a.criterion_prompt),
                     html(&a.judgment.observation)
                 ));
+                body.push_str(&format!("<p>{}</p>", html(&evidence::checked(&a.judgment))));
+                for earlier in &drawing.previous_answers {
+                    body.push_str(&format!(
+                        "<p>{}</p>",
+                        html(&evidence::earlier_answer(earlier))
+                    ));
+                }
             } else {
                 body.push_str("<p>Choose a study in the sketchbook.</p>");
             }
@@ -2074,6 +2118,7 @@ mod tests {
 
     fn saved(lesson: &str, at: i64) -> SavedDrawing {
         SavedDrawing {
+            previous_answers: Vec::new(),
             attempt: Attempt {
                 practice_only: None,
                 id: Uuid::new_v4(),
@@ -2159,6 +2204,7 @@ mod tests {
     impl SavedDrawing {
         fn clone_drawing(&self) -> Self {
             SavedDrawing {
+                previous_answers: self.previous_answers.clone(),
                 attempt: self.attempt.clone(),
                 image: self.image.clone(),
                 image_error: self.image_error.clone(),

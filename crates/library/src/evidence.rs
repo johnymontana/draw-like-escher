@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, HashSet};
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SkillEvidence {
     pub skill_id: String,
+    pub saved: Vec<Attempt>,
     pub practiced: Vec<Attempt>,
     pub independent: Vec<Attempt>,
     pub across_projects: Vec<Attempt>,
@@ -25,6 +26,7 @@ pub(crate) fn group(attempts: Vec<Attempt>) -> Vec<SkillEvidence> {
         .map(|(skill_id, attempts)| {
             let mut evidence = SkillEvidence {
                 skill_id,
+                saved: attempts.clone(),
                 ..Default::default()
             };
             let mut projects = HashSet::new();
@@ -34,10 +36,12 @@ pub(crate) fn group(attempts: Vec<Attempt>) -> Vec<SkillEvidence> {
                     evidence.practiced.push(a.clone());
                 }
                 if a.judgment.outcome != Outcome::Observed {
-                    evidence.pending.push(a.clone());
+                    if matches!(a.judgment.outcome, Outcome::Uncertain | Outcome::Unreviewed) {
+                        evidence.pending.push(a.clone());
+                    }
                     continue;
                 }
-                if let Some(project) = &a.project_id {
+                if let Some(project) = a.project_context() {
                     projects.insert(project);
                     independent_project |= a.mode == PracticeMode::Independent;
                 }
@@ -48,7 +52,9 @@ pub(crate) fn group(attempts: Vec<Attempt>) -> Vec<SkillEvidence> {
             if independent_project && projects.len() >= 2 {
                 evidence.across_projects = attempts
                     .into_iter()
-                    .filter(|a| a.judgment.outcome == Outcome::Observed && a.project_id.is_some())
+                    .filter(|a| {
+                        a.judgment.outcome == Outcome::Observed && a.project_context().is_some()
+                    })
                     .collect();
             }
             evidence
