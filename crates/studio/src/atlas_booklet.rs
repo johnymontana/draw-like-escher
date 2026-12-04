@@ -136,6 +136,7 @@ mod tests {
             title: "Walking map, 1st attempt · Sketchbook, page 10 · 3 December 2026".into(),
             caption: Some(caption.into()),
             attempt: Attempt {
+                practice_only: None,
                 id: Uuid::new_v4(),
                 captured_at_ms: 0,
                 lesson_id: "maps-project".into(),

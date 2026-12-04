@@ -693,6 +693,7 @@ mod tests {
 
     fn attempt(lesson: &str, at_ms: i64) -> Attempt {
         Attempt {
+            practice_only: None,
             id: Uuid::new_v4(),
             captured_at_ms: at_ms,
             lesson_id: lesson.into(),

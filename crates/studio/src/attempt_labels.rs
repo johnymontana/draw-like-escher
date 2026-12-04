@@ -166,6 +166,7 @@ mod tests {
 
     fn drawing(lesson: &str, at: i64) -> Attempt {
         Attempt {
+            practice_only: None,
             id: Uuid::new_v4(),
             captured_at_ms: at,
             lesson_id: lesson.into(),
