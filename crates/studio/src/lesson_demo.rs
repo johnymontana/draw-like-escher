@@ -66,3 +66,56 @@ pub(super) fn mount(
     view.update(cx, |demo, _| demo.fit(width, max_plate_height));
     view.clone().into_any_element()
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::printing::escape_html;
+    use studio_curriculum::Pack;
+
+    /// Every demonstration a bundled step shows reads as 4 to 8 stills, each with its text
+    /// step, under that step, so its lesson can be completed from the stills alone. With
+    /// `DLE_DEMO_STILLS_OUT` naming a folder, each one's stills are written there to look at.
+    #[test]
+    fn bundled_demonstrations_read_as_stills_with_text_steps() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let out = std::env::var_os("DLE_DEMO_STILLS_OUT").map(std::path::PathBuf::from);
+        let mut shown = 0;
+        for lesson in &pack.lessons {
+            for step in &lesson.steps {
+                let Some(id) = step.demo.as_deref() else {
+                    continue;
+                };
+                let demo = lesson.demo(id).unwrap();
+                let stills = &demo.demonstration.stills;
+                assert!((4..=8).contains(&stills.len()), "{}/{id}", lesson.id);
+                let reading = crate::demo_player::reading_html(demo, 3);
+                assert_eq!(reading.matches("<figure>").count(), stills.len());
+                for still in stills {
+                    assert!(
+                        reading.contains(&escape_html(&still.text)),
+                        "{}",
+                        still.text
+                    );
+                }
+                if let Some(dir) = &out {
+                    let file = dir.join(format!("{}-{id}.html", lesson.id));
+                    std::fs::write(file, &reading).unwrap();
+                }
+                shown += 1;
+            }
+        }
+        let marks = pack.lesson("marks").unwrap();
+        let with_demo = |step: &str| {
+            marks
+                .steps
+                .iter()
+                .find(|s| s.id == step)
+                .and_then(|s| s.demo.clone())
+        };
+        assert_eq!(with_demo("sample").as_deref(), Some("ramp"));
+        assert_eq!(with_demo("lift").as_deref(), Some("taper"));
+        assert_eq!(with_demo("repeat").as_deref(), Some("hatching"));
+        assert!(shown >= 3);
+    }
+}

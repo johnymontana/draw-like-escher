@@ -1,0 +1,57 @@
+{
+  "svg": "ramp.strokes.svg",
+  "title": "Pressure ramp",
+  "speed": 600,
+  "pause_ms": 1200,
+  "strokes": [
+    {
+      "shape": "1",
+      "skip": true,
+      "note": "The page colour, not a mark."
+    },
+    {
+      "shape": "#ramp",
+      "pressure": [0.06, 0.11, 0.16, 0.21, 0.26, 0.31, 0.36, 0.41, 0.46, 0.51, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 0.9],
+      "pace": "steady",
+      "duration_ms": 3200,
+      "pause_ms": 0,
+      "tone": 0.5,
+      "width": [0.2, 7],
+      "caption": "With the 2H, start at the lightest touch that still leaves a line, then press a little harder all the way along.",
+      "still": "The pressure grew evenly all the way, so the line grows smoothly from faint and thin at the left to firm and wide at the right.",
+      "note": "Pressure rises in a straight ramp from the lightest touch to full, at one steady speed, and the pencil lifts straight off at the end. Watch the pressure bar under the plate."
+    },
+    {
+      "shape": "#stepped",
+      "pressure": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9],
+      "pace": "steady",
+      "duration_ms": 3200,
+      "tone": 0.5,
+      "width": [0.2, 7],
+      "caption": "A common mistake: pressing harder in jumps. Each jump leaves a step in the line.",
+      "still": "Finished stepped line: three separate widths with a hard step between each, unlike the smooth ramp above it.",
+      "note": "The error: three pressure levels with sudden changes, same speed and length as the ramp so that only the pressure differs."
+    },
+    {
+      "shape": "#faintest",
+      "pressure": [0.03, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.03],
+      "pace": "steady",
+      "duration_ms": 2600,
+      "tone": 0.5,
+      "width": [0.2, 7],
+      "caption": "Now hold the lightest touch from the start of the ramp along the whole line. This is the faintest continuous line for your first box.",
+      "still": "Finished. Top: the smooth ramp. Middle: the stepped mistake. Bottom: the faintest continuous line, the 2H held at the lightest touch all the way.",
+      "note": "Ties the demonstration to the step's task: the first box holds the faintest continuous line."
+    }
+  ],
+  "stills": [
+    {
+      "at_ms": 520,
+      "text": "The 2H barely touches the paper: the line is faint and thin, but it does not break."
+    },
+    {
+      "at_ms": 6200,
+      "text": "The mistake, partway along: the pressure jumped instead of growing, and the line widened all at once."
+    }
+  ]
+}

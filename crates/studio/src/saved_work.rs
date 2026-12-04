@@ -113,4 +113,36 @@ mod tests {
         other.lesson_id = "marks".into();
         assert!(!same_lesson(&pack, &other, &later));
     }
+
+    /// The marks lesson gained demonstrations in version 4 (I-demo-marks). Drawings saved at
+    /// any of its version 3 exercises, judged by its version 3 check, still belong to it.
+    #[test]
+    fn drawings_saved_before_the_marks_demonstrations_stay_with_the_lesson() {
+        let pack = pack();
+        let marks = pack.lesson("marks").unwrap();
+        assert!(marks.version >= 4 && !marks.demos.is_empty());
+        let v3_exercises = [
+            "sample",
+            "lift",
+            "repeat",
+            "compare",
+            "adjust",
+            "inspect",
+            "new-strip",
+        ];
+        for exercise in v3_exercises {
+            let mut drawing = mug(&pack, 3);
+            drawing.lesson_id = "marks".into();
+            drawing.exercise_id = exercise.into();
+            drawing.criterion_id = "match-strip".into();
+            drawing.skill_id = "mark-control".into();
+            drawing.criterion_prompt = "Hold the target beside your copy. Is the band equally wide at the middle? When you squint, do the two tones merge?".into();
+            assert_eq!(
+                lesson_of(&pack, &drawing).map(|l| l.id.as_str()),
+                Some("marks"),
+                "{exercise}"
+            );
+            assert!(marks.stage_of(exercise).is_some(), "{exercise}");
+        }
+    }
 }

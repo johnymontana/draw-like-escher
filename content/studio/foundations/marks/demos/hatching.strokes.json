@@ -1,0 +1,245 @@
+{
+  "svg": "hatching.strokes.svg",
+  "title": "Parallel hatching",
+  "speed": 600,
+  "pause_ms": 340,
+  "strokes": [
+    {
+      "shape": "1",
+      "skip": true,
+      "note": "The page colour, not a mark."
+    },
+    {
+      "shape": "#h1",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 480,
+      "pause_ms": 0,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "caption": "With the HB, pull the first guide stroke at the left edge of the box, from the top down toward you.",
+      "note": "Guides are drawn a little slower than the strokes that fill the box."
+    },
+    {
+      "shape": "#h13",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 480,
+      "pause_ms": 800,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "caption": "Pull the second guide stroke at the right edge, in the same direction.",
+      "still": "Two HB guide strokes mark the edges of the box. Both are pulled the same way, from the top down toward you."
+    },
+    {
+      "shape": "#h7",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 1100,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "caption": "Look at the gap between them and place the next stroke halfway.",
+      "still": "The third stroke goes halfway between the guides, placed by eye.",
+      "note": "The gaze dot sits in the gap the stroke will divide: the format cannot shade the gap itself."
+    },
+    {
+      "shape": "#h4",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 900,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "caption": "Halve each gap again."
+    },
+    {
+      "shape": "#h10",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 700,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "still": "Each half is divided again, so the gaps stay even across the box."
+    },
+    {
+      "shape": "#h2",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 1000,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "caption": "Fill the rest in a steady rhythm: land, pull toward you, lift, and move across."
+    },
+    {
+      "shape": "#h3",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 340,
+      "tone": 0.7,
+      "width": [0.3, 2.6]
+    },
+    {
+      "shape": "#h5",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 340,
+      "tone": 0.7,
+      "width": [0.3, 2.6]
+    },
+    {
+      "shape": "#h6",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 340,
+      "tone": 0.7,
+      "width": [0.3, 2.6]
+    },
+    {
+      "shape": "#h8",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 340,
+      "tone": 0.7,
+      "width": [0.3, 2.6]
+    },
+    {
+      "shape": "#h9",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 340,
+      "tone": 0.7,
+      "width": [0.3, 2.6]
+    },
+    {
+      "shape": "#h11",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 340,
+      "tone": 0.7,
+      "width": [0.3, 2.6]
+    },
+    {
+      "shape": "#h12",
+      "pressure": [0.6, 1, 1, 1, 1, 1, 0.8, 0.3],
+      "pace": "ease",
+      "duration_ms": 260,
+      "pause_ms": 340,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "still": "The rest go down in a steady rhythm, one direction only, with the pencil lifted between strokes. Even gaps give an even tone."
+    },
+    {
+      "pressure": [0.8, 1, 1, 1, 0.8],
+      "pace": "steady",
+      "duration_ms": 170,
+      "pause_ms": 1400,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "shape": "15",
+      "caption": "A common mistake: drawing down and back up again without lifting the pencil.",
+      "note": "The zigzag starts after a pause, as a new idea. Its legs follow with no pause: the pencil never lifts."
+    },
+    {
+      "pressure": [0.8, 1, 1, 1, 0.8],
+      "pace": "steady",
+      "duration_ms": 170,
+      "pause_ms": 0,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "shape": "16-21",
+      "still": "The mistake: the pencil never lifts, so every second stroke runs back up the page and slopes the other way."
+    },
+    {
+      "pressure": [0.8, 1, 1, 1, 0.8],
+      "pace": "steady",
+      "duration_ms": 170,
+      "pause_ms": 0,
+      "tone": 0.7,
+      "width": [0.3, 2.6],
+      "shape": "22-29",
+      "still": "Finished. Left: parallel strokes with even gaps. Right: the zigzag, with dark points at each turn and gaps that grow and shrink."
+    }
+  ],
+  "stills": [],
+  "gaze": [
+    {
+      "at_ms": 0,
+      "x": 95,
+      "y": 170
+    },
+    {
+      "at_ms": 830,
+      "x": 335,
+      "y": 170
+    },
+    {
+      "at_ms": 2410,
+      "x": 215,
+      "y": 170
+    },
+    {
+      "at_ms": 3570,
+      "x": 155,
+      "y": 170
+    },
+    {
+      "at_ms": 4560,
+      "x": 275,
+      "y": 170
+    },
+    {
+      "at_ms": 5790,
+      "x": 115,
+      "y": 170
+    },
+    {
+      "at_ms": 6636,
+      "x": 135,
+      "y": 170
+    },
+    {
+      "at_ms": 7236,
+      "x": 175,
+      "y": 170
+    },
+    {
+      "at_ms": 7836,
+      "x": 195,
+      "y": 170
+    },
+    {
+      "at_ms": 8436,
+      "x": 235,
+      "y": 170
+    },
+    {
+      "at_ms": 9036,
+      "x": 255,
+      "y": 170
+    },
+    {
+      "at_ms": 9636,
+      "x": 295,
+      "y": 170
+    },
+    {
+      "at_ms": 10236,
+      "x": 315,
+      "y": 170
+    },
+    {
+      "at_ms": 11650,
+      "x": 431,
+      "y": 170
+    }
+  ]
+}

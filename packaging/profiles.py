@@ -12,11 +12,14 @@ WORKSHOPS = (
 )
 PILOT = FOUNDATIONS[:3] + tuple(units[0] for units in WORKSHOPS)
 CORE = FOUNDATIONS + tuple(unit for workshop in WORKSHOPS for unit in workshop)
+# Demonstration authoring sources (a stroke plan and the vector lines it times) stay in the
+# repository: a package carries only the built .demo.json the lesson declares.
+AUTHORING_SOURCES = shutil.ignore_patterns("*.strokes.json", "*.strokes.svg")
 
 
 def install_curriculum(source: Path, destination: Path, profile: str) -> None:
     if profile == "studio":
-        shutil.copytree(source, destination)
+        shutil.copytree(source, destination, ignore=AUTHORING_SOURCES)
         return
 
     lessons = {"pilot": PILOT, "core": CORE}[profile]
@@ -44,7 +47,7 @@ def install_curriculum(source: Path, destination: Path, profile: str) -> None:
         # Printable briefs and editable source diagrams live alongside the lesson.
         target = destination / entry.parent
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(source / entry.parent, target)
+        shutil.copytree(source / entry.parent, target, ignore=AUTHORING_SOURCES)
     known = {skill["id"] for skill in pack["skills"]}
     if selected_skills - known:
         raise ValueError(f"Unknown skills in {profile} candidate")
