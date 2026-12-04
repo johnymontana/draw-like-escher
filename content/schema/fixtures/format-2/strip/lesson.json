@@ -1,0 +1,75 @@
+{
+  "id": "strip",
+  "version": 2,
+  "title": "Make one edge stand forward",
+  "skills": [
+    "line-weight"
+  ],
+  "prerequisites": [],
+  "assets": [],
+  "demos": [
+    {
+      "id": "near-edge",
+      "path": "near-edge.demo.json",
+      "creator": "Drawing Studio contributors",
+      "source": "Original synthetic strokes for the schema fixture",
+      "rights": "CC0-1.0",
+      "attribution": "Drawing Studio contributors",
+      "description": "Two sloping edges and a base are drawn lightly; then the near edge alone is passed over twice so it stands forward."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "near-edge",
+      "skill": "line-weight",
+      "prompt": "At arm’s length, can you pick out the nearer fold by line weight alone?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "kind": "example",
+      "headline": "Find the nearer edge",
+      "prompt": "Fold a paper strip like a tent. Trace the two sloping edges in the air. The nearer one crosses the farther one.",
+      "demo": "near-edge"
+    },
+    {
+      "id": "tapers",
+      "kind": "drill",
+      "headline": "Pull thirty light lines",
+      "prompt": "Fill a margin with short, light lines that start firm and lift off. Count them as you go.",
+      "minutes": 2,
+      "repetitions": 30
+    },
+    {
+      "id": "draw",
+      "kind": "practice",
+      "headline": "Trace only the near edge again",
+      "prompt": "Draw the outline lightly. Trace only the near edge again using the same pencil.",
+      "minutes": 3,
+      "demo": "near-edge"
+    },
+    {
+      "id": "reverse",
+      "kind": "error",
+      "prompt": "In a second thumbnail, darken the distant fold. Point to the edge that now looks closer.",
+      "minutes": 0.5
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "prompt": "Lift the far line with your eraser and pass once over the near line."
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "prompt": "Compare both thumbnails at arm’s length.",
+      "criterion": "near-edge"
+    }
+  ],
+  "transfer": {
+    "id": "overlap",
+    "prompt": "Overlap two envelopes. Draw the overlap using a single change of line weight.",
+    "criterion": "near-edge"
+  }
+}
