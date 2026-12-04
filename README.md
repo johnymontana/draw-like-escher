@@ -71,9 +71,13 @@ cargo fmt --all -- --check
 cargo test --locked --workspace
 cargo test --locked --manifest-path tracker/Cargo.toml
 cargo test --locked --manifest-path tools/svg-strokes/Cargo.toml
+python3 -m unittest packaging/test_assemble.py packaging/test_notices.py
+python3 packaging/notices.py --check
 ```
 
 The pinned toolchain's minimal profile omits rustfmt: run `rustup component add rustfmt` once for the format check. The demonstration converter in `tools/svg-strokes` has its own lockfile, and its tests check that every committed demonstration matches its stroke plan. The Project Desk store tests use the Relate CLI. To exercise the real embedded engine, set `RELATE_LIB` and run `cargo test --locked -p studio-library -- --include-ignored`. After fetching dependencies for each workspace, Cargo also accepts `--offline`.
+
+[CI](.github/workflows/ci.yml) runs these commands, the storage tests against the pinned, digest-checked Relate 1.5.0 engine and CLI, and the storage contract test. Linux x86-64 (Ubuntu 24.04) runs on every pull request; Apple Silicon macOS runs on pushes to `main` and manual runs. A green Linux job means the studio compiles and its headless tests pass on Linux x86-64. It is not the Wayland and X11 on-screen checks, which remain outstanding.
 
 Before the studio redesign, an earlier 30-lesson build was exercised on Linux x86-64 from a packaged installation on Wayland, including save, forced interruption, reopen, and print export. The current studio has not been run on Linux. The Mac qualification, X11, and screen-reader device checks are still pending. On a Mac, `python3 packaging/check_macos.py --check-print` builds a disposable installation, guides the offline tests, and writes a results file. [Mac qualification](packaging/README.md#run-the-mac-qualification) · [Keyboard and screen-reader checks](qa/ACCESSIBILITY.md)
 

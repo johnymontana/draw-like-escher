@@ -1,0 +1,134 @@
+# Runs the suites listed under "Verify a checkout" in README.md.
+# A green Linux job means the studio compiles and its headless tests pass on Linux x86-64.
+# It is not the Wayland and X11 on-screen checks, which stay outstanding.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # No debug info keeps the cached test builds small; release profiles are never built here.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  RUST_BACKTRACE: "1"
+  # The official Relate 1.5.0 CLI, checked against the release's SHA256SUMS.
+  RELATE_VERSION: "1.5.0"
+  RELATE_CLI_SHA256_LINUX_X64: fc4eec69a6bd1d6ece7a08fb058171d932aeee0ab4c53b6b8be194263a59dd1c
+  RELATE_CLI_SHA256_DARWIN_ARM64: 1f005bd8d1b7167446d6c95e4269905a331fa16197df86cb1476344fa1f03e5b
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS minutes bill at ten times Linux on this private repository, so pull requests
+        # run Linux only; pushes to main and manual runs add Apple Silicon macOS.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "macos-15"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install GPUI's Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libfontconfig-dev libfreetype-dev libwayland-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libvulkan1
+
+      - name: Install the pinned Rust toolchain with rustfmt
+        run: |
+          rustup toolchain install
+          rustup component add rustfmt
+          cargo --version
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+            tracker/target
+            tools/svg-strokes/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'tracker/Cargo.lock', 'tools/svg-strokes/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      # The notices check reads every packaged target's crates offline, so fetch them all.
+      - name: Fetch crates for all three lockfiles
+        run: |
+          cargo fetch --locked
+          cargo fetch --locked --manifest-path tracker/Cargo.toml
+          cargo fetch --locked --manifest-path tools/svg-strokes/Cargo.toml
+
+      - name: Fetch the pinned Relate engine and CLI
+        run: |
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-X64) platform=linux-x64 cli=relate-linux-amd64 sum=$RELATE_CLI_SHA256_LINUX_X64 lib=librelate_ffi.so ;;
+            macOS-ARM64) platform=darwin-arm64 cli=relate-darwin-arm64 sum=$RELATE_CLI_SHA256_DARWIN_ARM64 lib=librelate_ffi.dylib ;;
+            *) echo "No pinned Relate build for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+          esac
+          relate_dir="$RUNNER_TEMP/relate"
+          mkdir -p "$relate_dir/bin" .studio-state/engine-packages
+          # The engine: the official npm archive, checked against packaging/assemble.py's SHA-512.
+          npm pack "@relate/relate-$platform@$RELATE_VERSION" --pack-destination .studio-state/engine-packages
+          python3 - "$platform" "$relate_dir/$lib" <<'EOF'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "packaging")
+          import assemble
+          target, dest = sys.argv[1], Path(sys.argv[2])
+          archive = Path(f".studio-state/engine-packages/relate-relate-{target}-{assemble.ENGINE_VERSION}.tgz")
+          assemble.install_engine(archive, target, dest)
+          print(f"Verified {archive.name} and installed {dest}")
+          EOF
+          echo "RELATE_LIB=$relate_dir/$lib" >> "$GITHUB_ENV"
+          # The CLI, for the Project Desk tests and the storage tests' independent inspection.
+          curl -fsSL --retry 3 -o "$relate_dir/bin/relate" \
+            "https://github.com/relatedb/relate/releases/download/v$RELATE_VERSION/$cli"
+          echo "$sum  $relate_dir/bin/relate" | shasum -a 256 -c -
+          chmod +x "$relate_dir/bin/relate"
+          echo "$relate_dir/bin" >> "$GITHUB_PATH"
+          "$relate_dir/bin/relate" --version | grep -F "v$RELATE_VERSION"
+
+      - name: Workspace tests
+        run: cargo test --locked --workspace
+
+      - name: Storage tests against the native engine
+        run: cargo test --locked -p studio-library -- --include-ignored
+
+      - name: Storage contract against the Relate CLI
+        run: python3 crates/library/tests/test_contract.py
+
+      - name: Demonstration converter tests
+        run: cargo test --locked --manifest-path tools/svg-strokes/Cargo.toml
+
+      - name: Project Desk tests
+        run: cargo test --locked --manifest-path tracker/Cargo.toml
+
+      - name: Packaging tests and licence notices
+        run: |
+          python3 -m unittest packaging/test_assemble.py packaging/test_notices.py
+          python3 packaging/notices.py --check
