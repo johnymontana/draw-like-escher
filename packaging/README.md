@@ -51,7 +51,7 @@ Run from outside the source checkout with `DLE_CURRICULUM_DIR` and `RELATE_LIB` 
 
 ## Curriculum selections
 
-Pass `--curriculum pilot` for the eight-unit candidate, or `--curriculum core` for the thirteen foundations, sixteen workshop lessons and four independent projects. The default `studio` catalog also includes the line-weight warm-up, the side-lit reference study and the atlas capstone. The pilot and core catalogs keep only the topics they have lessons for, in the studio's order: both show Foundations, Escher, Maps, Nature and Sketching screens, without Atlas. Each installation includes its selected lessons and local resources. Demonstration stroke plans (`*.strokes.json`) and the drawings made only to be converted (`*.strokes.svg`) stay in the repository and are left out of every package; the built `.demo.json` files ship. Pilot study results and platform qualification are recorded separately in Relate.
+Pass `--curriculum pilot` for the nine-unit candidate, or `--curriculum core` for the fourteen foundations, sixteen workshop lessons and four independent projects. The default `studio` catalog also includes the line-weight warm-up, the side-lit reference study and the atlas capstone. The pilot and core catalogs keep only the topics they have lessons for, in the studio's order: both show Foundations, Escher, Maps, Nature and Sketching screens, without Atlas. Each installation includes its selected lessons and local resources. Demonstration stroke plans (`*.strokes.json`) and the drawings made only to be converted (`*.strokes.svg`) stay in the repository and are left out of every package; the built `.demo.json` files ship. Pilot study results and platform qualification are recorded separately in Relate.
 
 ## Run the Mac qualification
 

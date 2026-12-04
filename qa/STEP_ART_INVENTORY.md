@@ -136,6 +136,19 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 5 | `rewrite` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`guess` shows a located note with its leader) |
 | 6 | `test` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
+## `angles` · Sight a plumb and carry an angle
+
+`content/studio/foundations/angles/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `predict` | practice | illustrated | `unmarked` |
+| 2 | `plumb` | example | exception | The photographic demonstration reveals the predicted plumb and shows the angle transfer. |
+| 3 | `angle` | example | exception | A timed six-still recording carries a measured slope from a pitcher to paper. |
+| 4 | `three-pairs` | drill | exception | Learners choose three physical landmark pairs from their own subject and test them. |
+| 5 | `repair` | revision | illustrated | `trial` |
+| 6 | `check` | self-check | exception | The learner compares a real hanging pencil with the drawing and subject. |
+
 ## `values` · Group light and shadow
 
 `content/studio/foundations/values/lesson.json`
