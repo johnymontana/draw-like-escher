@@ -146,6 +146,7 @@ fn independent_returns_follow_local_days_and_can_be_skipped_without_evidence() -
         .await?;
         lib.close().await?;
         let lib = Library::open(dir.path().to_owned()).await?;
+        assert_eq!(lib.guided_finishes().await?, [practice.clone()]);
         for day in [48, 50, 52, 54, 55, 56, 58] {
             assert!(
                 lib.due_returns(day).await?.is_empty(),

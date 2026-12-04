@@ -208,7 +208,7 @@ fn suggested_time(lesson: &Lesson, stage: usize) -> Option<Duration> {
 }
 
 /// The suggested time as the lesson gives it, without the debug override.
-fn authored_time(lesson: &Lesson, stage: usize) -> Option<Duration> {
+pub(super) fn authored_time(lesson: &Lesson, stage: usize) -> Option<Duration> {
     let step = lesson.steps.get(stage);
     let prompt = step.map_or(&lesson.transfer.prompt, |s| &s.prompt);
     let authored = step

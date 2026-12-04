@@ -141,6 +141,21 @@ impl Library {
         }).await
     }
 
+    /// Completed guided exercises, including those with no notebook entry or photograph.
+    pub async fn guided_finishes(&self) -> Result<Vec<ReturnPractice>> {
+        self.dispatch(|repo| {
+            repo.engine()?
+                .query(
+                    "MATCH (r:ReturnPractice) RETURN r.payload ORDER BY r.key",
+                    &[],
+                )?
+                .into_iter()
+                .map(|row| Ok(serde_json::from_str(&row)?))
+                .collect()
+        })
+        .await
+    }
+
     /// Only invitations for today are shown. Missed intervals leave no backlog.
     pub async fn due_returns(&self, today: i32) -> Result<Vec<ReturnPractice>> {
         self.dispatch(move |repo| {
