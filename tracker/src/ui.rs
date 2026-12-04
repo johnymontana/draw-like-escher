@@ -283,17 +283,13 @@ impl Desk {
         }
         let mut milestones = card().child(heading("Milestones"));
         for m in &board.milestones {
-            let members = board
-                .issues
-                .iter()
-                .filter(|i| board.membership.get(&i.id) == Some(&m.id));
-            let total = members.clone().count();
-            let complete = members.filter(|i| i.status == "done").count();
+            let progress = milestone_progress(board.milestone_members(&m.id));
             milestones = milestones.child(
                 div()
                     .flex()
                     .items_center()
                     .justify_between()
+                    .flex_wrap()
                     .gap_2()
                     .py_1()
                     .child(self.link(
@@ -303,7 +299,7 @@ impl Desk {
                         format!("overview-{}", m.id),
                         cx,
                     ))
-                    .child(caption(format!("{complete} / {total} done"))),
+                    .child(caption(progress)),
             );
         }
         let mut queue = card().child(heading("Ready to start"));
@@ -587,22 +583,17 @@ impl Desk {
         let Some(m) = current else {
             return card().child("No milestones in this store.");
         };
+        let members: Vec<_> = self.board.milestone_members(&m.id).collect();
         let mut detail = card()
             .child(caption(m.id.clone()))
             .child(heading(m.title.clone()))
+            .child(caption(milestone_progress(members.iter().copied())))
             .child(section("Exit test", &m.exit_test))
             .child(self.edit_button("Edit milestone", Editor::Milestone(m.clone()), cx));
         let id = m.id.clone();
-        let members: Vec<_> = self
-            .board
-            .issues
-            .iter()
-            .filter(|i| self.board.membership.get(&i.id) == Some(&id))
-            .collect();
-        let done = members.iter().filter(|i| i.status == "done").count();
         detail = detail.child(button(
             "show-members",
-            format!("Browse {} issues · {done} done", members.len()),
+            format!("Browse all issues ({})", members.len()),
             false,
             cx,
             move |this, w, cx| {
