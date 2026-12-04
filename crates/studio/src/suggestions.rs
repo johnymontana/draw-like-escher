@@ -1,33 +1,23 @@
 //! Optional practice choices derived from the installed curriculum and local page evidence.
 use super::super::Player;
 use crate::keymap::{
-    AllLessons, DelayedRevisit, NextChoice, OpenEarlierStudy, OpenOriginalStudy, OpenProject,
-    OpenSuggested,
+    DelayedRevisit, NextChoice, OpenEarlierStudy, OpenOriginalStudy, OpenProject, OpenSuggested,
 };
 use crate::paper_screens::{Namer, Names};
-use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::player::accessibility::{group, heading, picture, status, words};
+use crate::player::shell::Room;
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
+use std::path::PathBuf;
 use std::{
     collections::{HashMap, HashSet},
     time::{SystemTime, UNIX_EPOCH},
 };
 use studio_curriculum::{Lesson, Pack, StepKind};
 use studio_library::{
-    Attempt, Uuid,
+    Attempt, Library, Uuid,
     suggestions::{NotEvidence, PracticeMatch, PracticeRoute},
 };
-
-struct LessonChoice {
-    title: String,
-    /// Where the short exercise for each skill the lesson checks starts.
-    stages: HashMap<String, usize>,
-    /// Where the short exercise starts for a skill no practice step checks.
-    first_practice: usize,
-    transfer: usize,
-    /// Each drill step's headline and repetition target, by step.
-    warm_ups: HashMap<usize, String>,
-}
 
 /// Where "Try the short exercise" opens `lesson` to practise `skill`. The rule is stated in the
 /// lesson contract (content/schema/README.md, "Drills in practice choices"):
@@ -93,27 +83,23 @@ fn drills(pack: &Pack) -> Vec<NotEvidence> {
         .collect()
 }
 
-#[derive(Clone)]
-enum Destination {
-    Lesson(String, usize),
-    Earlier(Uuid),
-    Catalog,
+struct RecentPage {
+    id: Uuid,
+    lesson_id: String,
+    skill_id: String,
+    name: Names,
+    thumbnail: Option<PathBuf>,
+    has_photo: bool,
 }
 
-struct Choices {
-    player: WeakEntity<Player>,
-    focus: FocusHandle,
-    keys: WindowKeys,
-    lessons: HashMap<String, LessonChoice>,
-    skills: HashMap<String, String>,
-    starter: String,
+#[derive(Default)]
+pub(super) struct DeskPractice {
     options: Vec<PracticeMatch>,
     current: usize,
     revisit: Option<Attempt>,
-    /// Sketchbook titles of the studies shown, so a stored caption never stands alone.
     names: HashMap<Uuid, Names>,
-    loading: bool,
-    message: String,
+    recent: Vec<RecentPage>,
+    message: Option<String>,
 }
 
 fn routes(pack: &Pack) -> Vec<PracticeRoute> {
@@ -140,267 +126,381 @@ fn routes(pack: &Pack) -> Vec<PracticeRoute> {
     result
 }
 
-impl Player {
-    pub(in crate::player) fn open_practice_choices(&mut self, cx: &mut Context<Self>) {
-        let graph = routes(&self.pack);
-        let starter = self
-            .pack
-            .lesson("mug")
-            .unwrap_or(&self.pack.lessons[0])
-            .id
-            .clone();
-        let skills = self
-            .pack
-            .skills
-            .iter()
-            .map(|s| (s.id.clone(), s.title.clone()))
-            .collect();
-        let lessons = self
-            .pack
-            .lessons
-            .iter()
-            .map(|l| {
-                let stages = l
-                    .criteria
-                    .iter()
-                    .map(|c| (c.skill.clone(), short_exercise_stage(l, Some(&c.skill))))
-                    .collect();
-                let warm_ups = (0..l.steps.len())
-                    .filter(|&n| l.steps[n].kind == StepKind::Drill)
-                    .map(|n| (n, warm_up_words(l, n)))
-                    .collect();
-                (
-                    l.id.clone(),
-                    LessonChoice {
-                        title: l.title.clone(),
-                        stages,
-                        first_practice: short_exercise_stage(l, None),
-                        transfer: l.steps.len(),
-                        warm_ups,
-                    },
-                )
-            })
-            .collect();
-        let excluded = drills(&self.pack);
-        let parent = cx.entity().downgrade();
-        let lib = self.desk.library.clone();
-        let namer = self.drawing_namer();
-        let options = WindowOptions {
-            titlebar: Some(TitlebarOptions {
-                title: Some("Choose a practice".into()),
-                ..Default::default()
-            }),
-            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                None,
-                size(px(660.), px(630.)),
-                cx,
-            ))),
+impl DeskPractice {
+    async fn load(
+        library: &Library,
+        routes: Vec<PracticeRoute>,
+        excluded: Vec<NotEvidence>,
+        namer: Namer,
+    ) -> anyhow::Result<Self> {
+        let saved = library.portfolio().await?;
+        let mut recent = Vec::new();
+        for attempt in saved.iter().take(3) {
+            let thumbnail = match attempt.media.clone() {
+                Some(media) => library.thumbnail_path(media).await.ok(),
+                None => None,
+            };
+            recent.push(RecentPage {
+                id: attempt.id,
+                lesson_id: attempt.lesson_id.clone(),
+                skill_id: attempt.skill_id.clone(),
+                name: namer(attempt, &saved),
+                thumbnail,
+                has_photo: attempt.media.is_some(),
+            });
+        }
+        let mut desk = Self {
+            recent,
             ..Default::default()
         };
-        let result = crate::open_window(cx, options, |window, cx| {
-            cx.new(|cx|{
-            let focus=cx.focus_handle();focus.focus(window, cx);
-            let loading=lib.is_some();
-            if let Some(lib)=lib{
-                cx.spawn(async move |weak,cx|{
-                    let result=lib.practice_matches_excluding(graph,excluded).await;
-                    let now=SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
-                    let cutoff=now.saturating_sub(7*24*60*60*1000) as i64;
-                    let revisit=lib.practice_revisit(cutoff).await;
-                    // Every saved drawing, which numbers the attempts in each study's title.
-                    let saved=lib.portfolio().await;
-                    let _=weak.update(cx,|this:&mut Choices,cx|{
-                        this.loading=false;
-                        match result{
-                            Ok(mut rows)=>{
-                                let mut seen=HashSet::new();
-                                rows.retain(|row|seen.insert(row.route.lesson.clone()));
-                                this.options=rows;
-                            }
-                            Err(err)=>this.message=format!("Could not look up earlier pages. {}", crate::trouble::plain(&err)),
-                        }
-                        match revisit{
-                            Ok(a)=>this.revisit=a.filter(|a|this.lessons.contains_key(&a.lesson_id)),
-                            Err(err)=>this.message=format!("Could not check older studies. {}", crate::trouble::plain(&err)),
-                        }
-                        let shown:Vec<Attempt>=this.options.iter().map(|row|row.earlier.clone()).chain(this.revisit.clone()).collect();
-                        let saved=saved.unwrap_or_else(|err|{crate::trouble::plain(&err);shown.clone()});
-                        this.names=name_studies(&namer,&shown,&saved);
-                        cx.notify();
-                    });
-                }).detach();
-            }
-            Choices{player:parent,focus,keys:WindowKeys::default(),lessons,skills,starter,loading,options:Vec::new(),current:0,revisit:None,names:HashMap::new(),
-                message:if loading{String::new()}else{"The local library is unavailable. You can still choose a foundation or another lesson.".into()}}
-        })
-        });
-        if let Err(err) = result {
-            self.tool_error = Some(format!(
-                "Open practice choices: {}",
-                crate::trouble::plain(&err)
-            ));
-            cx.notify();
+        if saved.is_empty() {
+            return Ok(desk);
         }
+        match library.practice_matches_excluding(routes, excluded).await {
+            Ok(mut rows) => {
+                let mut seen = HashSet::new();
+                rows.retain(|row| seen.insert(row.route.lesson.clone()));
+                desk.options = rows;
+            }
+            Err(error) => {
+                desk.message = Some(format!(
+                    "Could not look up a practice. {}",
+                    crate::trouble::plain(&error)
+                ))
+            }
+        }
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis();
+        let cutoff = now.saturating_sub(7 * 24 * 60 * 60 * 1000) as i64;
+        desk.revisit = saved.iter().find(|a| a.captured_at_ms <= cutoff).cloned();
+        let shown: Vec<_> = desk
+            .options
+            .iter()
+            .map(|r| r.earlier.clone())
+            .chain(desk.revisit.clone())
+            .collect();
+        desk.names = name_studies(&namer, &shown, &saved);
+        Ok(desk)
     }
 }
 
-impl Choices {
-    fn open(&self, where_to: Destination, window: &mut Window, cx: &mut Context<Self>) {
-        let _ = self.player.update(cx, move |p, cx| {
-            match where_to {
-                Destination::Lesson(id, stage) => {
-                    if let Some(i) = p.pack.lessons.iter().position(|l| l.id == id) {
-                        p.desk.screen = None;
-                        p.browser = None;
-                        p.quiet = false;
-                        p.rooms.room = crate::player::shell::Room::Easel;
-                        p.lesson = i;
-                        p.go_to(stage);
-                        p.checkpoint(cx);
-                        p.refocus = true;
-                    }
-                }
-                Destination::Earlier(id) => {
-                    p.desk.left = None;
-                    p.desk.right = Some(id);
-                    p.open_sketchbook(cx);
-                }
-                Destination::Catalog => {
-                    p.desk.screen = None;
-                    p.show_browser(cx);
-                    p.refocus = true;
-                }
-            }
+impl Player {
+    pub(in crate::player) fn refresh_home(&mut self, cx: &mut Context<Self>) {
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        let routes = routes(&self.pack);
+        let excluded = drills(&self.pack);
+        let namer = self.drawing_namer();
+        self.desk.home_load = Some(cx.spawn(async move |this, cx| {
+            let result = DeskPractice::load(&library, routes, excluded, namer).await;
+            let _ = this.update(cx, |this, cx| {
+                this.desk.practice = result.unwrap_or_else(|error| DeskPractice {
+                    message: Some(format!(
+                        "Could not read your recent pages. {}",
+                        crate::trouble::plain(&error)
+                    )),
+                    ..Default::default()
+                });
+                this.desk.home_load = None;
+                cx.notify();
+            });
+        }));
+    }
+
+    fn open_home_page(&mut self, id: Uuid, cx: &mut Context<Self>) {
+        self.desk.left = None;
+        self.desk.right = Some(id);
+        self.open_sketchbook(cx);
+    }
+
+    fn practice_lesson(&self) -> (&Lesson, usize) {
+        if let Some(row) = self.desk.practice.options.get(self.desk.practice.current)
+            && let Some(lesson) = self.pack.lesson(&row.route.lesson)
+        {
+            return (lesson, short_exercise_stage(lesson, Some(&row.route.skill)));
+        }
+        if let Some(page) = self.desk.practice.recent.first()
+            && let Some(lesson) = self.pack.lesson(&page.lesson_id)
+        {
+            return (lesson, short_exercise_stage(lesson, Some(&page.skill_id)));
+        }
+        (self.pack.lesson("mug").unwrap_or(&self.pack.lessons[0]), 0)
+    }
+
+    fn practice_words(&self) -> (String, String) {
+        let (lesson, stage) = self.practice_lesson();
+        let duration = crate::player::lesson_step(lesson, stage)
+            .duration
+            .map(|time| format!("Start with {time}."))
+            .unwrap_or_else(|| "Set aside five minutes to start.".into());
+        if let Some(row) = self.desk.practice.options.get(self.desk.practice.current) {
+            let project = &self
+                .pack
+                .lesson(&row.route.project)
+                .expect("route from pack")
+                .title;
+            let name = study_title(self.desk.practice.names.get(&row.earlier.id));
+            (
+                duration,
+                format!(
+                    "Your study “{name}” records {}. Use that skill again before “{project}”.",
+                    self.skill_title(&row.route.skill).to_lowercase()
+                ),
+            )
+        } else if let Some(page) = self
+            .desk
+            .practice
+            .recent
+            .first()
+            .filter(|p| p.lesson_id == lesson.id)
+        {
+            (
+                duration,
+                format!(
+                    "Return to the skill on your latest page, “{}”. Draw another attempt and compare the two.",
+                    page.name.title
+                ),
+            )
+        } else {
+            (duration, "Start with a drawing from life. Keep your first sketch so you can compare it with your revision.".into())
+        }
+    }
+
+    fn open_practice_lesson(&mut self, id: &str, stage: usize, cx: &mut Context<Self>) {
+        if let Some(index) = self.pack.lessons.iter().position(|lesson| lesson.id == id) {
+            self.rooms.room = Room::Easel;
+            self.desk.screen = None;
+            self.browser = None;
+            self.quiet = false;
+            self.lesson = index;
+            self.go_to(stage);
+            self.checkpoint(cx);
+            self.refocus = true;
             cx.notify();
-        });
-        window.remove_window();
+        }
     }
 
-    fn action(
-        &self,
-        id: &'static str,
-        label: impl Into<SharedString>,
-        dest: Destination,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
-        control(&self.keys, id, label.into(), cx)
-            .on_click(cx.listener(move |this, _, window, cx| this.open(dest.clone(), window, cx)))
-    }
-
-    fn short_exercise(&self, row: &PracticeMatch) -> Destination {
-        Destination::Lesson(row.route.lesson.clone(), self.short_stage(row))
-    }
-
-    fn short_stage(&self, row: &PracticeMatch) -> usize {
-        let unit = &self.lessons[&row.route.lesson];
-        unit.stages
-            .get(&row.route.skill)
-            .copied()
-            .unwrap_or(unit.first_practice)
+    fn try_suggested(&mut self, cx: &mut Context<Self>) {
+        let (lesson, stage) = self.practice_lesson();
+        self.open_practice_lesson(&lesson.id.clone(), stage, cx);
     }
 
     fn next_choice(&mut self, cx: &mut Context<Self>) {
-        self.current = (self.current + 1) % (self.options.len() + 1);
+        let practice = &mut self.desk.practice;
+        practice.current = (practice.current + 1) % (practice.options.len() + 1);
         cx.notify();
     }
 
-    fn go(
-        &mut self,
-        pick: impl Fn(&Self) -> Option<Destination>,
-        window: &mut Window,
+    fn open_project_choice(&mut self, cx: &mut Context<Self>) {
+        if let Some(row) = self.desk.practice.options.get(self.desk.practice.current) {
+            self.open_practice_lesson(&row.route.project.clone(), 0, cx);
+        }
+    }
+
+    fn open_earlier_choice(&mut self, cx: &mut Context<Self>) {
+        if let Some(row) = self.desk.practice.options.get(self.desk.practice.current) {
+            self.open_home_page(row.earlier.id, cx);
+        }
+    }
+
+    fn revisit(&self) -> Option<(&Attempt, &Lesson)> {
+        let attempt = self.desk.practice.revisit.as_ref()?;
+        Some((attempt, self.pack.lesson(&attempt.lesson_id)?))
+    }
+
+    fn open_revisit(&mut self, cx: &mut Context<Self>) {
+        if let Some((_, lesson)) = self.revisit() {
+            self.open_practice_lesson(&lesson.id.clone(), lesson.steps.len(), cx);
+        }
+    }
+
+    fn open_original(&mut self, cx: &mut Context<Self>) {
+        if let Some((attempt, _)) = self.revisit() {
+            self.open_home_page(attempt.id, cx);
+        }
+    }
+
+    fn practice_button(
+        &self,
+        id: &'static str,
+        label: &'static str,
+        run: fn(&mut Self, &mut Context<Self>),
         cx: &mut Context<Self>,
-    ) {
-        if let Some(dest) = pick(self) {
-            self.open(dest, window, cx);
-        }
+    ) -> Stateful<Div> {
+        self.button_face(id, label, false)
+            .border_color(rgb(crate::theme::BORDER_SUGGESTIONS_CONTROL))
+            .on_click(cx.listener(move |this, _, _, cx| run(this, cx)))
     }
 
-    fn choice_actions(&self, el: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
-        el.on_action(cx.listener(|this, _: &NextChoice, _, cx| this.next_choice(cx)))
-            .on_action(cx.listener(|this, _: &AllLessons, window, cx| {
-                this.go(|_| Some(Destination::Catalog), window, cx)
-            }))
-            .on_action(cx.listener(|this, _: &OpenSuggested, window, cx| {
-                this.go(
-                    |this| {
-                        (!this.loading).then(|| {
-                            this.options
-                                .get(this.current)
-                                .map(|r| this.short_exercise(r))
-                                .unwrap_or_else(|| Destination::Lesson(this.starter.clone(), 0))
-                        })
-                    },
-                    window,
+    pub(in crate::player) fn home_practice(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let practice = &self.desk.practice;
+        let section = group("desk-practice", "Tonight’s study")
+            .key_context("Choices")
+            .text_color(rgb(crate::theme::TEXT_SUGGESTIONS))
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .pt(crate::theme::GAP_SECTION)
+            .border_t_1()
+            .border_color(rgb(crate::theme::RULE_SUGGESTIONS))
+            .on_action(cx.listener(|this, _: &NextChoice, _, cx| this.next_choice(cx)))
+            .on_action(cx.listener(|this, _: &OpenSuggested, _, cx| this.try_suggested(cx)))
+            .on_action(cx.listener(|this, _: &OpenProject, _, cx| this.open_project_choice(cx)))
+            .on_action(
+                cx.listener(|this, _: &OpenEarlierStudy, _, cx| this.open_earlier_choice(cx)),
+            )
+            .on_action(cx.listener(|this, _: &DelayedRevisit, _, cx| this.open_revisit(cx)))
+            .on_action(cx.listener(|this, _: &OpenOriginalStudy, _, cx| this.open_original(cx)))
+            .child(
+                heading("practice-heading", 2, "Tonight’s study")
+                    .text_sm()
+                    .font_weight(FontWeight::BOLD),
+            );
+        let (lesson, stage) = self.practice_lesson();
+        let (duration, reason) = self.practice_words();
+        let row = practice.options.get(practice.current);
+        let actions = div()
+            .flex()
+            .flex_wrap()
+            .gap(crate::theme::GAP_ROW)
+            .child(self.practice_button(
+                "try-practice",
+                if row.is_some() {
+                    "Try the short exercise"
+                } else {
+                    "Start this study"
+                },
+                Self::try_suggested,
+                cx,
+            ))
+            .when(row.is_some(), |el| {
+                el.child(self.practice_button(
+                    "practice-earlier",
+                    "Open earlier study",
+                    Self::open_earlier_choice,
                     cx,
-                )
-            }))
-            .on_action(cx.listener(|this, _: &OpenProject, window, cx| {
-                this.go(
-                    |this| {
-                        let row = this.options.get(this.current)?;
-                        Some(Destination::Lesson(row.route.project.clone(), 0))
-                    },
-                    window,
+                ))
+                .child(self.practice_button(
+                    "practice-project",
+                    "Open the project",
+                    Self::open_project_choice,
                     cx,
-                )
-            }))
-            .on_action(cx.listener(|this, _: &OpenEarlierStudy, window, cx| {
-                this.go(
-                    |this| {
-                        Some(Destination::Earlier(
-                            this.options.get(this.current)?.earlier.id,
+                ))
+            })
+            .when(!practice.options.is_empty(), |el| {
+                el.child(self.practice_button(
+                    "practice-next",
+                    "Show another choice",
+                    Self::next_choice,
+                    cx,
+                ))
+            });
+        section.child(heading("practice-title", 3, lesson.title.clone()).font_family(crate::theme::DISPLAY_FAMILY).text_xl())
+            .child(words("practice-time", duration))
+            .child(words("practice-reason", reason))
+            .when_some(row, |el, row| {
+                let names = practice.names.get(&row.earlier.id);
+                el.children(names.and_then(|n| n.caption.clone()).map(|s| words("earlier-caption",s)))
+                    .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl(crate::theme::INDENT).child(words("earlier-observation", row.earlier.judgment.observation.clone())))
+            })
+            .when(lesson.steps.get(stage).is_some_and(|s| s.kind == StepKind::Drill), |el|
+                el.child(words("short-warm-up",warm_up_words(lesson, stage))))
+            .child(actions)
+            .when_some(self.revisit(), |el, (older, _)| {
+                let names = practice.names.get(&older.id);
+                let label = format!("Try the independent prompt again, then compare it with “{}”, saved at least a week ago.", study_title(names));
+                el.child(words("revisit-reason", label))
+                    .children(names.and_then(|n|n.caption.clone()).map(|s|words("revisit-caption",s)))
+                    .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW)
+                        .child(self.practice_button("delayed", "Try a delayed revisit", Self::open_revisit, cx))
+                        .child(self.practice_button("old-page", "Open the original study", Self::open_original, cx)))
+            })
+            .when_some(practice.message.clone(), |el, message| el.child(status("practice-message",message)))
+    }
+
+    pub(in crate::player) fn recent_pages(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let pages = &self.desk.practice.recent;
+        group("desk-pages", "Last three pages")
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .pt(crate::theme::GAP_SECTION)
+            .border_t_1()
+            .border_color(rgb(crate::theme::RULE_ON_PAPER))
+            .child(
+                heading("recent-heading", 2, "Last three pages")
+                    .text_sm()
+                    .font_weight(FontWeight::BOLD),
+            )
+            .when(pages.is_empty(), |el| {
+                let message = if self.desk.opening || self.desk.home_load.is_some() {
+                    "Looking through your sketchbook…"
+                } else if self.desk.library.is_none() || self.desk.practice.message.is_some() {
+                    "Your recent pages are unavailable."
+                } else {
+                    "Your first saved drawing will appear here."
+                };
+                el.child(words("recent-empty", message))
+            })
+            .children(pages.iter().enumerate().map(|(n, page)| {
+                let id = page.id;
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(crate::theme::GAP_TIGHT)
+                    .when_some(page.thumbnail.clone(), |el, image| {
+                        el.child(
+                            picture(("desk-photo", n), format!("Photo of {}", page.name.title))
+                                .h(crate::theme::DESK_PHOTO_HEIGHT)
+                                .w(crate::theme::DESK_PHOTO_WIDTH)
+                                .child(img(image).size_full().object_fit(ObjectFit::Contain)),
+                        )
+                    })
+                    .when(page.thumbnail.is_none(), |el| {
+                        el.child(words(
+                            ("desk-paper", n),
+                            if page.has_photo {
+                                "Photo preview unavailable"
+                            } else {
+                                "On paper"
+                            },
                         ))
-                    },
-                    window,
-                    cx,
-                )
-            }))
-            .on_action(cx.listener(|this, _: &DelayedRevisit, window, cx| {
-                this.go(
-                    |this| {
-                        this.revisit.as_ref().map(|a| {
-                            Destination::Lesson(
-                                a.lesson_id.clone(),
-                                this.lessons[&a.lesson_id].transfer,
-                            )
-                        })
-                    },
-                    window,
-                    cx,
-                )
-            }))
-            .on_action(cx.listener(|this, _: &OpenOriginalStudy, window, cx| {
-                this.go(
-                    |this| this.revisit.as_ref().map(|a| Destination::Earlier(a.id)),
-                    window,
-                    cx,
-                )
+                    })
+                    .children(
+                        page.name
+                            .caption
+                            .clone()
+                            .map(|s| words(("desk-caption", n), s)),
+                    )
+                    .child(
+                        self.link(("recent-page", n), page.name.title.clone())
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.open_home_page(id, cx)),
+                            ),
+                    )
             }))
     }
 
-    fn body(&self, cx: &mut Context<Self>) -> Div {
-        let base = div().flex().flex_col().gap(crate::theme::GAP_BLOCK);
-        if self.loading {
-            return base.child("Looking through your local sketchbook…");
-        }
-        let Some(found) = self.options.get(self.current) else {
-            return base.child(div().text_xl().child(self.lessons[&self.starter].title.clone()))
-                .child("Start with a short drawing from life. Keep the first sketch so you can compare it with your revision.")
-                .child(self.action("foundation","Open foundation",Destination::Lesson(self.starter.clone(),0),cx));
-        };
-        let target = &self.lessons[&found.route.lesson];
-        let project = &self.lessons[&found.route.project];
-        let skill = &self.skills[&found.route.skill];
-        let earlier = &found.earlier;
-        let names = self.names.get(&earlier.id);
-        base.child(div().text_xl().child(target.title.clone()))
-            .child(format!("Your study “{}” records {}. This exercise uses the same skill in preparation for “{}”.",study_title(names),skill.to_lowercase(),project.title))
-            .when_some(names.and_then(|n|n.caption.clone()),|el,caption|el.child(div().text_sm().child(words("earlier-caption",caption))))
-            .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl(crate::theme::INDENT).child(earlier.judgment.observation.clone()))
-            .child(self.action("earlier","Open earlier study",Destination::Earlier(earlier.id),cx))
-            .children(target.warm_ups.get(&self.short_stage(found)).map(|text| words("short-warm-up", text.clone())))
-            .child(self.action("short-drill","Try the short exercise",self.short_exercise(found),cx))
-            .child(self.action("related-project","Open the project",Destination::Lesson(found.route.project.clone(),0),cx))
+    pub(in crate::player) fn home_transcript(&self) -> String {
+        use crate::printing::escape_html as html;
+        let (lesson, _) = self.practice_lesson();
+        let (time, reason) = self.practice_words();
+        let pages = self
+            .desk
+            .practice
+            .recent
+            .iter()
+            .map(|p| format!("<li>{}</li>", html(&p.name.title)))
+            .collect::<String>();
+        format!(
+            "<h2>Tonight’s study</h2><h3>{}</h3><p>{} {}</p><h2>Last three pages</h2><ol>{pages}</ol>",
+            html(&lesson.title),
+            html(&time),
+            html(&reason)
+        )
     }
 }
 
@@ -413,77 +513,6 @@ fn name_studies(namer: &Namer, shown: &[Attempt], saved: &[Attempt]) -> HashMap<
 /// A study's sketchbook title, or plain words while it is still being named.
 fn study_title(names: Option<&Names>) -> &str {
     names.map_or("Untitled study", |n| n.title.as_str())
-}
-
-fn control(
-    keys: &WindowKeys,
-    id: &'static str,
-    label: SharedString,
-    cx: &mut App,
-) -> Stateful<Div> {
-    keys.control(id, label.clone(), cx)
-        .border_1()
-        .border_color(rgb(crate::theme::BORDER_SUGGESTIONS_CONTROL))
-        .rounded(crate::theme::RADIUS_CONTROL)
-        .px(crate::theme::CONTROL_PAD_X)
-        .py(crate::theme::CONTROL_PAD_Y)
-        .text_sm()
-        .cursor_pointer()
-        .child(label)
-}
-
-impl Render for Choices {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut content = self
-            .keys
-            .frame("practice-choices", &self.focus, Some("Choices"))
-            .size_full()
-            .bg(rgb(crate::theme::SURFACE))
-            .text_color(rgb(crate::theme::TEXT_SUGGESTIONS))
-            .p(crate::theme::WINDOW_PAD)
-            .flex()
-            .flex_col()
-            .gap(crate::theme::GAP_SECTION)
-            .map(|el| self.choice_actions(el, cx))
-            .child(
-                div()
-                    .flex()
-                    .justify_between()
-                    .child(
-                        heading("practice-title", 1, "Choose a practice")
-                            .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_3xl(),
-                    )
-                    .child(
-                        control(&self.keys, "return", "Return".into(), cx)
-                            .on_click(|_, w, _| w.remove_window()),
-                    ),
-            )
-            .child(self.body(cx));
-        if !self.options.is_empty() {
-            content = content.child(
-                control(&self.keys, "skip", "Show another choice".into(), cx).on_click(
-                    cx.listener(|this, _, _, cx| {
-                        this.current = (this.current + 1) % (this.options.len() + 1);
-                        cx.notify();
-                    }),
-                ),
-            );
-        }
-        if let Some(older) = &self.revisit {
-            let lesson = &self.lessons[&older.lesson_id];
-            let names = self.names.get(&older.id);
-            content=content.child(div().border_t_1().border_color(rgb(crate::theme::RULE_SUGGESTIONS)).pt(crate::theme::SECTION_SPACE).flex().flex_col().gap(crate::theme::GAP_TIGHT)
-                .child(format!("Revisit “{}” after a week or more. Try the current independent prompt, then compare with that page.",study_title(names)))
-                .when_some(names.and_then(|n|n.caption.clone()),|el,caption|el.child(div().text_sm().child(words("revisit-caption",caption))))
-                .child(self.action("delayed","Try a delayed revisit",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
-                .child(self.action("old-page","Open the original study",Destination::Earlier(older.id),cx)));
-        }
-        if !self.message.is_empty() {
-            content = content.child(status("practice-message", self.message.clone()));
-        }
-        content.child(self.action("all-lessons", "Choose any lesson", Destination::Catalog, cx))
-    }
 }
 
 #[cfg(test)]

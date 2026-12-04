@@ -183,6 +183,8 @@ struct SavedDrawing {
 #[derive(Default)]
 pub(super) struct StudyDesk {
     pub(super) scroll: ScrollHandle,
+    practice: suggestions::DeskPractice,
+    home_load: Option<Task<()>>,
     pub screen: Option<Screen>,
     pub(super) library: Option<Library>,
     opening: bool,
@@ -214,6 +216,10 @@ pub(super) struct StudyDesk {
 }
 
 impl Player {
+    pub(super) fn finding_starting_place(&self) -> bool {
+        self.desk.opening && !self.desk.opened_once
+    }
+
     pub(super) fn open_library(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.desk.opening {
             return;
@@ -224,7 +230,13 @@ impl Player {
             let opened: anyhow::Result<_> = async {
                 let library = archive::open_selected_library().await?;
                 let pending = library.pending_save().await?;
-                let cursor = library.resume_point().await?;
+                let cursor = match library.resume_point().await? {
+                    Some(cursor) => Some(cursor),
+                    // A library imported from another installation may have drawings but no cursor.
+                    None => library.history(1).await?.into_iter().next().map(|a| ResumePoint {
+                        lesson_id: a.lesson_id, version: a.version, exercise_id: a.exercise_id,
+                    }),
+                };
                 let next_page = library.next_page().await.ok();
                 Ok((library, pending, cursor, next_page))
             }.await;
@@ -250,6 +262,7 @@ impl Player {
                             this.quiet = false;
                         }
                         if returning { this.open_on_desk(); }
+                        if this.rooms.room == super::shell::Room::Desk { this.refresh_home(cx); }
                         if this.desk.screen == Some(Screen::Sketchbook) { this.load_history(cx); }
                         if this.desk.screen == Some(Screen::Evidence) { this.open_evidence(cx); }
                         if this.desk.screen==Some(Screen::Portfolio) {this.open_portfolio(cx);}
@@ -1651,7 +1664,11 @@ impl Player {
                 .when(self.desk.screen == Some(Screen::Sketchbook), |el| {
                     el.child(
                         self.link("practice-suggestions", "Practice suggestions")
-                            .on_click(cx.listener(|this, _, _, cx| this.open_practice_choices(cx))),
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.show_room(super::shell::Room::Desk, false, window, cx);
+                                this.restore_focus =
+                                    Some(this.presentation.keys.handle("try-practice", cx));
+                            })),
                     )
                     .child(
                         self.link("open-portfolio", "Portfolio")

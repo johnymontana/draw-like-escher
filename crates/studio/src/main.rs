@@ -150,13 +150,18 @@ mod tests {
                 if line.contains(".open_window(") {
                     direct.push(format!("{}: {}", path.display(), line.trim()));
                 }
-                if ["tile.rs", "terrain.rs", "paper_screens.rs"]
-                    .iter()
-                    .any(|file| path.ends_with(file))
+                if [
+                    "tile.rs",
+                    "terrain.rs",
+                    "paper_screens.rs",
+                    "suggestions.rs",
+                ]
+                .iter()
+                .any(|file| path.ends_with(file))
                 {
                     assert!(
                         !line.contains("open_window(") && !line.contains("remove_window("),
-                        "{} belongs to the Bench",
+                        "{} is mounted in the studio shell",
                         path.display()
                     );
                 }

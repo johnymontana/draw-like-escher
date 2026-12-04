@@ -1,8 +1,6 @@
 //! Presentation preferences, keyboard controls, and a local semantic reading view.
 use super::{Player, stage_name};
-use crate::keymap::{
-    CheckWork, CloseWindow, Dismiss, FocusNext, FocusPrevious, MarkPoint, OpenSuggested,
-};
+use crate::keymap::{CheckWork, CloseWindow, Dismiss, FocusNext, FocusPrevious, MarkPoint};
 use crate::printing::escape_html as html;
 use crate::theme::{LookChoice, rgb};
 use anyhow::{Context as _, Result};
@@ -492,7 +490,7 @@ impl MainFocus {
 /// control or text field that takes focus scrolls into view.
 ///
 /// Focus is always visible. A window without a tool context opens with its first control
-/// focused; a tool window (comparison guides, terrain, practice choices) opens with the window
+/// focused; a tool window (comparison guides, terrain) opens with the window
 /// itself focused, outlined at its edge, so its arrow, Space and Enter keys work at once. When
 /// the focused control removes itself, focus moves to the control that took its place.
 #[derive(Clone, Default)]
@@ -589,7 +587,6 @@ impl WindowKeys {
             .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx));
         let frame = yield_to_button::<MarkPoint>(frame, &self.controls);
         let frame = yield_to_button::<CheckWork>(frame, &self.controls);
-        let frame = yield_to_button::<OpenSuggested>(frame, &self.controls);
         frame.child(
             // The first child: it clears the tab order before the controls' overlays record it.
             canvas(
@@ -1304,12 +1301,12 @@ mod tests {
 
     #[test]
     fn a_focused_button_keeps_enter_and_space_in_tool_windows() {
-        use crate::keymap::{CheckWork, MarkPoint, OpenSuggested};
+        use crate::keymap::{CheckWork, MarkPoint};
         use gpui::Action as _;
-        let withheld = [MarkPoint.name(), CheckWork.name(), OpenSuggested.name()];
+        let withheld = [MarkPoint.name(), CheckWork.name()];
         for s in crate::keymap::shortcuts() {
             if matches!(s.keys, "enter" | "space")
-                && matches!(s.context, Some("Guides" | "Terrain" | "Choices"))
+                && matches!(s.context, Some("Guides" | "Terrain"))
             {
                 let action = s.binding.action().name();
                 assert!(
