@@ -1,6 +1,7 @@
 mod atlas_booklet;
 mod canvas;
 mod coach;
+mod drills;
 mod guides;
 mod keymap;
 mod menus;

@@ -60,11 +60,19 @@ fn photo(path: &Path, description: &str, max_width: u32, max_height: u32) -> Res
 }
 
 pub(crate) fn document(title: &str, body: &str) -> String {
+    styled_document(title, crate::theme::PRINT_SHEET, body)
+}
+
+fn styled_document(title: &str, style: &str, body: &str) -> String {
     format!(
-        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>{}</style></head><body>{body}</body></html>"#,
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>{style}</style></head><body>{body}</body></html>"#,
         escape_html(title),
-        crate::theme::PRINT_SHEET
     )
+}
+
+/// A warm-up drill sheet as a standalone document, with its own actual-size stylesheet.
+pub(crate) fn drill_document(sheet: &crate::drills::DrillSheet) -> String {
+    styled_document(&sheet.title(), crate::theme::DRILL_SHEET, &sheet.body())
 }
 
 struct Card {
@@ -224,6 +232,17 @@ pub(crate) fn open_edition(studies: Vec<PrintStudy>, cx: &mut App) {
         "Print edition",
         "sketchbook-edition.html",
         move || edition_document(&studies),
+        cx,
+    );
+}
+
+/// Print a new five-minute warm-up sheet; each call draws a fresh one from a new seed.
+pub(crate) fn open_drills(cx: &mut App) {
+    let sheet = crate::drills::DrillSheet::fresh();
+    open_export(
+        "Print warm-up drill sheet",
+        &format!("warm-up-drills-{}.html", sheet.seed),
+        move || Ok(drill_document(&sheet)),
         cx,
     );
 }
@@ -439,6 +458,20 @@ mod tests {
             .unwrap();
         assert!(!transfer.contains("data:image/png"));
         assert!(transfer.contains(&escape_html(&lesson.transfer.prompt)));
+    }
+    #[test]
+    fn a_drill_sheet_is_its_own_document() {
+        let sheet = crate::drills::DrillSheet::new(4821);
+        let html = super::drill_document(&sheet);
+        assert!(html.starts_with("<!doctype html>"));
+        assert!(
+            html.contains(crate::theme::DRILL_SHEET) && !html.contains(crate::theme::PRINT_SHEET)
+        );
+        assert!(html.contains("<title>Warm-up drill sheet 4821</title>"));
+        assert_eq!(
+            html,
+            super::drill_document(&crate::drills::DrillSheet::new(4821))
+        );
     }
     #[test]
     fn empty_editions_and_overwrites_are_rejected() {
