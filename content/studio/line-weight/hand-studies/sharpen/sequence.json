@@ -1,0 +1,36 @@
+{
+  "kind": "photographs",
+  "title": "Prepare a long pencil point",
+  "photographs": [
+    {
+      "right": "right-0.jpg",
+      "left": "left-0.jpg",
+      "text": "Put the blunt pencil, long-point sharpener and fine sandpaper on scrap paper to catch the dust."
+    },
+    {
+      "right": "right-1.jpg",
+      "left": "left-1.jpg",
+      "text": "Hold the sharpener steady and seat the pencil straight in its opening."
+    },
+    {
+      "right": "right-2.jpg",
+      "left": "left-2.jpg",
+      "text": "Turn the pencil gently until a thin shaving curls out. Stop and inspect the point."
+    },
+    {
+      "right": "right-3.jpg",
+      "left": "left-3.jpg",
+      "text": "Withdraw the pencil. Look along the taper for an intact length of exposed graphite."
+    },
+    {
+      "right": "right-4.jpg",
+      "left": "left-4.jpg",
+      "text": "Rest the graphite lightly on the fine abrasive. Roll the shaft as you draw it back to shape each side evenly."
+    },
+    {
+      "right": "right-5.jpg",
+      "left": "left-5.jpg",
+      "text": "Lift the point to the light. Try a fine line with its tip and a wide line with its side."
+    }
+  ]
+}

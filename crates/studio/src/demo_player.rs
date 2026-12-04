@@ -454,7 +454,7 @@ fn mark(
 #[derive(Debug, Clone)]
 pub(crate) enum Frame {
     At(f32),
-    Photo(PathBuf),
+    Photo { right: PathBuf, left: PathBuf },
 }
 
 /// A frame shown without motion, with the text step that says what it shows.
@@ -476,7 +476,18 @@ pub(crate) struct Source {
 
 impl Source {
     /// A recorded stroke demonstration with its declared stills.
-    pub(crate) fn strokes(demo: &Demo) -> Self {
+    pub(crate) fn from_demo(demo: &Demo) -> Self {
+        let file = &demo.demonstration;
+        if file.kind == studio_curriculum::demo::DemoKind::Photographs {
+            return Self::photos(
+                file.title.clone(),
+                demo.description.clone(),
+                file.photographs
+                    .iter()
+                    .map(|p| (p.right_file.clone(), p.left_file.clone(), p.text.clone()))
+                    .collect(),
+            );
+        }
         Self::recorded(&demo.demonstration, &demo.description, demo.stills_only)
     }
 
@@ -501,11 +512,10 @@ impl Source {
     /// A photographed still sequence, such as a grip or sharpening a point: each photograph
     /// with its text step. The player steps through it with the same controls, and nothing in
     /// it moves.
-    #[allow(dead_code)] // Lessons gain photographed sequences with I-hand-photos.
     pub(crate) fn photos(
         title: impl Into<SharedString>,
         description: impl Into<SharedString>,
-        photos: Vec<(PathBuf, String)>,
+        photos: Vec<(PathBuf, PathBuf, String)>,
     ) -> Self {
         Self {
             title: title.into(),
@@ -514,8 +524,8 @@ impl Source {
             stills_only: true,
             stills: photos
                 .into_iter()
-                .map(|(file, text)| Still {
-                    frame: Frame::Photo(file),
+                .map(|(right, left, text)| Still {
+                    frame: Frame::Photo { right, left },
                     text: text.into(),
                 })
                 .collect(),
@@ -827,6 +837,7 @@ pub(crate) struct TechniqueDemo {
     repeat: bool,
     /// The learner chose to see the stills rather than motion.
     show_stills: bool,
+    left_hand: bool,
     still: usize,
     width: f32,
     max_plate_height: f32,
@@ -888,6 +899,7 @@ impl TechniqueDemo {
             speed: remembered_speed(),
             repeat: false,
             show_stills: false,
+            left_hand: false,
             still,
             width: 480.,
             max_plate_height: 320.,
@@ -1644,7 +1656,9 @@ impl Render for TechniqueDemo {
         self.record_frame(started, finished, paths);
         let still = source.stills.get(self.still);
         let photo = match still.map(|s| &s.frame) {
-            Some(Frame::Photo(file)) if !moving => Some(file.clone()),
+            Some(Frame::Photo { right, left }) => {
+                Some(if self.left_hand { left } else { right }.clone())
+            }
             _ => None,
         };
         let recording = source.recording.as_ref();
@@ -1653,7 +1667,15 @@ impl Render for TechniqueDemo {
                 .and_then(|r| r.caption(t.unwrap_or(0.)))
                 .unwrap_or_default()
         } else {
-            still.map(|s| s.text.clone()).unwrap_or_default()
+            still
+                .map(|s| {
+                    if recording.is_none() {
+                        format!("{} {}", self.still_status(), s.text).into()
+                    } else {
+                        s.text.clone()
+                    }
+                })
+                .unwrap_or_default()
         };
         let alternative: SharedString = if moving {
             format!("{}: {}", source.title, source.description).into()
@@ -1761,18 +1783,35 @@ impl Render for TechniqueDemo {
             let (back, next) = if recording.is_some() {
                 ("Previous still", "Next still")
             } else {
-                ("Previous photograph", "Next photograph")
+                ("Previous photo", "Next photo")
             };
             controls = controls
                 .child(self.button("demo-previous", back, cx, |this, w, cx| {
                     this.step(false, w, cx)
                 }))
                 .child(self.button("demo-next", next, cx, |this, w, cx| this.step(true, w, cx)))
-                .child(
-                    div()
-                        .text_sm()
-                        .child(words("demo-position", self.still_status())),
-                )
+                .when(recording.is_some(), |row| {
+                    row.child(
+                        div()
+                            .text_sm()
+                            .child(words("demo-position", self.still_status())),
+                    )
+                })
+                .when(recording.is_none(), |row| {
+                    row.child(self.button(
+                        "demo-hand",
+                        if self.left_hand {
+                            "Show right hand"
+                        } else {
+                            "Show left hand"
+                        },
+                        cx,
+                        |this, _, cx| {
+                            this.left_hand = !this.left_hand;
+                            cx.notify();
+                        },
+                    ))
+                })
                 .when(!source.stills_only && !reduced, |row| {
                     row.child(
                         self.button("demo-stills", "Show motion", cx, |this, w, cx| {
@@ -1856,10 +1895,16 @@ impl Render for TechniqueDemo {
             })
             .child(scrubber)
             .child(controls)
-            .child(
-                status("demo-status", self.status.clone())
-                    .w(width)
-                    .text_sm(),
+            .when(
+                !self.status.is_empty()
+                    && (recording.is_some() || self.status.as_ref() != self.still_status()),
+                |el| {
+                    el.child(
+                        status("demo-status", self.status.clone())
+                            .w(width)
+                            .text_sm(),
+                    )
+                },
             )
             .child(
                 canvas(
@@ -1963,7 +2008,7 @@ fn outline(triangles: &[Triangle]) -> Option<Vec<(f32, f32)>> {
 /// A demonstration for the reading view and the printed card: its stills, each with its text
 /// step, and the captions it shows stroke by stroke. `level` is the heading level of its title.
 pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
-    let source = Source::strokes(demo);
+    let source = Source::from_demo(demo);
     let count = source.stills.len();
     let mut out = format!(
         "<section class=\"demonstration\" aria-label=\"Demonstration: {title}\"><h{level}>Demonstration: {title}</h{level}><p>{}</p><ol class=\"stills\">",
@@ -1973,6 +2018,21 @@ pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
     for (n, still) in source.stills.iter().enumerate() {
         let figure = match (&still.frame, &source.recording) {
             (Frame::At(t), Some(recording)) => still_svg(recording, *t, &still.text),
+            (Frame::Photo { right, left }, _) => {
+                let image = |path: &std::path::Path| {
+                    crate::printing::hand_photo(path, &still.text).unwrap_or_else(|_| {
+                        "<p>Photograph unavailable. Follow the caption below.</p>".into()
+                    })
+                };
+                format!(
+                    "<div style=\"display:flex;gap:1em;flex-wrap:wrap\">\
+                        <div style=\"flex:1;min-width:8em\"><strong>Right hand</strong><br>{}</div>\
+                        <div style=\"flex:1;min-width:8em\"><strong>Left hand</strong><br>{}</div>\
+                    </div>",
+                    image(right),
+                    image(left)
+                )
+            }
             _ => String::new(),
         };
         out.push_str(&format!(
@@ -2043,7 +2103,7 @@ mod tests {
     #[test]
     fn every_stroke_is_drawn_with_at_most_four_paths() {
         let pack = fixture();
-        let source = Source::strokes(demo(&pack, "demo-marks", "hatching"));
+        let source = Source::from_demo(demo(&pack, "demo-marks", "hatching"));
         let recording = source.recording.as_ref().unwrap();
         let place = Place {
             x: 10.,
@@ -2066,7 +2126,7 @@ mod tests {
     #[test]
     fn stepping_stops_at_each_stroke_end_and_the_start() {
         let pack = fixture();
-        let source = Source::strokes(demo(&pack, "demo-marks", "taper"));
+        let source = Source::from_demo(demo(&pack, "demo-marks", "taper"));
         let r = source.recording.as_ref().unwrap();
         let mut t = 0.;
         let mut seen = vec![];
@@ -2090,7 +2150,7 @@ mod tests {
     #[test]
     fn a_stroke_is_drawn_up_to_the_pencil_and_the_caption_follows_it() {
         let pack = fixture();
-        let source = Source::strokes(demo(&pack, "demo-marks", "taper"));
+        let source = Source::from_demo(demo(&pack, "demo-marks", "taper"));
         let r = source.recording.as_ref().unwrap();
         let first = &r.marks[0];
         let middle = (first.start + first.end) / 2.;
@@ -2132,12 +2192,12 @@ mod tests {
         }
         // The first still is drawn part way: fewer marks than the finished last still.
         let first = still_svg(
-            Source::strokes(taper).recording.as_ref().unwrap(),
+            Source::from_demo(taper).recording.as_ref().unwrap(),
             stills[0].at_ms as f32,
             "x",
         );
         let last = still_svg(
-            Source::strokes(taper).recording.as_ref().unwrap(),
+            Source::from_demo(taper).recording.as_ref().unwrap(),
             stills.last().unwrap().at_ms as f32,
             "x",
         );
@@ -2150,7 +2210,7 @@ mod tests {
         let looking = demo(&pack, "demo-looking", "looking");
         let file = &looking.demonstration;
         assert!(!file.backdrop.is_empty());
-        let source = Source::strokes(looking);
+        let source = Source::from_demo(looking);
         let r = source.recording.as_ref().unwrap();
         assert_eq!(r.marks.len(), file.strokes.len());
         assert_eq!(r.backdrop.len(), file.backdrop.len());
@@ -2189,7 +2249,7 @@ mod tests {
     fn stills_keep_the_gaze_ring_and_the_highlights() {
         let pack = fixture();
         let looking = demo(&pack, "demo-looking", "looking");
-        let source = Source::strokes(looking);
+        let source = Source::from_demo(looking);
         let r = source.recording.as_ref().unwrap();
         let stills: Vec<String> = looking
             .demonstration
@@ -2226,7 +2286,7 @@ mod tests {
             for (n, svg) in stills.iter().enumerate() {
                 std::fs::write(dir.join(format!("looking-{}.svg", n + 1)), svg).unwrap();
             }
-            let r = Source::strokes(taper);
+            let r = Source::from_demo(taper);
             let r = r.recording.as_ref().unwrap();
             for (n, s) in taper.demonstration.stills.iter().enumerate() {
                 let svg = still_svg(r, s.at_ms as f32, &s.text);
@@ -2250,7 +2310,7 @@ mod tests {
         let pack = fixture();
         let lesson = pack.lesson("demo-looking").unwrap();
         let looking = lesson.demo("looking").unwrap();
-        let source = Source::strokes(looking);
+        let source = Source::from_demo(looking);
         let stills = &looking.demonstration.stills;
         // The first step opens at the beginning; the second at its second still, both under
         // motion (the playhead) and under stills.
@@ -2279,6 +2339,7 @@ mod tests {
                 .map(|n| {
                     (
                         PathBuf::from(format!("/tmp/grip-{n}.jpg")),
+                        PathBuf::from(format!("/tmp/grip-left-{n}.jpg")),
                         format!("Step {n}"),
                     )
                 })
@@ -2290,7 +2351,7 @@ mod tests {
             source
                 .stills
                 .iter()
-                .all(|s| matches!(s.frame, Frame::Photo(_)))
+                .all(|s| matches!(s.frame, Frame::Photo { .. }))
         );
     }
 

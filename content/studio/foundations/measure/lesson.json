@@ -1,6 +1,6 @@
 {
   "id": "measure",
-  "version": 3,
+  "version": 4,
   "title": "Measure the bottle before its label",
   "skills": [
     "sight-measurement"
@@ -57,7 +57,8 @@
       "kind": "example",
       "headline": "Sight how many widths fit the bottle’s height",
       "prompt": "Sit still. Close one eye and straighten your arm. Hold the pencil across the widest part of the bottle and slide your thumb to mark the span from the tip. Keeping the same arm length and eye position, turn your pencil upright and count how many of those spans fit in the full height.",
-      "asset": "sight"
+      "asset": "sight",
+      "demo": "measure"
     },
     {
       "id": "block",
@@ -79,7 +80,8 @@
       "kind": "revision",
       "headline": "Redraw the outline from your measured ratio",
       "prompt": "On a second thumbnail set the height from your first drawing and use your measured ratio to find the width. Place the shoulder against the frame again. Leave both attempts intact.",
-      "criterion": "envelope-ratio"
+      "criterion": "envelope-ratio",
+      "demo": "plumb"
     },
     {
       "id": "resight",
@@ -94,5 +96,25 @@
     "id": "turn-the-bottle",
     "prompt": "Turn the rectangular bottle or box until a narrower face shows. Set a fresh envelope before adding details. Compare its new ratio to the first one using the same fixed arm length.",
     "criterion": "envelope-ratio"
-  }
+  },
+  "demos": [
+    {
+      "id": "measure",
+      "path": "hand-studies/measure/sequence.json",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated contact sheet and mirrored left-hand views for the studio on 2026-12-04. All people depicted are synthetic; no human model or model release was used. Prompts and inspection notes are in docs/evidence/generated-hand-sequences.md in the project.",
+      "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated hand study",
+      "description": "A pencil tip and thumbnail hold a span in the picture plane. The position of the eye and the length of the arm set the scale."
+    },
+    {
+      "id": "plumb",
+      "path": "hand-studies/plumb/sequence.json",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated contact sheet and mirrored left-hand views for the studio on 2026-12-04. All people depicted are synthetic; no human model or model release was used. Prompts and inspection notes are in docs/evidence/generated-hand-sequences.md in the project.",
+      "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated hand study",
+      "description": "An upright pencil beside a pitcher finds the vertical under its lip. Turning it level or tilting it gives two more checks before a mark is made."
+    }
+  ]
 }

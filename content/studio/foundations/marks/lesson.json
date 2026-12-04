@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 4,
+  "version": 5,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -74,6 +74,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
       "description": "Two HB guide strokes, a stroke halfway between them, the halves divided again, then the rest in a steady rhythm, each pulled the same way with the pencil lifted between. Beside it, the common mistake: a zigzag drawn down and back up without lifting."
+    },
+    {
+      "id": "grip",
+      "path": "hand-studies/grip/sequence.json",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated contact sheet and mirrored left-hand views for the studio on 2026-12-04. All people depicted are synthetic; no human model or model release was used. Prompts and inspection notes are in docs/evidence/generated-hand-sequences.md in the project.",
+      "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated hand study",
+      "description": "A writing grip brings the point to the paper. Taking the pencil farther back and lowering it brings a broader side of the lead into contact."
     }
   ],
   "criteria": [
@@ -120,7 +129,8 @@
       "kind": "revision",
       "headline": "Set the width by angle, then match the tone",
       "prompt": "Make a fresh band below your first side stroke with the same 4B. Change the angle to set its width. Keep that angle and adjust pressure, or make one additional light pass, to match the tone.",
-      "criterion": "match-strip"
+      "criterion": "match-strip",
+      "demo": "grip"
     },
     {
       "id": "inspect",

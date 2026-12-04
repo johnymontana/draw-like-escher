@@ -1,0 +1,36 @@
+{
+  "kind": "photographs",
+  "title": "Lift a light with a kneaded eraser",
+  "photographs": [
+    {
+      "right": "right-0.jpg",
+      "left": "left-0.jpg",
+      "text": "Make a middle-grey patch on scrap paper. Put a clean piece of kneaded eraser beside it."
+    },
+    {
+      "right": "right-1.jpg",
+      "left": "left-1.jpg",
+      "text": "Pinch the eraser into a small wedge. A broad face lifts a band and a corner lifts a small light."
+    },
+    {
+      "right": "right-2.jpg",
+      "left": "left-2.jpg",
+      "text": "Hold the clean wedge over the spot you want to lighten. Compare its width with the mark."
+    },
+    {
+      "right": "right-3.jpg",
+      "left": "left-3.jpg",
+      "text": "Press straight down once. Keep the graphite around the contact point undisturbed."
+    },
+    {
+      "right": "right-4.jpg",
+      "left": "left-4.jpg",
+      "text": "Lift the wedge straight off. Compare the pale patch with the grey that surrounds it."
+    },
+    {
+      "right": "right-5.jpg",
+      "left": "left-5.jpg",
+      "text": "Fold the dirty graphite into the putty and expose a clean surface before lifting again."
+    }
+  ]
+}

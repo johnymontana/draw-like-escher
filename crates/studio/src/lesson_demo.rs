@@ -42,7 +42,7 @@ impl Player {
             .and_then(|step| step.demo_still)
             .map(|still| still.saturating_sub(1));
         let view = demo.map(|demo| {
-            let source = Source::strokes(demo);
+            let source = Source::from_demo(demo);
             cx.new(|cx| TechniqueDemo::new(source, start, cx))
         });
         self.demo = view.clone().map(|view| StepDemo {
@@ -115,17 +115,21 @@ mod tests {
                     continue;
                 };
                 let demo = lesson.demo(id).unwrap();
-                let stills = &demo.demonstration.stills;
-                assert!((4..=8).contains(&stills.len()), "{}/{id}", lesson.id);
+                let file = &demo.demonstration;
                 let reading = crate::demo_player::reading_html(demo, 3);
-                assert_eq!(reading.matches("<figure>").count(), stills.len());
-                for still in stills {
-                    assert!(
-                        reading.contains(&escape_html(&still.text)),
-                        "{}",
-                        still.text
-                    );
+                assert_eq!(reading.matches("<figure>").count(), file.still_count());
+                let captions = file
+                    .stills
+                    .iter()
+                    .map(|s| &s.text)
+                    .chain(file.photographs.iter().map(|p| &p.text));
+                for caption in captions {
+                    assert!(reading.contains(&escape_html(caption)), "{caption}");
                 }
+                assert_eq!(
+                    reading.matches("data:image/").count(),
+                    file.photographs.len() * 2
+                );
                 if let Some(dir) = &out {
                     let file = dir.join(format!("{}-{id}.html", lesson.id));
                     std::fs::write(file, &reading).unwrap();
