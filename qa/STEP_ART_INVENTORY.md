@@ -8,7 +8,7 @@ Statuses:
 - **exception**: the step deliberately has no picture, for the reason given.
 - **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
 
-Totals: 193 steps; 134 illustrated, 59 exceptions, 0 pending. Every lesson has at least one illustrated step.
+Totals: 200 steps; 139 illustrated, 61 exceptions, 0 pending. Every lesson has at least one illustrated step.
 
 Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide, or 4000 pixels wide for the mug, marks and line-weight lessons, whose art is checked on a full-screen stage (I-art-resolution; `tools/render-art`). They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
 
@@ -133,6 +133,20 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 4 | `flat` | error | illustrated | `flat` |
 | 5 | `reshape` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`flat`) |
 | 6 | `mask` | self-check | illustrated | `cross` · existing picture, now also shown at this step |
+
+## `ellipses` · Ellipses with round ends
+
+`content/studio/foundations/ellipses/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `first-try` | practice | exception | Try-first baseline: the three ellipses are drawn before any example, so a picture would set the answer. |
+| 2 | `axes` | example | illustrated | `axes` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 3 | `orbit` | example | illustrated | `orbit` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 4 | `twenty` | drill | illustrated | `drill` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 5 | `pointed` | error | illustrated | `pointed` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 6 | `round-again` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`pointed`, left panel) |
+| 7 | `axes-check` | self-check | illustrated | `check` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
 
 ## `space` · A box and a cup at eye level
 

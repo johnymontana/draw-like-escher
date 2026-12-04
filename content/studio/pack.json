@@ -68,6 +68,10 @@
       "title": "Perspective"
     },
     {
+      "id": "ellipses",
+      "title": "Ellipses"
+    },
+    {
       "id": "landmark-selection",
       "title": "Landmark selection"
     },
@@ -154,6 +158,7 @@
     "nature/observe/lesson.json",
     "foundations/values/lesson.json",
     "foundations/hatching/lesson.json",
+    "foundations/ellipses/lesson.json",
     "foundations/space/lesson.json",
     "maps/landmarks/lesson.json",
     "foundations/texture/lesson.json",
