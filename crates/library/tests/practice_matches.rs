@@ -124,3 +124,67 @@ fn a_drill_drawing_is_never_practice_evidence() -> anyhow::Result<()> {
         lib.close().await
     })
 }
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+fn independent_returns_follow_local_days_and_can_be_skipped_without_evidence() -> anyhow::Result<()>
+{
+    use studio_library::suggestions::ReturnPractice;
+    futures::executor::block_on(async {
+        let dir = tempfile::tempdir()?;
+        let lib = Library::open(dir.path().to_owned()).await?;
+        let practice = ReturnPractice {
+            lesson: "mug".into(),
+            exercise: "another-handle".into(),
+            finished_day: 50,
+        };
+        lib.finish_for_return(practice.clone()).await?;
+        lib.finish_for_return(ReturnPractice {
+            finished_day: 52,
+            ..practice.clone()
+        })
+        .await?;
+        lib.close().await?;
+        let lib = Library::open(dir.path().to_owned()).await?;
+        for day in [48, 50, 52, 54, 55, 56, 58] {
+            assert!(
+                lib.due_returns(day).await?.is_empty(),
+                "unexpected invitation on {day}"
+            );
+        }
+        for day in [51, 53, 57] {
+            assert_eq!(lib.due_returns(day).await?, [practice.clone()]);
+        }
+        lib.skip_return(practice.clone(), 51).await?;
+        assert!(lib.due_returns(51).await?.is_empty());
+        assert_eq!(lib.due_returns(53).await?, [practice.clone()]);
+        assert!(lib.portfolio().await?.is_empty());
+
+        let mut attempt = Attempt {
+            id: Uuid::new_v4(),
+            captured_at_ms: 53 * 86_400_000,
+            lesson_id: practice.lesson.clone(),
+            version: 1,
+            exercise_id: practice.exercise.clone(),
+            criterion_id: "opening".into(),
+            criterion_prompt: "Which edge changed?".into(),
+            skill_id: "negative-space".into(),
+            mode: PracticeMode::Independent,
+            caption: "Another cup".into(),
+            paper_page: Some("4".into()),
+            media: None,
+            project_id: None,
+            judgment: Judgment {
+                source: JudgmentSource::SelfReview,
+                outcome: Outcome::Observed,
+                observation: "The tall opening now fits the handle.".into(),
+            },
+        };
+        assert!(practice.answered_by(&attempt));
+        lib.save(attempt.clone()).await?;
+        assert_eq!(lib.progress().await?[0].independent, [attempt.clone()]);
+        attempt.mode = PracticeMode::Guided;
+        assert!(!practice.answered_by(&attempt));
+        lib.close().await
+    })
+}

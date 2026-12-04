@@ -10,3 +10,4 @@ CREATE CONSTRAINT pending_drawing_key IF NOT EXISTS FOR (d:PendingDrawing) REQUI
 CREATE CONSTRAINT coach_review_id IF NOT EXISTS FOR (r:CoachReview) REQUIRE r.id IS UNIQUE;
 CREATE CONSTRAINT edition_id IF NOT EXISTS FOR (e:Edition) REQUIRE e.id IS UNIQUE;
 CREATE CONSTRAINT revision_note_id IF NOT EXISTS FOR (r:RevisionNote) REQUIRE r.id IS UNIQUE;
+CREATE CONSTRAINT return_practice_key IF NOT EXISTS FOR (r:ReturnPractice) REQUIRE r.key IS UNIQUE;

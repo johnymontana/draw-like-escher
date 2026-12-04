@@ -280,7 +280,7 @@ impl Player {
 
     /// One tab stop for the lesson's steps. The active segment is taller as well as darker.
     fn step_strip(&self, cx: &mut Context<Self>) -> Stateful<Div> {
-        let count = self.lesson().steps.len() + 1;
+        let count = self.lesson().steps.len();
         let current = self.stage;
         let focus = self.presentation.keys.handle("lesson-step-strip", cx);
         let increment = cx.entity().downgrade();
@@ -363,7 +363,7 @@ impl Player {
     }
 
     fn select_strip_step(&mut self, target: usize, cx: &mut Context<Self>) {
-        let target = target.min(self.lesson().steps.len());
+        let target = target.min(self.lesson().steps.len().saturating_sub(1));
         if target != self.stage {
             self.go_to(target);
             self.checkpoint(cx);
@@ -374,10 +374,9 @@ impl Player {
     /// The lesson footer: the tray toggle on the left, Back and the step's one primary action on
     /// the right. It never wraps.
     pub(super) fn lesson_footer(&self, cx: &mut Context<Self>) -> Div {
-        let last = self.lesson().steps.len();
         let (label, command, keycap) = if self.example_follows() {
             ("Next stage", Command::NextExampleStage, Some("Space"))
-        } else if self.stage == last {
+        } else if self.at_finish() {
             ("Finish lesson", Command::Next, None)
         } else {
             ("Next", Command::Next, None)
@@ -402,7 +401,9 @@ impl Player {
             .border_color(rgb(crate::theme::BORDER))
             .px(crate::theme::GUTTER)
             .py(crate::theme::BAND_PAD_Y)
-            .child(self.step_strip(cx))
+            .when(self.stage < self.lesson().steps.len(), |el| {
+                el.child(self.step_strip(cx))
+            })
             .child(navigation)
     }
 }

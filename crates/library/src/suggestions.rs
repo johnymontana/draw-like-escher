@@ -100,3 +100,65 @@ impl Library {
         .await
     }
 }
+
+/// The independent exercise a learner can return to after finishing its guided lesson.
+/// Days are local calendar ordinals supplied by the studio, so a clock change does not
+/// shorten the practice interval.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ReturnPractice {
+    pub lesson: String,
+    pub exercise: String,
+    pub finished_day: i32,
+}
+
+impl ReturnPractice {
+    /// An independent drawing already saved for this invitation answers it, even while the
+    /// learner has yet to review its check. Only an observed judgment earns skill evidence.
+    pub fn answered_by(&self, drawing: &Attempt) -> bool {
+        drawing.lesson_id == self.lesson
+            && drawing.exercise_id == self.exercise
+            && drawing.mode == crate::PracticeMode::Independent
+    }
+
+    fn key(&self) -> String {
+        format!("{}/{}", self.lesson, self.exercise)
+    }
+}
+
+impl Library {
+    /// The first completed guided pass anchors three invitations. Reopening its close never
+    /// restarts the schedule. Authors give a meaningfully changed exercise a new stable id.
+    pub async fn finish_for_return(&self, practice: ReturnPractice) -> Result<()> {
+        validate_id(&practice.lesson)?;
+        validate_id(&practice.exercise)?;
+        self.dispatch(move |repo| {
+            crate::one(repo.engine()?.query(
+                "MERGE (r:ReturnPractice {key:$key}) ON CREATE SET r.finished_day=$day, r.payload=$payload RETURN r.key",
+                &[("key", json!(practice.key())), ("day", json!(practice.finished_day)),
+                  ("payload", json!(serde_json::to_string(&practice)?))],
+            )?)?;
+            Ok(())
+        }).await
+    }
+
+    /// Only invitations for today are shown. Missed intervals leave no backlog.
+    pub async fn due_returns(&self, today: i32) -> Result<Vec<ReturnPractice>> {
+        self.dispatch(move |repo| {
+            let rows = repo.engine()?.query(
+                "MATCH (r:ReturnPractice) WHERE ($today - r.finished_day) IN [1,3,7] AND (r.skipped_day IS NULL OR r.skipped_day <> $today) RETURN r.payload ORDER BY r.finished_day, r.key",
+                &[("today", json!(today))],
+            )?;
+            rows.into_iter().map(|row| Ok(serde_json::from_str(&row)?)).collect()
+        }).await
+    }
+
+    pub async fn skip_return(&self, practice: ReturnPractice, today: i32) -> Result<()> {
+        self.dispatch(move |repo| {
+            repo.engine()?.query(
+                "MATCH (r:ReturnPractice {key:$key}) WHERE ($day - r.finished_day) IN [1,3,7] SET r.skipped_day=$day RETURN r.key",
+                &[("key", json!(practice.key())), ("day", json!(today))],
+            )?;
+            Ok(())
+        }).await
+    }
+}
