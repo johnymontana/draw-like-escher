@@ -64,6 +64,10 @@ pub struct Player {
     /// action would take that same Enter's key-up as a click, so it is swallowed.
     opened_on_enter: Option<std::time::Instant>,
     scroll: ScrollHandle,
+    /// The plate column beside the instructions, which scrolls under a demonstration.
+    plate_scroll: ScrollHandle,
+    /// Whether focus was in the step's demonstration at the last render.
+    demo_focused: bool,
     /// Width-to-height ratio of each piece of lesson art, read once from its file header.
     art_ratios: HashMap<PathBuf, f32>,
     /// The current step's demonstration, if it has one.
@@ -96,6 +100,8 @@ impl Player {
             restore_focus: None,
             opened_on_enter: None,
             scroll: ScrollHandle::new(),
+            plate_scroll: ScrollHandle::new(),
+            demo_focused: false,
             art_ratios: HashMap::new(),
             demo: None,
         };
@@ -187,6 +193,7 @@ impl Player {
         self.tray = false;
         self.zoom = 0;
         self.scroll.set_offset(Default::default());
+        self.plate_scroll.set_offset(Default::default());
     }
 
     fn apply(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
@@ -476,6 +483,7 @@ impl Player {
         let art_ratio = self.art_ratio();
         let clock = self.studio_clock(cx);
         let demo = self.step_demo(cx);
+        self.reveal_focused_demo(window, cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
         let (phase, criterion) = match step {
@@ -551,10 +559,14 @@ impl Player {
                 .child(self.asset().unwrap().description.clone())
         });
         // Beside the instructions the example controls stay in view under the plate; stacked,
-        // they scroll with the stage.
-        self.presentation
-            .keys
-            .region(beside.is_none().then_some(&self.scroll));
+        // they scroll with the stage. Under a demonstration the plate column scrolls, and a
+        // control focused there scrolls into view in it.
+        let region = match beside {
+            None => Some(&self.scroll),
+            Some(_) if demo.is_some() => Some(&self.plate_scroll),
+            Some(_) => None,
+        };
+        self.presentation.keys.region(region);
         let example_controls = self.asset().is_some().then(|| {
             div()
                 .flex()
@@ -585,6 +597,7 @@ impl Player {
             let demo = demo
                 .as_ref()
                 .map(|view| lesson_demo::mount(view, plate_width, demo_height, cx));
+            let art_shrinks = reference_gives_up_height(demo.is_some());
             div()
                 .id("lesson-stage")
                 .flex_1()
@@ -620,18 +633,18 @@ impl Player {
                         .flex_col()
                         .gap(crate::theme::GAP_BLOCK)
                         // A demonstration's controls scroll into reach in a short window.
-                        .when(demo.is_some(), |el| el.overflow_y_scroll())
+                        .when(demo.is_some(), |el| {
+                            el.overflow_y_scroll().track_scroll(&self.plate_scroll)
+                        })
                         .children(demo)
                         .when(active_reference, |el| {
-                            el.child(
-                                self.reference(
-                                    div()
-                                        .w_full()
-                                        .h(px(plate_width / ratio))
-                                        .flex_shrink(1.)
-                                        .min_h_0(),
+                            el.child(self.reference(
+                                div().w_full().h(px(plate_width / ratio)).when_else(
+                                    art_shrinks,
+                                    |el| el.flex_shrink(1.).min_h_0(),
+                                    |el| el.flex_none(),
                                 ),
-                            )
+                            ))
                         })
                         .children(caption.map(|c| c.flex_none()))
                         .children(example_controls.map(|c| c.flex_none())),
@@ -911,9 +924,19 @@ pub(crate) fn stage_name(kind: &StepKind) -> &'static str {
     }
 }
 
+/// Whether the reference plate beside the instructions gives up height when the stage is
+/// short. Alone it does, so its caption and controls stay in view. Under a demonstration the
+/// column scrolls instead: a shrinking plate there was squeezed to nothing at 980 by 720 and
+/// cropped the art in taller windows, so it keeps the art's own height and scrolls with the rest.
+fn reference_gives_up_height(demo_mounted: bool) -> bool {
+    !demo_mounted
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{STAGE_MARGINS_REMS, StepText, instruction_column, step_text};
+    use super::{
+        STAGE_MARGINS_REMS, StepText, instruction_column, reference_gives_up_height, step_text,
+    };
     use studio_curriculum::Pack;
 
     #[test]
@@ -1021,6 +1044,14 @@ mod tests {
         let plate = 980. - STAGE_MARGINS_REMS * 16. - column;
         assert!(plate >= 490., "the plate is {plate} px of 980");
         assert!(column >= crate::theme::INSTRUCTION_MIN_REMS * 16.);
+    }
+
+    #[test]
+    fn reference_art_under_a_demonstration_keeps_its_height() {
+        // The demonstration column scrolls, so the art beneath it is never squeezed away.
+        assert!(!reference_gives_up_height(true));
+        // Without a demonstration the plate yields height to keep its controls in view.
+        assert!(reference_gives_up_height(false));
     }
 
     #[test]

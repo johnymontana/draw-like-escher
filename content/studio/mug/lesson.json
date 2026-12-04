@@ -1,6 +1,6 @@
 {
   "id": "mug",
-  "version": 2,
+  "version": 3,
   "title": "The shape inside a handle",
   "skills": [
     "negative-space"
@@ -90,6 +90,17 @@
       "description": "Four small frames. Top left: a dark tile and a light tile share one zigzag boundary, so each has a distinct beak and notch. Top right: two buttons sit close together, a narrow green gap joining them, while a wide green gap sets a third button apart. Bottom left: a route forks toward two stops and the green wedge between its paths shows the split. Bottom right: two twigs cross above a branch and enclose a green patch of daylight."
     }
   ],
+  "demos": [
+    {
+      "id": "opening-gaze",
+      "path": "opening-gaze.demo.json",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Demonstration drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03 from the lesson's own mug diagrams, then converted with svg-strokes. The order, timing, pressure and where the illustrator looks were authored by the agent: it is not a recording of a real hand or of real eye movements. It awaits review by a drawing educator. Editable sources: art/opening-gaze.svg and the stroke plan opening-gaze.strokes.json.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn demonstration, awaiting a drawing educator's review",
+      "description": "The mug on the left, a page on the right. A blue ring shows where the illustrator looks: round the patch of table seen through the handle, then back and forth between mug and page as three dots land on the top, the lowest point and the right end of the widest span. The right side is chosen and lit in blue on the mug and the page, drawn lightly, checked against a vertical line and gone over firmly; then the opening closes and the handle and cup are built around it."
+    }
+  ],
   "criteria": [
     {
       "id": "opening-landmarks",
@@ -101,64 +112,89 @@
     {
       "id": "first-draft",
       "kind": "practice",
+      "headline": "Draw the whole mug in the first space",
       "prompt": "3 minutes · Stand a mug on the table so you can see through the handle. Divide a page into four spaces. Draw the mug in the first space and keep that drawing. With no mug nearby, use the studio reference. Write your notebook and page number.",
+      "minutes": 3,
       "asset": "study"
     },
     {
       "id": "see-table",
       "kind": "example",
+      "headline": "Trace the handle opening's edge in the air",
       "prompt": "30 seconds · Look at the small patch of tabletop you can see through the handle. Trace its boundary in the air. Pause here as long as you like.",
-      "asset": "observe"
+      "minutes": 0.5,
+      "asset": "observe",
+      "demo": "opening-gaze"
     },
     {
       "id": "locate",
       "kind": "example",
+      "headline": "Mark the opening's top, bottom and widest side",
       "prompt": "1 minute · On the second part of your page, mark the highest and lowest edges of the opening. Place a third dot at the side where the gap is widest. Use your own mug to choose their positions.",
-      "asset": "landmarks"
+      "minutes": 1,
+      "asset": "landmarks",
+      "demo": "opening-gaze",
+      "demo_still": 2
     },
     {
       "id": "connect",
       "kind": "example",
+      "headline": "Connect your three dots into the opening alone",
       "prompt": "1 minute · Draw only the opening between those marks. On the sample, follow the short upper edge into the sloping right side. Where does the boundary of your shape turn?",
-      "asset": "opening"
+      "minutes": 1,
+      "asset": "opening",
+      "demo": "opening-gaze",
+      "demo_still": 4
     },
     {
       "id": "surround",
       "kind": "example",
+      "headline": "Build the handle and cup around the empty shape",
       "prompt": "2 minutes · Keep your empty shape visible. Build the thickness of the handle around it, then draw the cup wall and rim. Leave your first two drawings side by side.",
+      "minutes": 2,
       "asset": "rebuild"
     },
     {
       "id": "remembered-oval",
       "kind": "error",
+      "headline": "Compare where the oval and the opening are widest",
       "prompt": "1 minute · Find the widest span in each drawing. The oval on the right could be drawn from memory. The dashed guide on the left shows where the example mug is actually widest. Look for this difference on your own page.",
+      "minutes": 1,
       "asset": "compare",
       "criterion": "opening-landmarks"
     },
     {
       "id": "one-edge",
       "kind": "revision",
+      "headline": "Redraw the gap, changing just one edge",
       "prompt": "2 minutes · Point to one edge whose angle or length differs from what you see. On a third part of the page draw the gap again and change just that edge. Keep your earlier version.",
+      "minutes": 2,
       "asset": "one-edge",
       "criterion": "opening-landmarks"
     },
     {
       "id": "record",
       "kind": "self_check",
+      "headline": "Write what you moved and what you saw",
       "prompt": "1 minute · Compare the drawings with the subject. Under your corrected version write “I moved ___ because I saw ___.” Keep both drawings and their page number. A pencil note is enough.",
+      "minutes": 1,
       "asset": "record",
       "criterion": "opening-landmarks"
     },
     {
       "id": "quarter-turn",
       "kind": "practice",
+      "headline": "Turn the mug and mark fresh landmarks",
       "prompt": "3 minutes · Hide the example. Turn your mug a quarter turn and mark a fresh set of landmarks in your last space. If the gap disappears, turn back until you see a sliver. For another subject, try one finger loop of a closed pair of scissors.",
+      "minutes": 3,
       "criterion": "opening-landmarks"
     },
     {
       "id": "next-study",
       "kind": "reflection",
+      "headline": "Choose where to use negative space next",
       "prompt": "30 seconds · Pick an optional next study. For Escher, draw one boundary that gives a dark tile and the empty tile beside it a distinctive shape. For interface design, sketch two buttons and use the gap between them to show which belong together. For cartography, map a fork in a route using the space between its paths. For nature journaling, draw the daylight between two twigs. Mark the one you want to revisit.",
+      "minutes": 0.5,
       "asset": "next-study"
     }
   ],
