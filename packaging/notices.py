@@ -169,10 +169,11 @@ def compiled_crates(target: str, package: str, cargo: str) -> list[tuple[str, st
     return sorted(crates)
 
 
-def metadata(target: str, cargo: str) -> dict:
+def metadata(cargo: str) -> dict:
     result = subprocess.run(
-        [cargo, "metadata", "--locked", "--offline", "--format-version", "1",
-         "--filter-platform", TARGETS[target]],
+        # The target-specific tree can include proc macros built for the host. Their
+        # transitive sources may be absent from target-filtered metadata.
+        [cargo, "metadata", "--locked", "--offline", "--format-version", "1"],
         cwd=ROOT, text=True, stdout=subprocess.PIPE, check=True)
     with (ROOT / "Cargo.lock").open("rb") as f:
         checksums = {(p["name"], p["version"]): p.get("checksum") for p in tomllib.load(f)["package"]}
@@ -221,7 +222,7 @@ def crate_notice(pkg: dict) -> dict:
 
 
 def generate(target: str, package: str = "drawing-studio", cargo: str = "cargo") -> str:
-    meta = metadata(target, cargo)
+    meta = metadata(cargo)
     entries, missing = [], []
     for key in compiled_crates(target, package, cargo):
         if key not in meta:

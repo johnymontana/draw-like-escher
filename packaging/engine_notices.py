@@ -19,7 +19,6 @@ stops when the library holds a crate that the inventory does not list.
 """
 import argparse
 import base64
-import glob
 import hashlib
 import json
 import os
@@ -116,23 +115,27 @@ def check_library(library: bytes, inventory: dict | None = None) -> None:
 def registry_package(key: str, substitute: str | None) -> tuple[dict, str | None]:
     """A crate's manifest fields from its published source in the local Cargo registry."""
     name, version = key.split(" ")
-    found = substitute or version
-    folders = glob.glob(os.path.expanduser(f"~/.cargo/registry/src/*/{name}-{found}/Cargo.toml"))
+    registry = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo")) / "registry"
+    folders = list(registry.glob(f"src/*/{name}-{version}/Cargo.toml"))
+    found = version
+    if not folders and substitute:
+        found = substitute
+        folders = list(registry.glob(f"src/*/{name}-{found}/Cargo.toml"))
     if not folders:
         raise NoticeError(f"{key}: its source is not in the local Cargo registry")
     manifest = Path(folders[0])
     with manifest.open("rb") as f:
         package = tomllib.load(f)["package"]
     checksum = None
-    if not substitute:
-        crate = glob.glob(os.path.expanduser(f"~/.cargo/registry/cache/*/{name}-{version}.crate"))
+    if found == version:
+        crate = list(registry.glob(f"cache/*/{name}-{version}.crate"))
         if crate:
             checksum = hashlib.sha256(Path(crate[0]).read_bytes()).hexdigest()
     return ({"name": name, "version": version, "license": package.get("license"),
              "license_file": package.get("license-file"), "authors": package.get("authors"),
              "repository": package.get("repository"), "manifest_path": str(manifest),
              "checksum": checksum},
-            f"{name} {found}" if substitute else None)
+            f"{name} {found}" if found != version else None)
 
 
 def header(inventory: dict) -> list[str]:
