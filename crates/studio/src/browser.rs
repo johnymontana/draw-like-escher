@@ -653,6 +653,10 @@ impl Player {
         if let Some(browser) = &mut self.browser {
             browser.guide = index;
             browser.no_hint = false;
+            if index.is_none() {
+                browser.question_events = None;
+                browser.question = None;
+            }
             browser.page.set_offset(Default::default());
         }
         self.refocus = true;
@@ -684,10 +688,12 @@ impl Player {
         };
         let matched = self.pack.question_hint(&field.read(cx).value());
         browser.no_hint = matched.is_none();
-        if let Some(index) = matched {
+        self.restore_focus = Some(if let Some(index) = matched {
             browser.guide = Some(index);
-        }
-        self.refocus = true;
+            self.presentation.keys.handle("open-drill", cx)
+        } else {
+            field.focus_handle(cx)
+        });
         cx.notify();
     }
 
@@ -787,7 +793,10 @@ impl Player {
                                 .flex_col()
                                 .gap(crate::theme::GAP_BLOCK)
                                 .child(heading("symptom-title", 2, guide.symptom.clone()).text_xl())
-                                .child(words("likely-cause", guide.cause.clone()))
+                                .child(super::accessibility::status(
+                                    "likely-cause",
+                                    guide.cause.clone(),
+                                ))
                                 .child(
                                     self.presentation
                                         .keys

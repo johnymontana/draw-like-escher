@@ -190,7 +190,7 @@ def run(destination, check_print=False, curriculum="studio"):
             paths = [work / f"{name}.{kind}" for name in ("exercise", "edition") for kind in ("html", "pdf")]
             exercise_html, exercise_pdf, edition_html, edition_pdf = paths
             running = launch()
-            print(f"From the Desk, choose Continue lesson and step to the mug lesson's first illustrated stage. Press K. In the Print exercise card sheet, save to {exercise_html}, then press Escape to return to the lesson.")
+            print(f"Press L to open the catalogue, select The shape inside a handle, and open the mug lesson’s first illustrated stage. Press K. In the Print exercise card sheet, save to {exercise_html}, then press Escape to return to the lesson.")
             print(f"In the Flat file, open Portfolio and include only the original exercise drawings on pages 1, 2 and 3 in your edition. Use Print edition. In its sheet, save to {edition_html}, then press Escape to return to the edition.")
             checkpoint("print_html_export", "Did both sheets show Saved and return to the same studio window on Escape?")
             for path in [exercise_html, edition_html]:
