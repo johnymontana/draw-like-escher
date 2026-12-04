@@ -1,0 +1,134 @@
+{
+  "id": "edges",
+  "version": 1,
+  "title": "Hard, soft and lost edges",
+  "skills": [
+    "edge-control"
+  ],
+  "prerequisites": [
+    "values",
+    "texture"
+  ],
+  "topic": "foundations",
+  "assets": [
+    {
+      "id": "kinds",
+      "path": "art/kinds.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/kinds.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Three panels of pencil strokes on pale paper. Hard: the strokes all stop on one firm line, so the tone ends sharply. Soft: three layers of strokes, each shorter than the last, land firm at the left and lift off at staggered places, so the tone thins out over a short distance. Lost: a dark dome stands on a dark band, both hatched with the same strokes; the dome has a firm outline where it stands against bare paper and none where it meets the band. A schematic diagram, not a graphite scan: real graphite fades more smoothly than these separate strokes."
+    },
+    {
+      "id": "feather",
+      "path": "art/feather.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/feather.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Top: twenty short strokes, one under another. Each starts thin at a different place on the left and grows wide as it travels right, ending on a dashed upright guide line. Their light, staggered starts make a soft edge on the left; their firm ends make a hard edge on the right. Below: one stroke enlarged, thin where the pencil starts in the air and wide where it lands firm, with an arrow showing it is pulled from left to right. A schematic diagram, not a graphite scan."
+    },
+    {
+      "id": "map",
+      "path": "art/map.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03, from the same strokes as the lost and found demonstration. It awaits review by an illustrator and a drawing educator. Editable vector source in art/map.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "An egg lies on a pale table, lit from the upper left, drawn in pencil strokes, with six labels. Its lit top has no outline: lost, a pale egg against pale paper. One firm line runs along its upper right: hard, the dark side against pale paper. The strokes on its shadow side start in the air at the turn from light to shadow: soft. At the lower right the dark side runs into the table shadow with no line between them: lost. A short dark accent under the egg is the contact shadow, the hardest edge. The table shadow's strokes lift off to the right, so its far end is soft. A schematic diagram, not a graphite scan: a real drawing would fade more smoothly at the turn."
+    },
+    {
+      "id": "wire",
+      "path": "art/wire.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/wire.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two versions of the same shaded egg on a table. On the left one dark line of the same weight runs all the way round the egg, over the lit top and between the dark side and the table shadow, so the egg looks cut out and laid on the page. On the right the outline is missing on the lit top, soft where the egg turns into shadow, missing where the dark side meets the table shadow, and darkest in a short accent where the egg touches the table. A schematic diagram, not a graphite scan."
+    }
+  ],
+  "demos": [
+    {
+      "id": "lost-found",
+      "path": "demos/lost-found.demo.json",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Stroke demonstration authored by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03: the strokes were drawn as vector lines in demos/lost-found.strokes.svg and timed, ordered and pressured in the stroke plan demos/lost-found.strokes.json, then built with svg-strokes. It is not a recording of a real hand. It awaits review by a drawing educator.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
+      "description": "An egg on a pale table with a lamp at the upper left. Light 2H lines place it, with gaps where its edges will be lost. Three layers of HB and 2B strokes start in the air where the egg turns from the light and land firm at its edge, so the turn is soft. The table shadow is pulled off to the right in 2B and lifts off at its far end; where the egg's dark side meets it, no line is drawn and the edge is lost. One firm 2B line marks the dark side against the pale paper, and a short 4B accent marks the contact shadow, the hardest edge."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "three-edges",
+      "skill": "edge-control",
+      "prompt": "Trace round the real egg with the blunt end of your pencil, saying hard, soft or lost at each change. Trace your drawing the same way. Is the hardest edge at the contact shadow, and are the edges lost in the same places?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "try-first",
+      "kind": "practice",
+      "headline": "Draw the egg before any example",
+      "prompt": "Set an egg, or a pale smooth stone, on white paper with a lamp at one side. Before you look at any example, draw it and its shadow with your HB and 2B. Keep this drawing to compare later.",
+      "minutes": 5
+    },
+    {
+      "id": "three-kinds",
+      "kind": "example",
+      "headline": "Find a hard, a soft and a lost edge",
+      "prompt": "In the panels, a hard edge stops on a line, a soft edge fades out over a short distance, and a lost edge disappears where two equal tones meet. Find one of each on the real egg: where it touches the table, where it turns away from the lamp, and where its lit top meets the paper.",
+      "asset": "kinds",
+      "minutes": 2
+    },
+    {
+      "id": "feather",
+      "kind": "drill",
+      "headline": "Feather twenty strokes into one edge",
+      "prompt": "In a margin, draw a short, light 2H guide line. Pull twenty short HB strokes toward it. Start each one in the air, lower the pencil as you travel, and land firmly on the line. Start them at different places, so their light ends make a soft edge and their firm ends a hard one.",
+      "asset": "feather",
+      "minutes": 3,
+      "repetitions": 20
+    },
+    {
+      "id": "lost-and-found",
+      "kind": "example",
+      "headline": "Lose the edge where tone meets tone",
+      "prompt": "Watch the egg drawn with the lamp at the left. The shadow side goes in with HB and 2B strokes that start in the air at the turn. The table shadow is pulled off to the right, with no line where the dark side meets it. Last come one firm 2B line against the pale paper and a short 4B accent where the egg touches the table. Point to each kind of edge on the finished drawing.",
+      "asset": "map",
+      "demo": "lost-found",
+      "minutes": 4
+    },
+    {
+      "id": "outline",
+      "kind": "error",
+      "headline": "Spot the even outline",
+      "prompt": "On the left, one even line runs all the way round the egg, so it looks cut out and laid on the page. Point to the two places where that line should disappear and the one place where the edge should be darkest. Then look for the same even line in your first drawing.",
+      "asset": "wire",
+      "criterion": "three-edges",
+      "minutes": 1
+    },
+    {
+      "id": "soften",
+      "kind": "revision",
+      "headline": "Redraw with hard, soft and lost edges",
+      "prompt": "Redraw the egg beside your first try, with a faint 2H guide. Leave no line on the lit top or where the dark side meets the table shadow; if one is already there, press the kneaded eraser on it until only a trace is left. Soften the turn into shadow with strokes that start in the air. If a band of strokes still shows, touch it once with the blending stump. Then press one short 4B accent where the egg touches the table.",
+      "criterion": "three-edges",
+      "minutes": 10
+    },
+    {
+      "id": "trace",
+      "kind": "self_check",
+      "headline": "Trace the egg and the drawing",
+      "prompt": "Set your drawing beside the egg. Trace round the egg with the blunt end of your pencil and say hard, soft or lost at each change, then trace your drawing the same way. Make a small HB tick wherever the two disagree, and rework one of those places.",
+      "criterion": "three-edges",
+      "minutes": 2
+    }
+  ],
+  "transfer": {
+    "id": "white-cup",
+    "prompt": "Without the examples, set a white cup on a pale cloth with the lamp at one side. Draw it with a hard edge at its contact shadow, a soft edge where its side turns into shadow, and a lost edge where its lit side meets the pale cloth or wall. Trace the cup and your drawing with the blunt end of your pencil to check.",
+    "criterion": "three-edges"
+  }
+}
