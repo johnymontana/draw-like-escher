@@ -6,49 +6,38 @@
   "strokes": [
     {
       "shape": "#sheet",
-      "pause_ms": 0,
-      "duration_ms": 1,
+      "backdrop": true,
       "tone": 0.12,
       "width": [0.3, 0.8],
-      "pace": "steady",
-      "caption": "Left, the mug; right, your page. First look through the handle and follow the edge of the patch of table with your eyes.",
-      "note": "The sheet of paper and the subject appear at once: they are what the illustrator sees, not marks being made. Each lasts 1 ms with no pause. Every entry sets its pause_ms and duration_ms, so the fixed-time gaze hops to the mug in `gaze` stay in step with the strokes. A changed pause or duration moves every later stroke: move the later gaze and still times by the same amount, then rebuild."
+      "note": "The sheet of paper and the subject are a backdrop: on the plate from the start, what the illustrator sees, not marks being made, so they are not counted or stepped through. The opening caption is a timed caption at 0 ms. Every drawn entry sets its pause_ms and duration_ms, so the fixed-time gaze hops to the mug in `gaze` stay in step with the strokes. A changed pause or duration moves every later stroke: move the later gaze and still times by the same amount, then rebuild."
     },
     {
       "shape": "#subject-outline",
-      "pause_ms": 0,
-      "duration_ms": 1,
+      "backdrop": true,
       "tone": 0.32,
-      "width": [0.5, 1.3],
-      "pace": "steady"
+      "width": [0.5, 1.3]
     },
     {
       "shape": "#subject-opening",
-      "pause_ms": 0,
-      "duration_ms": 1,
+      "backdrop": true,
       "tone": 0.32,
-      "width": [0.5, 1.3],
-      "pace": "steady"
+      "width": [0.5, 1.3]
     },
     {
       "shape": "#subject-rim",
-      "pause_ms": 0,
-      "duration_ms": 1,
+      "backdrop": true,
       "tone": 0.32,
-      "width": [0.5, 1.3],
-      "pace": "steady"
+      "width": [0.5, 1.3]
     },
     {
       "shape": "#subject-wall",
-      "pause_ms": 0,
-      "duration_ms": 1,
+      "backdrop": true,
       "tone": 0.25,
-      "width": [0.4, 1.0],
-      "pace": "steady"
+      "width": [0.4, 1.0]
     },
     {
       "shape": "#dot-top",
-      "pause_ms": 6495,
+      "pause_ms": 6500,
       "duration_ms": 350,
       "look": [465, 60],
       "caption": "Dot the top of the opening on your page. Now find its lowest point on the mug.",
@@ -199,6 +188,16 @@
     {
       "at_ms": 2500,
       "text": "The mug is on the left and your page on the right. The blue ring shows where the illustrator looks: first at the patch of table seen through the handle, following its edge before drawing anything."
+    },
+    {
+      "at_ms": 6000,
+      "text": "Nothing is on the page yet. Before the first mark, the eye rests on the mug at the top of the opening: the first landmark to place."
+    }
+  ],
+  "captions": [
+    {
+      "at_ms": 0,
+      "text": "Left, the mug; right, your page. First look through the handle and follow the edge of the patch of table with your eyes."
     }
   ],
   "gaze": [

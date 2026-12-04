@@ -130,7 +130,8 @@
       "prompt": "1 minute · On the second part of your page, mark the highest and lowest edges of the opening. Place a third dot at the side where the gap is widest. Use your own mug to choose their positions.",
       "minutes": 1,
       "asset": "landmarks",
-      "demo": "opening-gaze"
+      "demo": "opening-gaze",
+      "demo_still": 2
     },
     {
       "id": "connect",
@@ -138,7 +139,8 @@
       "prompt": "1 minute · Draw only the opening between those marks. On the sample, follow the short upper edge into the sloping right side. Where does the boundary of your shape turn?",
       "minutes": 1,
       "asset": "opening",
-      "demo": "opening-gaze"
+      "demo": "opening-gaze",
+      "demo_still": 4
     },
     {
       "id": "surround",
