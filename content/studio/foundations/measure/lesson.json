@@ -1,6 +1,6 @@
 {
   "id": "measure",
-  "version": 4,
+  "version": 5,
   "title": "Measure the bottle before its label",
   "skills": [
     "sight-measurement"
@@ -65,7 +65,8 @@
       "kind": "example",
       "headline": "Stack the measured widths into a light rectangle",
       "prompt": "Choose a body width on the page. Stack that width vertically as many times as your sighting showed, including any fraction. Draw the enclosing rectangle lightly. Compare the shoulder height to the halfway mark before adding the neck.",
-      "asset": "envelope"
+      "asset": "envelope",
+      "demo": "envelope"
     },
     {
       "id": "wide",
@@ -105,7 +106,7 @@
       "source": "Generated contact sheet and mirrored left-hand views for the studio on 2026-12-04. All people depicted are synthetic; no human model or model release was used. Prompts and inspection notes are in docs/evidence/generated-hand-sequences.md in the project.",
       "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
       "attribution": "Drawing Studio · generated hand study",
-      "description": "A pencil tip and thumbnail hold a span in the picture plane. The position of the eye and the length of the arm set the scale."
+      "description": "Fixed and bent elbows seen from the side, followed by a close view of the distance between pencil tip and thumbnail. Numbered marks show how that span repeats across a box."
     },
     {
       "id": "plumb",
@@ -115,6 +116,15 @@
       "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
       "attribution": "Drawing Studio · generated hand study",
       "description": "An upright pencil beside a pitcher finds the vertical under its lip. Turning it level or tilting it gives two more checks before a mark is made."
+    },
+    {
+      "id": "envelope",
+      "path": "demos/bottle-envelope.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original vector demonstration authored for the project on 2026-12-04 using demos/bottle-envelope.strokes.svg and its timed stroke plan. Built with svg-strokes. Educator review pending.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original authored demonstration",
+      "description": "Six numbered straight segments establish a bottle, longest first. On the right a decorative label is drawn first and forces the container too wide."
     }
   ]
 }
