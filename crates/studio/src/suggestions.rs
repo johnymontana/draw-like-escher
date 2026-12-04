@@ -4,23 +4,91 @@ use crate::keymap::{
     AllLessons, DelayedRevisit, NextChoice, OpenEarlierStudy, OpenOriginalStudy, OpenProject,
     OpenSuggested,
 };
-use crate::player::accessibility::{WindowKeys, heading, status};
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},
     time::{SystemTime, UNIX_EPOCH},
 };
-use studio_curriculum::{Pack, StepKind};
+use studio_curriculum::{Lesson, Pack, StepKind};
 use studio_library::{
     Attempt, Uuid,
-    suggestions::{PracticeMatch, PracticeRoute},
+    suggestions::{NotEvidence, PracticeMatch, PracticeRoute},
 };
 
 struct LessonChoice {
     title: String,
+    /// Where the short exercise for each skill the lesson checks starts.
     stages: HashMap<String, usize>,
+    /// Where the short exercise starts for a skill no practice step checks.
     first_practice: usize,
     transfer: usize,
+    /// Each drill step's headline and repetition target, by step.
+    warm_ups: HashMap<usize, String>,
+}
+
+/// Where "Try the short exercise" opens `lesson` to practise `skill`. The rule is stated in the
+/// lesson contract (content/schema/README.md, "Drills in practice choices"):
+///
+/// - The exercise is the (last) practice step checked against `skill`. A drill is its warm-up: when a
+///   drill comes before that practice step with no other practice step between them, the
+///   exercise starts at the nearest such drill, and the learner steps on to the practice.
+/// - When no practice step checks `skill`, it starts at the lesson's first drill, else at its
+///   first practice step, else at its first step.
+///
+/// A drill is never the checked exercise itself, even if it names a check, because it counts
+/// repetitions rather than asking for a judgement.
+fn short_exercise_stage(lesson: &Lesson, skill: Option<&str>) -> usize {
+    let checks = |s: &studio_curriculum::Step| {
+        s.kind == StepKind::Practice
+            && s.criterion
+                .as_deref()
+                .and_then(|id| lesson.criterion(id))
+                .is_some_and(|c| Some(c.skill.as_str()) == skill)
+    };
+    if let Some(target) = lesson.steps.iter().rposition(checks) {
+        // Walk back from the practice step until another practice step; the first drill met
+        // is the warm-up.
+        let warm_up = lesson.steps[..target]
+            .iter()
+            .enumerate()
+            .rev()
+            .take_while(|(_, s)| s.kind != StepKind::Practice)
+            .find(|(_, s)| s.kind == StepKind::Drill)
+            .map(|(n, _)| n);
+        return warm_up.unwrap_or(target);
+    }
+    let first = |kind: StepKind| lesson.steps.iter().position(|s| s.kind == kind);
+    first(StepKind::Drill)
+        .or_else(|| first(StepKind::Practice))
+        .unwrap_or(0)
+}
+
+/// What the choice says about a drill the short exercise starts at, such as "It starts with a
+/// warm-up: Pull thirty light lines. Repeat 30 times."
+fn warm_up_words(lesson: &Lesson, stage: usize) -> String {
+    let words = crate::player::lesson_step(lesson, stage);
+    let mut text = format!("It starts with a warm-up: {}.", words.headline);
+    if let Some(repetitions) = &words.repetitions {
+        text.push_str(&format!(" {repetitions}."));
+    }
+    text
+}
+
+/// Every drill step in the pack. A drawing made on one is never skill evidence for a choice.
+fn drills(pack: &Pack) -> Vec<NotEvidence> {
+    pack.lessons
+        .iter()
+        .flat_map(|l| {
+            l.steps
+                .iter()
+                .filter(|s| s.kind == StepKind::Drill)
+                .map(|s| NotEvidence {
+                    lesson: l.id.clone(),
+                    exercise: s.id.clone(),
+                })
+        })
+        .collect()
 }
 
 #[derive(Clone)]
@@ -89,30 +157,27 @@ impl Player {
             .iter()
             .map(|l| {
                 let stages = l
-                    .steps
+                    .criteria
                     .iter()
-                    .enumerate()
-                    .filter(|(_, s)| s.kind == StepKind::Practice)
-                    .filter_map(|(index, s)| {
-                        Some((l.criterion(s.criterion.as_deref()?)?.skill.clone(), index))
-                    })
+                    .map(|c| (c.skill.clone(), short_exercise_stage(l, Some(&c.skill))))
                     .collect();
-                let first_practice = l
-                    .steps
-                    .iter()
-                    .position(|s| s.kind == StepKind::Practice)
-                    .unwrap_or(0);
+                let warm_ups = (0..l.steps.len())
+                    .filter(|&n| l.steps[n].kind == StepKind::Drill)
+                    .map(|n| (n, warm_up_words(l, n)))
+                    .collect();
                 (
                     l.id.clone(),
                     LessonChoice {
                         title: l.title.clone(),
                         stages,
-                        first_practice,
+                        first_practice: short_exercise_stage(l, None),
                         transfer: l.steps.len(),
+                        warm_ups,
                     },
                 )
             })
             .collect();
+        let excluded = drills(&self.pack);
         let parent = cx.entity().downgrade();
         let lib = self.desk.library.clone();
         let options = WindowOptions {
@@ -133,7 +198,7 @@ impl Player {
             let loading=lib.is_some();
             if let Some(lib)=lib{
                 cx.spawn(async move |weak,cx|{
-                    let result=lib.practice_matches(graph).await;
+                    let result=lib.practice_matches_excluding(graph,excluded).await;
                     let now=SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
                     let cutoff=now.saturating_sub(7*24*60*60*1000) as i64;
                     let revisit=lib.practice_revisit(cutoff).await;
@@ -210,13 +275,15 @@ impl Choices {
     }
 
     fn short_exercise(&self, row: &PracticeMatch) -> Destination {
+        Destination::Lesson(row.route.lesson.clone(), self.short_stage(row))
+    }
+
+    fn short_stage(&self, row: &PracticeMatch) -> usize {
         let unit = &self.lessons[&row.route.lesson];
-        let stage = unit
-            .stages
+        unit.stages
             .get(&row.route.skill)
             .copied()
-            .unwrap_or(unit.first_practice);
-        Destination::Lesson(row.route.lesson.clone(), stage)
+            .unwrap_or(unit.first_practice)
     }
 
     fn next_choice(&mut self, cx: &mut Context<Self>) {
@@ -321,6 +388,7 @@ impl Choices {
             .child(format!("Your study “{}{page}” records {}. This exercise uses the same skill in preparation for “{}”.",earlier.caption,skill.to_lowercase(),project.title))
             .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl(crate::theme::INDENT).child(earlier.judgment.observation.clone()))
             .child(self.action("earlier","Open earlier study",Destination::Earlier(earlier.id),cx))
+            .children(target.warm_ups.get(&self.short_stage(found)).map(|text| words("short-warm-up", text.clone())))
             .child(self.action("short-drill","Try the short exercise",self.short_exercise(found),cx))
             .child(self.action("related-project","Open the project",Destination::Lesson(found.route.project.clone(),0),cx))
     }
@@ -392,5 +460,126 @@ impl Render for Choices {
             content = content.child(status("practice-message", self.message.clone()));
         }
         content.child(self.action("all-lessons", "Choose any lesson", Destination::Catalog, cx))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{drills, short_exercise_stage, warm_up_words};
+    use studio_curriculum::{Pack, StepKind};
+
+    fn pack(dir: &str) -> Pack {
+        Pack::load(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(dir)).unwrap()
+    }
+
+    /// Without drills the short exercise is where it always was: the practice step checked
+    /// against the skill, else the first practice step.
+    #[test]
+    fn without_drills_the_short_exercise_is_the_checked_practice_step() {
+        let pack = pack("../../content/studio");
+        for lesson in &pack.lessons {
+            if lesson.steps.iter().any(|s| s.kind == StepKind::Drill) {
+                continue;
+            }
+            for criterion in &lesson.criteria {
+                let checked = lesson.steps.iter().rposition(|s| {
+                    s.kind == StepKind::Practice
+                        && s.criterion
+                            .as_deref()
+                            .and_then(|id| lesson.criterion(id))
+                            .is_some_and(|c| c.skill == criterion.skill)
+                });
+                let first = lesson
+                    .steps
+                    .iter()
+                    .position(|s| s.kind == StepKind::Practice)
+                    .unwrap_or(0);
+                assert_eq!(
+                    short_exercise_stage(lesson, Some(&criterion.skill)),
+                    checked.unwrap_or(first),
+                    "{} {}",
+                    lesson.id,
+                    criterion.skill
+                );
+            }
+        }
+    }
+
+    /// A drill is the warm-up of the practice step it leads into, and the whole exercise when no
+    /// practice step checks the skill; it is never the checked exercise.
+    #[test]
+    fn a_drill_warms_up_the_practice_it_leads_into() {
+        let mut pack = pack("../../content/schema/fixtures/format-2");
+        let lesson = &mut pack.lessons[0];
+        // look (example), tapers (drill), draw (practice), reverse, repair, check.
+        assert_eq!(lesson.steps[1].kind, StepKind::Drill);
+        // No practice step checks line weight: the first drill.
+        assert_eq!(short_exercise_stage(lesson, Some("line-weight")), 1);
+        // The drawing step checks it: its warm-up drill comes first.
+        lesson.steps[2].criterion = Some("near-edge".into());
+        assert_eq!(short_exercise_stage(lesson, Some("line-weight")), 1);
+        // A later practice step checks it, with another practice step between: no warm-up.
+        lesson.steps[2].criterion = None;
+        lesson.steps[3].kind = StepKind::Practice;
+        lesson.steps[3].criterion = Some("near-edge".into());
+        assert_eq!(short_exercise_stage(lesson, Some("line-weight")), 3);
+        // Only examples between: the drill still warms up.
+        lesson.steps[2].kind = StepKind::Example;
+        assert_eq!(short_exercise_stage(lesson, Some("line-weight")), 1);
+        // A drill that names a check is not the checked exercise.
+        lesson.steps[3].kind = StepKind::Error;
+        lesson.steps[1].criterion = Some("near-edge".into());
+        lesson.steps[4].kind = StepKind::Practice;
+        lesson.steps[4].criterion = Some("near-edge".into());
+        assert_eq!(short_exercise_stage(lesson, Some("line-weight")), 1);
+        lesson.steps[3].kind = StepKind::Practice;
+        assert_eq!(short_exercise_stage(lesson, Some("line-weight")), 4);
+        assert_eq!(
+            warm_up_words(lesson, 1),
+            "It starts with a warm-up: Pull thirty light lines. Repeat 30 times."
+        );
+    }
+
+    /// The two shipped format 2 lessons start their short exercise at their drill, and every
+    /// drill in the pack, and nothing else, is kept out of the evidence.
+    #[test]
+    fn shipped_drills_are_warm_ups_and_never_evidence() {
+        let pack = pack("../../content/studio");
+        for (lesson, drill) in [("ellipses", "twenty"), ("edges", "feather")] {
+            let lesson = pack.lesson(lesson).unwrap();
+            let stage = lesson.steps.iter().position(|s| s.id == drill).unwrap();
+            for criterion in &lesson.criteria {
+                assert_eq!(
+                    short_exercise_stage(lesson, Some(&criterion.skill)),
+                    stage,
+                    "{}",
+                    lesson.id
+                );
+            }
+            assert_eq!(short_exercise_stage(lesson, None), stage);
+        }
+        let excluded = drills(&pack);
+        assert!(
+            excluded
+                .iter()
+                .any(|e| e.lesson == "ellipses" && e.exercise == "twenty")
+        );
+        assert!(
+            excluded
+                .iter()
+                .any(|e| e.lesson == "edges" && e.exercise == "feather")
+        );
+        for e in &excluded {
+            let step = pack.lesson(&e.lesson).unwrap();
+            let step = step.steps.iter().find(|s| s.id == e.exercise).unwrap();
+            assert_eq!(step.kind, StepKind::Drill);
+        }
+        let count = pack
+            .lessons
+            .iter()
+            .flat_map(|l| &l.steps)
+            .filter(|s| s.kind == StepKind::Drill)
+            .count();
+        assert_eq!(excluded.len(), count);
     }
 }

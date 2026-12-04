@@ -891,20 +891,13 @@ pub(super) fn lesson_body(
     ));
     for n in 0..len {
         let step = lesson.steps.get(n);
-        let (name, prompt, criterion) = step
-            .map(|s| {
-                (
-                    stage_name(&s.kind),
-                    s.prompt.as_str(),
-                    s.criterion.as_deref(),
-                )
-            })
-            .unwrap_or((
-                "Independent drawing",
-                lesson.transfer.prompt.as_str(),
-                Some(&lesson.transfer.criterion),
-            ));
-        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h{step_level}><p>{}</p>",n+1,html(prompt)));
+        let (name, criterion) = step
+            .map(|s| (stage_name(&s.kind), s.criterion.as_deref()))
+            .unwrap_or(("Independent drawing", Some(&lesson.transfer.criterion)));
+        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h{step_level}>",n+1));
+        // The step's words as the lesson screen shows them; the clock paragraph below says the
+        // suggested time, so it is not repeated here.
+        body.push_str(&super::step_html(&super::lesson_step(lesson, n)));
         if let Some(clock) = super::clock_keys_html(lesson, n) {
             body.push_str(&clock);
         }
@@ -1263,6 +1256,35 @@ mod tests {
             !body.contains("Lesson version") && !body.contains(">Stage "),
             "{body}"
         );
+    }
+
+    /// A format 2 lesson's reading view leads each step with its authored headline, gives a
+    /// drill's repetition target, and says the authored minutes once, in the clock paragraph.
+    #[test]
+    fn reading_view_shows_authored_headlines_minutes_and_drills() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/format-2");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let lesson = &pack.lessons[0];
+        let body = super::lesson_body(lesson, 0, false, 1).unwrap();
+        let drill =
+            &body[body.find("id=\"stage-1\"").unwrap()..body.find("id=\"stage-2\"").unwrap()];
+        assert!(drill.contains("Step 2 · Drill"), "{drill}");
+        assert!(drill.contains("<p><strong>Pull thirty light lines</strong></p><p>Fill a margin"));
+        assert!(drill.contains("<p>Repeat 30 times.</p>"));
+        assert_eq!(drill.matches("2 minutes").count(), 1, "{drill}");
+        assert!(body.contains("<p><strong>Find the nearer edge</strong></p>"));
+        // The shipped ellipses lesson opens prompts with their headlines: each is said once.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let ellipses = pack.lesson("ellipses").unwrap();
+        let body = super::lesson_body(ellipses, 0, false, 1).unwrap();
+        assert_eq!(body.matches("Fill a page with twenty ellipses").count(), 1);
+        assert!(body.contains("<p>Repeat 20 times.</p>"));
+        if let Some(path) = std::env::var_os("DLE_DRILL_READING_OUT") {
+            let fixture = super::lesson_body(lesson, 1, false, 1).unwrap();
+            std::fs::write(path, format!("{fixture}\n<hr>\n{body}")).unwrap();
+        }
     }
 
     /// A step with a demonstration reads as its stills, each with its text step, so the lesson
