@@ -319,6 +319,15 @@ pub fn style_components(cx: &mut App) {
 pub const BENCH: Colour = colour(0xc9c6be, 0x121110, 0xd9d9d9);
 /// A paper sheet on the bench: the lesson's instruction column, art plate and self-check card,
 /// the lesson close, the catalogue's lesson detail and the desk.
+pub const EVIDENCE_TONES: [Colour; 5] = [
+    colour(0xe3dfd7, 0x9b9892, 0xdddddd),
+    colour(0xbcb8b1, 0x84817b, 0xaaaaaa),
+    colour(0x96938c, 0x686560, 0x777777),
+    colour(0x66635f, 0x514f4b, 0x444444),
+    colour(0x343230, 0x363432, 0x111111),
+];
+pub const EVIDENCE_STOP_WIDTH: Rems = Rems(7.5);
+pub const EVIDENCE_SWATCH_HEIGHT: Rems = Rems(1.);
 pub const SHEET: Colour = colour(0xfbf8f1, 0x23211d, 0xffffff);
 /// The graphite hairline round every sheet: paper on the bench is only 1.61:1.
 pub const SHEET_EDGE: Colour = colour(0x5f5e5a, 0x8a857b, 0x000000);

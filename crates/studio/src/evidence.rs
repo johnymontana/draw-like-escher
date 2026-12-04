@@ -7,6 +7,7 @@ use studio_library::{Attempt, JudgmentSource, Outcome, SkillEvidence};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Level {
+    Saved,
     Practiced,
     Independent,
     AcrossProjects,
@@ -16,6 +17,7 @@ enum Level {
 impl Level {
     fn title(self) -> &'static str {
         match self {
+            Self::Saved => "Saved studies",
             Self::Practiced => "Practiced",
             Self::Independent => "Used independently",
             Self::AcrossProjects => "Used across projects",
@@ -23,12 +25,23 @@ impl Level {
         }
     }
 
-    fn attempts(self, skill: &SkillEvidence) -> &[Attempt] {
+    fn attempts(self, skill: &SkillEvidence) -> Vec<&Attempt> {
         match self {
-            Self::Practiced => &skill.practiced,
-            Self::Independent => &skill.independent,
-            Self::AcrossProjects => &skill.across_projects,
-            Self::Pending => &skill.pending,
+            Self::Saved => {
+                let mut drawings: Vec<_> = skill
+                    .practiced
+                    .iter()
+                    .chain(&skill.independent)
+                    .chain(&skill.pending)
+                    .collect();
+                drawings.sort_by_key(|a| (std::cmp::Reverse(a.captured_at_ms), a.id));
+                drawings.dedup_by_key(|a| a.id);
+                drawings
+            }
+            Self::Practiced => skill.practiced.iter().collect(),
+            Self::Independent => skill.independent.iter().collect(),
+            Self::AcrossProjects => skill.across_projects.iter().collect(),
+            Self::Pending => skill.pending.iter().collect(),
         }
     }
 }
@@ -91,7 +104,19 @@ impl Player {
             let _ = this.update(cx, |this, cx| {
                 this.desk.evidence.loading = false;
                 match result {
-                    Ok(rows) => this.desk.evidence.rows = rows,
+                    Ok(mut rows) => {
+                        // Studies from removed packs keep their rows. Installed skills with
+                        // no saved studies follow the learner's active skills.
+                        for skill in &this.pack.skills {
+                            if !rows.iter().any(|row| row.skill_id == skill.id) {
+                                rows.push(SkillEvidence {
+                                    skill_id: skill.id.clone(),
+                                    ..Default::default()
+                                });
+                            }
+                        }
+                        this.desk.evidence.rows = rows;
+                    }
                     Err(err) => {
                         this.desk.message = Some(format!(
                             "Could not open the skill checks. {}",
@@ -145,34 +170,86 @@ impl Player {
                     .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_xl(),
             );
+            if skill.practiced.is_empty()
+                && skill.independent.is_empty()
+                && skill.pending.is_empty()
+            {
+                let empty_strip = div()
+                    .flex()
+                    .gap(crate::theme::GAP_TIGHT)
+                    .children((0..5).map(|_| {
+                        div()
+                            .flex_1()
+                            .h(crate::theme::EVIDENCE_SWATCH_HEIGHT)
+                            .border_1()
+                            .border_color(rgb(crate::theme::RULE_ON_PAPER))
+                    }));
+                return panel
+                    .child(empty_strip)
+                    .child(words("empty-skill", "No studies yet."));
+            }
             let levels = [
+                Level::Saved,
+                Level::Pending,
                 Level::Practiced,
                 Level::Independent,
                 Level::AcrossProjects,
-                Level::Pending,
             ];
-            let mut buttons = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
-            for level in levels {
-                let rows = level.attempts(skill);
-                if rows.is_empty() {
-                    continue;
-                }
+            let mut strip = div().flex().flex_wrap().gap(crate::theme::GAP_TIGHT);
+            for (index, level) in levels.into_iter().enumerate() {
+                let count = level.attempts(skill).len();
                 let key = skill.skill_id.clone();
-                let text = format!("{} · {}", level.title(), rows.len());
+                let label = format!("{} · {count}", level.title());
                 let open = evidence.selected.as_ref() == Some(&(key.clone(), level));
-                buttons = buttons.child(
-                    self.link(SharedString::from(format!("{key}-{}", level.title())), text)
+                let tone = if count > 0 {
+                    crate::theme::EVIDENCE_TONES[index]
+                } else {
+                    crate::theme::SHEET
+                };
+                let id = SharedString::from(format!("evidence-{key}-{}", level.title()));
+                strip = strip.child(
+                    self.presentation
+                        .keys
+                        .control(id, format!("{name}, {label}"))
                         .studio_pressed(open)
+                        .aria_expanded(open)
+                        .cursor_pointer()
+                        .min_w(crate::theme::EVIDENCE_STOP_WIDTH)
+                        .flex_1()
+                        .flex()
+                        .flex_col()
+                        .border_1()
+                        .border_color(rgb(crate::theme::BORDER))
+                        .bg(rgb(crate::theme::SHEET))
+                        .child(
+                            div()
+                                .h(crate::theme::EVIDENCE_SWATCH_HEIGHT)
+                                .bg(rgb(tone))
+                                .border_b_1()
+                                .border_color(rgb(crate::theme::BORDER)),
+                        )
+                        .child(
+                            div()
+                                .p(crate::theme::SMALL_CONTROL_PAD_X)
+                                .text_sm()
+                                .child(label),
+                        )
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.desk.evidence.selected = Some((key.clone(), level));
+                            this.desk.evidence.selected = (!open).then(|| (key.clone(), level));
                             cx.notify();
                         })),
                 );
             }
-            panel = panel.child(buttons);
+            panel = panel.child(strip);
             if let Some((key, level)) = &evidence.selected
                 && key == &skill.skill_id
             {
+                if level.attempts(skill).is_empty() {
+                    panel = panel.child(words(
+                        "empty-evidence-level",
+                        format!("{} has no drawings here yet.", name),
+                    ));
+                }
                 for attempt in level.attempts(skill) {
                     let selected = attempt.clone();
                     let title = self.attempt_title(attempt);
