@@ -1326,6 +1326,7 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "directories",
+ "gpui-base",
  "gpui-component",
  "gpui-pre",
  "gpui-pre-platform",

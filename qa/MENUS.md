@@ -9,6 +9,8 @@ A menu item shows one shortcut. Some letters mean different things in places tha
 
 The in-window bar works without a pointer, as menu bars do on Linux desktops. F10 opens the first menu with its first item highlighted, and F10 again closes it. Alt with a menu's first letter opens that menu; the letters are underlined while Alt is held or a menu is open (on the Linux layout: File, View, Go, Lesson, Catalog, Tools, Practice, Help; the macOS test layout adds Drawing Studio and Window). Up and Down move through the items and wrap at either end, Right enters a submenu and Left leaves it, and from an item without a submenu Left and Right open the neighbouring menu. Enter runs the highlighted item where focus was before the menu opened; Escape closes the menu and gives focus back there. The bar is a named menu bar for assistive technology, each title a named menu item that reports whether it is open and its Alt shortcut, and each open menu a named menu. These keys work the bar itself, so no menu lists them; `qa/KEYBOARD_ACTIONS.md` does.
 
+On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and activated its first item with Enter to reach Record your drawing. Alt+C and Alt+T opened the Catalog and Tools menus with their Linux shortcuts. File was also inspected in dim and high contrast. To repeat the first-item regression check, run the Wayland smoke command in the README with the inputs `f10 wait enter wait 'expect=Record your drawing'`. It exits with an error and captures the rendered frame if Enter fails to open the record form.
+
 ## macOS
 
 | Menu | Item | Shortcut | Keys | Action |

@@ -25,10 +25,10 @@ GLOBALS = [
     ("wl_compositor", 6), ("wl_seat", 8), ("wl_output", 4),
     ("xdg_wm_base", 5), ("wl_shm", 1),
 ]
-KEYS = {"pagedown": 109, "pageup": 104, "tab": 15, "f1": 59, "f2": 60, "left": 105, "right": 106, "h": 35, "r": 19, "esc": 1, "+": 13,
+KEYS = {"f8": 66, "f10": 68, "d": 32, "pagedown": 109, "pageup": 104, "tab": 15, "f1": 59, "f2": 60, "left": 105, "right": 106, "h": 35, "r": 19, "esc": 1, "+": 13,
         "-": 12, "space": 57, "l": 38, "down": 108, "up": 103, "enter": 28, "i": 23,
         "p": 25, "k": 37, "v": 47, "c": 46, "g": 34, "e": 18, "t": 20, "backspace": 14, "s": 31, "b": 48}
-CHORDS = {"quit": (29, 4, 16), "selectall": (29, 4, 30), "save": (29, 4, 28),
+CHORDS = {"alt-f": (56, 8, 33), "alt-t": (56, 8, 20), "alt-c": (56, 8, 46), "quit": (29, 4, 16), "selectall": (29, 4, 30), "save": (29, 4, 28),
           "shift-tab": (42, 1, 15), "larger": (29, 4, 13), "smaller": (29, 4, 12), "normal-type": (29, 4, 11)}
 TYPING = {key: start + index for start, row in
           [(2, "1234567890-="), (16, "qwertyuiop"), (30, "asdfghjkl"), (44, "zxcvbnm,./")]
@@ -278,6 +278,12 @@ class Display:
                     break
         return found[occurrence-1] if len(found) >= occurrence else None
 
+    def shows_text(self, label):
+        output = subprocess.run(["tesseract", "stdin", "stdout"], input=self.frame,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True)
+        normalize = lambda value: re.sub(r"[^a-z0-9]", "", value.lower())
+        return normalize(label) in normalize(output.stdout.decode())
+
     def key(self, name):
         self.serial += 10
         now = int(time.monotonic() * 1000)
@@ -328,6 +334,8 @@ def main():
     parser.add_argument("keys", nargs="*", help="keys or click@X,Y inputs to send before Ctrl-Q")
     args = parser.parse_intermixed_args()
     for key in args.keys:
+        if key.startswith("expect=") and re.fullmatch(r"[A-Za-z0-9 -]+", key[7:]):
+            continue
         if key.startswith("clicktext=") and re.fullmatch(r"[A-Za-z0-9 -]+(#[1-9][0-9]*)?", key[10:]):
             continue
         if key.startswith("type=") and all(char in TYPING for char in key[5:]):
@@ -367,6 +375,11 @@ def main():
                             break
                         if keys and display.keyboard and display.frame and time.monotonic() >= next_key:
                             action = keys[0]
+                            if action.startswith("expect="):
+                                if not display.shows_text(action[7:]):
+                                    display.capture(index, "failed-expectation")
+                                    raise RuntimeError(f"Rendered window did not show {action[7:]!r}")
+                                action = "wait"
                             if action.startswith("clicktext="):
                                 coords = display.text_position(action[10:])
                                 if not coords:

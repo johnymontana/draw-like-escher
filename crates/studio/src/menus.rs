@@ -26,7 +26,7 @@ use gpui::{
     ParentElement, Render, Role, StatefulInteractiveElement, Styled, StyledText, Subscription,
     SystemMenuType, UnderlineStyle, Window, anchored, deferred, div, prelude::FluentBuilder, px,
 };
-use gpui_component::menu::PopupMenu;
+use gpui_component::menu::{PopupMenu, PopupMenuItem};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Platform {
@@ -684,13 +684,14 @@ impl MenuBar {
         let section = menus(self.platform).into_iter().nth(ix);
         let (name, entries) = section.map_or(("", Vec::new()), |s| (s.name, s.entries));
         let origin = self.origin.clone();
+        let platform = self.platform;
         PopupMenu::build(window, cx, move |menu, window, cx| {
             let menu = menu.accessibility_label(name);
             let menu = match origin {
                 Some(origin) => menu.action_context(origin),
                 None => menu,
             };
-            popup_items(menu, entries, window, cx)
+            popup_items(menu, entries, platform, window, cx)
         })
     }
 
@@ -795,10 +796,7 @@ fn highlight_first_when_shown(menu: FocusHandle, frames: u8, window: &mut Window
             }
             return;
         }
-        // The menu's own Down, registered by gpui-component under this name.
-        if let Ok(down) = cx.build_action("ui::SelectDown", None) {
-            window.dispatch_action(down, cx);
-        }
+        window.dispatch_action(Box::new(gpui_base::actions::SelectDown), cx);
     });
 }
 
@@ -806,22 +804,45 @@ fn highlight_first_when_shown(menu: FocusHandle, frames: u8, window: &mut Window
 fn popup_items(
     menu: PopupMenu,
     entries: Vec<Entry>,
+    platform: Platform,
     window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
-    entries.into_iter().fold(menu, |menu, entry| match entry {
-        Entry::Item(label, action) => menu.menu(label, action),
-        Entry::Submenu(name, entries) => {
-            let entries = std::cell::RefCell::new(Some(entries));
-            menu.submenu(name, window, cx, move |menu, window, cx| {
-                let entries = entries.borrow_mut().take().unwrap_or_default();
-                popup_items(menu, entries, window, cx)
-            })
-        }
-        Entry::Separator => menu.separator(),
-        // The Services menu belongs to the native macOS bar.
-        Entry::Services => menu,
-    })
+    let width = (window.rem_size() * crate::theme::MENU_READING_WIDTH.0)
+        .min(window.viewport_size().width - px(16.));
+    entries
+        .into_iter()
+        .fold(menu.min_w(width), |menu, entry| match entry {
+            Entry::Item(label, action) => {
+                let shortcut =
+                    shortcut_for(action.as_ref(), platform).map(|key| spoken(key, platform));
+                let item = PopupMenuItem::element(move |_, _| {
+                    div()
+                        .w_full()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap(crate::theme::GAP_SECTION)
+                        .child(div().min_w_0().child(label))
+                        .when_some(shortcut.clone(), |row, key| {
+                            row.child(crate::theme::mono(div()).flex_none().text_sm().child(key))
+                        })
+                })
+                .accessibility_label(label)
+                .action(action);
+                menu.item(item)
+            }
+            Entry::Submenu(name, entries) => {
+                let entries = std::cell::RefCell::new(Some(entries));
+                menu.submenu(name, window, cx, move |menu, window, cx| {
+                    let entries = entries.borrow_mut().take().unwrap_or_default();
+                    popup_items(menu, entries, platform, window, cx)
+                })
+            }
+            Entry::Separator => menu.separator(),
+            // The Services menu belongs to the native macOS bar.
+            Entry::Services => menu,
+        })
 }
 
 impl Render for MenuBar {
@@ -920,6 +941,8 @@ Every named action in `crates/studio/src/keymap.rs` appears in exactly one menu,
 A menu item shows one shortcut. Some letters mean different things in places that never coincide: E opens skill evidence on the desk, a worked example in the catalog and an earlier study among practice choices; P opens the portfolio, the first prerequisite and a project; C reviews the drawing on the lesson and copies terrain profiles. Each of those actions is its own item, and the menus follow the key contexts (Go, Lesson, Catalog, Tools, Practice), so a shared letter appears once per menu and never twice in one menu. Choosing an item acts on the window in front; items whose window is not in front are disabled on macOS.
 
 The in-window bar works without a pointer, as menu bars do on Linux desktops. F10 opens the first menu with its first item highlighted, and F10 again closes it. Alt with a menu's first letter opens that menu; the letters are underlined while Alt is held or a menu is open (on the Linux layout: File, View, Go, Lesson, Catalog, Tools, Practice, Help; the macOS test layout adds Drawing Studio and Window). Up and Down move through the items and wrap at either end, Right enters a submenu and Left leaves it, and from an item without a submenu Left and Right open the neighbouring menu. Enter runs the highlighted item where focus was before the menu opened; Escape closes the menu and gives focus back there. The bar is a named menu bar for assistive technology, each title a named menu item that reports whether it is open and its Alt shortcut, and each open menu a named menu. These keys work the bar itself, so no menu lists them; `qa/KEYBOARD_ACTIONS.md` does.
+
+On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and activated its first item with Enter to reach Record your drawing. Alt+C and Alt+T opened the Catalog and Tools menus with their Linux shortcuts. File was also inspected in dim and high contrast. To repeat the first-item regression check, run the Wayland smoke command in the README with the inputs `f10 wait enter wait 'expect=Record your drawing'`. It exits with an error and captures the rendered frame if Enter fails to open the record form.
 
 ";
 

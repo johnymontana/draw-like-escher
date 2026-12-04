@@ -648,6 +648,8 @@ pub const SMALL_CONTROL_PAD_X: Rems = Rems(0.5);
 pub const SMALL_CONTROL_PAD_Y: Rems = Rems(0.25);
 /// Inside a title of the in-window menu bar, across.
 pub const MENU_TITLE_PAD_X: Rems = Rems(0.5);
+/// Reserve room for a command and its Linux shortcut in the in-window menu.
+pub const MENU_READING_WIDTH: Rems = Rems(19.);
 /// Inside a title of the in-window menu bar, down.
 pub const MENU_TITLE_PAD_Y: Rems = Rems(0.125);
 /// Inside a one-line chip button (the archive and paper screens windows), across.
