@@ -1,6 +1,6 @@
 {
   "id": "escher-edge",
-  "version": 3,
+  "version": 4,
   "title": "Two shapes, one edge",
   "skills": [
     "figure-ground",
@@ -46,41 +46,48 @@
     {
       "id": "rectangle",
       "kind": "example",
+      "headline": "Split a card-sized rectangle with one shared line",
       "prompt": "Draw a rectangle the size of a playing card. Fill one side lightly. The dividing line supplies the edge of both shapes. Trace it with the blunt end of a pencil.",
       "asset": "silhouettes"
     },
     {
       "id": "recognize",
       "kind": "example",
+      "headline": "Turn the card and read the light shape",
       "prompt": "Turn the card halfway around. Read the light space as a shape. Find a notch that can read as a beak in one direction and the space below a brow in the other.",
       "asset": "silhouettes"
     },
     {
       "id": "draw",
       "kind": "practice",
+      "headline": "Draw one border-to-border contour that makes two creatures",
       "prompt": "Invent a bird and wind, or two creatures of your own. In a new rectangle draw one continuous contour from border to border. Shade one side and keep the other side clear."
     },
     {
       "id": "sliver",
       "kind": "error",
+      "headline": "Find the sliver between two separately drawn outlines",
       "prompt": "Draw two separate outlines on scrap. A thin strip of background opens between them. Run your finger along it to find where the two drawings stopped sharing a boundary.",
       "asset": "sliver"
     },
     {
       "id": "edit",
       "kind": "revision",
+      "headline": "Make your stronger outline serve both shapes",
       "prompt": "Trace your stronger outline, then let it stand for both shapes. Lift or shift one corner that disappears when you darken the first side. Keep the first thumbnail.",
       "criterion": "check-edge"
     },
     {
       "id": "space-study",
       "kind": "practice",
+      "headline": "Cover the bird and trace the empty shape",
       "prompt": "Cover the filled bird. Trace the empty silhouette against its edge. Move one notch on scrap until you can read both shapes with the eye marks hidden.",
       "criterion": "read-negative-space"
     },
     {
       "id": "read",
       "kind": "self_check",
+      "headline": "Hide the eye marks and name each side’s feature",
       "prompt": "Cover the eyes or marks with scraps. Turn the card and name a feature on each side. If a feature vanishes, redraw just that turn in the edge.",
       "criterion": "check-edge"
     }

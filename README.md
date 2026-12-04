@@ -2,7 +2,7 @@
 
 Drawing Studio teaches pencil drawing on paper. Gather the drawing kit the studio lists before the first lesson, with pencils from 2H to 6B, then start with a mug. Save a notebook page or a photograph, and compare your next attempt with the first. The native Rust app uses GPUI for the interface and embedded Relate for the sketchbook. Lessons, progress, printing, and backups work offline.
 
-The full catalog has 30 units, including eight foundations and four workshops. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
+The full catalog has 32 units, including ten foundations and four workshops. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
 
 ## Build and launch
 
@@ -40,12 +40,12 @@ The assembler takes a new output path, verifies the engine archive, and bundles 
 | --- | --- |
 | Find your way | The studio is one window. The rail at its left edge moves between four rooms: the **Desk** (where you stopped), the **Easel** (the lesson and the catalog), the **Flat file** (the sketchbook, portfolio and skill evidence) and the **Bench** (the workshop tools). **Command–1** to **Command–4** on Mac, or **Ctrl–1** to **Ctrl–4** on Linux, show them. **Tab** moves from the rail into the room, and **Esc** goes back one level. The first launch opens on the mug lesson; later launches open on the Desk. |
 | Choose a lesson | **L** opens the catalog. Use **↑/↓** to select, **Enter** for the guided sequence, or **I** for the independent exercise. **G** shows related lessons, **E** opens the worked example, and **Backspace** returns to the previous selection. |
-| Draw at your own pace | **←/→** move between stages. **H** hides or reveals the example. **Space** plays or pauses a worked sequence at five-second intervals. **R** opens a quiet full-screen reference, **+/−** zoom it, and **Esc** returns to the prompt. |
+| Draw at your own pace | Nothing in a lesson advances on a timer. **←/→** move one step at a time, and each stage of a worked example is a step. On a worked example the footer's main button reads **Next stage** with a Space keycap: **Space** and **Shift–Space** move forward and back through the example's stages and stop at its first and last stage, so they never leave it. The main button has focus after each step change, so **Enter** runs it: **Next stage**, **Next**, or **Finish lesson** on the last step. **More**, at the footer's left, holds the lesson's other commands. **D** moves to a step's demonstration, where **Space** plays or pauses it. **H** hides or reveals the example. **R** dims the window to the reference, **+/−** zoom it, and **Esc** returns to the prompt. |
 | Record a study | **S** opens the record form with the next notebook page already filled in. Add a photo of your page if you like. Save with **Ctrl–Enter** on Linux or **Command–Enter** on Mac. An interrupted save can be retried with the original drawing ID. |
 | Compare and review | **B** opens the sketchbook. Select two studies of the same skill and choose **Review revision**. Write what you noticed before revealing the comparison. **Keep this note** attaches the reflection to those studies and their versioned criterion. |
 | Follow progress | **Skill evidence** opens the studies and judgments behind a skill. **Practice suggestions** draws on earlier work. **Portfolio** filters by skill or project and lets you order studies into an edition. Reader feedback stays with its drawing. |
 | Print or transfer | **K** exports an exercise card. **Print edition** exports two studies per sheet, with grayscale photos or space to attach a drawing. Print the self-contained HTML from a browser or save it as PDF. **Backup / restore** transfers the graph, photos, and edition together. |
-| Adjust the display | **F2** changes type size. **F1** opens the Reading view, an offline transcript with stage headings, image descriptions, and comparison links. **Ctrl–Q** or **Command–Q** quits. |
+| Adjust the display | **F2** shows the display controls: type size and reduced motion. **F1** opens the Reading view, an offline transcript with stage headings, image descriptions, and comparison links. **Ctrl–Q** or **Command–Q** quits. |
 
 The mug lesson’s optional vision coach can review a selected drawing and reference with a locally installed model. Model feedback is experimental. For revisions, the app offers a location to inspect when the model and a separate image comparison agree. An authored self-check is always available. [Vision pack setup and evaluation](research/vision/README.md)
 
@@ -70,11 +70,12 @@ Git carries the [current tracker checkpoint](project-tracking/implementation-che
 cargo fmt --all -- --check
 cargo test --locked --workspace
 cargo test --locked --manifest-path tracker/Cargo.toml
+cargo test --locked --manifest-path tools/svg-strokes/Cargo.toml
 ```
 
-The Project Desk store tests use the Relate CLI. To exercise the real embedded engine, set `RELATE_LIB` and run `cargo test --locked -p studio-library -- --include-ignored`. After fetching dependencies for each workspace, Cargo also accepts `--offline`.
+The pinned toolchain's minimal profile omits rustfmt: run `rustup component add rustfmt` once for the format check. The demonstration converter in `tools/svg-strokes` has its own lockfile, and its tests check that every committed demonstration matches its stroke plan. The Project Desk store tests use the Relate CLI. To exercise the real embedded engine, set `RELATE_LIB` and run `cargo test --locked -p studio-library -- --include-ignored`. After fetching dependencies for each workspace, Cargo also accepts `--offline`.
 
-Linux x86-64 has been exercised from a packaged installation on Wayland, including save, forced interruption, reopen, and print export. macOS hardware, X11, and screen-reader device checks are still pending. On a Mac, `python3 packaging/check_macos.py --check-print` builds a disposable installation, guides the offline tests, and writes a results file. [Mac qualification](packaging/README.md#run-the-mac-qualification) · [Keyboard and screen-reader checks](qa/ACCESSIBILITY.md)
+Before the studio redesign, an earlier 30-lesson build was exercised on Linux x86-64 from a packaged installation on Wayland, including save, forced interruption, reopen, and print export. The current studio has not been run on Linux. The Mac qualification, X11, and screen-reader device checks are still pending. On a Mac, `python3 packaging/check_macos.py --check-print` builds a disposable installation, guides the offline tests, and writes a results file. [Mac qualification](packaging/README.md#run-the-mac-qualification) · [Keyboard and screen-reader checks](qa/ACCESSIBILITY.md)
 
 For a repeatable Linux window test, use the Wayland harness with Python 3.11+, xkbcli, Wayland protocol XML, and a shared-memory Vulkan driver. Choose a new frames directory.
 

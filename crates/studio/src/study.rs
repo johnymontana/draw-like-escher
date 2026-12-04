@@ -186,7 +186,8 @@ pub(super) struct StudyDesk {
     pub(super) library: Option<Library>,
     opening: bool,
     opened_once: bool,
-    opening_error: Option<String>,
+    /// Why the library could not open: plain words, then the full details for support.
+    opening_error: Option<(String, String)>,
     pub(super) message: Option<String>,
     draft: Option<Draft>,
     /// The page reference offered to the next drawing, read from the library.
@@ -252,7 +253,10 @@ impl Player {
                         if this.desk.screen == Some(Screen::Evidence) { this.open_evidence(cx); }
                         if this.desk.screen==Some(Screen::Portfolio) {this.open_portfolio(cx);}
                     }
-                    Err(error) => this.desk.opening_error = Some(format!("{error:#}")),
+                    Err(error) => {
+                        this.desk.opening_error =
+                            Some((crate::trouble::plain(&error), crate::trouble::details(&error)))
+                    }
                 }
                 if this.desk.screen == Some(Screen::Capture) && this.desk.draft.is_none() {
                     this.open_capture(window, cx);
@@ -355,7 +359,10 @@ impl Player {
             let _ = this.update(cx, |this, cx| {
                 this.desk.writing_position = false;
                 if let Err(error) = result {
-                    this.desk.message = Some(format!("Could not save your place. {error:#}"));
+                    this.desk.message = Some(format!(
+                        "Could not save your place. {}",
+                        crate::trouble::plain(&error)
+                    ));
                     if this.desk.pending_position.is_none() {
                         this.desk.pending_position = Some(cursor);
                         cx.notify();
@@ -514,7 +521,7 @@ impl Player {
                     let (image, image_error) = match attempt.media.clone() {
                         Some(media) => match library.display_path(media).await {
                             Ok(path) => (Some(path), None),
-                            Err(err) => (None, Some(format!("{err:#}"))),
+                            Err(err) => (None, Some(crate::trouble::plain(&err))),
                         },
                         None => (None, None),
                     };
@@ -538,7 +545,10 @@ impl Player {
                         this.desk.history = saved;
                     }
                     Err(e) => {
-                        this.desk.message = Some(format!("Could not load your drawings. {e:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not load your drawings. {}",
+                            crate::trouble::plain(&e)
+                        ))
                     }
                 }
                 if std::mem::take(&mut this.desk.reload_history) {
@@ -772,13 +782,13 @@ impl Player {
                         this.show_saved(id, cx);
                         if let Err(e) = straightened {
                             this.desk.message = Some(format!(
-                                "Drawing saved to your sketchbook. Its photo is kept as taken because it could not be straightened. {e:#}"
+                                "Drawing saved to your sketchbook. Its photo is kept as taken because it could not be straightened. {}", crate::trouble::plain(&e)
                             ));
                         }
                     }
                     Err(e) => {
                         this.desk.message = Some(format!(
-                            "Drawing could not be confirmed. Retry the same drawing. {e:#}"
+                            "Drawing could not be confirmed. Retry the same drawing. {}", crate::trouble::plain(&e)
                         ));
                     }
                 }
@@ -838,7 +848,10 @@ impl Player {
                         this.desk.message = Some("Check answered.".into());
                     }
                     Err(e) => {
-                        this.desk.message = Some(format!("Could not keep this answer. {e:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not keep this answer. {}",
+                            crate::trouble::plain(&e)
+                        ))
                     }
                 }
                 cx.notify();
@@ -893,7 +906,10 @@ impl Player {
                         this.desk.message = Some("Edit your draft and save when ready.".into());
                     }
                     Err(error) => {
-                        this.desk.message = Some(format!("Could not verify this save. {error:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not verify this save. {}",
+                            crate::trouble::plain(&error)
+                        ))
                     }
                 }
                 cx.notify();
@@ -1475,8 +1491,10 @@ impl Player {
             .aria_label(format!("Comparison guides: {title}"))
             .on_click(cx.listener(move |this, _, _, cx| {
                 if let Err(err) = crate::guides::open(cx, image.clone(), title.clone()) {
-                    this.desk.message =
-                        Some(format!("Could not open the comparison guides. {err:#}"));
+                    this.desk.message = Some(format!(
+                        "Could not open the comparison guides. {}",
+                        crate::trouble::plain(&err)
+                    ));
                     cx.notify();
                 }
             }));
@@ -1701,10 +1719,22 @@ impl Player {
             .when(self.desk.opening, |el| {
                 el.child(words("opening", "Opening local library…"))
             })
-            .when_some(self.desk.opening_error.as_ref(), |el, error| {
+            .when_some(self.desk.opening_error.as_ref(), |el, (error, details)| {
                 let retry = self
                     .link("retry-library", "Retry local library")
                     .on_click(cx.listener(|this, _, window, cx| this.open_library(window, cx)));
+                // The details name files on this computer: copied for support, never shown.
+                let details = details.clone();
+                let copy = self.link("copy-library-details", "Copy details for support").on_click(
+                    cx.listener(move |this, _, _, cx| {
+                        cx.write_to_clipboard(ClipboardItem::new_string(details.clone()));
+                        this.desk.message = Some(
+                            "Details copied. Paste them into a message to whoever helps you with the studio."
+                                .into(),
+                        );
+                        cx.notify();
+                    }),
+                );
                 el.child(
                     div()
                         .flex()
@@ -1718,7 +1748,7 @@ impl Player {
                             "The local library is unavailable. You can keep drawing on paper.",
                         ))
                         .child(div().text_sm().child(words("library-error", error.clone())))
-                        .child(retry),
+                        .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(retry).child(copy)),
                 )
             })
             // Saves, errors and other news on the desk, announced as they change.

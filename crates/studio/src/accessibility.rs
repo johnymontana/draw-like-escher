@@ -891,20 +891,13 @@ pub(super) fn lesson_body(
     ));
     for n in 0..len {
         let step = lesson.steps.get(n);
-        let (name, prompt, criterion) = step
-            .map(|s| {
-                (
-                    stage_name(&s.kind),
-                    s.prompt.as_str(),
-                    s.criterion.as_deref(),
-                )
-            })
-            .unwrap_or((
-                "Independent drawing",
-                lesson.transfer.prompt.as_str(),
-                Some(&lesson.transfer.criterion),
-            ));
-        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h{step_level}><p>{}</p>",n+1,html(prompt)));
+        let (name, criterion) = step
+            .map(|s| (stage_name(&s.kind), s.criterion.as_deref()))
+            .unwrap_or(("Independent drawing", Some(&lesson.transfer.criterion)));
+        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h{step_level}>",n+1));
+        // The step's words as the lesson screen shows them; the clock paragraph below says the
+        // suggested time, so it is not repeated here.
+        body.push_str(&super::step_html(&super::lesson_step(lesson, n)));
         if let Some(clock) = super::clock_keys_html(lesson, n) {
             body.push_str(&clock);
         }
@@ -976,11 +969,12 @@ impl Player {
     }
 
     fn save_preferences(&mut self, cx: &mut Context<Self>) {
-        self.presentation.status = self
-            .presentation
-            .store()
-            .err()
-            .map(|err| format!("Preferences could not be saved. {err:#}"));
+        self.presentation.status = self.presentation.store().err().map(|err| {
+            format!(
+                "Preferences could not be saved. {}",
+                crate::trouble::plain(&err)
+            )
+        });
         Theme::global_mut(cx).font_size = px(FONT_SIZES[self.presentation.prefs.size]);
         cx.refresh_windows();
         cx.notify();
@@ -1024,8 +1018,8 @@ impl Player {
                 let (title, body) = self.desk_reading_view()?;
                 (title, body, String::new())
             } else if self.browser.is_some() {
-                let (title, body) = self.catalog_reading_view()?;
-                (title, body, String::new())
+                // Opens at the selected lesson, as before the catalogue had topics.
+                self.catalog_reading_view()?
             } else {
                 let lesson = self.lesson();
                 (
@@ -1056,7 +1050,7 @@ impl Player {
         })();
         self.presentation.status = result
             .err()
-            .map(|err| format!("Reading view unavailable. {err:#}"));
+            .map(|err| format!("Reading view unavailable. {}", crate::trouble::plain(&err)));
         if self.presentation.status.is_some() {
             self.presentation.controls_open = true;
         }
@@ -1265,6 +1259,35 @@ mod tests {
         );
     }
 
+    /// A format 2 lesson's reading view leads each step with its authored headline, gives a
+    /// drill's repetition target, and says the authored minutes once, in the clock paragraph.
+    #[test]
+    fn reading_view_shows_authored_headlines_minutes_and_drills() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/format-2");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let lesson = &pack.lessons[0];
+        let body = super::lesson_body(lesson, 0, false, 1).unwrap();
+        let drill =
+            &body[body.find("id=\"stage-1\"").unwrap()..body.find("id=\"stage-2\"").unwrap()];
+        assert!(drill.contains("Step 2 · Drill"), "{drill}");
+        assert!(drill.contains("<p><strong>Pull thirty light lines</strong></p><p>Fill a margin"));
+        assert!(drill.contains("<p>Repeat 30 times.</p>"));
+        assert_eq!(drill.matches("2 minutes").count(), 1, "{drill}");
+        assert!(body.contains("<p><strong>Find the nearer edge</strong></p>"));
+        // The shipped ellipses lesson opens prompts with their headlines: each is said once.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let ellipses = pack.lesson("ellipses").unwrap();
+        let body = super::lesson_body(ellipses, 0, false, 1).unwrap();
+        assert_eq!(body.matches("Fill a page with twenty ellipses").count(), 1);
+        assert!(body.contains("<p>Repeat 20 times.</p>"));
+        if let Some(path) = std::env::var_os("DLE_DRILL_READING_OUT") {
+            let fixture = super::lesson_body(lesson, 1, false, 1).unwrap();
+            std::fs::write(path, format!("{fixture}\n<hr>\n{body}")).unwrap();
+        }
+    }
+
     /// A step with a demonstration reads as its stills, each with its text step, so the lesson
     /// can be followed and completed without the demonstration moving.
     #[test]
@@ -1337,6 +1360,62 @@ mod tests {
                 "{} has a label ending in the return arrow",
                 path.display()
             );
+        }
+    }
+
+    /// Learner-facing text names no raw coordinate pair, no stored caption beside "Notebook ·",
+    /// no map units and no error chain with file paths (I-craft-wording, qa/PLAIN_LANGUAGE.md).
+    /// The tile preview, the terrain profile, the paper screens and the atlas booklet have their
+    /// own tests of the words they now use.
+    #[test]
+    fn learner_text_names_no_coordinates_captions_or_paths() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        // Built from pieces, so this test does not find itself.
+        let banned = [
+            ["grid point ", "{"].concat(),
+            ["Grid point ", "({"].concat(),
+            ["From ", "({"].concat(),
+            ["map ", "units"].concat(),
+            ["Notebook · ", "{"].concat(),
+            // The stored caption, which can be an older automatic one, printed as it is.
+            ["card.study", ".caption"].concat(),
+            ["escape_html(&a", ".caption)"].concat(),
+            ["earlier", ".caption"].concat(),
+            ["older", ".caption"].concat(),
+        ];
+        let alternate = [":#", "}"].concat();
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            // Comments may speak of units and coordinates; code may not show them.
+            let code: Vec<&str> = source
+                .lines()
+                .filter(|line| !line.trim_start().starts_with("//"))
+                .collect();
+            for needle in &banned {
+                assert!(
+                    !code.iter().any(|line| line.contains(needle.as_str())),
+                    "{} shows learners `{needle}`",
+                    path.display()
+                );
+            }
+            // An error's full chain can name files: it goes to the log or a copyable details
+            // line through `trouble`. The print export's save status names only the destination
+            // the learner typed.
+            if path.ends_with("trouble.rs") {
+                continue;
+            }
+            for (n, line) in source.lines().enumerate() {
+                let allowed = line.contains("eprintln!")
+                    || (path.ends_with("printing.rs")
+                        && line.contains("Err(err) => this.status = format!("));
+                assert!(
+                    allowed || !line.contains(&alternate),
+                    "{}:{} shows an error chain; use crate::trouble::plain",
+                    path.display(),
+                    n + 1
+                );
+            }
         }
     }
 

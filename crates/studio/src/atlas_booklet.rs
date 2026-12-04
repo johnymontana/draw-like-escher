@@ -65,7 +65,7 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
                     .with_context(|| format!("Prepare the drawing on panel {number}"))?;
                 body.push_str(&format!(
                     "<img class='drawing' src='{uri}' alt='{}'>",
-                    escape_html(&a.caption)
+                    escape_html(&study.title)
                 ));
             } else {
                 ensure!(
@@ -74,44 +74,37 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
                 );
                 body.push_str("<div class='space'>Draw here or attach the notebook study.</div>");
             }
-            let (caption, continued) = preview(&a.caption, 70);
-            let (page, more_page) = preview(a.paper_page.as_deref().unwrap_or(""), 34);
-            let tail = if continued || more_page {
+            // The drawing's title names it with its page and date, as in the sketchbook. A
+            // caption the learner wrote leads; an older automatic caption never prints.
+            let (lead, title) = match &study.caption {
+                Some(caption) => (caption.as_str(), study.title.as_str()),
+                None => (study.title.as_str(), ""),
+            };
+            let (lead, continued) = preview(lead, 70);
+            let (title, more_title) = preview(title, 70);
+            let tail = if continued || more_title {
                 " <span class='meta'>[notes]</span>"
             } else {
                 ""
             };
-            if !caption.is_empty() {
-                body.push_str(&format!(
-                    "<p class='caption'>{}{tail}</p>",
-                    escape_html(&caption)
-                ));
-            } else {
+            body.push_str(&format!(
+                "<p class='caption'>{}{tail}</p>",
+                escape_html(&lead)
+            ));
+            if title.is_empty() {
                 body.push_str("<p>Caption __________________</p>");
+            } else {
+                body.push_str(&format!("<p class='page-ref'>{}</p>", escape_html(&title)));
             }
-            if !page.is_empty() {
-                body.push_str(&format!(
-                    "<p class='page-ref'>Notebook · {}{}</p>",
-                    escape_html(&page),
-                    if more_page && caption.is_empty() {
-                        tail
-                    } else {
-                        ""
-                    }
-                ));
-            }
-            if continued || more_page {
-                notes.push_str(&format!(
-                    "<section><h2>Panel {number} · {role}</h2><p>{}</p>",
-                    escape_html(&a.caption)
-                ));
-                if let Some(page) = &a.paper_page {
-                    notes.push_str(&format!("<p>Notebook · {}</p>", escape_html(page)));
+            if continued || more_title {
+                notes.push_str(&format!("<section><h2>Panel {number} · {role}</h2>"));
+                if let Some(caption) = &study.caption {
+                    notes.push_str(&format!("<p>{}</p>", escape_html(caption)));
                 }
-                notes.push_str("</section>");
+                notes.push_str(&format!("<p>{}</p></section>", escape_html(&study.title)));
             }
         } else {
-            body.push_str(&format!("<div class='space'>{prompt}</div><p>Caption __________________</p><p class='page-ref'>Notebook __________________</p>"));
+            body.push_str(&format!("<div class='space'>{prompt}</div><p>Caption __________________</p><p class='page-ref'>Notebook page __________________</p>"));
         }
         if index == 0 {
             body.push_str("<p class='edition-line'>Place _________________<br>Edition / date ____________</p>");
@@ -139,7 +132,8 @@ mod tests {
     fn paper_study(caption: &str) -> PrintStudy {
         PrintStudy {
             image: None,
-            title: "Walking map, 1st attempt".into(),
+            title: "Walking map, 1st attempt · Sketchbook, page 10 · 3 December 2026".into(),
+            caption: Some(caption.into()),
             attempt: Attempt {
                 id: Uuid::new_v4(),
                 captured_at_ms: 0,
@@ -178,7 +172,10 @@ mod tests {
         assert!(
             edition.find("Bench &amp; arch").unwrap() < edition.find("Two leaf notches").unwrap()
         );
-        assert!(edition.contains("Notebook · Sketchbook, page 10"));
+        assert!(edition.contains(
+            "<p class='page-ref'>Walking map, 1st attempt · Sketchbook, page 10 · 3 December 2026</p>"
+        ));
+        assert!(!edition.contains("Notebook ·"));
         assert_eq!(studies[0].attempt.caption, "Bench & arch");
         assert!(render(&vec![studies[0].clone(); 5]).is_err());
     }
@@ -187,12 +184,23 @@ mod tests {
         let words =
             "The tufts beside the bench were dense enough to hide the path to the arch. ".repeat(5);
         let mut study = paper_study(&words);
-        study.attempt.paper_page = Some(
-            "Field book 2, archive sleeve 14, appendix to the original long walk, page 56.".into(),
-        );
+        study.title = "Walking map, 1st attempt · Field book 2, archive sleeve 14, appendix to the original long walk, page 56. · 3 December 2026".into();
         let html = render(&[study]).unwrap();
         assert!(html.contains("<h2>Panel 1 · The walk</h2>") && html.contains(&words));
         assert!(html.contains("[notes]") && html.contains("original long walk, page 56."));
         assert_eq!(preview("é日日è", 3), ("é日…".into(), true));
+    }
+    /// A drawing whose caption was automatic, or empty, prints its title with page and date,
+    /// leaves the caption to be written by hand, and never shows the stored caption
+    /// (I-craft-wording).
+    #[test]
+    fn an_automatic_caption_prints_the_drawing_title_instead() {
+        let mut study = paper_study("Walking map · transfer");
+        study.caption = None;
+        let html = render(&[study]).unwrap();
+        assert!(html.contains(
+            "<p class='caption'>Walking map, 1st attempt · Sketchbook, page 10 · 3 December 2026</p><p>Caption __________________</p>"
+        ));
+        assert!(!html.contains("Walking map · transfer") && !html.contains("Notebook ·"));
     }
 }

@@ -14,6 +14,9 @@ mod footer;
 mod lesson_demo;
 #[path = "shell.rs"]
 mod shell;
+#[path = "step_words.rs"]
+mod step_words;
+pub(crate) use step_words::{html as step_html, lesson_step};
 #[path = "study.rs"]
 mod study;
 use browser::Browser;
@@ -114,7 +117,10 @@ impl Player {
             .filter(|_| !self.hidden)
             .map(|a| a.file.clone());
         if let Err(err) = crate::guides::open(cx, image, self.lesson().title.clone()) {
-            self.tool_error = Some(format!("Could not open the comparison guides. {err:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the comparison guides. {}",
+                crate::trouble::plain(&err)
+            ));
             cx.notify();
         }
     }
@@ -127,7 +133,10 @@ impl Player {
     }
     fn open_terrain(&mut self, cx: &mut Context<Self>) {
         if let Err(error) = crate::terrain::open(cx) {
-            self.tool_error = Some(format!("Could not open the terrain profile. {error:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the terrain profile. {}",
+                crate::trouble::plain(&error)
+            ));
             cx.notify();
         }
     }
@@ -469,11 +478,10 @@ impl Player {
         let demo = self.step_demo(cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
-        let (phase, prompt, criterion) = match step {
-            Some(s) => (stage_name(&s.kind), &s.prompt, s.criterion.as_deref()),
+        let (phase, criterion) = match step {
+            Some(s) => (stage_name(&s.kind), s.criterion.as_deref()),
             None => (
                 "Independent drawing",
-                &lesson.transfer.prompt,
                 Some(lesson.transfer.criterion.as_str()),
             ),
         };
@@ -484,15 +492,15 @@ impl Player {
         // The lesson title leads only the opening step; afterwards it is a small breadcrumb and
         // the step's own instruction is the largest text on screen.
         let opening = self.stage == 0;
-        let step_words = step_text(prompt);
+        let step_words = lesson_step(lesson, self.stage);
         let mut position = format!(
             "{phase}    ·    Step {} of {}",
             self.stage + 1,
             lesson.steps.len() + 1
         );
-        if let Some(duration) = step_words.duration {
+        for part in step_words.line_parts() {
             position.push_str("    ·    ");
-            position.push_str(duration);
+            position.push_str(part);
         }
         let instructions = div()
             .flex()
@@ -816,8 +824,8 @@ struct StepText<'a> {
 /// closing full stop. Some prompts open with a duration, as in "30 seconds · Look at ...". The
 /// duration is not the instruction: it is lifted out and shown beside the phase and step
 /// position, so the headline begins with the action. Any other lead-in before a " · ", such as
-/// "Panel 1", stays part of the headline. Authored headlines replace this rule when lessons
-/// gain a headline field.
+/// "Panel 1", stays part of the headline. A format 2 step's authored headline and minutes
+/// replace this rule (`step_words::lesson_step`).
 fn step_text(prompt: &str) -> StepText<'_> {
     let prompt = prompt.trim();
     let (duration, rest) = match prompt.split_once(" · ") {
@@ -949,12 +957,10 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = Pack::load(root).unwrap();
         for lesson in &pack.lessons {
-            let prompts = lesson
-                .steps
-                .iter()
-                .map(|s| &s.prompt)
-                .chain([&lesson.transfer.prompt]);
-            let headlines: Vec<_> = prompts.map(|p| step_text(p).headline).collect();
+            // The headline the step shows: authored, or read from the prompt.
+            let headlines: Vec<_> = (0..=lesson.steps.len())
+                .map(|n| super::lesson_step(lesson, n).headline)
+                .collect();
             for (n, headline) in headlines.iter().enumerate() {
                 assert!(
                     !headline.is_empty(),

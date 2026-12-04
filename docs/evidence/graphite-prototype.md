@@ -2,7 +2,7 @@
 
 Issue `I-graphite-prototype`, branch `issue/graphite`. Run on 2026-12-03 on one Mac: Apple M4 Max with a 40-core GPU and 64 GB of memory, macOS 26.7.3 (25G342). The build used Rust 1.100.1 with `gpui-pre` 0.3.15, the studio's pinned framework. **Observed** marks what a run, log or capture shows. **Inferred** marks a reading of framework source or a conclusion drawn from what was observed.
 
-Decision note: [ADR-lesson-format-2-194173ff](../decisions/ADR/ADR-lesson-format-2-194173ff.md), still `proposed`. Prototype: [`crates/studio/examples/graphite_prototype.rs`](../../crates/studio/examples/graphite_prototype.rs). Runner and summary scripts: [`spikes/graphite/`](../../spikes/graphite/). Raw frame logs and captures are kept on the measuring Mac under `.studio-state/evidence/I-graphite-prototype/`, which is not versioned. Paths below are relative to that folder.
+Decision note: [ADR-lesson-format-2-194173ff](../decisions/ADR/ADR-lesson-format-2-194173ff.md), `proposed` when this was run and accepted since. Prototype: [`crates/studio/examples/graphite_prototype.rs`](../../crates/studio/examples/graphite_prototype.rs). Runner and summary scripts: [`spikes/graphite/`](../../spikes/graphite/). Raw frame logs and captures are kept on the measuring Mac under `.studio-state/evidence/I-graphite-prototype/`, which is not versioned. Paths below are relative to that folder.
 
 ## Answers
 
