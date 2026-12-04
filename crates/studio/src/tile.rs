@@ -137,7 +137,7 @@ pub(crate) fn open(cx: &mut App) {
         ))),
         ..Default::default()
     };
-    if let Err(err) = cx.open_window(options, |win, cx| {
+    if let Err(err) = crate::open_window(cx, options, |win, cx| {
         let keyboard = cx.focus_handle();
         keyboard.focus(win, cx);
         let tool = cx.new(|cx| Tile {

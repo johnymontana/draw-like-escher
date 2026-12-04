@@ -127,7 +127,8 @@ impl Player {
             ))),
             ..Default::default()
         };
-        let result=cx.open_window(options,|window,cx|cx.new(|cx|{
+        let result = crate::open_window(cx, options, |window, cx| {
+            cx.new(|cx|{
             let focus=cx.focus_handle();focus.focus(window, cx);
             let loading=lib.is_some();
             if let Some(lib)=lib{
@@ -156,7 +157,8 @@ impl Player {
             }
             Choices{player:parent,focus,keys:WindowKeys::default(),lessons,skills,starter,loading,options:Vec::new(),current:0,revisit:None,
                 message:if loading{String::new()}else{"The local library is unavailable. You can still choose a foundation or another lesson.".into()}}
-        }));
+        })
+        });
         if let Err(err) = result {
             self.tool_error = Some(format!("Open practice choices: {err:#}"));
             cx.notify();

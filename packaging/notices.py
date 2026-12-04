@@ -17,6 +17,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXTS = Path(__file__).resolve().parent / "license-texts"
@@ -172,8 +173,10 @@ def metadata(target: str, cargo: str) -> dict:
         [cargo, "metadata", "--locked", "--offline", "--format-version", "1",
          "--filter-platform", TARGETS[target]],
         cwd=ROOT, text=True, stdout=subprocess.PIPE, check=True)
-    return {(p["name"], p["version"]): p for p in json.loads(result.stdout)["packages"]
-            if p["source"] is not None}
+    with (ROOT / "Cargo.lock").open("rb") as f:
+        checksums = {(p["name"], p["version"]): p.get("checksum") for p in tomllib.load(f)["package"]}
+    return {(p["name"], p["version"]): {**p, "checksum": checksums.get((p["name"], p["version"]))}
+            for p in json.loads(result.stdout)["packages"] if p["source"] is not None}
 
 
 def crate_notice(pkg: dict) -> dict:
@@ -229,15 +232,7 @@ def generate(target: str, package: str = "drawing-studio", cargo: str = "cargo")
             missing.append(str(error))
     if missing:
         raise NoticeError("Crates without a recorded licence notice:\n  " + "\n  ".join(missing))
-    # One copy of each distinct text, listing every crate it covers.
-    groups: dict[str, tuple[str, str, list[str]]] = {}
-    for entry in entries:
-        crate = f"{entry['crate']['name']} {entry['crate']['version']}"
-        for title, text in entry["texts"]:
-            covered = groups.setdefault(" ".join(text.split()), (title, text, []))[2]
-            if crate not in covered:
-                covered.append(crate)
-    lines = [
+    return render([
         f"Third-party software in {package} ({target})",
         "",
         f"{package} is built from the {len(entries)} Rust crates below, at the versions locked in",
@@ -245,13 +240,53 @@ def generate(target: str, package: str = "drawing-studio", cargo: str = "cargo")
         "the licence under which it is distributed here. The licence texts follow, each listed",
         "with the crates it covers. Source code for every crate is available from crates.io and",
         "from the repository named on its line.",
-        "",
-    ]
+    ], entries)
+
+
+def crate_line(entry: dict) -> str:
+    crate = entry["crate"]
+    source = crate.get("repository") or f"https://crates.io/crates/{crate['name']}"
+    line = (f"{crate['name']} {crate['version']}: {entry['expression']}"
+            f" (used: {' AND '.join(entry['used'])}) {source}")
+    if entry.get("text_from"):
+        line += f" [licence and text read from {entry['text_from']}, the version available offline]"
+    return line
+
+
+def source_offers(entries: list[dict]) -> list[str]:
+    """MPL-2.0 section 3.2: tell recipients of the executable how to obtain each covered
+    crate's Source Code Form. The crates are compiled unmodified from crates.io."""
+    lines = []
     for entry in entries:
+        if "MPL-2.0" not in entry["used"]:
+            continue
         crate = entry["crate"]
-        source = crate.get("repository") or f"https://crates.io/crates/{crate['name']}"
-        lines.append(f"{crate['name']} {crate['version']}: {entry['expression']}"
-                     f" (used: {' AND '.join(entry['used'])}) {source}")
+        name, version = crate["name"], crate["version"]
+        where = f"https://crates.io/api/v1/crates/{name}/{version}/download"
+        lines += ["", f"{name} {version} is distributed under the Mozilla Public License 2.0, in executable",
+                  "form and without modification. Its complete Source Code Form is available at no",
+                  f"charge as the published crate {where}"]
+        if crate.get("checksum"):
+            lines.append(f"(SHA-256 {crate['checksum']})")
+        if crate.get("repository"):
+            lines.append(f"and from its repository {crate['repository']}")
+        lines[-1] += "."
+    if lines:
+        lines = ["", "=" * 78, "Source code of MPL-2.0 software", "=" * 78] + lines
+    return lines
+
+
+def render(header: list[str], entries: list[dict]) -> str:
+    """The header, one line per crate, any MPL-2.0 source offers, then each distinct licence
+    text once, listing every crate it covers."""
+    groups: dict[str, tuple[str, str, list[str]]] = {}
+    for entry in entries:
+        crate = f"{entry['crate']['name']} {entry['crate']['version']}"
+        for title, text in entry["texts"]:
+            covered = groups.setdefault(" ".join(text.split()), (title, text, []))[2]
+            if crate not in covered:
+                covered.append(crate)
+    lines = header + [""] + [crate_line(entry) for entry in entries] + source_offers(entries)
     for title, text, crates in groups.values():
         lines += ["", "=" * 78, title, "Covers: " + ", ".join(crates), "=" * 78, "", text.rstrip()]
     return "\n".join(lines) + "\n"
