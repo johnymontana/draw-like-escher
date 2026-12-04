@@ -388,8 +388,11 @@ impl Player {
                     }
                 });
             // The sketchbook titles each drawing from its lesson, attempt, page and
-            // day; the stored caption stays plain for print and the coach window.
-            let caption = lesson.title.clone();
+            // day; the stored caption stays plain for print and the coach window. The
+            // lesson title is the caption's placeholder, saved when nothing is typed, so a
+            // typed caption replaces it rather than running on from it.
+            let caption =
+                cx.new(|cx| InputState::new(window, cx).placeholder(lesson.title.clone()));
             // `set_value` leaves the cursor after the offered page, ready to correct it.
             let mut field = |text: String, cx: &mut Context<Self>| {
                 cx.new(|cx| {
@@ -426,7 +429,7 @@ impl Player {
                         observation: String::new(),
                     },
                 },
-                caption: field(caption, cx),
+                caption,
                 page: field(self.desk.next_page.clone().unwrap_or_default(), cx),
                 photo: field(String::new(), cx),
                 observation: field(String::new(), cx),
@@ -596,6 +599,14 @@ impl Player {
             cx.notify();
             return;
         };
+        // An empty caption field saves its placeholder, the lesson title.
+        let default_caption = self
+            .desk
+            .draft
+            .as_ref()
+            .and_then(|draft| self.lesson_title(&draft.attempt.lesson_id))
+            .unwrap_or_default()
+            .to_owned();
         let Some(draft) = self.desk.draft.as_mut() else {
             return;
         };
@@ -603,6 +614,9 @@ impl Player {
             let get = |field: &Entity<InputState>| field.read(cx).value().trim().to_owned();
             let mut attempt = draft.attempt.clone();
             attempt.caption = get(&draft.caption);
+            if attempt.caption.is_empty() {
+                attempt.caption = default_caption;
+            }
             let page = get(&draft.page);
             let photo = get(&draft.photo);
             if page.is_empty() && photo.is_empty() {
