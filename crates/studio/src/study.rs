@@ -4,6 +4,8 @@ mod archive;
 mod closing;
 #[path = "evidence.rs"]
 mod evidence;
+#[path = "flat_file.rs"]
+mod flat_file;
 #[path = "attempt_labels.rs"]
 mod labels;
 #[path = "page_marks.rs"]
@@ -208,6 +210,7 @@ pub(super) struct StudyDesk {
     loading_history: bool,
     reload_history: bool,
     history: Vec<SavedDrawing>,
+    flat: flat_file::FlatFile,
     left: Option<Uuid>,
     right: Option<Uuid>,
     pub position_changed: bool,
@@ -494,12 +497,20 @@ impl Player {
     }
 
     pub(super) fn open_sketchbook(&mut self, cx: &mut Context<Self>) {
+        self.open_drawers(None, cx);
+    }
+
+    fn open_drawers(&mut self, selected: Option<Uuid>, cx: &mut Context<Self>) {
         if self.desk.screen.is_none() {
             self.presentation.desk_origin = self.presentation.keys.opener(&self.focus);
         }
         self.refocus = true;
         self.browser = None;
         self.show_screen(Screen::Sketchbook);
+        self.desk.flat.inspecting = selected.is_some();
+        self.desk.left = selected;
+        self.desk.right = None;
+        self.desk.review = None;
         self.load_history(cx);
         cx.notify();
     }
@@ -529,11 +540,23 @@ impl Player {
             return;
         };
         self.desk.loading_history = true;
+        // Grid rows request thumbnails as they appear. Only open sheets and the
+        // printable portfolio need full-size originals or straightened copies.
+        let portfolio = self.desk.screen == Some(Screen::Portfolio);
+        let selected = if self.desk.flat.inspecting {
+            [self.desk.left, self.desk.right]
+        } else {
+            [None, None]
+        };
         cx.spawn(async move |this, cx| {
             let result: anyhow::Result<Vec<SavedDrawing>> = async {
                 let mut saved = vec![];
                 for attempt in library.portfolio().await? {
-                    let (image, image_error) = match attempt.media.clone() {
+                    let (image, image_error) = match attempt
+                        .media
+                        .clone()
+                        .filter(|_| portfolio || selected.contains(&Some(attempt.id)))
+                    {
                         Some(media) => match library.display_path(media).await {
                             Ok(path) => (Some(path), None),
                             Err(err) => (None, Some(crate::trouble::plain(&err))),
@@ -553,11 +576,8 @@ impl Player {
                 this.desk.loading_history = false;
                 match result {
                     Ok(saved) => {
-                        (this.desk.left, this.desk.right) =
-                            default_pair(&saved, this.desk.left, this.desk.right, |a, b| {
-                                crate::saved_work::same_lesson(&this.pack, a, b)
-                            });
                         this.desk.history = saved;
+                        this.index_drawers();
                     }
                     Err(e) => {
                         this.desk.message = Some(format!(
@@ -816,9 +836,7 @@ impl Player {
 
     fn show_saved(&mut self, id: Uuid, cx: &mut Context<Self>) {
         self.desk.draft = None;
-        self.desk.right = Some(id);
-        self.desk.left = None;
-        self.open_sketchbook(cx);
+        self.show_flat_sheet(id, cx);
         self.desk.message = Some("Drawing saved to your sketchbook.".into());
     }
 
@@ -1512,6 +1530,7 @@ impl Player {
         card.child(guides).when_some(review,|el,button|el.child(button)).child(super::accessibility::heading("title", 3, heading).font_family(crate::theme::DISPLAY_FAMILY).text_xl())
             .when_some(own_caption,|el,caption|el.child(div().text_sm().child(words("caption", caption))))
             .when_some(saved.image.as_ref(),|el,image|el.child(picture("photo", alternative).relative().w_full().h(px(190.)).child(img(image.clone()).absolute().top_0().left_0().size_full().object_fit(ObjectFit::Contain))))
+            .when(a.media.is_none(), |el|el.child(words("paper-only",format!("Paper only · {}", a.paper_page.as_deref().unwrap_or("Paper study")))))
             .when_some(saved.image_error.as_ref(),|el,error|el.child(words("photo-error", format!("Photo unavailable. {error}"))))
             .when(!a.judgment.observation.is_empty(),|el|el.child(words("observation", a.judgment.observation.clone())))
             .child(self.check_disclosure(side, &a.skill_id, &a.criterion_prompt, cx))
@@ -1585,47 +1604,44 @@ impl Player {
                 "Record a drawing from a lesson to begin your sketchbook.",
             ));
         }
-        panel
-            .child(self.revision_control(cx))
-            .child(
-                div()
-                    .flex()
-                    .gap(crate::theme::GAP_BLOCK)
-                    .when(compact, |row| row.flex_col())
-                    .child(self.drawing_card("First drawing", self.desk.left, cx))
-                    .child(self.drawing_card("Comparison", self.desk.right, cx)),
-            )
-            .children(self.desk.history.iter().map(|drawing| {
-                let id = drawing.attempt.id;
-                let title = self.attempt_title(&drawing.attempt);
-                group(SharedString::from(format!("row-{id}")), title.clone())
-                    .flex()
-                    .items_center()
-                    .gap(crate::theme::GAP_ROW)
-                    .border_t_1()
-                    .border_color(rgb(crate::theme::BORDER))
-                    .py(crate::theme::ROW_PAD_Y)
-                    .child(div().flex_1().child(words("title", title.clone())))
-                    .child(
-                        self.link(SharedString::from(format!("left-{id}")), "Show left")
-                            // Each row's buttons say which drawing they show.
-                            .aria_label(format!("Show left: {title}"))
-                            .studio_pressed(self.desk.left == Some(id))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.desk.left = Some(id);
-                                cx.notify();
-                            })),
-                    )
-                    .child(
-                        self.link(SharedString::from(format!("right-{id}")), "Show right")
-                            .aria_label(format!("Show right: {title}"))
-                            .studio_pressed(self.desk.right == Some(id))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.desk.right = Some(id);
-                                cx.notify();
-                            })),
-                    )
-            }))
+        let go_back = self
+            .link("flat-back", "Back to drawers")
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.back_to_drawers(cx);
+            }));
+        let mut actions = div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_ROW)
+            .child(go_back);
+        if let Some(id) = self.desk.left
+            && self.desk.right.is_none()
+        {
+            let pair = default_pair(&self.desk.history, None, Some(id), |a, b| {
+                crate::saved_work::same_lesson(&self.pack, a, b)
+            });
+            if pair.0.is_some() && pair.1.is_some() {
+                actions = actions.child(
+                    self.link("flat-early", "Compare with first attempt")
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            (this.desk.left, this.desk.right) = pair;
+                            this.load_history(cx);
+                            cx.notify();
+                        })),
+                );
+            }
+        }
+        panel.child(actions).child(self.revision_control(cx)).child(
+            div()
+                .flex()
+                .gap(crate::theme::GAP_BLOCK)
+                .when(compact, |row| row.flex_col())
+                .child(self.drawing_card("First drawing", self.desk.left, cx))
+                .when(self.desk.right.is_some(), |el| {
+                    el.child(self.drawing_card("Comparison", self.desk.right, cx))
+                }),
+        )
     }
 
     pub(super) fn study_view(&self, compact: bool, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -1634,7 +1650,8 @@ impl Player {
             Some(Screen::Capture) => "Record your drawing",
             Some(Screen::Evidence) => "Skill evidence",
             Some(Screen::Portfolio) => "Your portfolio",
-            _ => "Your sketchbook",
+            Some(Screen::Sketchbook) if self.desk.right.is_some() => "Compare sheets",
+            _ => "Flat file",
         };
         // The title and its controls keep a gap between them, and the controls wrap under the
         // title as one group when the band is too narrow for both.
@@ -1680,7 +1697,7 @@ impl Player {
                     matches!(self.desk.screen, Some(Screen::Evidence | Screen::Portfolio)),
                     |el| {
                         el.child(
-                            self.link("return-sketchbook", "Sketchbook")
+                            self.link("return-sketchbook", "Sheet drawers")
                                 .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx))),
                         )
                     },
@@ -1705,6 +1722,21 @@ impl Player {
                     .text_2xl(),
             )
             .child(controls);
+        if self.desk.screen == Some(Screen::Sketchbook)
+            && !self.desk.flat.inspecting
+            && !self.desk.history.is_empty()
+        {
+            return div()
+                .size_full()
+                .min_h_0()
+                .flex()
+                .flex_col()
+                .child(header)
+                .when_some(self.desk.message.clone(), |el, message| {
+                    el.child(status("flat-message", message))
+                })
+                .child(self.flat_grid(compact, window, cx));
+        }
         // The header stays put unless the whole page scrolls; the body always scrolls.
         self.presentation.keys.region(Some(&self.desk.scroll));
         let content = if self.desk.screen == Some(Screen::Portfolio) {
@@ -1810,8 +1842,11 @@ impl Player {
             }
             return Ok(("Record your drawing".into(), body));
         }
+        if !self.desk.flat.inspecting {
+            return Ok(self.flat_index_reading());
+        }
         let mut body = String::from(
-            "<h1>Your sketchbook</h1><nav aria-label=\"Comparison actions\"><a href=\"#first\">Read first drawing</a> · <a href=\"#comparison\">Read comparison drawing</a></nav><p>In the native sketchbook, Tab to a study’s Show left or Show right button, then press Enter to change the selection. Press F1 again for its new reading view.</p>",
+            "<h1>Your sketchbook</h1><nav aria-label=\"Comparison actions\"><a href=\"#first\">Read first drawing</a> · <a href=\"#comparison\">Read comparison drawing</a></nav><p>Choose Back to drawers to select other sheets.</p>",
         );
         for (anchor, title, id) in [
             ("first", "First drawing", self.desk.left),

@@ -75,22 +75,22 @@ pub(super) fn dated_title(
     page: Option<&str>,
     captured_at_ms: i64,
 ) -> String {
-    let mut title = title_in(
-        subject,
-        number,
-        page,
-        captured_at_ms,
-        captured_at_ms,
-        &chrono::Local,
-    );
-    if let Some(date) = DateTime::from_timestamp_millis(captured_at_ms) {
-        let date = date.with_timezone(&chrono::Local).format("%-d %B %Y");
-        // The relative day is always "today" here; give the date instead.
-        if let Some(stem) = title.strip_suffix(" · today") {
-            title = format!("{stem} · {date}");
-        }
+    format!("{subject}, {}", dated_details(number, page, captured_at_ms))
+}
+
+pub(super) fn dated_details(number: usize, page: Option<&str>, captured_at_ms: i64) -> String {
+    let mut parts = vec![format!("{} attempt", ordinal(number))];
+    if let Some(reference) = page.and_then(page_label) {
+        parts.push(reference);
     }
-    title
+    if let Some(date) = DateTime::from_timestamp_millis(captured_at_ms) {
+        parts.push(
+            date.with_timezone(&chrono::Local)
+                .format("%-d %B %Y")
+                .to_string(),
+        );
+    }
+    parts.join(" · ")
 }
 
 fn title_in<Tz: TimeZone>(

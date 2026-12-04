@@ -6,6 +6,7 @@ decision_ref: Owner's answer to the planning coordinator on 2026-12-04, after th
 issue_ids:
   - I-thumbnails
   - I-photo-align
+  - I-flat-file
 name: ADR-derived-media-97a39966
 proposed_on: 2026-12-04
 status: accepted
@@ -66,3 +67,6 @@ Revisit if a derived image ever has to carry information that cannot be recomput
 Outcome (2026-12-04): accepted by the project owner as a record of what the library already does. The checks named above as outstanding stay outstanding: nothing has been run on Linux, the corner panel's on-screen check belongs to I-photo-align, and real phone photos have not been measured.
 
 Update (2026-12-04): the corner panel's on-screen check on macOS is done (I-photo-align, evidence in `.studio-state/evidence/I-photo-align/verify-wave-13/`). The Linux checks and real phone photos stay outstanding.
+
+
+Update (2026-12-04, I-flat-file). The Flat file now requests cached previews for visible rows and opens the full-size drawing for a selected sheet. On Linux x86_64 with the native Relate engine, the 300-image thumbnail rebuild and restore test and the two-angle straightening test passed. A native Wayland run opened a mixed sketchbook of 300 pages in two skill drawers. With software Vulkan rendering at 980 × 720, 33 consecutive Page Down inputs took a median of 35 ms and a 95th percentile of 61 ms to reach the next committed frame. The run also compared a paper-only sheet with a photographed sheet. The benchmark uses synthetic pages. Real phone photos and the Linux corner-marking workflow still need direct observation.

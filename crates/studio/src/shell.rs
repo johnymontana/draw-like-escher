@@ -205,6 +205,9 @@ impl Player {
             .demo
             .as_ref()
             .is_some_and(|shown| shown.holds_focus(window, cx));
+        if self.desk.screen == Some(Screen::Sketchbook) && self.back_to_drawers(cx) {
+            return;
+        }
         match self.rooms.room {
             Room::FlatFile
                 if matches!(self.desk.screen, Some(Screen::Portfolio | Screen::Evidence)) =>

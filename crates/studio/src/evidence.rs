@@ -107,36 +107,7 @@ impl Player {
     }
 
     fn show_supporting_drawing(&mut self, attempt: Attempt, cx: &mut Context<Self>) {
-        let Some(library) = self.desk.library.clone() else {
-            return;
-        };
-        cx.spawn(async move |this, cx| {
-            let result = match attempt.media.clone() {
-                Some(media) => library.media_path(media).await.map(Some),
-                None => Ok(None),
-            };
-            let _ = this.update(cx, |this, cx| {
-                let (image, image_error) = match result {
-                    Ok(path) => (path, None),
-                    Err(err) => (None, Some(crate::trouble::plain(&err))),
-                };
-                let id = attempt.id;
-                if !this.desk.history.iter().any(|d| d.attempt.id == id) {
-                    this.desk.history.insert(
-                        0,
-                        SavedDrawing {
-                            attempt,
-                            image,
-                            image_error,
-                        },
-                    );
-                }
-                this.desk.right = Some(id);
-                this.show_screen(Screen::Sketchbook);
-                cx.notify();
-            });
-        })
-        .detach();
+        self.show_flat_sheet(attempt.id, cx);
     }
 
     pub(super) fn evidence_view(&self, cx: &mut Context<Self>) -> Div {

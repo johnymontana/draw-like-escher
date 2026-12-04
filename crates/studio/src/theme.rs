@@ -712,8 +712,11 @@ pub const INDENT: Rems = Rems(0.75);
 pub const INDENT_NARROW: Rems = Rems(0.5);
 /// Between a skill evidence study's accent rule and its text.
 pub const INDENT_WIDE: Rems = Rems(1.);
-/// Above and below a row of the sketchbook list.
-pub const ROW_PAD_Y: Rems = Rems(0.5);
+/// Fixed row geometry lets the Flat file mount only the currently visible sheets.
+pub const FLAT_ROW_HEIGHT: Rems = Rems(13.4);
+pub const FLAT_PREVIEW_HEIGHT: Rems = Rems(6.8);
+pub const PAPER_PAGE_WIDTH: Rems = Rems(4.5);
+pub const PAPER_PAGE_HEIGHT: Rems = Rems(6.);
 /// Above and below an entry between rules: a portfolio entry, a check in the drawing review.
 pub const ENTRY_PAD_Y: Rems = Rems(0.75);
 /// Above and below a row of the edition list.
