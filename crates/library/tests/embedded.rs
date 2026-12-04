@@ -540,3 +540,76 @@ fn a_tally_resumes_without_evidence_and_two_distinct_sheets_fade_the_demo() -> a
         reopened.close().await
     })
 }
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+fn recall_returns_real_captions_in_recent_skill_order() -> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let path = temp.path().join("library");
+        let library = Library::open(path).await?;
+        assert!(
+            library
+                .recent_for_skill("negative-space".into(), 3)
+                .await?
+                .is_empty()
+        );
+        let mut mug = example();
+        mug.captured_at_ms = 1_795_694_400_000;
+        mug.caption = "The handle gap opens toward the rim.".into();
+        mug.paper_page = Some("Sketchbook page 4".into());
+        let mut tile = mug.clone();
+        tile.id = Uuid::new_v4();
+        tile.captured_at_ms += 86_400_000;
+        tile.lesson_id = "escher-tile".into();
+        tile.exercise_id = "repeat".into();
+        tile.skill_id = "translation-tiling".into();
+        tile.criterion_id = "check-tile".into();
+        tile.criterion_prompt =
+            "Do the same features meet along every inside edge of your three-by-three tracing?"
+                .into();
+        tile.caption = "The gap between the tiles narrows at the notch.".into();
+        tile.paper_page = Some("Sketchbook page 9".into());
+        let mut second_mug = mug.clone();
+        second_mug.id = Uuid::new_v4();
+        second_mug.captured_at_ms += 1;
+        second_mug.caption = "The opening tapers above my thumb.".into();
+        second_mug.paper_page = Some("Sketchbook page 6".into());
+        // Two criteria may be used in the very same exercise version. Only the
+        // criterion attached to the saved judgment identifies this page's skill.
+        let mut tone = mug.clone();
+        tone.id = Uuid::new_v4();
+        tone.criterion_id = "check-values".into();
+        tone.criterion_prompt = "Can you distinguish the two dark shapes?".into();
+        tone.skill_id = "value-grouping".into();
+        tone.caption = "The two dark shapes merge at the base.".into();
+        for study in [&mug, &tile, &second_mug, &tone] {
+            library.save(study.clone()).await?;
+        }
+        assert_eq!(
+            library.recent_for_skill("negative-space".into(), 1).await?,
+            vec![second_mug.clone()]
+        );
+        assert_eq!(
+            library.recent_for_skill("negative-space".into(), 3).await?,
+            vec![second_mug, mug]
+        );
+        assert_eq!(
+            library
+                .recent_for_skill("translation-tiling".into(), 3)
+                .await?,
+            vec![tile]
+        );
+        assert!(
+            library
+                .recent_for_skill("figure-ground".into(), 3)
+                .await?
+                .is_empty()
+        );
+        library.close().await?;
+        if std::env::var_os("DLE_KEEP_RECALL_FIXTURE").is_some() {
+            println!("RECALL_FIXTURE={}", temp.keep().display());
+        }
+        Ok(())
+    })
+}

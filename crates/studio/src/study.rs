@@ -12,6 +12,8 @@ mod labels;
 mod page_marks;
 #[path = "portfolio.rs"]
 mod portfolio;
+#[path = "study_recall.rs"]
+mod study_recall;
 #[path = "suggestions.rs"]
 mod suggestions;
 use super::Player;
@@ -518,6 +520,7 @@ impl Player {
         self.browser = None;
         self.show_screen(Screen::Sketchbook);
         self.desk.flat.inspecting = selected.is_some();
+        self.desk.flat.recall = None;
         self.desk.left = selected;
         self.desk.right = None;
         self.desk.review = None;
@@ -1766,6 +1769,12 @@ impl Player {
     }
 
     pub(super) fn study_view(&self, compact: bool, window: &Window, cx: &mut Context<Self>) -> Div {
+        if self.desk.screen == Some(Screen::Sketchbook)
+            && !self.desk.flat.inspecting
+            && let Some(recall) = &self.desk.flat.recall
+        {
+            return self.recall_screen(recall, compact, cx);
+        }
         let capture = self.desk.screen == Some(Screen::Capture);
         let title = match self.desk.screen {
             Some(Screen::Capture) => "Record your drawing",
@@ -1785,6 +1794,16 @@ impl Player {
                 .items_center()
                 .gap(crate::theme::GAP_ROW)
                 .child(self.display_toggle(cx))
+                .when(
+                    crate::pilot_lookup_enabled()
+                        && self.desk.screen == Some(Screen::Sketchbook)
+                        && !self.desk.flat.inspecting,
+                    |bar| {
+                        bar.child(self.link("recall-open", "Find earlier studies").on_click(
+                            cx.listener(|this, _, window, cx| this.open_recall(window, cx)),
+                        ))
+                    },
+                )
                 .when(
                     matches!(
                         self.desk.screen,
