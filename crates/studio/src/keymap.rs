@@ -28,6 +28,7 @@ actions!(
         NextExampleStage,
         PreviousExampleStage,
         ReferenceView,
+        AcrossDesk,
         ZoomIn,
         ZoomOut,
         UseThisSkill,
@@ -212,6 +213,12 @@ pub fn shortcuts() -> Vec<Shortcut> {
             DisplayControls,
             STUDIO,
             "Show or hide display controls",
+        ),
+        row(
+            "f8",
+            AcrossDesk,
+            "Lesson || AcrossDesk",
+            "Show the current instruction in large type or return to the Easel",
         ),
         row("ctrl-=", LargerText, STUDIO, "Larger studio text"),
         row("ctrl-+", LargerText, STUDIO, "Larger studio text"),
@@ -798,6 +805,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Studio && !Input` | The main studio window when no text field has focus, so typed letters stay in the field |
 | `Lesson` | The lesson stage |
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
+| `AcrossDesk` | The current instruction in large type; F8 returns to the Easel |
 | `Catalog` | The lesson catalog |
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |

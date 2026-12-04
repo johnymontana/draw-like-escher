@@ -295,9 +295,7 @@ impl Player {
     }
 
     fn open_home_page(&mut self, id: Uuid, cx: &mut Context<Self>) {
-        self.desk.left = None;
-        self.desk.right = Some(id);
-        self.open_sketchbook(cx);
+        self.show_flat_sheet(id, cx);
     }
 
     fn practice_lesson(&self) -> (&Lesson, usize) {

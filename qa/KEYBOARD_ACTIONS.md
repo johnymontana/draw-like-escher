@@ -11,6 +11,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Studio && !Input` | The main studio window when no text field has focus, so typed letters stay in the field |
 | `Lesson` | The lesson stage |
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
+| `AcrossDesk` | The current instruction in large type; F8 returns to the Easel |
 | `Catalog` | The lesson catalog |
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
@@ -37,6 +38,7 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `secondary-q` | `studio::QuitStudio` | global | Quit the studio |
 | `f1` | `studio::ReadingView` | `Studio` | Open the reading view, a transcript of the screen, in the browser |
 | `f2` | `studio::DisplayControls` | `Studio` | Show or hide display controls |
+| `f8` | `studio::AcrossDesk` | `Lesson || AcrossDesk` | Show the current instruction in large type or return to the Easel |
 | `ctrl-=` | `studio::LargerText` | `Studio` | Larger studio text |
 | `ctrl-+` | `studio::LargerText` | `Studio` | Larger studio text |
 | `cmd-=` | `studio::LargerText` | `Studio` | Larger studio text |

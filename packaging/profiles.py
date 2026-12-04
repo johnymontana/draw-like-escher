@@ -3,14 +3,14 @@ import json
 from pathlib import Path
 import shutil
 
-FOUNDATIONS = ("mug", "marks", "measure", "values", "hatching", "ellipses", "space", "texture", "edges", "compose")
+FOUNDATIONS = ("mug", "materials", "marks", "measure", "values", "hatching", "ellipses", "space", "texture", "edges", "compose")
 WORKSHOPS = (
     ("escher-edge", "escher-tile", "escher-pivot", "escher-stairs", "escher-project"),
     ("ui-alternatives", "ui-hierarchy", "ui-flow", "ui-reader", "ui-project"),
     ("maps-landmarks", "maps-scale", "maps-contours", "maps-legend", "maps-project"),
     ("nature-observe", "nature-inset", "nature-specimens", "nature-return", "nature-project"),
 )
-PILOT = FOUNDATIONS[:3] + tuple(units[0] for units in WORKSHOPS)
+PILOT = ("mug", "materials", "marks", "measure") + tuple(units[0] for units in WORKSHOPS)
 CORE = FOUNDATIONS + tuple(unit for workshop in WORKSHOPS for unit in workshop)
 # Demonstration authoring sources (a stroke plan and the vector lines it times) stay in the
 # repository: a package carries only the built .demo.json the lesson declares.

@@ -109,6 +109,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         item("Default Text Size", DefaultText),
         Separator,
         item("Reference View", ReferenceView),
+        item("Across the Desk", AcrossDesk),
         Separator,
         item("Scroll Up a Page", ScrollPageUp),
         item("Scroll Down a Page", ScrollPageDown),

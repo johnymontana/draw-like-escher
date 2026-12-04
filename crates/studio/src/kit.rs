@@ -273,12 +273,29 @@ pub(crate) mod tests {
     use studio_curriculum::Pack;
 
     /// The lessons whose drawing steps must name the pencil they expect.
-    pub(super) const GRADED_LESSONS: [&str; 5] =
-        ["marks", "hatching", "values", "ellipses", "edges"];
+    pub(super) const GRADED_LESSONS: [&str; 6] = [
+        "materials",
+        "marks",
+        "hatching",
+        "values",
+        "ellipses",
+        "edges",
+    ];
 
     /// The steps of those lessons that put graphite on paper, each of which names a grade.
     /// Steps that only compare examples, cover a drawing or set up a subject are left out.
     const DRAWING_STEPS: &[(&str, &[&str])] = &[
+        (
+            "materials",
+            &[
+                "prepare",
+                "swatches",
+                "tooth",
+                "erase",
+                "repair",
+                "new-papers",
+            ],
+        ),
         (
             "marks",
             &[

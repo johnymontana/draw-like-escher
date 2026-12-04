@@ -161,6 +161,7 @@ impl Player {
         self.rooms.easel_tool = None;
         self.browser = None;
         self.quiet = false;
+        self.across_desk = false;
         self.tray = false;
         self.presentation.catalog_origin = None;
         if self.desk.screen.take().is_some() {
@@ -171,6 +172,7 @@ impl Player {
     /// Called when a desk screen opens: the record form belongs to the Easel and the other
     /// screens are the Flat file.
     pub(super) fn enter_screen(&mut self, screen: Screen) {
+        self.across_desk = false;
         self.rooms.easel_tool = None;
         if screen == Screen::Capture {
             self.rooms.room = Room::Easel;
@@ -203,6 +205,9 @@ impl Player {
             .demo
             .as_ref()
             .is_some_and(|shown| shown.holds_focus(window, cx));
+        if self.desk.screen == Some(Screen::Sketchbook) && self.back_to_drawers(cx) {
+            return;
+        }
         match self.rooms.room {
             Room::FlatFile
                 if matches!(self.desk.screen, Some(Screen::Portfolio | Screen::Evidence)) =>
@@ -213,6 +218,7 @@ impl Player {
             Room::Easel if self.rooms.easel_tool.is_some() => self.close_easel_tool(cx),
             Room::Easel if self.desk.screen.is_some() => self.leave_desk(window, cx),
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
+            Room::Easel if self.across_desk => self.toggle_across_desk(window, cx),
             Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
             Room::Easel if self.tray => self.close_tray(window, cx),
             Room::Easel if self.clock_options_shown() => self.fold_clock_options(window, cx),
@@ -280,7 +286,7 @@ impl Player {
     /// Whether the rail and the breadcrumb show: everywhere but lamp mode, which dims the
     /// window to the reference.
     fn framed(&self) -> bool {
-        !self.quiet
+        !self.quiet && !self.across_desk
     }
 
     /// The room's width: the window's, less the rail's.

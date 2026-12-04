@@ -41,6 +41,20 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 4 | `repair` | revision | illustrated | `repair` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
 | 5 | `check` | self-check | illustrated | `check` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
 
+## `materials` · Meet your graphite kit
+
+`content/studio/foundations/materials/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `lay-out` | practice | illustrated | `tools` |
+| 2 | `prepare` | example | exception | Six captioned photographs demonstrate shaping and testing a long point. |
+| 3 | `swatches` | drill | exception | The learner supplies the comparison by making five physical marks at the same pressure. |
+| 4 | `tooth` | practice | illustrated | `paper-tooth` |
+| 5 | `erase` | example | exception | The learner compares the lifted and cleared areas on their own pair of patches. |
+| 6 | `repair` | revision | exception | The learner tips their own swatch towards the light to find the groove. |
+| 7 | `check` | self-check | exception | Learners cover and uncover labels on their own swatch ladder to perform the check. |
+
 ## `marks` · Four marks across the pencil range
 
 `content/studio/foundations/marks/lesson.json`
