@@ -29,7 +29,7 @@ It has five commands:
 2. **Draft.** `svg-strokes draft art.svg --plan lesson-folder/name.strokes.json` writes the plan and a demonstration that already loads. Its stills say only how far the drawing has got, such as "3 of 12 strokes drawn". Replace every one of them before a lesson uses the file.
 3. **Edit the plan.** Put the entries in drawing order, mark what is not drawn with `"skip": true`, and set direction, speed, pressure, captions and stills as described below.
 4. **Build and check.** Run `svg-strokes build lesson-folder/name.strokes.json`. A mistake in the plan or a rule the loader enforces stops the build with a message that names the entry, such as `strokes[4] (shape 12): part 3 asked for, but the shape converts to 2 part(s)`, or `declares 3 stills; a demonstration declares 4 to 8 stills, each with a text step`.
-5. **Watch it.** Until the lesson player exists, preview the file in the graphite prototype window:
+5. **Watch it.** Preview the file in the graphite prototype window, or in the studio's demonstration player once a lesson declares it (step 6):
 
    ```sh
    cargo run --locked --offline -p drawing-studio --example graphite_prototype -- --demo lesson-folder/name.demo.json

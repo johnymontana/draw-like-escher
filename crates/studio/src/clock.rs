@@ -157,7 +157,7 @@ impl StudioClock {
 }
 
 /// `duration` as words, such as "2 minutes 30 seconds", rounded up to the text step.
-fn duration_words(duration: Duration) -> String {
+pub(super) fn duration_words(duration: Duration) -> String {
     let halves = duration.as_secs_f64() / TEXT_STEP.as_secs_f64();
     let halves = halves.ceil() as u64;
     let (minutes, half) = (halves / 2, halves % 2 == 1);

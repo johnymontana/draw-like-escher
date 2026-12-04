@@ -1,12 +1,13 @@
 {
   "id": "space",
-  "version": 2,
+  "version": 3,
   "title": "A box and a cup at eye level",
   "skills": [
     "perspective"
   ],
   "prerequisites": [
-    "measure"
+    "measure",
+    "ellipses"
   ],
   "topic": "foundations",
   "assets": [
@@ -67,24 +68,28 @@
     {
       "id": "level",
       "kind": "practice",
+      "headline": "Draw the box’s nearest edge below eye level",
       "prompt": "Place a small box below your eye with a corner facing you. Draw its nearest vertical edge. Where have the two edges leaving that corner moved relative to your eye level?",
       "asset": "eye-level"
     },
     {
       "id": "box",
       "kind": "example",
+      "headline": "Aim each family of edges at its meeting point",
       "prompt": "Mark the two near corners of the top face. Draw each family of edges toward its own distant meeting point. Raise the box above your eyes and sketch the underside from the same seated position. Keep its verticals vertical.",
       "asset": "box"
     },
     {
       "id": "ellipses",
       "kind": "example",
+      "headline": "Block the cup’s rim on crossed axes",
       "prompt": "Set a cup below eye level. Block the rim with a horizontal major axis and a vertical centerline. Draw through the base lightly, keeping the axes aligned. Raise the same cup nearer your eye and compare how much of its opening remains visible.",
       "asset": "cup"
     },
     {
       "id": "diverge",
       "kind": "error",
+      "headline": "Extend the spreading edges with a ruler",
       "prompt": "The left pair spreads as it goes away. Lay a ruler against each line and follow it past the edge. Which end must move for this family to converge?",
       "asset": "edges",
       "criterion": "edge-families"
@@ -92,6 +97,7 @@
     {
       "id": "align",
       "kind": "revision",
+      "headline": "Redraw one far edge toward the meeting point",
       "prompt": "Extend both edges lightly onto a scrap of paper. Keep the near corner fixed and redraw one far edge so its extension heads toward its partner’s meeting point.",
       "asset": "align",
       "criterion": "edge-families"
@@ -99,6 +105,7 @@
     {
       "id": "compare",
       "kind": "self_check",
+      "headline": "Check another edge family, then compare the rims",
       "prompt": "Check a second family separately. Beside the two cup views write which rim is closer to eye height and point to the narrower ellipse.",
       "asset": "cup",
       "criterion": "edge-families"

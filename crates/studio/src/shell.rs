@@ -641,14 +641,17 @@ impl Player {
                             .on_click(cx.listener(|this, _, _, cx| this.open_terrain(cx))),
                     )
                     .when_some(library, |row, library| {
+                        let namer = self.drawing_namer();
                         row.child(
                             self.button_face("bench-paper-screens", "Paper screens", false)
                                 .on_click(cx.listener(move |this, _, _, cx| {
-                                    if let Err(err) =
-                                        crate::paper_screens::open(library.clone(), cx)
-                                    {
+                                    if let Err(err) = crate::paper_screens::open(
+                                        library.clone(),
+                                        namer.clone(),
+                                        cx,
+                                    ) {
                                         this.tool_error = Some(format!(
-                                            "Could not open the paper screens. {err:#}"
+                                            "Could not open the paper screens. {}", crate::trouble::plain(&err)
                                         ));
                                         cx.notify();
                                     }

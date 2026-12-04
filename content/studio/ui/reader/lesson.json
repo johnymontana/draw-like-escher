@@ -1,6 +1,6 @@
 {
   "id": "ui-reader",
-  "version": 2,
+  "version": 3,
   "title": "Test a paper interface with a reader",
   "skills": [
     "paper-testing"
@@ -40,28 +40,33 @@
     {
       "id": "roles",
       "kind": "example",
+      "headline": "Stack the screens and assign reader and card swapper",
       "prompt": "Arrange the paper screens face down in state order. One person reads the task, points to controls and speaks freely. The facilitator swaps in only the corresponding card.",
       "asset": "reader"
     },
     {
       "id": "notes",
       "kind": "example",
+      "headline": "Prepare three rows: first touch, hesitation, revision",
       "prompt": "Prepare three short rows: first touch, hesitation, revision. Record the action first. Ask what the reader expected only after the task.",
       "asset": "reader"
     },
     {
       "id": "quiet",
       "kind": "practice",
+      "headline": "Give the task, then record the first action silently",
       "prompt": "Give the task “Find yesterday’s note and open it.” Keep your hands off the reader’s card. Record their first action in their own words or as a pointed place."
     },
     {
       "id": "leading",
       "kind": "error",
+      "headline": "Mark any hint you gave and rerun without it",
       "prompt": "If you say “the notebook button is here,” put a mark beside that trial. You learned where you coach. Reset the cards and try an equivalent task without the hint."
     },
     {
       "id": "change",
       "kind": "revision",
+      "headline": "Draw a clearer sibling card and retest",
       "prompt": "Draw a sibling card with a clearer label, grouping or target. Retest using a different note so memory alone cannot solve the task.",
       "asset": "sibling",
       "criterion": "check-reader"
@@ -69,6 +74,7 @@
     {
       "id": "alone",
       "kind": "self_check",
+      "headline": "Shuffle the cards and rebuild both routes alone",
       "prompt": "Working alone, shuffle the cards and reconstruct both routes using only the visible labels. Write “solo self-review” on the record and identify where you had to guess.",
       "criterion": "check-reader"
     }

@@ -1,6 +1,6 @@
 {
   "id": "escher-tile",
-  "version": 2,
+  "version": 3,
   "title": "A tile that travels in a straight line",
   "skills": [
     "translation-tiling"
@@ -49,36 +49,42 @@
     {
       "id": "cut",
       "kind": "example",
+      "headline": "Cut a triangular bite from a square’s left side",
       "prompt": "Mark the top of a paper square with an arrow. Halfway down the left side, cut a shallow triangular bite. Keep the corners intact and keep the cutout.",
       "asset": "slide"
     },
     {
       "id": "translate",
       "kind": "example",
+      "headline": "Slide the cut piece straight across and tape it",
       "prompt": "Slide the piece straight to the right edge without turning it. Match both of its endpoints to the same heights and tape it. Trace the resulting outline in pencil.",
       "asset": "slide"
     },
     {
       "id": "repeat",
       "kind": "practice",
+      "headline": "Trace three rows of three, arrow always up",
       "prompt": "Keep the arrow pointing up. Trace a row of three tiles, then another two rows. Alternate light pencil shading to make the seams easy to read.",
       "asset": "nine"
     },
     {
       "id": "flip",
       "kind": "error",
+      "headline": "Flip the template and mark the first misfit",
       "prompt": "Try flipping the template on scrap. Look at the first tooth. Does the neighboring cut still accept it? Mark the first gap or overlap you find.",
       "asset": "flip"
     },
     {
       "id": "repair",
       "kind": "revision",
+      "headline": "Match the attachment heights and retrace the seams",
       "prompt": "Compare the two attachment heights with a paper strip. Realign the cutout, repair the seam and trace the center and its neighbors again.",
       "criterion": "check-tile"
     },
     {
       "id": "edge-test",
       "kind": "self_check",
+      "headline": "Run your pencil along every seam without lifting",
       "prompt": "Run your pencil down each inside edge without lifting it. Circle one joint where all corners meet. Keep the rejected edge beside the repeat.",
       "criterion": "check-tile"
     }

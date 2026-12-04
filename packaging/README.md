@@ -51,7 +51,7 @@ Run from outside the source checkout with `DLE_CURRICULUM_DIR` and `RELATE_LIB` 
 
 ## Curriculum selections
 
-Pass `--curriculum pilot` for the seven-unit candidate, or `--curriculum core` for the eight foundations, sixteen workshop lessons and four independent projects. The default `studio` catalog also includes the line-weight warm-up and the atlas capstone. Each installation includes its selected lessons and local resources. Pilot study results and platform qualification are recorded separately in Relate.
+Pass `--curriculum pilot` for the seven-unit candidate, or `--curriculum core` for the ten foundations, sixteen workshop lessons and four independent projects. The default `studio` catalog also includes the line-weight warm-up and the atlas capstone. The pilot and core catalogs keep only the topics they have lessons for, in the studio's order: both show Foundations, Escher, Maps, Nature and Sketching screens, without Atlas. Each installation includes its selected lessons and local resources. Pilot study results and platform qualification are recorded separately in Relate.
 
 ## Run the Mac qualification
 

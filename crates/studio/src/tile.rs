@@ -72,6 +72,109 @@ fn unmatched(points: &[Site], rotate: bool) -> Vec<Edge> {
         .collect()
 }
 
+/// "1 point" or "3 points".
+fn points(n: i32) -> String {
+    match n {
+        1 => "1 point".to_owned(),
+        n => format!("{n} points"),
+    }
+}
+
+/// Where a grid point lies, told the way a drawer points to it on squared paper: from the
+/// shaded repeat square's corners and edges, or the center pivot, never by coordinates. The
+/// phrase starts with its preposition: "at", "on", "inside" or "outside".
+fn place(site: Site) -> String {
+    let (x, y) = site;
+    let side = |v: i32, low: &str, high: &str| match v {
+        0 => Some(low.to_owned()),
+        PERIOD => Some(high.to_owned()),
+        _ => None,
+    };
+    let column = side(x, "left", "right");
+    let row = side(y, "top", "bottom");
+    let inside = |v: i32| (0..=PERIOD).contains(&v);
+    if site == (PERIOD / 2, PERIOD / 2) {
+        return "at the center pivot".to_owned();
+    }
+    match (inside(x), inside(y)) {
+        (true, true) => match (row, column) {
+            (Some(row), Some(column)) => {
+                format!("at the {row}-{column} corner of the shaded square")
+            }
+            (Some(row), None) => format!(
+                "on the {row} edge of the shaded square, {} from its left corner",
+                points(x)
+            ),
+            (None, Some(column)) => format!(
+                "on the {column} edge of the shaded square, {} down from its top corner",
+                points(y)
+            ),
+            (None, None) => format!(
+                "inside the shaded square, {} right and {} down from its top-left corner",
+                points(x),
+                points(y)
+            ),
+        },
+        (false, true) => {
+            let (beyond, edge) = if x < 0 {
+                (-x, "left")
+            } else {
+                (x - PERIOD, "right")
+            };
+            let along = match row {
+                Some(row) => format!("level with its {row} edge"),
+                None => format!("{} down from its top edge", points(y)),
+            };
+            format!(
+                "outside the shaded square, {} beyond its {edge} edge, {along}",
+                points(beyond)
+            )
+        }
+        (true, false) => {
+            let (beyond, edge) = if y < 0 {
+                (-y, "top")
+            } else {
+                (y - PERIOD, "bottom")
+            };
+            let along = match column {
+                Some(column) => format!("level with its {column} edge"),
+                None => format!("{} from its left edge", points(x)),
+            };
+            format!(
+                "outside the shaded square, {} beyond its {edge} edge, {along}",
+                points(beyond)
+            )
+        }
+        (false, false) => {
+            let (across, column) = if x < 0 {
+                (-x, "left")
+            } else {
+                (x - PERIOD, "right")
+            };
+            let (down, row) = if y < 0 {
+                (-y, "top")
+            } else {
+                (y - PERIOD, "bottom")
+            };
+            let down_way = if y < 0 { "up" } else { "down" };
+            format!(
+                "outside the shaded square, {} {column} and {} {down_way} from its {row}-{column} corner",
+                points(across),
+                points(down)
+            )
+        }
+    }
+}
+
+/// The grid's state in words, for its description and the status region.
+fn grid_words(cursor: Site, marked: usize) -> String {
+    let marked = match marked {
+        1 => "1 boundary point marked".to_owned(),
+        n => format!("{n} boundary points marked"),
+    };
+    format!("Cursor {}. {marked}.", place(cursor))
+}
+
 fn cross(a: Site, b: Site, c: Site) -> i32 {
     (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0)
 }
@@ -271,12 +374,7 @@ impl Render for Tile {
             .id("outline-grid")
             .studio_control("Outline grid")
             // The grid is drawn, so its state is told in words.
-            .aria_description(format!(
-                "Cursor at grid point {}, {}. {} boundary points marked.",
-                self.cursor.0,
-                self.cursor.1,
-                self.points.len()
-            ))
+            .aria_description(grid_words(self.cursor, self.points.len()))
             .track_focus(&self.keyboard)
             .relative()
             .child(self.keys.follow(&self.keyboard))
@@ -429,7 +527,7 @@ impl Render for Tile {
             .child(controls)
             .child(div().flex().flex_wrap().gap(crate::theme::GAP_SECTION).child(grid).child(preview))
             // Announced as the cursor moves and points are added.
-            .child(status("tile-status", format!("Grid point ({}, {}). {} boundary points. {message}", self.cursor.0, self.cursor.1, self.points.len())))
+            .child(status("tile-status", format!("{} {message}", grid_words(self.cursor, self.points.len()))))
     }
 }
 
@@ -448,6 +546,60 @@ mod tests {
         assert!(!unmatched(&broken, false).is_empty());
         assert!(!simple(&[(0, 0), (8, 8), (0, 8), (8, 0)]));
         assert!(!simple(&[(0, 0), (4, 0), (2, 0), (8, 8)]));
+    }
+    /// Grid points are named from the shaded square and the pivot, as a drawer would point
+    /// to them on squared paper, and never as a coordinate pair (I-craft-wording).
+    #[test]
+    fn grid_points_are_named_from_the_shaded_square() {
+        use super::{grid_words, place};
+        assert_eq!(place((4, 4)), "at the center pivot");
+        assert_eq!(place((0, 0)), "at the top-left corner of the shaded square");
+        assert_eq!(
+            place((8, 8)),
+            "at the bottom-right corner of the shaded square"
+        );
+        assert_eq!(
+            place((3, 0)),
+            "on the top edge of the shaded square, 3 points from its left corner"
+        );
+        assert_eq!(
+            place((8, 2)),
+            "on the right edge of the shaded square, 2 points down from its top corner"
+        );
+        assert_eq!(
+            place((1, 6)),
+            "inside the shaded square, 1 point right and 6 points down from its top-left corner"
+        );
+        assert_eq!(
+            place((10, 4)),
+            "outside the shaded square, 2 points beyond its right edge, 4 points down from its top edge"
+        );
+        assert_eq!(
+            place((-1, 8)),
+            "outside the shaded square, 1 point beyond its left edge, level with its bottom edge"
+        );
+        assert_eq!(
+            place((5, -2)),
+            "outside the shaded square, 2 points beyond its top edge, 5 points from its left edge"
+        );
+        assert_eq!(
+            place((-2, 10)),
+            "outside the shaded square, 2 points left and 2 points down from its bottom-left corner"
+        );
+        assert_eq!(
+            grid_words((2, 4), 1),
+            "Cursor inside the shaded square, 2 points right and 4 points down from its top-left corner. 1 boundary point marked."
+        );
+        // Every point the cursor can reach has its own name, so it can be found again on
+        // paper, and no name is a coordinate pair.
+        let mut names = std::collections::HashSet::new();
+        for x in -2..=10 {
+            for y in -2..=10 {
+                let words = place((x, y));
+                assert!(!words.contains(&format!("{x}, {y}")), "{words}");
+                assert!(names.insert(words.clone()), "two points are both {words}");
+            }
+        }
     }
     #[test]
     fn rotated_copy_preserves_pivot_and_quarter_turns() {

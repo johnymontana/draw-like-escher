@@ -1,6 +1,6 @@
 {
   "id": "escher-pivot",
-  "version": 2,
+  "version": 3,
   "title": "Predict a quarter turn",
   "skills": [
     "rotational-repeat"
@@ -40,30 +40,35 @@
     {
       "id": "anchor",
       "kind": "example",
+      "headline": "Draw a leaf; join its tip to the pivot",
       "prompt": "Draw a pointed leaf in one quadrant of a square. Mark the square center with a cross. Select the leaf tip as a landmark and connect it to that pivot very lightly.",
       "asset": "pivot"
     },
     {
       "id": "predict",
       "kind": "example",
+      "headline": "Circle where the tip lands after a quarter turn",
       "prompt": "Before you turn the tracing, predict the tip one quarter-turn clockwise. The tip stays as far from the cross as before. Put a small open circle at your prediction.",
       "asset": "pivot"
     },
     {
       "id": "trace",
       "kind": "practice",
+      "headline": "Turn the tracing on the cross; dot the tip",
       "prompt": "On thin scrap trace the leaf and cross. Turn the scrap around the fixed cross. Trace the new leaf and put a solid dot at its actual tip. Repeat twice.",
       "asset": "pivot"
     },
     {
       "id": "drift",
       "kind": "error",
+      "headline": "Let the cross slip and see the tip miss",
       "prompt": "Allow the cross to drift sideways on a spare tracing. Compare the tip to the predicted circle and look for the gap at the center.",
       "asset": "drift"
     },
     {
       "id": "correct",
       "kind": "revision",
+      "headline": "Pin the cross back on the pivot and retrace",
       "prompt": "Set the cross back on the original pivot. Match the sheet edges to a right angle. Trace again and compare the distance between your marks with the pencil width.",
       "asset": "drift",
       "criterion": "check-pivot"
@@ -71,6 +76,7 @@
     {
       "id": "check",
       "kind": "self_check",
+      "headline": "Compare predicted and actual tips, then turn once more",
       "prompt": "Point out the predicted and actual tip. Record whether they coincided. Turn the page once more and see if the last copy returns to its starting edge.",
       "criterion": "check-pivot"
     }
