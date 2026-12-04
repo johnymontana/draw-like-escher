@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 7,
+  "version": 8,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -12,21 +12,21 @@
   "assets": [
     {
       "id": "taper",
-      "path": "art/taper.png",
-      "creator": "Draw Like Escher project",
-      "source": "Original teaching diagram. Editable drawing: art/taper.svg.",
-      "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher project",
-      "description": "A thin pale construction line sits above a darker tapered mark. The dark stroke narrows to a fine end at the right."
+      "path": "art/taper-graphite.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · AI-generated graphite illustration",
+      "description": "A very faint straight mark crosses the upper half. Beneath it a darker, wider stroke with visible paper grain gradually narrows to a hairline at the right."
     },
     {
       "id": "families",
-      "path": "art/families.png",
-      "creator": "Draw Like Escher project",
-      "source": "Original teaching diagram. Editable drawing: art/families.svg.",
-      "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher project",
-      "description": "Evenly spaced sloping parallel strokes occupy the left panel. A wide soft rectangle made by the side of the pencil occupies the right."
+      "path": "art/families-graphite.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · AI-generated graphite illustration",
+      "description": "The spaced diagonal strokes at left leave paper between them. At right overlapping broad strokes make a single grey patch with a feathered edge and pale flecks of paper throughout."
     },
     {
       "id": "match",

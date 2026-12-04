@@ -1,6 +1,6 @@
 {
   "id": "texture",
-  "version": 3,
+  "version": 4,
   "title": "Describe three surfaces with fewer marks",
   "skills": [
     "surface-texture"
@@ -13,12 +13,12 @@
   "assets": [
     {
       "id": "surfaces",
-      "path": "art/surfaces.png",
-      "creator": "Draw Like Escher project",
-      "source": "Original teaching diagram. Editable drawing: art/surfaces.svg.",
-      "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher project",
-      "description": "Three grayscale studies share a middle gray. Bark has irregular dark furrows; a leaf has branching veins; a stone has a broad, smooth shadow band and a soft highlight."
+      "path": "art/surfaces-graphite.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · AI-generated graphite illustration",
+      "description": "From left to right a fragment of bark has deep, partly broken vertical grooves, a leaf has a longer central vein with branching fine veins, and a rounded pebble has a soft diagonal highlight above a dark lower edge."
     },
     {
       "id": "clues",

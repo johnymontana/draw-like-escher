@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 6,
+  "version": 7,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -12,12 +12,12 @@
   "assets": [
     {
       "id": "scale",
-      "path": "art/scale.png",
-      "creator": "Draw Like Escher project",
-      "source": "Original teaching diagram. Editable drawing: art/scale.svg.",
-      "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher project",
-      "description": "Five touching rectangles step from bare paper on the left to deep graphite on the right."
+      "path": "art/scale-graphite.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · AI-generated graphite illustration",
+      "description": "Five touching squares run horizontally from paper at the left through pale, middle and deep greys to dark graphite at the right. Grain remains visible in the darkest square."
     },
     {
       "id": "planes",
