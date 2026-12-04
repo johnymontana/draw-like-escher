@@ -22,6 +22,13 @@ env:
   # No debug info keeps the cached test builds small; release profiles are never built here.
   CARGO_PROFILE_DEV_DEBUG: "0"
   RUST_BACKTRACE: "1"
+  CARGO_CACHE_PATHS: |
+    ~/.cargo/registry/index
+    ~/.cargo/registry/cache
+    ~/.cargo/git/db
+    target
+    tracker/target
+    tools/svg-strokes/target
   # The official Relate 1.5.0 CLI, checked against the release's SHA256SUMS.
   RELATE_VERSION: "1.5.0"
   RELATE_CLI_SHA256_LINUX_X64: fc4eec69a6bd1d6ece7a08fb058171d932aeee0ab4c53b6b8be194263a59dd1c
@@ -61,20 +68,13 @@ jobs:
           rustup component add rustfmt
           cargo --version
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore the Cargo cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            target
-            tracker/target
-            tools/svg-strokes/target
+          path: ${{ env.CARGO_CACHE_PATHS }}
           key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'tracker/Cargo.lock', 'tools/svg-strokes/Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Format check
-        run: cargo fmt --all -- --check
 
       # The notices check reads every packaged target's crates offline, so fetch them all.
       - name: Fetch crates for all three lockfiles
@@ -84,6 +84,7 @@ jobs:
           cargo fetch --locked --manifest-path tools/svg-strokes/Cargo.toml
 
       - name: Fetch the pinned Relate engine and CLI
+        id: relate
         run: |
           case "$RUNNER_OS-$RUNNER_ARCH" in
             Linux-X64) platform=linux-x64 cli=relate-linux-amd64 sum=$RELATE_CLI_SHA256_LINUX_X64 lib=librelate_ffi.so ;;
@@ -113,22 +114,41 @@ jobs:
           echo "$relate_dir/bin" >> "$GITHUB_PATH"
           "$relate_dir/bin/relate" --version | grep -F "v$RELATE_VERSION"
 
+      # Once setup succeeds every suite runs, so one run reports every failure.
+      - name: Format check
+        if: ${{ !cancelled() && steps.relate.outcome == 'success' }}
+        run: cargo fmt --all -- --check
+
       - name: Workspace tests
+        if: ${{ !cancelled() && steps.relate.outcome == 'success' }}
         run: cargo test --locked --workspace
 
       - name: Storage tests against the native engine
+        if: ${{ !cancelled() && steps.relate.outcome == 'success' }}
         run: cargo test --locked -p studio-library -- --include-ignored
 
       - name: Storage contract against the Relate CLI
+        if: ${{ !cancelled() && steps.relate.outcome == 'success' }}
         run: python3 crates/library/tests/test_contract.py
 
       - name: Demonstration converter tests
+        if: ${{ !cancelled() && steps.relate.outcome == 'success' }}
         run: cargo test --locked --manifest-path tools/svg-strokes/Cargo.toml
 
       - name: Project Desk tests
+        if: ${{ !cancelled() && steps.relate.outcome == 'success' }}
         run: cargo test --locked --manifest-path tracker/Cargo.toml
 
       - name: Packaging tests and licence notices
+        if: ${{ !cancelled() && steps.relate.outcome == 'success' }}
         run: |
           python3 -m unittest packaging/test_assemble.py packaging/test_notices.py
           python3 packaging/notices.py --check
+
+      # Saved even when a suite fails, so the next run does not rebuild every dependency.
+      - name: Save the Cargo cache
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && steps.relate.outcome == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}

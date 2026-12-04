@@ -154,9 +154,10 @@ def standard_text_path(spdx: str) -> Path:
 
 def compiled_crates(target: str, package: str, cargo: str) -> list[tuple[str, str]]:
     """(name, version) of every registry crate compiled into `package` for `target`."""
+    # --color never: CARGO_TERM_COLOR=always (as in CI) would wrap the " (*)" marker in escapes.
     result = subprocess.run(
-        [cargo, "tree", "--locked", "--offline", "-p", package, "-e", "normal", "--target",
-         TARGETS[target], "--prefix", "none", "--format", "{p}"],
+        [cargo, "tree", "--locked", "--offline", "--color", "never", "-p", package, "-e", "normal",
+         "--target", TARGETS[target], "--prefix", "none", "--format", "{p}"],
         cwd=ROOT, text=True, stdout=subprocess.PIPE, check=True)
     crates = set()
     for line in result.stdout.splitlines():
