@@ -9,7 +9,7 @@ How the headlines were written:
 - The headline names the action of the step, not its setting. Where the prompt's first sentence already gave that action, the headline sharpens it rather than repeating it.
 - A headline names a pencil grade only where the prompt names it (the values and hatching lessons); the check fails a headline that names a grade its prompt does not.
 - Minutes appear only where the prompt states the time. In these 28 lessons that is one step: "Spend half a minute in each box" across eight boxes, so 4 minutes. No timing was invented for an untimed step.
-- The marks and mug lessons are not covered: their files belong to unmerged branches (issue/demo-marks, issue/demo-mug). The two new lessons, ellipses and edges, already had authored headlines and minutes.
+- The marks and mug lessons gained their headlines later, with their demonstrations (issue/demo-marks and issue/demo-mug, merged on 2026-12-04): 6 marks steps and 10 mug steps, mug with minutes on every step. They are not in the sample below; an educator reviewing it should read them in `content/studio/foundations/marks/lesson.json` and `content/studio/mug/lesson.json`. The two new lessons, ellipses and edges, already had authored headlines and minutes. All 207 steps of the pack now have a headline.
 
 The check is `crates/curriculum/tests/step_headlines.rs`. It fails the build when a step in a format 2 lesson has no headline, a headline of more than nine words, a headline that opens with a word such as "The" or "If" rather than a verb, a grade its prompt does not name, a headline repeated within its lesson, or a prompt that states a time without `minutes`.
 
