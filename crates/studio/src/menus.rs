@@ -731,6 +731,7 @@ impl MenuBar {
         &self,
         ix: usize,
         name: &'static str,
+        compact: bool,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
         let open = self.open == Some(ix);
@@ -752,6 +753,7 @@ impl MenuBar {
         });
         div()
             .id(("menu", ix))
+            .flex_none()
             .relative()
             .child(
                 div()
@@ -760,7 +762,11 @@ impl MenuBar {
                     .aria_label(accessible_name(name))
                     .aria_expanded(open)
                     .aria_keyshortcuts(format!("Alt+{letter}"))
-                    .px(crate::theme::MENU_TITLE_PAD_X)
+                    .px(if compact {
+                        crate::theme::GAP_TIGHT
+                    } else {
+                        crate::theme::MENU_TITLE_PAD_X
+                    })
                     .py(crate::theme::MENU_TITLE_PAD_Y)
                     .rounded(crate::theme::RADIUS_CONTROL)
                     .text_sm()
@@ -880,7 +886,8 @@ fn popup_items(
 }
 
 impl Render for MenuBar {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let compact = window.viewport_size().width < window.rem_size() * 32.;
         let names = self.names.clone();
         div()
             .id("menu-bar")
@@ -889,15 +896,16 @@ impl Render for MenuBar {
             .key_context(MENU_BAR)
             .on_action(cx.listener(|this, _: &PreviousMenu, window, cx| this.step(-1, window, cx)))
             .on_action(cx.listener(|this, _: &NextMenu, window, cx| this.step(1, window, cx)))
-            .size_full()
+            .w_full()
             .flex()
+            .flex_wrap()
             .items_center()
             .gap(crate::theme::GAP_TIGHT)
             .children({
                 let titles: Vec<_> = names
                     .into_iter()
                     .enumerate()
-                    .map(|(ix, name)| self.trigger(ix, name, cx))
+                    .map(|(ix, name)| self.trigger(ix, name, compact, cx))
                     .collect();
                 titles
             })
@@ -979,7 +987,7 @@ impl Render for Shell {
                 el.child(
                     div()
                         .flex_none()
-                        .h(px(34.))
+                        .min_h(px(34.))
                         .px(crate::theme::SMALL_CONTROL_PAD_X)
                         .py(crate::theme::SMALL_CONTROL_PAD_Y)
                         .bg(rgb(crate::theme::SURFACE))

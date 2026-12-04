@@ -6,6 +6,24 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use std::{cell::Cell, collections::HashSet, rc::Rc, time::Duration};
 use studio_curriculum::StepKind;
 
+pub(super) fn finished_lessons(
+    pack: &studio_curriculum::Pack,
+    finishes: Vec<studio_library::suggestions::ReturnPractice>,
+) -> HashSet<String> {
+    finishes
+        .into_iter()
+        .filter(|item| {
+            pack.lesson(&item.lesson)
+                .is_some_and(|l| l.transfer.id == item.exercise)
+        })
+        .map(|item| item.lesson)
+        .collect()
+}
+
+pub(super) fn ready(lesson: &studio_curriculum::Lesson, finished: &HashSet<String>) -> bool {
+    lesson.prerequisites.iter().all(|id| finished.contains(id))
+}
+
 #[derive(Default)]
 struct LessonProgress {
     finished: bool,
@@ -32,17 +50,9 @@ impl CatalogueProgress {
             .iter()
             .map(|_| LessonProgress::default())
             .collect();
-        let mut finished = HashSet::new();
-        for item in finishes {
-            if let Some((index, lesson)) = pack
-                .lessons
-                .iter()
-                .enumerate()
-                .find(|(_, l)| l.id == item.lesson && l.transfer.id == item.exercise)
-            {
-                lessons[index].finished = true;
-                finished.insert(lesson.id.as_str());
-            }
+        let finished = finished_lessons(pack, finishes);
+        for (index, lesson) in pack.lessons.iter().enumerate() {
+            lessons[index].finished = finished.contains(&lesson.id);
         }
         for a in drawings {
             if let Some(index) = crate::saved_work::lesson_index(pack, &a) {
@@ -71,11 +81,7 @@ impl CatalogueProgress {
         }
         let suggested = pack.catalogue_order().into_iter().find(|&index| {
             let lesson = &pack.lessons[index];
-            !lessons[index].finished
-                && lesson
-                    .prerequisites
-                    .iter()
-                    .all(|id| finished.contains(id.as_str()))
+            !lessons[index].finished && ready(lesson, &finished)
         });
         Self { lessons, suggested }
     }

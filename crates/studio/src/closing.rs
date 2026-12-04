@@ -5,7 +5,7 @@ use crate::player::accessibility::{group, heading, picture, status, words};
 use crate::theme::rgb;
 use chrono::{Datelike, Local, NaiveDate, TimeZone};
 use gpui::{prelude::*, *};
-use std::path::PathBuf;
+use std::{collections::HashSet, path::PathBuf};
 use studio_curriculum::{Lesson, Pack, StepKind};
 use studio_library::Attempt;
 
@@ -20,6 +20,7 @@ pub(super) struct LessonClose {
     open: bool,
     loading: bool,
     load_number: u64,
+    finished: HashSet<String>,
     /// Every drawing in the latest local practice day, in capture order.
     drawings: Vec<SessionDrawing>,
     error: Option<String>,
@@ -147,7 +148,14 @@ struct NextStep {
 }
 
 /// Keep author-directed workshops first, then lessons that build on the current one.
-fn next_cards(pack: &Pack, source: usize, mut following: Vec<usize>) -> Vec<NextStep> {
+fn next_cards(
+    pack: &Pack,
+    source: usize,
+    mut following: Vec<usize>,
+    finished: &HashSet<String>,
+) -> Vec<NextStep> {
+    let ready = |i: usize| crate::player::browser::ready(&pack.lessons[i], finished);
+    following.retain(|i| ready(*i));
     let lesson = &pack.lessons[source];
     let mut cards = Vec::new();
     let mut used = std::collections::HashSet::from([source]);
@@ -174,10 +182,10 @@ fn next_cards(pack: &Pack, source: usize, mut following: Vec<usize>) -> Vec<Next
                 body: Some(route.instruction),
                 lesson: index,
             });
-            if cards.len() == 3 {
-                return cards;
-            }
         }
+    }
+    if cards.len() >= 3 {
+        return cards;
     }
     // A terminal lesson may have no direct successors. Prefer shared skills, then the
     // next lessons in taught order, wrapping once at the end of the catalogue.
@@ -198,7 +206,7 @@ fn next_cards(pack: &Pack, source: usize, mut following: Vec<usize>) -> Vec<Next
         .chain(related.map(|i| (i, "Practise the same skill")))
         .chain(order.iter().copied().map(|i| (i, "Explore another lesson")))
     {
-        if used.insert(index) {
+        if ready(index) && used.insert(index) {
             cards.push(NextStep {
                 eyebrow: label.into(),
                 title: pack.lessons[index].title.clone(),
@@ -227,6 +235,13 @@ impl Player {
         self.desk.close.open = true;
         self.checkpoint(cx);
         self.desk.close.drawings.clear();
+        self.desk.close.finished.clear();
+        if self.stage < self.lesson().steps.len() {
+            self.desk
+                .close
+                .finished
+                .insert(self.pack.lessons[self.lesson].id.clone());
+        }
         self.desk.close.error = None;
         self.scroll.set_offset(Default::default());
         self.load_close(cx);
@@ -269,7 +284,7 @@ impl Player {
         self.desk.close.load_number = self.desk.close.load_number.wrapping_add(1);
         let load_number = self.desk.close.load_number;
         cx.spawn(async move |this, cx| {
-            let result: anyhow::Result<Vec<SessionDrawing>> = async {
+            let result: anyhow::Result<_> = async {
                 let attempts = library.portfolio().await?;
                 let mut drawings = vec![];
                 for attempt in session_attempts(&attempts, &lesson, local_day) {
@@ -283,7 +298,7 @@ impl Player {
                         image,
                     });
                 }
-                Ok(drawings)
+                Ok((drawings, library.guided_finishes().await?))
             }
             .await;
             let _ = this.update(cx, |this, cx| {
@@ -297,7 +312,12 @@ impl Player {
                 let close = &mut this.desk.close;
                 close.loading = false;
                 match result {
-                    Ok(drawings) => {
+                    Ok((drawings, finishes)) => {
+                        close
+                            .finished
+                            .extend(crate::player::browser::finished_lessons(
+                                &this.pack, finishes,
+                            ));
                         close.drawings = drawings;
                         close.error = None;
                     }
@@ -316,7 +336,36 @@ impl Player {
     }
 
     fn next_steps(&self) -> Vec<NextStep> {
-        next_cards(&self.pack, self.lesson, self.next_lessons(self.lesson))
+        next_cards(
+            &self.pack,
+            self.lesson,
+            self.next_lessons(self.lesson),
+            &self.desk.close.finished,
+        )
+    }
+
+    fn upcoming_lesson(&self) -> Option<String> {
+        let successors = self.next_lessons(self.lesson);
+        let finished = &self.desk.close.finished;
+        if successors
+            .iter()
+            .any(|i| crate::player::browser::ready(&self.pack.lessons[*i], finished))
+        {
+            return None;
+        }
+        let next = self.pack.lessons.get(*successors.first()?)?;
+        let missing: Vec<_> = next
+            .prerequisites
+            .iter()
+            .filter(|id| !finished.contains(*id))
+            .filter_map(|id| self.pack.lesson(id))
+            .map(|lesson| lesson.title.as_str())
+            .collect();
+        Some(format!(
+            "Before {}, finish {}.",
+            next.title,
+            missing.join(", ")
+        ))
     }
 
     fn open_next_step(&mut self, index: usize, cx: &mut Context<Self>) {
@@ -602,7 +651,8 @@ impl Player {
                             .font_weight(FontWeight::BOLD)
                             .text_size(crate::theme::STEP_HEADLINE_SIZE),
                     )
-                    .child(cards),
+                    .child(cards)
+                    .when_some(self.upcoming_lesson(), |panel, hint| panel.child(words("upcoming-lesson",hint))),
             )
             .into_any_element()
     }
@@ -636,6 +686,9 @@ impl Player {
             }
         }
         body.push_str("<h2>Choose what to draw next</h2><ul>");
+        if let Some(hint) = self.upcoming_lesson() {
+            body.push_str(&format!("<li>{}</li>", html(&hint)));
+        }
         for route in self.next_steps() {
             body.push_str(&format!(
                 "<li>{} · {}</li>",
@@ -746,7 +799,7 @@ mod tests {
     }
 
     #[test]
-    fn every_bundled_close_has_three_distinct_lesson_destinations() {
+    fn bundled_closes_offer_distinct_ready_destinations_and_all_four_mug_routes() {
         let pack = Pack::load(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio"),
         )
@@ -759,15 +812,54 @@ mod tests {
                 .filter(|(_, l)| l.prerequisites.contains(&lesson.id))
                 .map(|(index, _)| index)
                 .collect();
-            let cards = super::next_cards(&pack, i, following);
+            let finished = pack
+                .lessons
+                .iter()
+                .map(|lesson| lesson.id.clone())
+                .collect();
+            let cards = super::next_cards(&pack, i, following, &finished);
             let ids = cards
                 .iter()
                 .map(|card| card.lesson)
                 .collect::<std::collections::HashSet<_>>();
-            assert_eq!(cards.len(), 3, "{}", lesson.id);
-            assert_eq!(ids.len(), 3);
+            assert_eq!(
+                cards.len(),
+                if lesson.id == "mug" { 4 } else { 3 },
+                "{}",
+                lesson.id
+            );
+            assert_eq!(ids.len(), cards.len());
             assert!(!ids.contains(&i));
         }
+    }
+
+    #[test]
+    fn atlas_recommendation_requires_all_four_projects() {
+        let pack = Pack::load(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio"),
+        )
+        .unwrap();
+        let i = pack
+            .lessons
+            .iter()
+            .position(|l| l.id == "nature-project")
+            .unwrap();
+        let atlas = pack
+            .lessons
+            .iter()
+            .position(|l| l.id == "atlas-block")
+            .unwrap();
+        let mut finished = std::collections::HashSet::from([pack.lessons[i].id.clone()]);
+        assert!(
+            !super::next_cards(&pack, i, vec![atlas], &finished)
+                .iter()
+                .any(|c| c.lesson == atlas)
+        );
+        finished.extend(pack.lessons[atlas].prerequisites.iter().cloned());
+        assert_eq!(
+            super::next_cards(&pack, i, vec![atlas], &finished)[0].lesson,
+            atlas
+        );
     }
 
     #[test]

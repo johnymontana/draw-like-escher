@@ -1,6 +1,6 @@
 {
   "id": "mug",
-  "version": 6,
+  "version": 7,
   "title": "The shape inside a handle",
   "skills": [
     "negative-space"
@@ -163,8 +163,8 @@
     {
       "id": "first-draft",
       "kind": "practice",
-      "headline": "Draw the whole mug in the first space",
-      "prompt": "Stand a mug on the table so you can see through the handle. Divide a page into four spaces. Draw the mug in the first space and keep that drawing. With no mug nearby, use the studio reference. Write your notebook and page number.",
+      "headline": "Divide the page, then draw your first mug",
+      "prompt": "Divide a page into four spaces. Stand a mug so you can see through the handle, or use the reference here. Draw the whole mug in the first space and keep it. Write your notebook and page number.",
       "minutes": 3,
       "asset": "study"
     },

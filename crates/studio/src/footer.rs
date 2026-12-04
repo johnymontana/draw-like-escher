@@ -388,8 +388,8 @@ impl Player {
     }
 
     /// The lesson footer: the tray toggle on the left, Back and the step's one primary action on
-    /// the right. It never wraps.
-    pub(super) fn lesson_footer(&self, cx: &mut Context<Self>) -> Div {
+    /// the right. The row wraps when the window or type size leaves too little space.
+    pub(super) fn lesson_footer(&self, compact: bool, cx: &mut Context<Self>) -> Div {
         let (label, command, keycap) = if self.example_follows() {
             ("Next stage", Command::NextExampleStage, Some("Space"))
         } else if self.at_finish() {
@@ -397,29 +397,57 @@ impl Player {
         } else {
             ("Next", Command::Next, None)
         };
+        let compact_button = |button: Stateful<Div>| {
+            button.when(compact, |el| {
+                el.px(crate::theme::GAP_TIGHT)
+                    .py(crate::theme::SMALL_CONTROL_PAD_Y)
+            })
+        };
         let navigation = div()
             .relative()
             .flex()
+            .flex_wrap()
             .items_center()
-            .gap(crate::theme::GAP_ROW)
-            .child(self.tray_toggle(cx))
+            .gap(if compact {
+                crate::theme::GAP_TIGHT
+            } else {
+                crate::theme::GAP_ROW
+            })
+            .child(compact_button(self.tray_toggle(cx)))
             .when(
                 self.tray || self.presentation.keys.keycaps.is_some(),
                 |row| row.child(self.tray(cx)),
             )
             .child(div().flex_1())
             .when(self.stage > 0, |row| {
-                row.child(self.key_button("step-back", "Back", Some("←"), Command::Back, false, cx))
+                row.child(compact_button(self.key_button(
+                    "step-back",
+                    "Back",
+                    Some("←"),
+                    Command::Back,
+                    false,
+                    cx,
+                )))
             })
-            .child(self.primary_button(label, keycap, command, cx));
+            .child(compact_button(
+                self.primary_button(label, keycap, command, cx),
+            ));
         div()
             .flex_none()
             .flex()
             .flex_col()
             .border_t_1()
             .border_color(rgb(crate::theme::BORDER))
-            .px(crate::theme::GUTTER)
-            .py(crate::theme::BAND_PAD_Y)
+            .px(if compact {
+                crate::theme::GUTTER_COMPACT
+            } else {
+                crate::theme::GUTTER
+            })
+            .py(if compact {
+                crate::theme::SMALL_CONTROL_PAD_Y
+            } else {
+                crate::theme::BAND_PAD_Y
+            })
             .when(self.stage < self.lesson().steps.len(), |el| {
                 el.child(self.step_strip(cx))
             })

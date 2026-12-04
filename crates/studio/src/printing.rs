@@ -283,6 +283,9 @@ fn study_panel(study: &PrintStudy, number: usize) -> Result<String> {
             ));
         }
     }
+    if let Some(caption) = &study.caption {
+        panel.push_str(&format!("<p>{}</p>", escape_html(caption)));
+    }
     panel.push_str(&format!(
         "<p><b>Check</b> {}</p>",
         escape_html(&a.criterion_prompt)

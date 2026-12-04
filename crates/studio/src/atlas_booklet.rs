@@ -15,7 +15,7 @@ const ROLES: [(&str, &str); 4] = [
     ),
     (
         "Find the page",
-        "Draw how a reader retrieves the observation on panel 2.",
+        "Draw how a reader retrieves the field observation.",
     ),
 ];
 
@@ -58,7 +58,7 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
     let mut notes = String::new();
     for (index, (role, prompt)) in ROLES.iter().enumerate() {
         let number = index + 1;
-        body.push_str(&format!("<article class='panel'><div class='meta'>Field atlas &nbsp; {number} / 4</div><h2>{role}</h2>"));
+        body.push_str("<article class='panel'>");
         if let Some(study) = studies.get(index) {
             let a = &study.attempt;
             if let Some(image) = &study.image {
@@ -105,7 +105,7 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
                 notes.push_str(&format!("<p>{}</p></section>", escape_html(&study.title)));
             }
         } else {
-            body.push_str(&format!("<div class='space'>{prompt}</div><p>Caption __________________</p><p class='page-ref'>Notebook page __________________</p>"));
+            body.push_str(&format!("<div class='meta'>Field atlas &nbsp; {number} / 4</div><h2>{role}</h2><div class='space'>{prompt}</div><p>Caption __________________</p><p class='page-ref'>Notebook page __________________</p>"));
         }
         if index == 0 {
             body.push_str("<p class='edition-line'>Place _________________<br>Edition / date ____________</p>");
@@ -113,7 +113,7 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
         body.push_str("</article>");
     }
     body.push_str("</div><div class='folds' aria-label='Fold directions'><span>Cut outer border</span><span>↑ Mountain</span><span>↑ Valley</span><span>↑ Mountain</span></div>");
-    body.push_str("<section class='assembly'><h2>Fold the guide</h2><p>Print this sheet one-sided in landscape at 100%. Cut out the strip along its solid outer border. Hold the four titles upright. Crease the first dashed line so panel 2 folds behind panel 1. Reverse the middle crease, then fold the last crease in the first direction. Panel 1 is the front. Unfold to read 1 through 4.</p><p>Give the guide to a reader. Ask them to trace the walk, recognize the detail, find its edge in the tile and use the last panel to retrieve the observation. Record their first hesitation or mark a solo rehearsal. Change your edition order in Portfolio to try another arrangement.</p></section></main>");
+    body.push_str("<section class='assembly'><h2>Fold the guide</h2><p>Print this sheet one-sided in landscape at 100%. Cut out the strip along its solid outer border. Hold the drawings and writing upright. Crease the first dashed line so panel 2 folds behind panel 1. Reverse the middle crease, then fold the last crease in the first direction. Panel 1 is the front. Unfold to read 1 through 4.</p><p>Give the guide to a reader. Name a destination. Ask them to trace a route there, identify one recognizable detail, show where it appears again and find its original record. Record their first hesitation or mark a solo rehearsal. Change your edition order in Portfolio to try another arrangement.</p></section></main>");
     if !notes.is_empty() {
         body.push_str(&format!(
             "<aside class='notes'><h1>Field atlas · caption notes</h1>{notes}</aside>"
@@ -177,10 +177,35 @@ mod tests {
         assert!(edition.contains(
             "<p class='page-ref'>Walking map, 1st attempt · Sketchbook, page 10 · 3 December 2026</p>"
         ));
+        let first_panel = edition.split("</article>").next().unwrap();
+        assert!(first_panel.contains("Bench &amp; arch"));
+        assert!(!first_panel.contains("1 / 4") && !first_panel.contains("<h2>The walk</h2>"));
         assert!(!edition.contains("Notebook ·"));
         assert_eq!(studies[0].attempt.caption, "Bench & arch");
         assert!(render(&vec![studies[0].clone(); 5]).is_err());
     }
+    #[test]
+    fn standard_edition_keeps_photo_and_paper_captions_with_their_observations() {
+        let mut paper = paper_study("Trail <fork>");
+        paper.attempt.judgment.observation = "A faint path".into();
+        let mut photo = paper_study("Seed & stem");
+        photo.image = Some(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../content/studio/mug/art/study.png"),
+        );
+        photo.attempt.judgment.observation = "Two leaf tips".into();
+        let mut automatic = paper_study("Automatic lesson title");
+        automatic.caption = None;
+        let html = crate::printing::edition_document(&[paper, photo, automatic]).unwrap();
+        let panels: Vec<_> = html.split("<td width=\"50%\">").skip(1).collect();
+        assert_eq!(panels.len(), 3);
+        assert!(panels[0].contains("A faint path") && panels[0].contains("page 10"));
+        assert!(panels[1].contains("Two leaf tips") && panels[1].contains("data:image/png"));
+        assert_eq!(html.matches("Trail &lt;fork&gt;").count(), 1);
+        assert_eq!(html.matches("Seed &amp; stem").count(), 1);
+        assert!(!panels[2].contains("Automatic lesson title"));
+    }
+
     #[test]
     fn long_captions_and_notebook_references_survive_in_keyed_print_notes() {
         let words =

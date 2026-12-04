@@ -56,7 +56,6 @@ pub struct Player {
     /// The lesson footer's overflow tray is open.
     tray: bool,
     kit_open: bool,
-    show_step_details: bool,
     zoom: usize,
     /// The studio clock on a timed step, kept in memory only.
     clock: clock::StudioClock,
@@ -102,7 +101,6 @@ impl Player {
             across_desk: false,
             tray: false,
             kit_open: false,
-            show_step_details: false,
             zoom: 0,
             clock: Default::default(),
             focus,
@@ -246,7 +244,6 @@ impl Player {
     }
 
     fn go_to(&mut self, stage: usize) {
-        self.show_step_details = false;
         self.demo_requested = None;
         self.demo = None;
         self.drill_count = 0;
@@ -702,17 +699,20 @@ impl Player {
                     .aria_label(step_words.headline.to_owned())
                     .child(self.linked_prompt("step-headline-words", step_words.headline, cx))
                     .font_family(crate::theme::DISPLAY_FAMILY)
-                    .text_size(crate::theme::STEP_HEADLINE_SIZE)
+                    .text_size(if compact {
+                        crate::theme::LESSON_TITLE_SIZE
+                    } else {
+                        crate::theme::STEP_HEADLINE_SIZE
+                    })
                     .line_height(relative(crate::theme::STEP_HEADLINE_LEADING)),
-            );
-        let body = step_words.body;
-        let summary_end = first_sentence_end(body);
-        let expandable = summary_end < body.len();
-        let shown = if self.show_step_details {
-            body
-        } else {
-            &body[..summary_end]
-        };
+            )
+            .when(!step_words.body.is_empty(), |el| {
+                el.child(div().text_lg().child(self.linked_prompt(
+                    "step-body",
+                    step_words.body,
+                    cx,
+                )))
+            });
         let details = div()
             .flex()
             .flex_col()
@@ -736,30 +736,7 @@ impl Player {
             })
             .children(drill_counter)
             .children(demo_control)
-            .children(clock)
-            .when(!step_words.body.is_empty(), |el| {
-                el.child(
-                    div()
-                        .text_lg()
-                        .child(self.linked_prompt("step-body", shown, cx)),
-                )
-            })
-            .when(expandable, |el| {
-                let label = if self.show_step_details {
-                    "Show short instruction"
-                } else {
-                    "Read full instruction"
-                };
-                el.child(
-                    self.button_face("step-details", label, false)
-                        .self_start()
-                        .aria_expanded(self.show_step_details)
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.show_step_details = !this.show_step_details;
-                            cx.notify();
-                        })),
-                )
-            });
+            .children(clock);
 
         let details = details.children(
             criterion
@@ -898,7 +875,11 @@ impl Player {
                 .child(
                     div()
                         .mx_auto()
-                        .my(crate::theme::GAP_SECTION)
+                        .my(if compact {
+                            crate::theme::GAP_TIGHT
+                        } else {
+                            crate::theme::GAP_SECTION
+                        })
                         .w(column)
                         .map(crate::theme::sheet)
                         .when_else(
@@ -906,7 +887,11 @@ impl Player {
                             |el| el.px(crate::theme::GUTTER_COMPACT),
                             |el| el.px(crate::theme::GUTTER),
                         )
-                        .py(crate::theme::STAGE_PAD_Y)
+                        .py(if compact {
+                            crate::theme::CARD_PAD
+                        } else {
+                            crate::theme::STAGE_PAD_Y
+                        })
                         .flex()
                         .flex_col()
                         .gap(crate::theme::GAP_BLOCK)
@@ -930,7 +915,7 @@ impl Player {
             self.presentation.keys.region(page.as_ref());
             (
                 stage.into_any_element(),
-                self.lesson_footer(cx).into_any_element(),
+                self.lesson_footer(compact, cx).into_any_element(),
             )
         };
         // The lesson keeps no band of its own: the rail reaches the sketchbook, the breadcrumb
@@ -1181,9 +1166,13 @@ mod tests {
         let first = step_text(&mug.steps[0].prompt);
         assert_eq!(first.duration, None);
         assert_eq!(mug.steps[0].minutes, Some(3.));
-        assert_eq!(
-            first.headline,
-            "Stand a mug on the table so you can see through the handle"
+        assert_eq!(first.headline, "Divide a page into four spaces");
+        let visible = super::lesson_step(mug, 0);
+        assert!(visible.body.contains("see through the handle"));
+        assert!(
+            visible
+                .body
+                .contains("Draw the whole mug in the first space")
         );
     }
 

@@ -1,6 +1,6 @@
 {
   "id": "atlas-block",
-  "version": 3,
+  "version": 4,
   "title": "An atlas of one square block",
   "skills": [
     "atlas-assembly",
@@ -167,7 +167,7 @@
       "id": "reader-test",
       "kind": "self_check",
       "headline": "Hand over the guide and ask the four questions",
-      "prompt": "Hand over only the assembled guide. Ask: Can you trace from the Arch to the bench? Can you identify the leaf by pointing to its two notches? Where do those notches meet on a center tile? From the first lookup card, which choices retrieve the bench observation and on what page? Substitute your own route and detail. Record each answer or hesitation, including any solo rehearsal.",
+      "prompt": "Hand over the assembled guide and name the destination. Ask the reader to trace a route there, point to one detail they can recognize, show where it appears again, and use the guide to find the original record. Write down their first choices and pauses before showing the example. Mark a solo rehearsal as a self-review.",
       "criterion": "reader-route"
     }
   ],

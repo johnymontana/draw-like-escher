@@ -8,7 +8,7 @@ use std::{collections::HashMap, path::PathBuf, rc::Rc};
 use studio_library::{Attempt, Library, Uuid};
 
 const ROLES: [&str; 4] = ["Start", "Entry", "Confirmation", "Missing field"];
-const PAPER_TEST: &str = "Lay out the three numbered cards face down. Ask a reader to start at card 1 and point to each action. At card 2 first accept a completed field and reveal card 3. Restart, leave the field empty, and reveal the error card. Return to card 2, correct the field and finish. Record the actual tap or hesitation.";
+const PAPER_TEST: &str = "Give the reader a task and show one drawing. Record their first action before revealing the next card. Try a completed entry, then an entry with a missing field. Keep the facilitator key out of view during a reader or solo shuffle test.";
 const EMPTY_BRANCH: &str = "A required field is empty. Draw a short message beside that field and show where the reader can return to finish.";
 
 /// How a drawing is named, as in the sketchbook: never by its stored caption alone.
@@ -32,37 +32,40 @@ struct Card {
 }
 
 fn cut_cards(cards: &[Card]) -> anyhow::Result<String> {
-    let mut body = format!(
-        "<h1>Paper screen rehearsal</h1><p>{PAPER_TEST}</p><p>Cut along the borders. Copy the screen from your notebook into any blank panel.</p><table>"
+    let mut body = String::from(
+        "<h1>Paper screen rehearsal</h1><p>Copy each paper drawing into its blank space before cutting. Cut out the drawings and give the reader one at a time.</p><table>",
     );
-    for (index, role) in ROLES.iter().enumerate() {
+    for index in 0..ROLES.len() {
         if index % 2 == 0 {
             body.push_str("<tr>");
         }
-        body.push_str(&format!("<td><b>{} · {role}</b>", index + 1));
-        if let Some(card) = cards.get(index) {
-            // The title carries the notebook page and the date the drawing was made.
-            let title = escape_html(&card.names.printed);
-            body.push_str(&format!("<p>{title}</p>"));
-            if let Some(caption) = &card.names.caption {
-                body.push_str(&format!("<p>{}</p>", escape_html(caption)));
-            }
-            if let Some(file) = &card.image {
-                body.push_str(&format!(r#"<img style="width:100%;height:43mm;object-fit:contain" alt="{title}" src="{}">"#, image_data(file)?));
-            } else {
-                body.push_str(r#"<div class="blank"></div>"#);
-            }
+        body.push_str("<td>");
+        if let Some(file) = cards.get(index).and_then(|card| card.image.as_ref()) {
+            body.push_str(&format!(r#"<img style="width:100%;height:43mm;object-fit:contain" alt="Paper screen drawing" src="{}">"#, image_data(file)?));
         } else {
-            body.push_str(&format!(
-                r#"<p>{EMPTY_BRANCH}</p><div class="blank"></div>"#
-            ));
+            body.push_str(r#"<div class="blank"></div>"#);
         }
         body.push_str("</td>");
         if index % 2 == 1 {
             body.push_str("</tr>");
         }
     }
-    body.push_str("</table><p>Reader’s action or hesitation _____________________________</p>");
+    body.push_str(&format!("</table><section class='page'><h2>Facilitator key</h2><p>{PAPER_TEST}</p><p>Before cutting, match the four positions on the sheet to this list, reading across each row.</p><ol>"));
+    for (index, role) in ROLES.iter().enumerate() {
+        body.push_str(&format!("<li><b>{role}</b>"));
+        if let Some(card) = cards.get(index) {
+            body.push_str(&format!("<p>{}</p>", escape_html(&card.names.printed)));
+            if let Some(caption) = &card.names.caption {
+                body.push_str(&format!("<p>{}</p>", escape_html(caption)));
+            }
+        } else if index == Frame::Missing.index() {
+            body.push_str(&format!("<p>{EMPTY_BRANCH}</p>"));
+        }
+        body.push_str("</li>");
+    }
+    body.push_str(
+        "</ol><p>Reader’s action or hesitation _____________________________</p></section>",
+    );
     Ok(document("Paper screen rehearsal", &body))
 }
 struct Deck {
@@ -133,6 +136,8 @@ pub(crate) struct Screens {
     deck: Option<Deck>,
     selected: Vec<Uuid>,
     frame: Frame,
+    reader_view: bool,
+    task: Entity<InputState>,
     notes: Vec<String>,
     editor: Entity<InputState>,
     busy: bool,
@@ -164,6 +169,10 @@ pub(crate) fn stage(
             deck: None,
             selected: vec![],
             frame: Frame::Start,
+            reader_view: false,
+            task: cx.new(|cx| {
+                InputState::new(window, cx).placeholder("What should the reader try to do?")
+            }),
             notes: vec![],
             editor,
             busy: false,
@@ -330,9 +339,25 @@ impl Screens {
     fn turn(&self, label: &'static str, target: Frame, cx: &mut Context<Self>) -> Stateful<Div> {
         button(&self.keys, label, label, cx).on_click(cx.listener(move |this, _, _, cx| {
             this.frame = target;
+            this.reader_view = true;
             cx.notify();
         }))
     }
+    fn view_switch(&self, show: bool, cx: &mut Context<Self>) -> Stateful<Div> {
+        let label = if show {
+            "Show card to reader"
+        } else {
+            "Facilitator controls"
+        };
+        button(&self.keys, "reader-view-switch", label, cx).on_click(cx.listener(
+            move |this, _, window, cx| {
+                this.reader_view = show;
+                this.focus.focus(window, cx);
+                cx.notify();
+            },
+        ))
+    }
+
     fn render_test(&self, deck: &Deck, cx: &mut Context<Self>) -> Div {
         let index = self.frame.index();
         let mut content = div()
@@ -381,7 +406,7 @@ impl Screens {
     }
 }
 impl Render for Screens {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = self
             .keys
             .embedded_frame("screens-scroll", &self.focus, None)
@@ -391,15 +416,46 @@ impl Render for Screens {
             .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap(crate::theme::GAP_ROW)
-            .child(
-                heading("paper-title", 1, "Paper screens")
-                    .text_2xl()
-                    .font_family(crate::theme::DISPLAY_FAMILY),
-            );
+            .gap(crate::theme::GAP_ROW);
         let Some(deck) = &self.deck else {
             return body.child(status("paper-message", self.message.clone()));
         };
+        if self.reader_view {
+            let task = self.task.read(cx).value();
+            let prompt = if task.trim().is_empty() {
+                "Point to what you would do next."
+            } else {
+                task.trim()
+            };
+            let image = self
+                .selected
+                .get(self.frame.index())
+                .and_then(|id| deck.cards.get(id))
+                .and_then(|card| card.image.as_ref());
+            return body
+                .child(heading("reader-task", 1, prompt.to_owned()).text_xl())
+                .when_else(
+                    image.is_some(),
+                    |el| {
+                        el.children(image.map(|path| {
+                            crate::player::accessibility::picture(
+                                "reader-drawing",
+                                "Paper screen drawing",
+                            )
+                            .w_full()
+                            .h(window.viewport_size().height * 0.58)
+                            .child(img(path.clone()).size_full().object_fit(ObjectFit::Contain))
+                        }))
+                    },
+                    |el| el.child("Use the paper drawing your facilitator shows you."),
+                )
+                .child(self.view_switch(false, cx));
+        }
+        body = body.child(
+            heading("paper-title", 1, "Paper screens")
+                .text_2xl()
+                .font_family(crate::theme::DISPLAY_FAMILY),
+        );
         let ids = deck.edition.iter().take(4).copied().collect::<Vec<_>>();
         if ids.len() < 3 {
             body=body.child("In Portfolio, add at least three studies to your edition. Order them as start, data entry and confirmation. An optional fourth drawing shows the missing-field error.");
@@ -461,6 +517,9 @@ impl Render for Screens {
                 .filter_map(|id| deck.cards.get(id).cloned())
                 .collect();
             body = body
+                .child("Reader’s task")
+                .child(self.keys.field(&self.task, "Reader’s task", cx))
+                .child(self.view_switch(true, cx))
                 .child(self.render_test(deck, cx))
                 .child(
                     button(&self.keys, "print-cards", "Export cut cards", cx).on_click(
@@ -531,6 +590,15 @@ mod tests {
             2
         );
         assert!(html.contains("<p>Where the reader &lt;hesitated&gt;</p>"));
+        let fronts = html.split("<section class='page'>").next().unwrap();
+        for cue in [
+            "Confirmation",
+            "Missing field",
+            "Sign-in screen",
+            "Where the reader",
+        ] {
+            assert!(!fronts.contains(cue), "{cue}");
+        }
         assert!(!html.contains("Notebook ·") && !html.contains("today"));
     }
 }
