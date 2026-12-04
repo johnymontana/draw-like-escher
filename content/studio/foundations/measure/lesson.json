@@ -1,6 +1,6 @@
 {
   "id": "measure",
-  "version": 7,
+  "version": 8,
   "title": "Measure the bottle before its label",
   "skills": [
     "sight-measurement"
@@ -146,10 +146,10 @@
       "id": "measure",
       "path": "hand-studies/measure/sequence.json",
       "creator": "Drawing Studio using OpenAI image generation",
-      "source": "Generated contact sheet and mirrored left-hand views for the studio on 2026-12-04. All people depicted are synthetic; no human model or model release was used. Prompts and inspection notes are in docs/evidence/generated-hand-sequences.md in the project.",
+      "source": "The opening side views are generated photographs of a synthetic person. The seven close-ups reuse one OpenAI-generated photograph of a box with a registered strip, pencil and diagrammatic grip. Left-handed views reflect the subject and grip while keeping the captions and counts readable. Original image, reproduction command and inspection notes are recorded in docs/evidence/generated-hand-sequences.md. Educator review pending.",
       "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
-      "attribution": "Drawing Studio · generated hand study",
-      "description": "Fixed and bent elbows seen from the side, followed by a close view of the distance between pencil tip and thumbnail. Numbered marks show how that span repeats across a box."
+      "attribution": "Drawing Studio · generated photographs and measured diagrams",
+      "description": "Two side views contrast arm extension. On one fixed box the thumbnail moves toward a stationary pencil tip until it reaches the strip. The pencil turns and slides with the same span. Three equal spans fill the width of the box."
     },
     {
       "id": "plumb",

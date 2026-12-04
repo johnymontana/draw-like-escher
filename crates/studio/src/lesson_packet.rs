@@ -48,6 +48,17 @@ fn render(lesson: &Lesson, left_hand: bool) -> Result<String> {
         if !words.body.is_empty() {
             write!(body, "<p>{}</p>", html(words.body))?;
         }
+        if let Some(check) = step
+            .criterion
+            .as_deref()
+            .and_then(|id| lesson.criterion(id))
+        {
+            write!(
+                body,
+                "<p><strong>Check your drawing</strong> {}</p>",
+                html(&check.prompt)
+            )?;
+        }
         if let Some(reference) = step.asset.as_deref().and_then(|id| lesson.asset(id)) {
             write!(
                 body,
@@ -94,7 +105,11 @@ fn render(lesson: &Lesson, left_hand: bool) -> Result<String> {
         left_hand,
     )));
     body.push_str("<h2>Check your drawing</h2><ul>");
-    for criterion in &lesson.criteria {
+    let primary = lesson.criterion(&lesson.transfer.criterion).unwrap();
+    write!(body, "<li>{}</li>", html(&primary.prompt))?;
+    // Keep the other skills in a multi-part project. Guided alternatives for the
+    // same skill refer to the example and belong on the preceding sheets.
+    for criterion in lesson.criteria.iter().filter(|c| c.skill != primary.skill) {
         write!(body, "<li>{}</li>", html(&criterion.prompt))?;
     }
     body.push_str("</ul><p>Page and date ___________________________</p><p>Which mark would you change on your next attempt?</p></section>");
@@ -138,6 +153,49 @@ mod tests {
                 assert!(packet.contains(&html(&criterion.prompt)));
             }
             assert!(!packet.contains("file://"));
+        }
+    }
+
+    #[test]
+    fn independent_sheets_use_the_new_subject_and_keep_earlier_checks() {
+        let pack =
+            Pack::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/studio")).unwrap();
+        for (id, guided_id, transfer_id, subject) in [
+            ("escher-pivot", "check-pivot", "half-turn", "half-turn"),
+            ("ui-flow", "check-flow", "missing-sketch", "map sketch"),
+            ("ui-project", "check-project", "landmark-repair", "landmark"),
+            (
+                "maps-project",
+                "route-test",
+                "new-destination",
+                "new destination",
+            ),
+        ] {
+            let lesson = pack.lesson(id).unwrap();
+            let old = lesson.criterion(guided_id).unwrap();
+            let new = lesson.criterion(transfer_id).unwrap();
+            assert_eq!(lesson.transfer.criterion, new.id);
+            assert!(new.prompt.contains(subject));
+            assert_eq!(old.skill, new.skill);
+            assert!(lesson.keeps_saved_work(
+                &lesson.transfer.id,
+                guided_id,
+                &old.skill,
+                &old.prompt
+            ));
+            let packet = render(lesson, false).unwrap();
+            let (guided, independent) = packet
+                .split_once("<section class=\"independent\">")
+                .unwrap();
+            assert!(guided.contains(&html(&old.prompt)));
+            assert!(independent.contains(&html(&new.prompt)));
+            assert!(!independent.contains(&html(&old.prompt)));
+            if id == "maps-project" {
+                assert!(
+                    independent
+                        .contains(&html(&lesson.criterion("slope-evidence").unwrap().prompt))
+                );
+            }
         }
     }
 }

@@ -1,6 +1,6 @@
 {
   "id": "escher-pivot",
-  "version": 3,
+  "version": 4,
   "title": "Predict a quarter turn",
   "skills": [
     "rotational-repeat"
@@ -34,6 +34,12 @@
       "id": "check-pivot",
       "skill": "rotational-repeat",
       "prompt": "With the pivot held still, how far apart are your pencil prediction and the corresponding point after a quarter turn?"
+    },
+    {
+      "id": "half-turn",
+      "skill": "rotational-repeat",
+      "label": "Half-turn prediction",
+      "prompt": "With the new pivot held still, how far apart are the corner you predicted and the same corner after a half-turn? Compare the gap with your pencil width."
     }
   ],
   "steps": [
@@ -84,6 +90,6 @@
   "transfer": {
     "id": "independent",
     "prompt": "Choose a short key or spoon motif and mark a new pivot beside it. Predict where one distinctive corner will land after a half-turn and verify with a tracing.",
-    "criterion": "check-pivot"
+    "criterion": "half-turn"
   }
 }

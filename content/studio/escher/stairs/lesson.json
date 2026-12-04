@@ -1,6 +1,6 @@
 {
   "id": "escher-stairs",
-  "version": 3,
+  "version": 4,
   "title": "Find the impossible junction",
   "skills": [
     "spatial-continuity"
@@ -31,11 +31,11 @@
     {
       "id": "steps-down",
       "path": "art/steps-down.png",
-      "creator": "Claude, an AI agent, for the Draw Like Escher project",
-      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/steps-down.svg.",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Reconstructed for Drawing Studio from a parallel projection with equal rises and drops. Replaces the earlier AI-drawn comparison. Editable drawing: art/steps-down.svg. Educator review pending.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "The junction stair drawn larger, but with three small descending steps added to the green return passage. Each step is circled in red: together they give back the height the four rises gained, so the route resolves into an ordinary stair and the impossible level join disappears."
+      "attribution": "Drawing Studio · original teaching diagram",
+      "description": "Two parallel flights share level landings at 0 and 4. The front flight rises 0, 1, 2, 3, 4. On the rear flight four equal steps descend 4, 3, 2, 1, 0. Both routes meet at the same level at each end."
     },
     {
       "id": "level-join",
@@ -80,7 +80,7 @@
       "id": "mistake",
       "kind": "error",
       "headline": "Check each join for steps that explain the drop",
-      "prompt": "If you quietly draw descending steps in the return passage, the puzzle resolves into an ordinary stair. Cover the route halfway and check each local join.",
+      "prompt": "Trace the ordinary stair in the comparison. Say the level at each tread going up, cross the level landing, then count all four drops on the return. Your pencil finishes on landing zero. On your puzzle drawing, cover half the route and check whether a drop explains either join.",
       "asset": "steps-down"
     },
     {

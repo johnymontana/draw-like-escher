@@ -1,1 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320"><title>The return passage that quietly steps down</title><desc>The junction stair drawn larger, but with three small descending steps added to the green return passage. Each step is circled in red: together they give back the height the four rises gained, so the route resolves into an ordinary stair and the impossible level join disappears.</desc><rect x="0" y="0" width="640" height="320" fill="#fbf7ed"/><g transform="translate(298 66) scale(2.6)"><path d="M68.0 0.0 L91.8 11.2 L-17.0 62.4 L-40.8 51.2 Z" fill="#b4ccbd" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M-51.0 24.0 L-17.0 40.0 L-40.8 51.2 L-74.8 35.2 Z" fill="#b4ccbd" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M0.0 0.0 L23.8 11.2 L-27.2 35.2 L-51.0 24.0 Z" fill="#b4ccbd" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M91.8 11.2 L-17.0 62.4 L-17.0 66.0 L91.8 14.8 Z" fill="#83a18d" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M-17.0 62.4 L-74.8 35.2 L-74.8 38.8 L-17.0 66.0 Z" fill="#83a18d" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M-74.8 35.2 L0.0 0.0 L0.0 3.6 L-74.8 38.8 Z" fill="#83a18d" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M37.5 14.3 L61.3 25.5 L61.3 29.5 L37.5 18.3 Z" fill="#83a18d" stroke="#313d3a" stroke-width="0.577"/><path d="M11.4 26.6 L35.2 37.8 L35.2 41.8 L11.4 30.6 Z" fill="#83a18d" stroke="#313d3a" stroke-width="0.577"/><path d="M-14.7 38.9 L9.1 50.1 L9.1 54.1 L-14.7 42.9 Z" fill="#83a18d" stroke="#313d3a" stroke-width="0.577"/><path d="M0.0 0.0 L17.0 8.0 L-6.8 19.2 L-23.8 11.2 Z" fill="#e9dfcf" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M17.0 8.0 L17.0 0.0 L-6.8 11.2 L-6.8 19.2 Z" fill="#b3a695" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M17.0 0.0 L34.0 8.0 L10.2 19.2 L-6.8 11.2 Z" fill="#e9dfcf" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M34.0 8.0 L34.0 0.0 L10.2 11.2 L10.2 19.2 Z" fill="#b3a695" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M34.0 0.0 L51.0 8.0 L27.2 19.2 L10.2 11.2 Z" fill="#e9dfcf" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M51.0 8.0 L51.0 0.0 L27.2 11.2 L27.2 19.2 Z" fill="#b3a695" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M51.0 0.0 L68.0 8.0 L44.2 19.2 L27.2 11.2 Z" fill="#e9dfcf" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M68.0 8.0 L68.0 0.0 L44.2 11.2 L44.2 19.2 Z" fill="#b3a695" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/><path d="M68.0 0.0 L91.8 11.2 L68.0 22.4 L44.2 11.2 Z" fill="#d7c9b8" stroke="#313d3a" stroke-width="0.577" stroke-linejoin="round"/></g><circle cx="426.534" cy="123.034" r="13" fill="none" stroke="#a14a31" stroke-width="2.2"/><circle cx="358.642" cy="154.982" r="13" fill="none" stroke="#a14a31" stroke-width="2.2"/><circle cx="290.751" cy="186.931" r="13" fill="none" stroke="#a14a31" stroke-width="2.2"/><polyline points="280.8,196.9 190.0,232.0" fill="none" stroke="#a14a31" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><text x="186" y="236" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#8f452e" text-anchor="end">steps down</text><text x="30" y="268" font-family="DejaVu Sans,sans-serif" font-size="16" fill="#313d3a">Small descending steps in the return undo the climb:</text><text x="30" y="292" font-family="DejaVu Sans,sans-serif" font-size="16" fill="#313d3a">the puzzle becomes an ordinary stair.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <title>An ordinary stair that returns to its starting height</title>
+  <desc>Two parallel flights and two level end landings form a closed walk. Follow the pale front flight from 0 through 1, 2 and 3 to 4. Cross the level landing. Follow the green rear flight back through 3, 2 and 1 to the same landing at 0. All eight risers have the same height.</desc>
+  <rect width="800" height="450" fill="#fbf7ed"/>
+  <!-- Parallel projection. A tread advances (92,14), its width recedes (29,-22),
+       and one level rises (0,-32). Both flights share these three vectors. -->
+  <defs>
+    <g id="step" stroke="#34463e" stroke-width="2" stroke-linejoin="round">
+      <path d="M0,0 l29,-22 v32 l-29,22 z" fill="#948873"/>
+      <path d="M0,0 l92,14 v32 l-92,-14 z" fill="#b9ad94"/>
+      <path d="M0,0 l92,14 29,-22 -92,-14 z" fill="currentColor"/>
+    </g>
+    <g id="landing" stroke="#34463e" stroke-width="2" stroke-linejoin="round">
+      <path d="M0,0 l87,-66 v9 l-87,66 z" fill="#b09f81"/>
+      <path d="M0,0 l92,14 v9 l-92,-14 z" fill="#b9ad94"/>
+      <path d="M0,0 l92,14 87,-66 -92,-14 z" fill="#eeead3"/>
+    </g>
+  </defs>
+  <g font-family="DejaVu Sans,sans-serif" fill="#293c32">
+    <text x="40" y="42" font-size="25" font-weight="bold">Walk a stair that closes</text>
+    <text x="40" y="72" font-size="18">Each rise and each drop is one level. Both end landings are level.</text>
+    <g transform="translate(86 274)">
+      <use href="#landing"/>
+      <!-- From the rear lane to the front. With each step the base moves (92,14)
+           and its top rises 32, giving the repeated offset (92,-18). -->
+      <g transform="translate(58 -44)" color="#b6d4bd">
+        <use href="#step" x="92" y="-18"/>
+        <use href="#step" x="184" y="-36"/>
+        <use href="#step" x="276" y="-54"/>
+        <use href="#step" x="368" y="-72"/>
+      </g>
+      <g color="#e8d8ba">
+        <use href="#step" x="92" y="-18"/>
+        <use href="#step" x="184" y="-36"/>
+        <use href="#step" x="276" y="-54"/>
+        <use href="#step" x="368" y="-72"/>
+      </g>
+      <use href="#landing" x="368" y="-72"/>
+      <g font-size="16" font-weight="bold" text-anchor="middle">
+        <text x="86" y="-22">0</text><text x="152" y="-15">1</text>
+        <text x="244" y="-33">2</text><text x="336" y="-51">3</text>
+        <text x="454" y="-95">4</text>
+        <text x="394" y="-95">3</text><text x="302" y="-77">2</text>
+        <text x="210" y="-59">1</text>
+      </g>
+    </g>
+    <path d="M279 197 l-39 -54 h-82" fill="none" stroke="#436a50" stroke-width="2"/>
+    <text x="76" y="134" fill="#365a44" font-size="17">Return flight</text>
+    <path d="M432 237 l40 56 h71" fill="none" stroke="#7c6448" stroke-width="2"/>
+    <text x="550" y="299" font-size="17">Outward flight</text>
+    <path d="M40 324 h720" stroke="#c9c5b4" stroke-width="1"/>
+    <text x="40" y="358" font-size="19">Outward</text>
+    <text x="162" y="358" font-size="21">0 → 1 → 2 → 3 → 4</text>
+    <text x="485" y="358" font-size="18">Four rises (+4)</text>
+    <text x="40" y="396" font-size="19">Return</text>
+    <text x="162" y="396" font-size="21">4 → 3 → 2 → 1 → 0</text>
+    <text x="485" y="396" font-size="18">Four drops (−4)</text>
+    <text x="40" y="431" font-size="17">The start and finish share landing 0.</text>
+  </g>
+</svg>

@@ -174,11 +174,14 @@ impl Card {
             .map(|s| &s.prompt)
             .unwrap_or(&lesson.transfer.prompt)
             .clone();
-        let criterion = step
-            .and_then(|s| s.criterion.as_deref())
-            .and_then(|id| lesson.criterion(id))
-            .or_else(|| lesson.criterion(&lesson.transfer.criterion))
-            .unwrap();
+        let criterion = match step {
+            Some(step) => step
+                .criterion
+                .as_deref()
+                .and_then(|id| lesson.criterion(id))
+                .unwrap_or(&lesson.criteria[0]),
+            None => lesson.criterion(&lesson.transfer.criterion).unwrap(),
+        };
         // Independent prompts stay free of the worked example.
         let reference = step
             .and_then(|s| s.asset.as_deref())
@@ -594,6 +597,24 @@ mod tests {
         let words = crate::player::lesson_step(lesson, lesson.steps.len());
         assert!(transfer.contains(&crate::player::step_html(&words)));
         assert!(!transfer.contains("Try a fresh subject"));
+    }
+
+    #[test]
+    fn a_card_carries_the_check_for_its_own_subject() {
+        let pack =
+            Pack::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/studio")).unwrap();
+        for id in ["escher-pivot", "ui-flow", "ui-project", "maps-project"] {
+            let lesson = pack.lesson(id).unwrap();
+            let guided = escape_html(&lesson.criteria[0].prompt);
+            let independent =
+                escape_html(&lesson.criterion(&lesson.transfer.criterion).unwrap().prompt);
+            let first_sheet = Card::for_lesson(lesson, 0, false).render().unwrap();
+            let last_sheet = Card::for_lesson(lesson, lesson.steps.len(), false)
+                .render()
+                .unwrap();
+            assert!(first_sheet.contains(&guided) && !first_sheet.contains(&independent));
+            assert!(last_sheet.contains(&independent) && !last_sheet.contains(&guided));
+        }
     }
     /// A format 2 drill's card leads with its authored headline and repetition target, and
     /// says its authored minutes once, in the clock paragraph.
