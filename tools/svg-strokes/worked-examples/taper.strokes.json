@@ -1,0 +1,36 @@
+{
+  "svg": "../../../content/studio/foundations/marks/art/taper.svg",
+  "title": "Taper and lift-off",
+  "speed": 900,
+  "pause_ms": 700,
+  "strokes": [
+    {
+      "shape": "1",
+      "skip": true,
+      "note": "The page colour, not a mark."
+    },
+    {
+      "shape": "2",
+      "pressure": "even",
+      "pace": "steady",
+      "speed": 600,
+      "tone": 0.25,
+      "caption": "First a light guide line at one even pressure.",
+      "still": "A light guide line crosses the page at one even pressure.",
+      "note": "The construction line, drawn left to right."
+    },
+    {
+      "shape": "3",
+      "lead": "point",
+      "pressure": [0.8, 1, 0.95, 0.75, 0.45, 0.2, 0.06, 0],
+      "width": [0.6, 12],
+      "caption": "Land firm, pull, and let the pencil rise as it travels.",
+      "still": "Finished: the taper starts dark and wide and thins to a fine end where the pencil left the paper.",
+      "note": "The filled taper becomes one stroke along its centre. Its drawn outline swells after a round start, so the pressure is set by hand: firm at once, then rising off the paper."
+    }
+  ],
+  "stills": [
+    { "at_ms": 1820, "text": "The pencil lands firmly at the left: the mark starts dark and wide." },
+    { "at_ms": 2130, "text": "Halfway along, the pencil is already rising and the mark grows thinner." }
+  ]
+}

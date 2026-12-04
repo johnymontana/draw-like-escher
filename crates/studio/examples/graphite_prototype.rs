@@ -13,6 +13,11 @@
 //! - `tone`: overlapping translucent paths, as separate paths and as one path, for reading the
 //!   tone they build up from a capture.
 //! - `folds`: sharp folds and self-crossings in one ribbon, at 4x geometry and at 1:1.
+//! - `demo` (chosen by `--demo <file.demo.json>`): a lesson format 2 demonstration file, such as
+//!   the worked examples of tools/svg-strokes, drawn with the same ribbons and grain. Nothing
+//!   plays until Space; R restarts. Its caption and gaze dot follow the playhead, and with
+//!   `--reduced-motion` the file's own stills and text steps are stepped with the arrow keys.
+//!   Check a file with `svg-strokes check` first: this window reads it without the loader's checks.
 //!
 //! Measuring (`--bench <seconds>`): one second of warm-up, then the last `--animate` strokes play
 //! over the others already finished, then the finished patch is redrawn every frame for the given
@@ -44,6 +49,8 @@ const GRAPHITE: u32 = 0x2e2d2b;
 const PAPER: u32 = 0xfdfbf4;
 const PLATE_W: f32 = 900.;
 const PLATE_H: f32 = 560.;
+/// The gaze dot of a demonstration file.
+const GAZE: u32 = 0x2f6d9e;
 
 actions!(
     graphite_prototype,
@@ -55,6 +62,7 @@ enum Scene {
     Patch,
     Tone,
     Folds,
+    Demo,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -83,6 +91,7 @@ struct Opts {
     width: f32,
     height: f32,
     seed: u64,
+    demo: Option<String>,
 }
 
 impl Opts {
@@ -105,6 +114,7 @@ impl Opts {
             width: 980.,
             height: 720.,
             seed: 7,
+            demo: None,
         };
         let args: Vec<String> = std::env::args().skip(1).collect();
         let mut i = 0;
@@ -143,6 +153,7 @@ impl Opts {
                 "--width" => (o.width, i) = (number(value()), i + 1),
                 "--height" => (o.height, i) = (number(value()), i + 1),
                 "--seed" => (o.seed, i) = (number(value()) as u64, i + 1),
+                "--demo" => (o.demo, o.scene, i) = (Some(value()), Scene::Demo, i + 1),
                 "--reduced-motion" => o.reduced_motion = true,
                 "--no-grain" => o.grain = false,
                 other => panic!("unknown option {other}"),
@@ -212,6 +223,9 @@ struct Stroke {
     ribbons: Vec<Ribbon>,
     start: f32,
     duration: f32,
+    /// Ease the pencil in and out. A demonstration file spaces its own points instead: its
+    /// pencil moves at a uniform pace by point index.
+    eased: bool,
 }
 
 fn ink(alpha: f32) -> Rgba {
@@ -253,7 +267,12 @@ fn ribbon_path(samples: &[Sample], origin: (f32, f32), min_w: f32, max_w: f32) -
 
 /// Every sub-ribbon of a stroke as its own path, drawn up to `progress`.
 fn stroke_paths(stroke: &Stroke, origin: (f32, f32), progress: f32) -> Vec<(Path, Rgba)> {
-    let u = 0.5 - 0.5 * (PI * progress.clamp(0., 1.)).cos();
+    let p = progress.clamp(0., 1.);
+    let u = if stroke.eased {
+        0.5 - 0.5 * (PI * p).cos()
+    } else {
+        p
+    };
     stroke
         .ribbons
         .iter()
@@ -438,8 +457,111 @@ fn hatching(opts: &Opts) -> Vec<Stroke> {
             ribbons,
             start: i as f32 * (dur + gap),
             duration: dur,
+            eased: true,
         })
         .collect()
+}
+
+/// A demonstration file laid out on the plate: its strokes as ribbons, its stills as times in
+/// seconds with their text, its captions and its gaze.
+struct DemoFile {
+    title: String,
+    strokes: Vec<Stroke>,
+    stills: Vec<(f32, String)>,
+    captions: Vec<(f32, String)>,
+    gaze: Vec<(f32, f32, f32)>,
+}
+
+fn demo_file(path: &str, opts: &Opts) -> DemoFile {
+    let bytes = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    let demo: studio_curriculum::Demonstration =
+        serde_json::from_slice(&bytes).unwrap_or_else(|e| panic!("{path}: {e}"));
+    // Fit the plate inside this window's plate with a margin, keeping its proportions.
+    let margin = 24.;
+    let k = ((PLATE_W - 2. * margin) / demo.plate.width)
+        .min((PLATE_H - 2. * margin) / demo.plate.height);
+    let ox = (PLATE_W - demo.plate.width * k) / 2.;
+    let oy = (PLATE_H - demo.plate.height * k) / 2.;
+    let place = |x: f32, y: f32| (ox + x * k, oy + y * k);
+    let mut rng = Rng(opts.seed);
+    let strokes = demo
+        .strokes
+        .iter()
+        .map(|s| {
+            let core: Vec<Sample> = s
+                .points
+                .iter()
+                .map(|&[x, y, pressure]| {
+                    let (x, y) = place(x, y);
+                    Sample { x, y, pressure }
+                })
+                .collect();
+            let (thin, wide) = (s.width[0] * k, s.width[1] * k);
+            let mut ribbons = vec![Ribbon {
+                samples: core.clone(),
+                min_width: thin,
+                max_width: wide,
+                alpha: 0.2 + 0.55 * s.tone,
+            }];
+            // Fainter jittered sub-ribbons beside the core, as in the hatching patch.
+            for _ in 1..opts.sub.min(4) {
+                let base = rng.range(-0.3, 0.3) * wide.max(1.);
+                let scale = rng.range(0.55, 1.0);
+                let seed = rng.next() as u32;
+                let n = core.len();
+                let samples = (0..n)
+                    .map(|i| {
+                        let (a, b) = (core[i.saturating_sub(1)], core[(i + 1).min(n - 1)]);
+                        let (dx, dy) = (b.x - a.x, b.y - a.y);
+                        let len = dx.hypot(dy).max(1e-3);
+                        let normal = (-dy / len, dx / len);
+                        let t = i as f32 / (n - 1).max(1) as f32;
+                        let jitter = 0.5 * (value_noise(t * 200., 0., 6., 1., seed) - 0.5);
+                        let skip = 0.45 + 0.75 * value_noise(t * 200., 3., 4., 1., seed ^ 0x55);
+                        Sample {
+                            x: core[i].x + normal.0 * (base + jitter),
+                            y: core[i].y + normal.1 * (base + jitter),
+                            pressure: (core[i].pressure * scale * skip).clamp(0., 1.),
+                        }
+                    })
+                    .collect();
+                ribbons.push(Ribbon {
+                    samples,
+                    min_width: 0.,
+                    max_width: wide * rng.range(0.5, 0.8),
+                    alpha: (0.08 + 0.14 * s.tone) * rng.range(0.8, 1.2),
+                });
+            }
+            Stroke {
+                ribbons,
+                start: s.start_ms as f32 / 1000.,
+                duration: s.duration_ms as f32 / 1000.,
+                eased: false,
+            }
+        })
+        .collect();
+    DemoFile {
+        title: demo.title.clone(),
+        strokes,
+        stills: demo
+            .stills
+            .iter()
+            .map(|s| (s.at_ms as f32 / 1000., s.text.clone()))
+            .collect(),
+        captions: demo
+            .strokes
+            .iter()
+            .filter_map(|s| Some((s.start_ms as f32 / 1000., s.caption.clone()?)))
+            .collect(),
+        gaze: demo
+            .gaze
+            .iter()
+            .map(|g| {
+                let (x, y) = place(g.x, g.y);
+                (g.at_ms as f32 / 1000., x, y)
+            })
+            .collect(),
+    }
 }
 
 /// Paper tooth as an image the size of the plate in device pixels: paper-coloured specks whose
@@ -589,6 +711,10 @@ struct Prototype {
     clock: Instant,
     opened: Instant,
     still: usize,
+    /// Stills as playhead times in seconds with their text steps.
+    stills: Vec<(f32, String)>,
+    /// The demonstration file, for the `demo` scene; its strokes are in `strokes`.
+    demo: Option<DemoFile>,
     renders: u64,
     phase: Phase,
     phase_started: Instant,
@@ -599,11 +725,25 @@ struct Prototype {
 
 impl Prototype {
     fn new(opts: Opts, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let strokes = Rc::new(if opts.scene == Scene::Patch {
-            hatching(&opts)
-        } else {
-            Vec::new()
+        let mut demo = opts.demo.as_deref().map(|path| demo_file(path, &opts));
+        let strokes = Rc::new(match demo.as_mut() {
+            Some(d) => std::mem::take(&mut d.strokes),
+            None if opts.scene == Scene::Patch => hatching(&opts),
+            None => Vec::new(),
         });
+        let stills: Vec<(f32, String)> = match &demo {
+            Some(d) => d.stills.clone(),
+            None => STILLS
+                .iter()
+                .map(|&(fraction, text)| {
+                    let k = ((strokes.len() as f32) * fraction).round() as usize;
+                    let t = strokes
+                        .get(k.saturating_sub(1))
+                        .map_or(0., |s| s.start + s.duration);
+                    (t, text.to_string())
+                })
+                .collect(),
+        };
         let store = Rc::new(RefCell::new(PathStore::default()));
         let chunk_renders = Rc::new(Cell::new(0));
         let chunks = if opts.cache == Cache::Chunks {
@@ -624,7 +764,7 @@ impl Prototype {
         } else {
             Vec::new()
         };
-        let grain = (opts.grain && opts.scene == Scene::Patch)
+        let grain = (opts.grain && matches!(opts.scene, Scene::Patch | Scene::Demo))
             .then(|| grain_image(window.scale_factor(), opts.seed as u32));
         let focus = cx.focus_handle();
         focus.focus(window, cx);
@@ -655,6 +795,8 @@ impl Prototype {
             clock: now,
             opened: now,
             still: 0,
+            stills,
+            demo,
             renders: 0,
             phase_started: now,
             frames: Vec::new(),
@@ -718,7 +860,7 @@ impl Prototype {
 
     fn step_still(&mut self, forward: bool, cx: &mut Context<Self>) {
         self.still = if forward {
-            (self.still + 1).min(STILLS.len() - 1)
+            (self.still + 1).min(self.stills.len().saturating_sub(1))
         } else {
             self.still.saturating_sub(1)
         };
@@ -794,7 +936,7 @@ impl Prototype {
         std::fs::write(out, serde_json::to_vec_pretty(&json).unwrap()).expect("write results");
     }
 
-    fn header(&self, finished: usize, cx: &App) -> Div {
+    fn header(&self, finished: usize, t: f32, cx: &App) -> Div {
         let paths: usize = self.strokes.iter().map(|s| s.ribbons.len()).sum();
         let first = match self.opts.scene {
             Scene::Patch => format!(
@@ -810,23 +952,34 @@ impl Prototype {
             ),
             Scene::Tone => "Graphite prototype (test window): tone build-up".into(),
             Scene::Folds => "Graphite prototype (test window): folds and crossings".into(),
+            Scene::Demo => format!(
+                "Demonstration file (test window): {}. {} strokes, {} paths",
+                self.demo.as_ref().map_or("", |d| d.title.as_str()),
+                self.strokes.len(),
+                paths
+            ),
         };
-        let second = if self.opts.scene != Scene::Patch {
+        let second = if !matches!(self.opts.scene, Scene::Patch | Scene::Demo) {
             String::new()
         } else if cx.reduce_motion() {
-            let (_, text) = STILLS[self.still];
+            let (_, text) = &self.stills[self.still];
             format!(
                 "Reduced motion. Still {} of {}: {}  (Left and Right step; frames drawn: {})",
                 self.still + 1,
-                STILLS.len(),
+                self.stills.len(),
                 text,
                 self.renders
             )
         } else if self.opts.bench.is_some() {
             format!("Measuring: {}", self.opts.out.clone().unwrap_or_default())
         } else {
+            let caption = self
+                .demo
+                .as_ref()
+                .and_then(|d| d.captions.iter().rev().find(|(at, _)| *at <= t))
+                .map_or(String::new(), |(_, c)| format!("  Caption: {c}"));
             format!(
-                "{} of {} strokes. Space plays and pauses, R restarts.",
+                "{} of {} strokes. Space plays and pauses, R restarts.{caption}",
                 finished,
                 self.strokes.len()
             )
@@ -849,13 +1002,9 @@ impl Render for Prototype {
             self.write_results(window, cx);
             self.frames.clear();
         }
-        let reduced = cx.reduce_motion() && self.opts.scene == Scene::Patch;
+        let reduced = cx.reduce_motion() && matches!(self.opts.scene, Scene::Patch | Scene::Demo);
         let t = if reduced {
-            let (fraction, _) = STILLS[self.still];
-            let k = ((self.strokes.len() as f32) * fraction).round() as usize;
-            self.strokes
-                .get(k.saturating_sub(1))
-                .map_or(0., |s| s.start + s.duration)
+            self.stills.get(self.still).map_or(0., |(at, _)| *at)
         } else {
             self.now_playhead(now)
         };
@@ -917,7 +1066,7 @@ impl Render for Prototype {
             .border_1()
             .border_color(rgb(theme::BORDER));
         let plate = match self.opts.scene {
-            Scene::Patch => {
+            Scene::Patch | Scene::Demo => {
                 let plate = plate.children(self.chunks.iter().map(|c| {
                     c.clone()
                         .cached(StyleRefinement::default().absolute().inset_0())
@@ -950,7 +1099,7 @@ impl Render for Prototype {
                 .absolute()
                 .inset_0();
                 let plate = plate.child(live);
-                match &self.grain {
+                let plate = match &self.grain {
                     Some(grain) => plate.child(
                         img(grain.clone())
                             .absolute()
@@ -958,6 +1107,24 @@ impl Render for Prototype {
                             .top_0()
                             .w(px(PLATE_W))
                             .h(px(PLATE_H)),
+                    ),
+                    None => plate,
+                };
+                // Where the illustrator looks, from a demonstration file's gaze entries.
+                let gaze = self
+                    .demo
+                    .as_ref()
+                    .and_then(|d| d.gaze.iter().rev().find(|(at, ..)| *at <= t));
+                match gaze {
+                    Some(&(_, x, y)) => plate.child(
+                        div()
+                            .absolute()
+                            .left(px(x - 6.))
+                            .top(px(y - 6.))
+                            .size(px(12.))
+                            .rounded_full()
+                            .border_2()
+                            .border_color(rgb(GAZE)),
                     ),
                     None => plate,
                 }
@@ -980,7 +1147,7 @@ impl Render for Prototype {
             .gap_2()
             .bg(rgb(theme::SURFACE))
             .text_color(rgb(theme::TEXT_TOOL))
-            .child(self.header(finished, cx))
+            .child(self.header(finished, t, cx))
             .child(plate)
             .child(
                 canvas(
@@ -1081,6 +1248,7 @@ fn tone_scene(plate: Div) -> Div {
                                 ribbons,
                                 start: 0.,
                                 duration: 1.,
+                                eased: true,
                             };
                             for (p, color) in stroke_paths(&stroke, o, 1.) {
                                 window.paint_path(p, color)
