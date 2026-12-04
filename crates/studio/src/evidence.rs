@@ -324,13 +324,7 @@ impl Player {
                     criterion.skill.clone(),
                     criterion.prompt.clone(),
                 );
-                let title = self
-                    .pack
-                    .skills
-                    .iter()
-                    .find(|s| s.id == skill)
-                    .map(|s| s.title.clone())
-                    .unwrap_or_else(|| skill.clone());
+                let title = self.criterion_title(criterion);
                 let selected = id == draft.attempt.criterion_id;
                 choices = choices.child(
                     self.choice(

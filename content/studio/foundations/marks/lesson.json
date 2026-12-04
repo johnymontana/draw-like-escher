@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 9,
+  "version": 10,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -143,7 +143,12 @@
       "headline": "Pull three HB tapers lifting over the last third",
       "prompt": "Look at the taper under the construction line. Pull your HB pencil toward you. Let it rise gradually from the paper at the last third. Draw three tapers with the point finishing in different places.",
       "asset": "taper",
-      "demo": "taper"
+      "demo": "taper",
+      "troubleshooting": {
+        "symptom": "My lines look hairy",
+        "cause": "Several short strokes can leave a fuzzy edge where you meant one long line. Rehearse the distance above the paper before the point touches down.",
+        "drill": "Pull three HB tapers"
+      }
     },
     {
       "id": "repeat",

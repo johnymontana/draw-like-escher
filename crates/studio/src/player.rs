@@ -694,7 +694,7 @@ impl Player {
         let details = details.children(
             criterion
                 .and_then(|id| lesson.criterion(id))
-                .map(|c| self_check_card(self.skill_title(&c.skill), c.prompt.clone())),
+                .map(|c| self_check_card(self.criterion_title(c), c.prompt.clone())),
         );
         let caption = active_reference.then(|| {
             div().text_sm().child(
@@ -1122,7 +1122,11 @@ mod tests {
             let mut labels = std::collections::HashSet::new();
             for criterion in &lesson.criteria {
                 let skill = pack.skills.iter().find(|s| s.id == criterion.skill);
-                let title = skill.map(|s| s.title.as_str()).unwrap_or_default();
+                let title = criterion
+                    .label
+                    .as_deref()
+                    .or_else(|| skill.map(|s| s.title.as_str()))
+                    .unwrap_or_default();
                 assert!(
                     !title.is_empty(),
                     "{} {} has no skill title",

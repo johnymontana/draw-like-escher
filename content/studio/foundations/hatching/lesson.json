@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 7,
+  "version": 8,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -90,7 +90,12 @@
       "prompt": "Find the side turning away from the light. Add a second family of 2B strokes only there and bring them closer together, with the 4B where the shadow is deepest. Tap a narrow highlight with the kneaded eraser where the lamp catches the bright side.",
       "asset": "cross",
       "demo": "rim-arcs",
-      "demo_still": 4
+      "demo_still": 4,
+      "troubleshooting": {
+        "symptom": "My darks look shiny",
+        "cause": "Heavy pressure can flatten the paper tooth. Try two light families of strokes and compare the patch as you tilt it towards the lamp.",
+        "drill": "Layer a shadow patch"
+      }
     },
     {
       "id": "flat",

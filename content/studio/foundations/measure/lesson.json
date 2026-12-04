@@ -1,6 +1,6 @@
 {
   "id": "measure",
-  "version": 5,
+  "version": 6,
   "title": "Measure the bottle before its label",
   "skills": [
     "sight-measurement"
@@ -66,7 +66,12 @@
       "headline": "Stack the measured widths into a light rectangle",
       "prompt": "Choose a body width on the page. Stack that width vertically as many times as your sighting showed, including any fraction. Draw the enclosing rectangle lightly. Compare the shoulder height to the halfway mark before adding the neck.",
       "asset": "envelope",
-      "demo": "envelope"
+      "demo": "envelope",
+      "troubleshooting": {
+        "symptom": "Everything comes out too small",
+        "cause": "Placing small details first can gradually shrink the whole drawing. Mark the top and bottom of the intended drawing before you divide that height into widths.",
+        "drill": "Block the whole envelope"
+      }
     },
     {
       "id": "wide",

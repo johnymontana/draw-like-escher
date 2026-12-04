@@ -135,6 +135,7 @@ pub struct Demo {
 #[serde(deny_unknown_fields)]
 pub struct Criterion {
     pub id: String,
+    pub label: Option<String>,
     pub skill: String,
     pub prompt: String,
 }
@@ -159,6 +160,16 @@ pub struct Step {
     pub minutes: Option<f32>,
     /// Format 2: how many marks a drill step asks for. Required on drill steps only.
     pub repetitions: Option<u32>,
+    /// The symptom and explanation that link a learner to this exercise from the catalogue.
+    pub troubleshooting: Option<Troubleshooting>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Troubleshooting {
+    pub symptom: String,
+    pub cause: String,
+    pub drill: String,
 }
 
 #[derive(Debug, PartialEq, Eq, Deserialize)]
@@ -269,6 +280,19 @@ impl Pack {
             topics,
             skills: index.skills,
             lessons,
+        })
+    }
+
+    pub fn troubleshooting(&self) -> impl Iterator<Item = (usize, usize, &Troubleshooting)> {
+        self.lessons.iter().enumerate().flat_map(|(lesson, unit)| {
+            unit.steps
+                .iter()
+                .enumerate()
+                .filter_map(move |(stage, step)| {
+                    step.troubleshooting
+                        .as_ref()
+                        .map(|guide| (lesson, stage, guide))
+                })
         })
     }
 

@@ -1,6 +1,6 @@
 {
   "id": "ellipses",
-  "version": 1,
+  "version": 3,
   "title": "Ellipses with round ends",
   "skills": [
     "ellipses"
@@ -17,7 +17,7 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/axes.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Left: a wide ellipse with its long axis, a green dashed line through the widest span, and its short axis, a green dashed line across the middle. A small square marks the right angle where they cross. Green rings circle the two ends, where the curve turns round. Right: three ellipses of the same length, one open, one narrower and one very thin, each on its own dashed long axis, all with round ends. A schematic diagram, not a graphite drawing."
+      "description": "Left: a wide ellipse with its long axis, a blue dashed line through the widest span, and its short axis, a blue dashed line across the middle. A small square marks the right angle where they cross. Blue rings circle the two ends, where the curve turns round. Right: three ellipses of the same length, one open, one narrower and one very thin, each on its own dashed long axis, all with round ends. A schematic diagram, not a graphite drawing."
     },
     {
       "id": "orbit",
@@ -26,7 +26,7 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/orbit.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Three panels left to right. 1, circle in the air: three dashed loops, slightly different, with an arrow showing the hand swinging anticlockwise just above the paper. 2, drop in on the move: one dashed loop with a solid line starting from a green dot at the top, where the point touches down, and running round to the left. 3, round twice, lift off: two close light lines make the whole ellipse, and at the top a short line thins and fades as the pencil rises off the paper. A schematic diagram, not a graphite drawing."
+      "description": "Three panels left to right. 1, circle in the air: three dashed loops, slightly different, with an arrow showing the hand swinging anticlockwise just above the paper. 2, drop in on the move: one dashed loop with a solid line starting from a blue dot at the top, where the point touches down, and running round to the left. 3, round twice, lift off: two close light lines make the whole ellipse, and at the top a short line thins and fades as the pencil rises off the paper. A schematic diagram, not a graphite drawing."
     },
     {
       "id": "drill",
@@ -44,7 +44,7 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/pointed.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Left, labelled round ends: an ellipse drawn round twice on a green dashed long axis, with green rings at both ends where the curve keeps turning as it crosses the axis. Right, labelled pointed ends: a shape of the same length made of two arcs, top and bottom, that meet in sharp corners; red rings circle the two corners where the long axis leaves. A schematic diagram, not a graphite drawing."
+      "description": "Left, labelled round ends: an ellipse drawn round twice on a blue dashed long axis, with blue rings at both ends where the curve keeps turning as it crosses the axis. Right, labelled pointed ends: a shape of the same length made of two arcs, top and bottom, that meet in sharp corners; red rings circle the two corners where the long axis leaves. A schematic diagram, not a graphite drawing."
     },
     {
       "id": "check",
@@ -53,7 +53,7 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/check.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "A learner's ellipse, drawn round twice, with two light 2H lines through it: the long axis through its widest span and the short axis crossing at right angles in the middle. Green arrows just under the long axis compare the two halves. The left end turns round and is labelled round. The right end is pinched almost to a point: a small pencil cross sits beside it, and it is labelled pointed. Numbered notes at the right give the four steps: draw the long axis, draw the short axis, compare the halves, put a cross beside a pointed end. A schematic diagram, not a graphite drawing."
+      "description": "A learner's ellipse, drawn round twice, with two light 2H lines through it: the long axis through its widest span and the short axis crossing at right angles in the middle. Blue arrows just under the long axis compare the two halves. The left end turns round and is labelled round. The right end is pinched almost to a point: a small pencil cross sits beside it, and it is labelled pointed. Numbered notes at the right give the four steps: draw the long axis, draw the short axis, compare the halves, put a cross beside a pointed end. A schematic diagram, not a graphite drawing."
     }
   ],
   "left_hand_text": {
@@ -115,7 +115,12 @@
       "minutes": 5,
       "repetitions": 20,
       "asset": "drill",
-      "demo": "ellipse"
+      "demo": "ellipse",
+      "troubleshooting": {
+        "symptom": "My ellipses look lopsided",
+        "cause": "Starting a second arc at the far end can introduce a corner and leave unequal halves. Swing through both ends in one continuous motion.",
+        "drill": "Draw ellipses in boxes"
+      }
     },
     {
       "id": "pointed",

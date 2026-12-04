@@ -1,6 +1,6 @@
 {
   "id": "space",
-  "version": 3,
+  "version": 4,
   "title": "A box and a cup at eye level",
   "skills": [
     "perspective"
@@ -84,7 +84,9 @@
       "kind": "example",
       "headline": "Block the cup’s rim on crossed axes",
       "prompt": "Set a cup below eye level. Block the rim with a horizontal major axis and a vertical centerline. Draw through the base lightly, keeping the axes aligned. Raise the same cup nearer your eye and compare how much of its opening remains visible.",
-      "asset": "cup"
+      "asset": "cup",
+      "demo": "ellipse",
+      "demo_still": 3
     },
     {
       "id": "diverge",
@@ -115,5 +117,24 @@
     "id": "shelf-view",
     "prompt": "Move a small box and cup to a different shelf or lower your viewpoint. Draw them again without the diagram. Extend one receding pair and compare rim and base openness with the earlier view.",
     "criterion": "edge-families"
+  },
+  "demos": [
+    {
+      "id": "ellipse",
+      "path": "demos/ellipse.demo.json",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Installs the ellipse recording authored in foundations/ellipses/demos/ellipse.strokes.svg and ellipse.strokes.json. The same timed study is used for cup rims and the dedicated ellipse lesson.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
+      "description": "Left: the hand circles three times just above the paper, shown as faint loops that leave no mark, then drops the HB point in at the top without slowing, goes round twice lightly and lifts off on the move. Light 2H lines then mark the long axis through the widest span and the short axis at right angles through the middle. Top right: a thin ellipse drawn the same way, its ends tight but round. Bottom right, the common mistake: two arcs drawn separately, each slowing to a stop, meet in points at the ends."
+    }
+  ],
+  "left_hand_text": {
+    "Left: the hand circles three times just above the paper, shown as faint loops that leave no mark, then drops the HB point in at the top without slowing, goes round twice lightly and lifts off on the move. Light 2H lines then mark the long axis through the widest span and the short axis at right angles through the middle. Top right: a thin ellipse drawn the same way, its ends tight but round. Bottom right, the common mistake: two arcs drawn separately, each slowing to a stop, meet in points at the ends.": "Right: the hand circles three times just above the paper, shown as faint loops that leave no mark, then drops the HB point in at the top without slowing, goes round twice lightly and lifts off on the move. Light 2H lines then mark the long axis through the widest span and the short axis at right angles through the middle. Top left: a thin ellipse drawn the same way, its ends tight but round. Bottom left, the common mistake: two arcs drawn separately, each slowing to a stop, meet in points at the ends.",
+    "Still moving, the point has dropped onto the paper at the top. The line begins light and is already travelling round to the left.": "Still moving, the point has dropped onto the paper at the top. The line begins light and is already travelling round to the right.",
+    "Twice round and off: two light lines lie close together and fade out at the top left where the pencil rose. Both ends are round, like the ends of a running track.": "Twice round and off: two light lines lie close together and fade out at the top right where the pencil rose. Both ends are round, like the ends of a running track.",
+    "A thin ellipse at the top right, drawn the same way. Its ends turn tightly where the long axis leaves them, but they are still curves, not points.": "A thin ellipse at the top left, drawn the same way. Its ends turn tightly where the long axis leaves them, but they are still curves, not points.",
+    "The mistake, at the bottom right: the top and bottom were drawn as two separate arcs, each slowing to a stop, so they meet at a sharp point at each end, like a lemon.": "The mistake, at the bottom left: the top and bottom were drawn as two separate arcs, each slowing to a stop, so they meet at a sharp point at each end, like a lemon.",
+    "Finished. Left and top right: ellipses drawn round twice in one movement, round at both ends. Bottom right: the pointed shape, where the long axis leaves through a corner. That corner is the mistake to look for in your own ellipses.": "Finished. Right and top left: ellipses drawn round twice in one movement, round at both ends. Bottom left: the pointed shape, where the long axis leaves through a corner. That corner is the mistake to look for in your own ellipses."
   }
 }

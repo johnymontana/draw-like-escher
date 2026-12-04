@@ -1,6 +1,6 @@
 {
   "id": "edges",
-  "version": 1,
+  "version": 2,
   "title": "Hard, soft and lost edges",
   "skills": [
     "edge-control"
@@ -72,7 +72,14 @@
     {
       "id": "three-edges",
       "skill": "edge-control",
-      "prompt": "Trace round the real egg with the blunt end of your pencil, saying hard, soft or lost at each change. Trace your drawing the same way. Is the hardest edge at the contact shadow, and are the edges lost in the same places?"
+      "prompt": "Trace round the real egg with the blunt end of your pencil, saying hard, soft or lost at each change. Trace your drawing the same way. Is the hardest edge at the contact shadow, and are the edges lost in the same places?",
+      "label": "Edges around the egg"
+    },
+    {
+      "id": "cup-edges",
+      "skill": "edge-control",
+      "prompt": "Follow the edge of the real cup with the blunt end of your pencil. Where does the pale rim disappear into the cloth or background? Compare those breaks with your drawing, then check the harder edge where the cup touches the cloth.",
+      "label": "Edges around the cup"
     }
   ],
   "steps": [
@@ -130,7 +137,7 @@
       "id": "trace",
       "kind": "self_check",
       "headline": "Trace the egg and the drawing",
-      "prompt": "Set your drawing beside the egg. Trace round the egg with the blunt end of your pencil and say hard, soft or lost at each change, then trace your drawing the same way. Make a small HB tick wherever the two disagree, and rework one of those places.",
+      "prompt": "Set your drawing beside the egg. Trace round the egg with the blunt end of your pencil and say hard, soft or lost at each change, then trace your drawing the same way. Make a small HB cross wherever the two disagree, and rework one of those places.",
       "criterion": "three-edges",
       "minutes": 2
     }
@@ -138,6 +145,6 @@
   "transfer": {
     "id": "white-cup",
     "prompt": "Without the examples, set a white cup on a pale cloth with the lamp at one side. Draw it with your HB and 2B: a hard edge at its contact shadow, a soft edge where its side turns into shadow, and a lost edge where its lit side meets the pale cloth or wall. Trace the cup and your drawing with the blunt end of your pencil to check.",
-    "criterion": "three-edges"
+    "criterion": "cup-edges"
   }
 }

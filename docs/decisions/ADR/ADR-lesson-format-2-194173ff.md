@@ -81,3 +81,5 @@ Reference images can contain lettering and ordered panels. Each reference theref
 
 Linux verification used a saved preference, both positions of the mug handle, and the same paused demonstration before and after the toggle. [Native studio comparison](../../evidence/studio/left-handed.webp). A left-handed learner still needs to check the marks demonstrations and layout for `I-left-handed`.
 A format 2 asset may carry a copying prompt for a five-centimetre detail of a historical drawing. The technique library reads that entry from the installed pack, so the image, rights, alternative description and activity travel together in each packaging profile. [Museum records and crop dimensions](../../evidence/master-study-crops.md)
+
+Format 2 steps can include an authored troubleshooting symptom, likely cause and action. The catalogue reads these from the installed pack and starts the selected step directly. The accessible reading view includes each explanation and its practice instruction. [Linux catalogue and ellipse exercise](../../evidence/studio/drawing-troubleshooting.webp)

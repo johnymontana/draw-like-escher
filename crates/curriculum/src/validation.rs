@@ -52,8 +52,14 @@ fn referenced(ids: &HashSet<&str>, id: &str, field: &str) -> Result<()> {
 
 /// Lesson and step fields that only format 2 defines.
 const FORMAT_2_LESSON_FIELDS: [&str; 2] = ["topic", "demos"];
-const FORMAT_2_STEP_FIELDS: [&str; 5] =
-    ["demo", "demo_still", "headline", "minutes", "repetitions"];
+const FORMAT_2_STEP_FIELDS: [&str; 6] = [
+    "demo",
+    "demo_still",
+    "headline",
+    "minutes",
+    "repetitions",
+    "troubleshooting",
+];
 
 /// Refuse, in a format 1 lesson, anything that format 2 added.
 pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
@@ -80,6 +86,15 @@ pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
     }
     if lesson.get("left_hand_text").is_some() {
         needs("left_hand_text".to_string())?;
+    }
+    if lesson
+        .get("criteria")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+        .any(|c| c.get("label").is_some())
+    {
+        needs("criterion label".to_string())?;
     }
     let steps = lesson.get("steps").and_then(|s| s.as_array());
     for (n, step) in steps.into_iter().flatten().enumerate() {
@@ -216,6 +231,14 @@ impl Lesson {
         let mut criteria = HashSet::new();
         for criterion in &self.criteria {
             insert_id(&mut criteria, &criterion.id, "criteria")?;
+            ensure!(
+                criterion
+                    .label
+                    .as_ref()
+                    .is_none_or(|label| !label.trim().is_empty()),
+                "criterion '{}' has an empty label",
+                criterion.id
+            );
             referenced(
                 &skills,
                 &criterion.skill,
@@ -229,6 +252,15 @@ impl Lesson {
         }
         let mut exercises = HashSet::new();
         for step in &self.steps {
+            if let Some(guide) = &step.troubleshooting {
+                ensure!(
+                    [&guide.symptom, &guide.cause, &guide.drill]
+                        .into_iter()
+                        .all(|text| !text.trim().is_empty()),
+                    "step '{}': troubleshooting needs a symptom, possible cause and drill",
+                    step.id
+                );
+            }
             insert_id(&mut exercises, &step.id, "steps")?;
             ensure!(
                 !step.prompt.trim().is_empty(),

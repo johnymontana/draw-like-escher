@@ -1043,16 +1043,26 @@ impl Player {
         }
     }
 
-    /// A self-check named by its skill, as on the lesson's card. Choosing the name shows the
+    pub(super) fn criterion_title(&self, check: &studio_curriculum::Criterion) -> String {
+        check
+            .label
+            .clone()
+            .unwrap_or_else(|| self.skill_title(&check.skill))
+    }
+
+    /// A self-check named by its skill or authored label, as on the lesson's card. Choosing the name shows the
     /// full question under it, and choosing it again hides the question. `key` names the place.
     /// While the check on a sketchbook card is being answered, its question stays in view.
     fn check_disclosure(
         &self,
         key: &'static str,
-        skill: &str,
-        prompt: &str,
+        attempt: &Attempt,
         cx: &mut Context<Self>,
     ) -> Div {
+        let title = crate::saved_work::lesson_of(&self.pack, attempt)
+            .and_then(|lesson| lesson.criterion(&attempt.criterion_id))
+            .map(|c| self.criterion_title(c))
+            .unwrap_or_else(|| self.skill_title(&attempt.skill_id));
         let open = self.desk.open_checks.contains(&key)
             || self
                 .desk
@@ -1067,7 +1077,7 @@ impl Player {
                 div().flex().child(
                     self.link(
                         SharedString::from(format!("self-check-{key}")),
-                        format!("Self-check · {}", self.skill_title(skill)),
+                        format!("Self-check · {title}"),
                     )
                     .aria_expanded(open)
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -1089,7 +1099,7 @@ impl Player {
                         .pl(crate::theme::INDENT)
                         .child(words(
                             SharedString::from(format!("check-question-{key}")),
-                            prompt.to_owned(),
+                            attempt.criterion_prompt.clone(),
                         )),
                 )
             })
@@ -1159,8 +1169,7 @@ impl Player {
             })
             .child(self.check_disclosure(
                 "form",
-                &draft.attempt.skill_id,
-                &draft.attempt.criterion_prompt,
+                &draft.attempt,
                 cx,
             ))
             .child(field(
@@ -1615,7 +1624,7 @@ impl Player {
             .when(a.media.is_none(), |el|el.child(words("paper-only",format!("Paper only · {}", a.paper_page.as_deref().unwrap_or("Paper study")))))
             .when_some(saved.image_error.as_ref(),|el,error|el.child(words("photo-error", format!("Photo unavailable. {error}"))))
             .when(!a.judgment.observation.is_empty(),|el|el.child(words("observation", a.judgment.observation.clone())))
-            .child(self.check_disclosure(side, &a.skill_id, &a.criterion_prompt, cx))
+            .child(self.check_disclosure(side, a, cx))
             .child(self.check_status(saved, side, cx))
             .child(self.link(SharedString::from(format!("open-study-{side}")),"Revisit lesson").aria_label(revisit).on_click(cx.listener(move|this,_,win,cx|{
                 if this.restore_position(&point){this.leave_desk(win,cx);this.checkpoint(cx);}

@@ -153,7 +153,7 @@ impl DrillSheet {
         ));
         body.push_str(&section(
             "2 · Ellipses in boxes · 60 seconds",
-            "Draw an ellipse in each box that touches every side once, at the marks. Go round twice without stopping.",
+            "Touch each box side once. Go round twice without stopping. For a pointed end, revisit Foundations → Ellipses with round ends → Ghost the path.",
             &format!("{} boxes of different proportions", self.boxes.len()),
             ELLIPSE_HEIGHT,
             &self.ellipses_svg(),

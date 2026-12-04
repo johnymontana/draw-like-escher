@@ -112,6 +112,7 @@ fn lesson_time(lesson: &studio_curriculum::Lesson) -> Option<String> {
 
 pub(super) struct Browser {
     pub selected: usize,
+    guide: Option<usize>,
     progress: CatalogueProgress,
     progress_error: Option<String>,
     pub scroll: ScrollHandle,
@@ -129,6 +130,7 @@ impl Browser {
     pub fn new(selected: usize, entries: Vec<usize>) -> Self {
         Self {
             selected,
+            guide: None,
             progress: CatalogueProgress::default(),
             progress_error: None,
             scroll: ScrollHandle::new(),
@@ -395,6 +397,17 @@ impl Player {
 
     pub(super) fn catalog_command(&mut self, command: CatalogCommand, cx: &mut Context<Self>) {
         let browser = self.browser.as_ref().unwrap();
+        if let Some(index) = browser.guide {
+            let count = self.pack.troubleshooting().count();
+            match command {
+                CatalogCommand::Close | CatalogCommand::Back => self.show_guide(None, cx),
+                CatalogCommand::Next => self.show_guide(Some((index + 1).min(count - 1)), cx),
+                CatalogCommand::Previous => self.show_guide(Some(index.saturating_sub(1)), cx),
+                CatalogCommand::Open => self.start_guide_drill(index, cx),
+                _ => {}
+            }
+            return;
+        }
         let row = browser
             .entries
             .iter()
@@ -429,6 +442,26 @@ impl Player {
     /// The catalogue's reading view: its title, its body and the fragment it opens at.
     pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String, String)> {
         let browser = self.browser.as_ref().unwrap();
+        if let Some(index) = browser.guide {
+            let mut body = String::from("<h1>Drawing troubleshooting</h1>");
+            for (n, (lesson, stage, guide)) in self.pack.troubleshooting().enumerate() {
+                let unit = &self.pack.lessons[lesson];
+                let step = &unit.steps[stage];
+                use crate::printing::escape_html;
+                body.push_str(&format!(
+                    "<article id='symptom-{n}'><h2>{}</h2><p>{}</p><h3>{}</h3><p>{}</p></article>",
+                    escape_html(&guide.symptom),
+                    escape_html(&guide.cause),
+                    escape_html(&guide.drill),
+                    escape_html(unit.oriented_text(&step.prompt, self.presentation.left_handed()))
+                ));
+            }
+            return Ok((
+                "Drawing troubleshooting".into(),
+                body,
+                format!("symptom-{index}"),
+            ));
+        }
         let title = self.catalog_title();
         let body = catalog_transcript(
             &self.pack,
@@ -592,7 +625,7 @@ impl Player {
 
     pub(super) fn catalogue_scroll(&self, window: &Window) -> Option<&ScrollHandle> {
         self.browser.as_ref().map(|browser| {
-            if self.stacked_catalog(window) {
+            if browser.guide.is_some() || self.stacked_catalog(window) {
                 &browser.page
             } else {
                 &browser.scroll
@@ -600,8 +633,118 @@ impl Player {
         })
     }
 
+    fn show_guide(&mut self, index: Option<usize>, cx: &mut Context<Self>) {
+        if let Some(browser) = &mut self.browser {
+            browser.guide = index;
+            browser.page.set_offset(Default::default());
+        }
+        self.refocus = true;
+        cx.notify();
+    }
+
+    fn start_guide_drill(&mut self, index: usize, cx: &mut Context<Self>) {
+        let target = self
+            .pack
+            .troubleshooting()
+            .nth(index)
+            .map(|(lesson, stage, _)| (lesson, stage));
+        if let Some((lesson, stage)) = target {
+            self.browser = None;
+            self.refocus = true;
+            self.lesson = lesson;
+            self.go_to(stage);
+            self.checkpoint(cx);
+            cx.notify();
+        }
+    }
+
+    fn drawing_help(&self, index: usize, browser: &Browser, cx: &mut Context<Self>) -> Div {
+        self.presentation.keys.region(Some(&browser.page));
+        let guides: Vec<_> = self.pack.troubleshooting().collect();
+        let (_, _, guide) = guides[index];
+        let choices = guides
+            .iter()
+            .enumerate()
+            .map(|(n, (_, _, entry))| {
+                self.presentation
+                    .keys
+                    .control(("symptom", n), entry.symptom.clone())
+                    .studio_choice(index == n)
+                    .cursor_pointer()
+                    .map(crate::theme::sheet)
+                    .px(crate::theme::CONTROL_PAD_X)
+                    .py(crate::theme::CONTROL_PAD_Y)
+                    .when(index == n, |el| {
+                        el.font_weight(FontWeight::BOLD)
+                            .border_color(rgb(crate::theme::ACCENT))
+                    })
+                    .child(entry.symptom.clone())
+                    .on_click(cx.listener(move |this, _, _, cx| this.show_guide(Some(n), cx)))
+            })
+            .collect::<Vec<_>>();
+        let panel = div()
+            .id("drawing-help")
+            .size_full()
+            .overflow_y_scroll()
+            .track_scroll(&browser.page)
+            .p(crate::theme::SHEET_PAD)
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(crate::theme::GAP_SECTION)
+                    .child(
+                        heading("help-title", 1, "Drawing troubleshooting")
+                            .font_family(crate::theme::DISPLAY_FAMILY)
+                            .text_2xl(),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap(crate::theme::GAP_ROW)
+                            .children(choices),
+                    )
+                    .child(
+                        div()
+                            .map(crate::theme::sheet)
+                            .p(crate::theme::SHEET_PAD)
+                            .flex()
+                            .flex_col()
+                            .gap(crate::theme::GAP_BLOCK)
+                            .child(heading("symptom-title", 2, guide.symptom.clone()).text_xl())
+                            .child(words("likely-cause", guide.cause.clone()))
+                            .child(
+                                self.presentation
+                                    .keys
+                                    .control("open-drill", guide.drill.clone())
+                                    .self_start()
+                                    .cursor_pointer()
+                                    .px(crate::theme::CONTROL_PAD_X)
+                                    .py(crate::theme::CONTROL_PAD_Y)
+                                    .bg(rgb(crate::theme::PRIMARY))
+                                    .text_color(rgb(crate::theme::ON_PRIMARY))
+                                    .child(guide.drill.clone())
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.start_guide_drill(index, cx)
+                                    })),
+                            ),
+                    )
+                    .child(
+                        self.catalog_button("back-to-catalog", "Return to lessons", false)
+                            .self_start()
+                            .on_click(cx.listener(|this, _, _, cx| this.show_guide(None, cx))),
+                    ),
+            );
+        self.presentation.keys.region(None);
+        div().size_full().child(panel)
+    }
+
     pub(super) fn catalog(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let browser = self.browser.as_ref().unwrap();
+        if let Some(index) = browser.guide {
+            return self.drawing_help(index, browser, cx);
+        }
         let selected = browser.selected;
         let lesson = &self.pack.lessons[selected];
         let skills = lesson
@@ -820,6 +963,16 @@ impl Player {
                             )
                         },
                     )
+                    .when(self.pack.troubleshooting().next().is_some(), |row| {
+                        row.child(
+                            self.catalog_button(
+                                "troubleshooting",
+                                "Drawing troubleshooting",
+                                false,
+                            )
+                            .on_click(cx.listener(|this, _, _, cx| this.show_guide(Some(0), cx))),
+                        )
+                    })
                     .child(
                         self.catalog_button("print-lessons", "Print lesson list", false)
                             .on_click(cx.listener(|this, _, window, cx| {
