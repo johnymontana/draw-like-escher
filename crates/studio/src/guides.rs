@@ -31,6 +31,19 @@ fn measure(marks: &[Pixel]) -> Option<Measurement> {
     })
 }
 
+/// Only the placed landmark snaps. The keyboard cursor remains free to cross a guide.
+fn snap_to_axes(p: Pixel, marks: &[Pixel], tolerance: f64) -> Pixel {
+    let closest = |value: f64, axis: fn(&Pixel) -> f64| {
+        marks
+            .iter()
+            .map(axis)
+            .filter(|v| (*v - value).abs() <= tolerance)
+            .min_by(|a, b| (a - value).abs().total_cmp(&(b - value).abs()))
+            .unwrap_or(value)
+    };
+    Pixel::new(closest(p.x, |m| m.x), closest(p.y, |m| m.y))
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
     Mark,
@@ -43,6 +56,9 @@ pub(crate) struct Guide {
     image: Option<PathBuf>,
     dimensions: Pixel,
     title: String,
+    reference: Option<(PathBuf, String)>,
+    fine: bool,
+    snap: bool,
     marks: Vec<Pixel>,
     prediction: Option<&'static str>,
     phase: Phase,
@@ -56,6 +72,7 @@ pub(crate) struct Guide {
 pub(crate) fn stage(
     image: Option<PathBuf>,
     title: String,
+    reference: Option<(PathBuf, String)>,
     keys: WindowKeys,
     cx: &mut App,
 ) -> Entity<Guide> {
@@ -75,6 +92,9 @@ pub(crate) fn stage(
         image,
         dimensions,
         title,
+        reference,
+        fine: false,
+        snap: false,
         marks: Vec::new(),
         prediction: None,
         phase: Phase::Mark,
@@ -114,6 +134,15 @@ impl Guide {
                 "Three landmarks placed. Undo the last to move C, or reset to move A.".into();
             return;
         }
+        let p = if self.snap {
+            snap_to_axes(
+                p,
+                &self.marks,
+                (self.dimensions.x.min(self.dimensions.y) * 0.006).max(1.),
+            )
+        } else {
+            p
+        };
         if self.marks.iter().any(|m| m.distance(p) < 0.5) {
             self.message = "Choose three distinct landmarks.".into();
             return;
@@ -178,6 +207,99 @@ impl Guide {
             m.plumb.abs() / m.ab
         ))
     }
+    fn move_cursor(&mut self, movement: &MoveCursor) {
+        if self.phase != Phase::Mark {
+            return;
+        }
+        let step = if self.fine {
+            1.
+        } else {
+            (self.dimensions.x.min(self.dimensions.y) / 50.).max(1.)
+        };
+        self.cursor.x = (self.cursor.x + f64::from(movement.0) * step).clamp(0., self.dimensions.x);
+        self.cursor.y = (self.cursor.y + f64::from(movement.1) * step).clamp(0., self.dimensions.y);
+    }
+
+    fn precision_controls(&self, cx: &mut Context<Self>) -> Div {
+        let stride = if self.fine {
+            "One image pixel per arrow"
+        } else {
+            "Coarse steps"
+        };
+        let snap = if self.snap {
+            "Snap to earlier marks’ horizontal and vertical lines"
+        } else {
+            "Free placement"
+        };
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_ROW)
+            .child(
+                button(&self.keys, "Fine steps", cx)
+                    .studio_pressed(self.fine)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.fine = !this.fine;
+                        this.focus.focus(window, cx);
+                        cx.notify();
+                    })),
+            )
+            .child(
+                button(&self.keys, "Snap alignments", cx)
+                    .studio_pressed(self.snap)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.snap = !this.snap;
+                        this.focus.focus(window, cx);
+                        cx.notify();
+                    })),
+            )
+            .child(words("guide-precision", format!("{stride} · {snap}")))
+    }
+
+    fn result_panel(&self, result: String) -> Div {
+        let mut row = div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_BLOCK);
+        if let Some((path, alt)) = &self.reference {
+            row = row.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(crate::theme::GAP_TIGHT)
+                    .child(heading("guide-reference-title", 2, "Lesson reference").text_sm())
+                    .child(
+                        div()
+                            .id("guide-reference")
+                            .role(Role::Image)
+                            .aria_label(alt.clone())
+                            .relative()
+                            .w(crate::theme::EDITION_TILE_WIDTH)
+                            .max_w_full()
+                            .h(crate::theme::PINNED_PHOTO_HEIGHT)
+                            .child(
+                                img(path.clone())
+                                    .absolute()
+                                    .top_0()
+                                    .left_0()
+                                    .size_full()
+                                    .object_fit(ObjectFit::Contain),
+                            ),
+                    ),
+            );
+        }
+        row.child(
+            div()
+                .flex_1()
+                .min_w(crate::theme::PAPER_PAGE_WIDTH)
+                .child(heading("guide-drawing-result", 2, "Measured on your drawing").text_sm())
+                .child(words("result", result))
+                .child(div().text_sm().child("Ratio rounded to the nearest 0.01.")),
+        )
+    }
+
     /// The picture's state in words: which marks are placed and where the cursor is.
     fn describe(&self) -> String {
         let marks = match self.marks.len() {
@@ -231,14 +353,20 @@ impl Guide {
             }
             for (index, m) in marks.iter().enumerate() {
                 let p = screen(*m);
-                // Distinguish the common vertex from the two end marks without relying on color.
-                let radius = if index == 0 { 6. } else { 4. };
-                let ring: Vec<_> = (0..=16)
-                    .map(|i| {
-                        let a = i as f32 * std::f32::consts::TAU / 16.;
-                        p + point(px(radius * a.cos()), px(radius * a.sin()))
-                    })
-                    .collect();
+                let ring: Vec<_> = match index {
+                    0 => (0..=16)
+                        .map(|i| {
+                            let a = i as f32 * std::f32::consts::TAU / 16.;
+                            p + point(px(6. * a.cos()), px(6. * a.sin()))
+                        })
+                        .collect(),
+                    1 => [(-5., -5.), (5., -5.), (5., 5.), (-5., 5.), (-5., -5.)]
+                        .map(|(x, y)| p + point(px(x), px(y)))
+                        .to_vec(),
+                    _ => [(0., -7.), (6., 5.), (-6., 5.), (0., -7.)]
+                        .map(|(x, y)| p + point(px(x), px(y)))
+                        .to_vec(),
+                };
                 stroke(win, &ring, crate::theme::GUIDE_HALO, 4.);
                 stroke(win, &ring, crate::theme::GUIDE_MARK, 2.);
             }
@@ -279,9 +407,10 @@ impl Guide {
         }
         surface.on_mouse_down(
             MouseButton::Left,
-            cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+            cx.listener(move |this, event: &MouseDownEvent, win, cx| {
                 if let Some(p) = this.screen_bounds.offset(event.position) {
                     this.place(frame.original(p));
+                    this.focus.focus(win, cx);
                     cx.notify();
                 }
             }),
@@ -324,20 +453,16 @@ impl Render for Guide {
             .on_action(cx.listener(|this,_:&StartAgain,_,cx|{this.reset();cx.notify()}))
             .on_action(cx.listener(|this,_:&UndoMark,_,cx|if this.phase==Phase::Mark{this.marks.pop();cx.notify()}))
             .on_action(cx.listener(|this,choice:&Predict,_,cx|if this.phase==Phase::Mark{this.prediction=Some(PREDICTIONS[choice.0]);cx.notify()}))
-            .on_action(cx.listener(|this,step:&MoveCursor,_,cx|{
-                let step_x=(this.dimensions.x/120.).max(1.);let step_y=(this.dimensions.y/120.).max(1.);
-                match step.0{-1=>this.cursor.x=(this.cursor.x-step_x).max(0.),1=>this.cursor.x=(this.cursor.x+step_x).min(this.dimensions.x),_=>{}}
-                match step.1{-1=>this.cursor.y=(this.cursor.y-step_y).max(0.),1=>this.cursor.y=(this.cursor.y+step_y).min(this.dimensions.y),_=>{}}
-                cx.notify()
-            }))
+            .on_action(cx.listener(|this,step:&MoveCursor,_,cx|{this.move_cursor(step);cx.notify();}))
             .child(div().flex().justify_between().child(heading("guides-title", 1, "Pencil comparison").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(|_,win,cx|win.dispatch_action(Box::new(crate::keymap::Dismiss),cx))))
             .child(words("drawing-title", self.title.clone()))
             .when_some(image.clone(),|el,path|el.child(self.picture(path,panel,cx))
                 .child(div().text_sm().child(words("image-hint", format!("{} The arrow keys move the cursor; Space marks a point.",if self.zoom{"Enlarged twice around your marks."}else{"The whole picture, as it was drawn."})))))
             .when(image.is_none()&&!retry,|el|el.child(words("paper-check", "Paper check. Choose one corner A and mark B and C on its two edges. Predict which span is longer before you measure.")))
+            .when(self.phase==Phase::Mark && image.is_some(),|el|el.child(self.precision_controls(cx)))
             .when(self.phase==Phase::Mark,|el|el.child(group("predictions", "Your prediction").role(Role::RadioGroup).flex().flex_wrap().gap(crate::theme::GAP_ROW).children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(&self.keys, pred, cx).studio_choice(self.prediction==Some(pred)).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN)).text_color(rgb(crate::theme::ON_SELECTED))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
                 .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(button(&self.keys, "Reveal check", cx).on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
-            .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(words("prediction", format!("Your prediction • {pred}")))).when_some(self.result(),|el,result|el.child(words("result", result))).when(image.is_none(),|el|el.child(words("paper-procedure", "Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle."))).child(button(&self.keys, "Hide the check and repeat unaided", cx).on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
+            .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(words("prediction", format!("Your prediction • {pred}")))).when_some(self.result(),|el,result|el.child(self.result_panel(result))).when(image.is_none(),|el|el.child(words("paper-procedure", "Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle."))).child(button(&self.keys, "Hide the check and repeat unaided", cx).on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
             .when(image.is_some()&&!retry,|el|el.child(button(&self.keys, "Change zoom", cx).on_click(cx.listener(|this,_,_,cx|{this.zoom();cx.notify()}))))
             // Announced whenever the guidance changes, after a mark, a reveal or a reset.
             .child(status("guide-message", self.message.clone()))
@@ -359,6 +484,18 @@ mod tests {
         assert!((m.angle - 90.).abs() < 1e-8 && (m.ac / m.ab - 4. / 3.).abs() < 1e-8);
         assert_eq!(m.plumb, 30.);
         assert!(measure(&[points[0], points[0], points[2]]).is_none());
+    }
+    #[test]
+    fn snapping_uses_nearest_aligned_coordinates_within_tolerance() {
+        let marks = [Pixel::new(50., 70.), Pixel::new(130., 109.)];
+        assert_eq!(
+            super::snap_to_axes(Pixel::new(52., 110.), &marks, 3.),
+            Pixel::new(50., 109.)
+        );
+        assert_eq!(
+            super::snap_to_axes(Pixel::new(62., 83.), &marks, 3.),
+            Pixel::new(62., 83.)
+        );
     }
     #[test]
     fn marks_stay_in_original_pixels_across_zoom_and_resize() {
