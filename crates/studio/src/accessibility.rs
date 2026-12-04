@@ -976,11 +976,12 @@ impl Player {
     }
 
     fn save_preferences(&mut self, cx: &mut Context<Self>) {
-        self.presentation.status = self
-            .presentation
-            .store()
-            .err()
-            .map(|err| format!("Preferences could not be saved. {err:#}"));
+        self.presentation.status = self.presentation.store().err().map(|err| {
+            format!(
+                "Preferences could not be saved. {}",
+                crate::trouble::plain(&err)
+            )
+        });
         Theme::global_mut(cx).font_size = px(FONT_SIZES[self.presentation.prefs.size]);
         cx.refresh_windows();
         cx.notify();
@@ -1024,8 +1025,8 @@ impl Player {
                 let (title, body) = self.desk_reading_view()?;
                 (title, body, String::new())
             } else if self.browser.is_some() {
-                let (title, body) = self.catalog_reading_view()?;
-                (title, body, String::new())
+                // Opens at the selected lesson, as before the catalogue had topics.
+                self.catalog_reading_view()?
             } else {
                 let lesson = self.lesson();
                 (
@@ -1056,7 +1057,7 @@ impl Player {
         })();
         self.presentation.status = result
             .err()
-            .map(|err| format!("Reading view unavailable. {err:#}"));
+            .map(|err| format!("Reading view unavailable. {}", crate::trouble::plain(&err)));
         if self.presentation.status.is_some() {
             self.presentation.controls_open = true;
         }
@@ -1337,6 +1338,62 @@ mod tests {
                 "{} has a label ending in the return arrow",
                 path.display()
             );
+        }
+    }
+
+    /// Learner-facing text names no raw coordinate pair, no stored caption beside "Notebook ·",
+    /// no map units and no error chain with file paths (I-craft-wording, qa/PLAIN_LANGUAGE.md).
+    /// The tile preview, the terrain profile, the paper screens and the atlas booklet have their
+    /// own tests of the words they now use.
+    #[test]
+    fn learner_text_names_no_coordinates_captions_or_paths() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        // Built from pieces, so this test does not find itself.
+        let banned = [
+            ["grid point ", "{"].concat(),
+            ["Grid point ", "({"].concat(),
+            ["From ", "({"].concat(),
+            ["map ", "units"].concat(),
+            ["Notebook · ", "{"].concat(),
+            // The stored caption, which can be an older automatic one, printed as it is.
+            ["card.study", ".caption"].concat(),
+            ["escape_html(&a", ".caption)"].concat(),
+            ["earlier", ".caption"].concat(),
+            ["older", ".caption"].concat(),
+        ];
+        let alternate = [":#", "}"].concat();
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            // Comments may speak of units and coordinates; code may not show them.
+            let code: Vec<&str> = source
+                .lines()
+                .filter(|line| !line.trim_start().starts_with("//"))
+                .collect();
+            for needle in &banned {
+                assert!(
+                    !code.iter().any(|line| line.contains(needle.as_str())),
+                    "{} shows learners `{needle}`",
+                    path.display()
+                );
+            }
+            // An error's full chain can name files: it goes to the log or a copyable details
+            // line through `trouble`. The print export's save status names only the destination
+            // the learner typed.
+            if path.ends_with("trouble.rs") {
+                continue;
+            }
+            for (n, line) in source.lines().enumerate() {
+                let allowed = line.contains("eprintln!")
+                    || (path.ends_with("printing.rs")
+                        && line.contains("Err(err) => this.status = format!("));
+                assert!(
+                    allowed || !line.contains(&alternate),
+                    "{}:{} shows an error chain; use crate::trouble::plain",
+                    path.display(),
+                    n + 1
+                );
+            }
         }
     }
 

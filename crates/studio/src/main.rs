@@ -17,6 +17,7 @@ mod system_motion;
 mod terrain;
 mod theme;
 mod tile;
+mod trouble;
 
 use gpui::{
     App, Bounds, Entity, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,

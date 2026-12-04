@@ -4,7 +4,8 @@ use crate::keymap::{
     AllLessons, DelayedRevisit, NextChoice, OpenEarlierStudy, OpenOriginalStudy, OpenProject,
     OpenSuggested,
 };
-use crate::player::accessibility::{WindowKeys, heading, status};
+use crate::paper_screens::{Namer, Names};
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},
@@ -40,6 +41,8 @@ struct Choices {
     options: Vec<PracticeMatch>,
     current: usize,
     revisit: Option<Attempt>,
+    /// Sketchbook titles of the studies shown, so a stored caption never stands alone.
+    names: HashMap<Uuid, Names>,
     loading: bool,
     message: String,
 }
@@ -115,6 +118,7 @@ impl Player {
             .collect();
         let parent = cx.entity().downgrade();
         let lib = self.desk.library.clone();
+        let namer = self.drawing_namer();
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions {
                 title: Some("Choose a practice".into()),
@@ -137,6 +141,8 @@ impl Player {
                     let now=SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
                     let cutoff=now.saturating_sub(7*24*60*60*1000) as i64;
                     let revisit=lib.practice_revisit(cutoff).await;
+                    // Every saved drawing, which numbers the attempts in each study's title.
+                    let saved=lib.portfolio().await;
                     let _=weak.update(cx,|this:&mut Choices,cx|{
                         this.loading=false;
                         match result{
@@ -145,22 +151,28 @@ impl Player {
                                 rows.retain(|row|seen.insert(row.route.lesson.clone()));
                                 this.options=rows;
                             }
-                            Err(err)=>this.message=format!("Could not look up earlier pages. {err:#}"),
+                            Err(err)=>this.message=format!("Could not look up earlier pages. {}", crate::trouble::plain(&err)),
                         }
                         match revisit{
                             Ok(a)=>this.revisit=a.filter(|a|this.lessons.contains_key(&a.lesson_id)),
-                            Err(err)=>this.message=format!("Could not check older studies. {err:#}"),
+                            Err(err)=>this.message=format!("Could not check older studies. {}", crate::trouble::plain(&err)),
                         }
+                        let shown:Vec<Attempt>=this.options.iter().map(|row|row.earlier.clone()).chain(this.revisit.clone()).collect();
+                        let saved=saved.unwrap_or_else(|err|{crate::trouble::plain(&err);shown.clone()});
+                        this.names=name_studies(&namer,&shown,&saved);
                         cx.notify();
                     });
                 }).detach();
             }
-            Choices{player:parent,focus,keys:WindowKeys::default(),lessons,skills,starter,loading,options:Vec::new(),current:0,revisit:None,
+            Choices{player:parent,focus,keys:WindowKeys::default(),lessons,skills,starter,loading,options:Vec::new(),current:0,revisit:None,names:HashMap::new(),
                 message:if loading{String::new()}else{"The local library is unavailable. You can still choose a foundation or another lesson.".into()}}
         })
         });
         if let Err(err) = result {
-            self.tool_error = Some(format!("Open practice choices: {err:#}"));
+            self.tool_error = Some(format!(
+                "Open practice choices: {}",
+                crate::trouble::plain(&err)
+            ));
             cx.notify();
         }
     }
@@ -312,18 +324,26 @@ impl Choices {
         let project = &self.lessons[&found.route.project];
         let skill = &self.skills[&found.route.skill];
         let earlier = &found.earlier;
-        let page = earlier
-            .paper_page
-            .as_ref()
-            .map(|s| format!(" · {s}"))
-            .unwrap_or_default();
+        let names = self.names.get(&earlier.id);
         base.child(div().text_xl().child(target.title.clone()))
-            .child(format!("Your study “{}{page}” records {}. This exercise uses the same skill in preparation for “{}”.",earlier.caption,skill.to_lowercase(),project.title))
+            .child(format!("Your study “{}” records {}. This exercise uses the same skill in preparation for “{}”.",study_title(names),skill.to_lowercase(),project.title))
+            .when_some(names.and_then(|n|n.caption.clone()),|el,caption|el.child(div().text_sm().child(words("earlier-caption",caption))))
             .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl(crate::theme::INDENT).child(earlier.judgment.observation.clone()))
             .child(self.action("earlier","Open earlier study",Destination::Earlier(earlier.id),cx))
             .child(self.action("short-drill","Try the short exercise",self.short_exercise(found),cx))
             .child(self.action("related-project","Open the project",Destination::Lesson(found.route.project.clone(),0),cx))
     }
+}
+
+/// Names each study shown as the sketchbook does: its title with page and day, and the caption
+/// only when the learner wrote one (I-craft-wording).
+fn name_studies(namer: &Namer, shown: &[Attempt], saved: &[Attempt]) -> HashMap<Uuid, Names> {
+    shown.iter().map(|a| (a.id, namer(a, saved))).collect()
+}
+
+/// A study's sketchbook title, or plain words while it is still being named.
+fn study_title(names: Option<&Names>) -> &str {
+    names.map_or("Untitled study", |n| n.title.as_str())
 }
 
 fn control(
@@ -383,8 +403,10 @@ impl Render for Choices {
         }
         if let Some(older) = &self.revisit {
             let lesson = &self.lessons[&older.lesson_id];
+            let names = self.names.get(&older.id);
             content=content.child(div().border_t_1().border_color(rgb(crate::theme::RULE_SUGGESTIONS)).pt(crate::theme::SECTION_SPACE).flex().flex_col().gap(crate::theme::GAP_TIGHT)
-                .child(format!("Revisit “{}” after a week or more. Try the current independent prompt, then compare with that page.",older.caption))
+                .child(format!("Revisit “{}” after a week or more. Try the current independent prompt, then compare with that page.",study_title(names)))
+                .when_some(names.and_then(|n|n.caption.clone()),|el,caption|el.child(div().text_sm().child(words("revisit-caption",caption))))
                 .child(self.action("delayed","Try a delayed revisit",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
                 .child(self.action("old-page","Open the original study",Destination::Earlier(older.id),cx)));
         }
@@ -392,5 +414,81 @@ impl Render for Choices {
             content = content.child(status("practice-message", self.message.clone()));
         }
         content.child(self.action("all-lessons", "Choose any lesson", Destination::Catalog, cx))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{name_studies, study_title};
+    use studio_curriculum::Pack;
+    use studio_library::{Attempt, Judgment, JudgmentSource, Outcome, PracticeMode, Uuid};
+
+    fn study(lesson: &str, at: i64, caption: String, page: Option<&str>) -> Attempt {
+        Attempt {
+            id: Uuid::new_v4(),
+            captured_at_ms: at,
+            lesson_id: lesson.into(),
+            version: 1,
+            exercise_id: "first-draft".into(),
+            criterion_id: "opening".into(),
+            criterion_prompt: "Which edge changed?".into(),
+            skill_id: "negative-space".into(),
+            mode: PracticeMode::Guided,
+            caption,
+            paper_page: page.map(Into::into),
+            project_id: None,
+            media: None,
+            judgment: Judgment {
+                source: JudgmentSource::SelfReview,
+                outcome: Outcome::Unreviewed,
+                observation: String::new(),
+            },
+        }
+    }
+
+    /// The practice choices name an earlier study and an older page by their sketchbook titles,
+    /// never by an older automatic caption; a caption the learner wrote follows the title.
+    #[test]
+    fn practice_choices_name_studies_by_title_not_automatic_caption() {
+        let pack =
+            Pack::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/studio")).unwrap();
+        let mug = pack.lesson("mug").unwrap().title.clone();
+        let namer = super::super::portfolio::pack_namer(&pack);
+        let day = 86_400_000;
+        let first = study(
+            "mug",
+            10 * day,
+            format!("{mug} · independent drawing"),
+            None,
+        );
+        let earlier = study("mug", 20 * day, format!("{mug} · first-draft"), Some("4"));
+        let mut own = study("mug", 30 * day, "Angular handle".into(), Some("9"));
+        let saved = [own.clone(), earlier.clone(), first.clone()];
+        let names = name_studies(&namer, &[earlier.clone(), first.clone()], &saved);
+
+        let title = study_title(names.get(&earlier.id));
+        assert!(
+            title.starts_with(&format!("{mug}, 2nd attempt · p. 4 · ")),
+            "{title}"
+        );
+        assert!(!title.contains("first-draft"), "{title}");
+        assert_eq!(names[&earlier.id].caption, None);
+        let older = study_title(names.get(&first.id));
+        assert!(
+            older.starts_with(&format!("{mug}, 1st attempt · ")),
+            "{older}"
+        );
+        assert!(!older.contains("independent drawing"), "{older}");
+        assert_eq!(names[&first.id].caption, None);
+
+        own.caption = " Angular handle ".into();
+        let names = name_studies(&namer, std::slice::from_ref(&own), &saved);
+        assert!(
+            names[&own.id]
+                .title
+                .starts_with(&format!("{mug}, 3rd attempt · p. 9"))
+        );
+        assert_eq!(names[&own.id].caption.as_deref(), Some("Angular handle"));
+        assert_eq!(study_title(None), "Untitled study");
     }
 }
