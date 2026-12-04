@@ -30,6 +30,16 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | View | Reference View | R | `r` | `studio::ReferenceView` |
 | View | Scroll Up a Page | Page Up | `pageup` | `studio::ScrollPageUp` |
 | View | Scroll Down a Page | Page Down | `pagedown` | `studio::ScrollPageDown` |
+| View › Demonstration | Go to Demonstration | D | `d` | `studio::FocusDemonstration` |
+| View › Demonstration | Play or Pause | Space | `space` | `studio::DemoPlayPause` |
+| View › Demonstration | Previous Stroke | ← | `left` | `studio::DemoPreviousStroke` |
+| View › Demonstration | Next Stroke | → | `right` | `studio::DemoNextStroke` |
+| View › Demonstration | Scrub Back | ⇧← | `shift-left` | `studio::DemoBack` |
+| View › Demonstration | Scrub Forward | ⇧→ | `shift-right` | `studio::DemoForward` |
+| View › Demonstration | Go to Start | ↖ | `home` | `studio::DemoStart` |
+| View › Demonstration | Go to End | ↘ | `end` | `studio::DemoEnd` |
+| View › Demonstration | Faster | ↑ | `up` | `studio::DemoFaster` |
+| View › Demonstration | Slower | ↓ | `down` | `studio::DemoSlower` |
 | Go | All Lessons | L | `l` | `studio::AllLessons` |
 | Go | Sketchbook | B | `b` | `studio::OpenSketchbook` |
 | Go | Portfolio | P | `p` | `studio::OpenPortfolio` |
@@ -106,6 +116,16 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | View | Reference View | R | `r` | `studio::ReferenceView` |
 | View | Scroll Up a Page | Page Up | `pageup` | `studio::ScrollPageUp` |
 | View | Scroll Down a Page | Page Down | `pagedown` | `studio::ScrollPageDown` |
+| View › Demonstration | Go to Demonstration | D | `d` | `studio::FocusDemonstration` |
+| View › Demonstration | Play or Pause | Space | `space` | `studio::DemoPlayPause` |
+| View › Demonstration | Previous Stroke | Left | `left` | `studio::DemoPreviousStroke` |
+| View › Demonstration | Next Stroke | Right | `right` | `studio::DemoNextStroke` |
+| View › Demonstration | Scrub Back | Shift+Left | `shift-left` | `studio::DemoBack` |
+| View › Demonstration | Scrub Forward | Shift+Right | `shift-right` | `studio::DemoForward` |
+| View › Demonstration | Go to Start | Home | `home` | `studio::DemoStart` |
+| View › Demonstration | Go to End | End | `end` | `studio::DemoEnd` |
+| View › Demonstration | Faster | Up | `up` | `studio::DemoFaster` |
+| View › Demonstration | Slower | Down | `down` | `studio::DemoSlower` |
 | View | Full Screen | F11 | `f11` | `studio::ToggleFullScreen` |
 | Go | All Lessons | L | `l` | `studio::AllLessons` |
 | Go | Sketchbook | B | `b` | `studio::OpenSketchbook` |

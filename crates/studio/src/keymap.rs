@@ -90,6 +90,23 @@ pub struct OpenMenu(pub char);
 
 actions!(studio, [PreviousMenu, NextMenu]);
 
+// A step's technique demonstration (I-demo-player).
+actions!(
+    studio,
+    [
+        FocusDemonstration,
+        DemoPlayPause,
+        DemoPreviousStroke,
+        DemoNextStroke,
+        DemoBack,
+        DemoForward,
+        DemoStart,
+        DemoEnd,
+        DemoFaster,
+        DemoSlower,
+    ]
+);
+
 /// The actions that work the in-window menu bar itself. They are its own keys, as the arrow
 /// keys inside an open menu are, so no menu lists them.
 #[cfg(test)]
@@ -119,6 +136,8 @@ const GUIDES: &str = "Guides";
 const TERRAIN: &str = "Terrain";
 const TILE: &str = "TileGrid";
 const CHOICES: &str = "Choices";
+/// A step's demonstration while focus is on its plate, scrubber or buttons.
+const DEMO: &str = crate::demo_player::DEMO_CONTEXT;
 /// Every window other than the main studio window.
 pub(crate) const SECONDARY_WINDOW: &str = "SecondaryWindow";
 
@@ -393,6 +412,7 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("o", OpenOriginalStudy, CHOICES, "Open the original study"),
         row("l", AllLessons, CHOICES, "Choose any lesson in the catalog"),
     ]);
+    rows.extend(demonstration_rows());
     rows.extend([
         row("escape", Dismiss, SECONDARY_WINDOW, "Close this window"),
         row(
@@ -411,6 +431,58 @@ pub fn shortcuts() -> Vec<Shortcut> {
     rows.extend(in_window_menu_rows());
     rows.extend(menu_bar_rows());
     rows
+}
+
+/// Keys of a step's demonstration. D reaches it from anywhere in the lesson; inside it, Space
+/// plays and pauses and the arrows step one stroke, as the lesson's own keys step one step.
+fn demonstration_rows() -> Vec<Shortcut> {
+    vec![
+        row(
+            "d",
+            FocusDemonstration,
+            LESSON,
+            "Move focus to the step's demonstration",
+        ),
+        row(
+            "space",
+            DemoPlayPause,
+            DEMO,
+            "Play or pause the demonstration (a focused button takes Space)",
+        ),
+        row(
+            "left",
+            DemoPreviousStroke,
+            DEMO,
+            "Back one stroke, or to the previous still",
+        ),
+        row(
+            "right",
+            DemoNextStroke,
+            DEMO,
+            "Forward one stroke, or to the next still",
+        ),
+        row(
+            "shift-left",
+            DemoBack,
+            DEMO,
+            "Scrub back a twentieth of the demonstration",
+        ),
+        row(
+            "shift-right",
+            DemoForward,
+            DEMO,
+            "Scrub forward a twentieth of the demonstration",
+        ),
+        row(
+            "home",
+            DemoStart,
+            DEMO,
+            "Go to the start, or the first still",
+        ),
+        row("end", DemoEnd, DEMO, "Go to the end, or the last still"),
+        row("up", DemoFaster, DEMO, "Faster, up to full speed"),
+        row("down", DemoSlower, DEMO, "Slower, down to a quarter speed"),
+    ]
 }
 
 /// Keys of the in-window menu bar, which Linux shows in place of a native one: F10 opens the
@@ -561,6 +633,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Lesson` | The lesson stage |
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `Catalog` | The lesson catalog |
+| `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
 | `Terrain` | The terrain profile window |
@@ -573,6 +646,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
 Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
+
+A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, and Escape and the letter keys still work as on the lesson.
 
 ";
 
@@ -731,6 +806,28 @@ mod tests {
         // Nothing in the studio advances on a timer.
         let player = include_str!("player.rs");
         assert!(!player.contains("Timer::after") && !player.contains("Duration::from_secs"));
+    }
+
+    #[test]
+    fn demonstration_keys_work_inside_the_demonstration_only() {
+        let demo = &["Root", "Studio Lesson", "Demo"];
+        assert_eq!(dispatched("space", demo)[0], "studio::DemoPlayPause");
+        assert_eq!(dispatched("left", demo)[0], "studio::DemoPreviousStroke");
+        assert_eq!(dispatched("right", demo)[0], "studio::DemoNextStroke");
+        assert_eq!(dispatched("shift-right", demo), ["studio::DemoForward"]);
+        assert_eq!(dispatched("up", demo), ["studio::DemoFaster"]);
+        assert_eq!(dispatched("down", demo), ["studio::DemoSlower"]);
+        assert_eq!(dispatched("home", demo), ["studio::DemoStart"]);
+        assert_eq!(dispatched("end", demo), ["studio::DemoEnd"]);
+        // The lesson's own keys and letters still reach it from inside the demonstration.
+        assert_eq!(dispatched("escape", demo), ["studio::Dismiss"]);
+        assert_eq!(dispatched("s", demo), ["studio::Record"]);
+        // Outside it the arrows and Space step the lesson as before, and D reaches it.
+        let lesson = &["Root", "Studio Lesson"];
+        assert_eq!(dispatched("right", lesson), ["studio::NextStage"]);
+        assert_eq!(dispatched("space", lesson), ["studio::NextExampleStage"]);
+        assert_eq!(dispatched("d", lesson), ["studio::FocusDemonstration"]);
+        assert!(dispatched("up", lesson).is_empty());
     }
 
     #[test]
