@@ -161,10 +161,14 @@ impl Player {
     }
 
     /// Escape: back one level. A Flat file view returns to the sketchbook; on the Easel the
-    /// record form, lamp mode and the tray close, and the lesson rises to the catalogue. A
-    /// room's top level, the Desk, the Bench, the sketchbook and the catalogue, returns to the
-    /// room's place on the rail, where Escape stops.
+    /// record form, lamp mode and the tray close, focus in a demonstration returns to the step,
+    /// and the lesson rises to the catalogue. A room's top level, the Desk, the Bench, the
+    /// sketchbook and the catalogue, returns to the room's place on the rail, where Escape stops.
     pub(super) fn back_one_level(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let in_demo = self
+            .demo
+            .as_ref()
+            .is_some_and(|shown| shown.holds_focus(window, cx));
         match self.rooms.room {
             Room::FlatFile
                 if matches!(self.desk.screen, Some(Screen::Portfolio | Screen::Evidence)) =>
@@ -175,6 +179,11 @@ impl Player {
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
             Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
             Room::Easel if self.tray => self.close_tray(window, cx),
+            Room::Easel if in_demo => {
+                // The step settles focus on its primary action, as when it opened.
+                self.refocus = true;
+                cx.notify();
+            }
             Room::Easel => self.show_browser(cx),
             Room::Desk | Room::Bench | Room::FlatFile => self.focus_rail(window, cx),
         }

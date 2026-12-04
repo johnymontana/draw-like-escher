@@ -12,6 +12,13 @@ pub(super) struct StepDemo {
     view: Entity<TechniqueDemo>,
 }
 
+impl StepDemo {
+    /// Whether focus is anywhere in the demonstration.
+    pub(super) fn holds_focus(&self, window: &Window, cx: &App) -> bool {
+        self.view.read(cx).holds_focus(window)
+    }
+}
+
 impl Player {
     /// The current step's demonstration, made when the step is first shown and dropped when the
     /// step changes, so every step's demonstration opens paused at its start.
