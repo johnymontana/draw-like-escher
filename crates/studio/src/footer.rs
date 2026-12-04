@@ -135,7 +135,7 @@ impl Player {
         match item {
             Overflow::Record => self.open_capture(window, cx),
             Overflow::UseThisSkill => self.show_next_lessons(cx),
-            Overflow::Print => crate::printing::open_lesson(self.lesson(), self.stage, cx),
+            Overflow::Print => crate::printing::open_lesson(self.lesson(), self.stage, window, cx),
             Overflow::Guides => self.open_guides(cx),
             Overflow::Review => crate::coach::lesson(self.lesson(), cx),
             Overflow::Terrain => self.open_terrain(window, cx),

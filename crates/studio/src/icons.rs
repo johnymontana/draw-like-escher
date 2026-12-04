@@ -22,6 +22,7 @@ pub const ICONS: &[(&str, &[u8])] = &[
     icon!("angle"),
     icon!("back"),
     icon!("clock"),
+    icon!("close"),
     icon!("contour"),
     icon!("crosshair"),
     icon!("dividers"),

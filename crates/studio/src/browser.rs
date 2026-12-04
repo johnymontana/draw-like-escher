@@ -536,8 +536,8 @@ impl Player {
                     .gap(crate::theme::GAP_ROW)
                     .child(
                         self.catalog_button("print-lessons", "Print lesson list", false)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                crate::printing::open_lesson_list(&this.pack, cx)
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                crate::printing::open_lesson_list(&this.pack, window, cx)
                             })),
                     )
                     .child(

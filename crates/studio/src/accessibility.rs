@@ -482,6 +482,38 @@ impl MainFocus {
     }
 }
 
+/// Present an export or a sketchbook archive inside the invoking studio window.
+pub(crate) fn present_sheet<V: Render>(
+    title: &str,
+    view: Entity<V>,
+    first: FocusHandle,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    use gpui_component::WindowExt as _;
+    let title = title.to_owned();
+    window.open_sheet(cx, move |sheet, window, _| {
+        let width = (f32::from(window.viewport_size().width) - 12.).clamp(1., 720.);
+        sheet
+            .title(
+                heading("sheet-title", 1, title.clone())
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_2xl(),
+            )
+            .size(px(width))
+            .overlay_closable(false)
+            .child(
+                div()
+                    .size_full()
+                    .id("studio-sheet")
+                    .role(Role::Dialog)
+                    .aria_label(title.clone())
+                    .child(view.clone()),
+            )
+    });
+    first.focus(window, cx);
+}
+
 /// Keyboard operation for one secondary window, until the one-window shell replaces them.
 ///
 /// [`WindowKeys::frame`] is the window's outer element: it declares the `SecondaryWindow` key
@@ -546,7 +578,7 @@ impl WindowKeys {
     }
 
     /// A tool shares the room's scrolling and leaves navigation to the studio shell.
-    pub(crate) fn bench_frame(
+    pub(crate) fn embedded_frame(
         &self,
         id: impl Into<ElementId>,
         root: &FocusHandle,
