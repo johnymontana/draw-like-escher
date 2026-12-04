@@ -18,6 +18,7 @@ A menu item shows one shortcut. Some letters mean different things in places tha
 | File | Record Drawing… | S | `s` | `studio::Record` |
 | File | Save Drawing | ⌘↩ | `cmd-enter` | `studio::SaveDrawing` |
 | File | Print Exercise Card… | K | `k` | `studio::PrintExercise` |
+| File | Print Warm-up Drill Sheet… |  |  | `studio::PrintDrillSheet` |
 | File | Back Up or Restore Sketchbook… |  |  | `studio::SketchbookArchives` |
 | File | Close Window | ⌘W | `secondary-w` | `studio::CloseWindow` |
 | View | Display Settings… | F2 | `f2` | `studio::DisplayControls` |
@@ -92,6 +93,7 @@ A menu item shows one shortcut. Some letters mean different things in places tha
 | File | Record Drawing… | S | `s` | `studio::Record` |
 | File | Save Drawing | Ctrl+Enter | `ctrl-enter` | `studio::SaveDrawing` |
 | File | Print Exercise Card… | K | `k` | `studio::PrintExercise` |
+| File | Print Warm-up Drill Sheet… |  |  | `studio::PrintDrillSheet` |
 | File | Back Up or Restore Sketchbook… |  |  | `studio::SketchbookArchives` |
 | File | Close Window | Ctrl+W | `secondary-w` | `studio::CloseWindow` |
 | File | Quit | Ctrl+Q | `secondary-q` | `studio::QuitStudio` |

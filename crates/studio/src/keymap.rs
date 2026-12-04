@@ -397,6 +397,7 @@ actions!(
         ShowAllApps,
         SketchbookArchives,
         KeyboardShortcuts,
+        PrintDrillSheet,
     ]
 );
 

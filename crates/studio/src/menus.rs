@@ -80,6 +80,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         item("Save Drawing", SaveDrawing),
         Separator,
         item("Print Exercise Card…", PrintExercise),
+        item("Print Warm-up Drill Sheet…", PrintDrillSheet),
         item("Back Up or Restore Sketchbook…", SketchbookArchives),
         Separator,
         item("Close Window", CloseWindow),
@@ -383,6 +384,7 @@ pub fn install(cx: &mut App) {
     cx.on_action(|_: &HideStudio, cx| cx.hide());
     cx.on_action(|_: &HideOtherApps, cx| cx.hide_other_apps());
     cx.on_action(|_: &ShowAllApps, cx| cx.unhide_other_apps());
+    cx.on_action(|_: &PrintDrillSheet, cx| crate::printing::open_drills(cx));
     cx.on_action(|_: &KeyboardShortcuts, cx| {
         if let Err(error) = open_keyboard_help(cx) {
             eprintln!("Could not open the keyboard shortcuts page: {error:#}");
@@ -654,6 +656,7 @@ mod tests {
             for name in [
                 "studio::SketchbookArchives",
                 "studio::PrintExercise",
+                "studio::PrintDrillSheet",
                 "studio::DisplayControls",
                 "studio::KeyboardShortcuts",
                 "studio::ReadingView",

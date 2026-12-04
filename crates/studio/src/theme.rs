@@ -226,6 +226,20 @@ table {width:100%;table-layout:fixed;border-collapse:collapse} td {width:50%;ver
 @media print {body {margin:0;max-width:none} .page {page-break-before:always;break-before:page}}
 "#;
 
+/// Stylesheet for warm-up drill sheets. Drawings are sized in millimetres and the page keeps
+/// the browser's paper size, so a sheet prints at actual size on Letter or A4.
+pub const DRILL_SHEET: &str = r#"
+@page { margin: 12mm; }
+* { box-sizing:border-box; } body { margin: 8mm auto; max-width: 180mm; color:#202421; background:white; font:10pt/1.35 Arial,sans-serif; }
+h1,h2 {font-family:Georgia,serif; font-weight:normal; margin:0; page-break-after:avoid;} h1 {font-size:18pt} h2 {font-size:12.5pt;margin-top:3.5mm}
+p {margin:1mm 0 1.5mm} .meta {font-size:8.5pt;color:#373b38} .how {font-size:9.5pt}
+section {break-inside:avoid} svg {display:block;overflow:visible}
+svg .guide {fill:none;stroke:#5d655f;stroke-width:.35} svg .tick, svg .sample {stroke:#202421;stroke-width:.5;stroke-linecap:round}
+svg .start {fill:#202421} svg .end {fill:white;stroke:#202421;stroke-width:.45}
+svg .label {font:3.4px Arial,sans-serif;fill:#202421} svg .end-left {text-anchor:end} svg .number {font:2.8px Arial,sans-serif;fill:#373b38}
+@media print {body {margin:0;max-width:none}}
+"#;
+
 /// Stylesheet for the folded atlas booklet.
 pub const ATLAS_SHEET: &str = r#"
 @page{size:landscape;margin:10mm}
