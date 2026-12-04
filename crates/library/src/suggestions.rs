@@ -24,6 +24,19 @@ pub struct NotEvidence {
     pub exercise: String,
 }
 
+impl NotEvidence {
+    pub(super) fn keys(excluded: &[Self]) -> Result<String> {
+        // A curriculum slug cannot contain a space or slash.
+        let mut keys = Vec::with_capacity(excluded.len());
+        for e in excluded {
+            validate_id(&e.lesson)?;
+            validate_id(&e.exercise)?;
+            keys.push(format!("{}/{}", e.lesson, e.exercise));
+        }
+        Ok(keys.join(" "))
+    }
+}
+
 impl Library {
     /// Only the current pack's routes are eligible, including after a curriculum upgrade.
     pub async fn practice_matches(&self, routes: Vec<PracticeRoute>) -> Result<Vec<PracticeMatch>> {
@@ -38,14 +51,7 @@ impl Library {
         excluded: Vec<NotEvidence>,
     ) -> Result<Vec<PracticeMatch>> {
         self.dispatch(move |repo| {
-            // The engine takes text parameters, not lists: the keys travel space-separated,
-            // and a slug never holds a space or a slash.
-            let mut keys = Vec::with_capacity(excluded.len());
-            for e in &excluded {
-                validate_id(&e.lesson)?;
-                validate_id(&e.exercise)?;
-                keys.push(format!("{}/{}", e.lesson, e.exercise));
-            }
+            let keys = NotEvidence::keys(&excluded)?;
             repo.engine()?.transaction(|engine| {
                 let mut matches = Vec::new();
                 for route in routes {
@@ -66,7 +72,7 @@ impl Library {
                     let [project, lesson, skill] = params;
                     let rows = engine.query(
                         include_str!("../queries/practice_match.cypher"),
-                        &[project, lesson, skill, ("excluded", json!(keys.join(" ")))],
+                        &[project, lesson, skill, ("excluded", json!(keys))],
                     )?;
                     if let Some(earlier) = decode_attempts(rows)?.pop() {
                         matches.push(PracticeMatch { route, earlier });

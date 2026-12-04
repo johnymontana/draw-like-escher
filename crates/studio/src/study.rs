@@ -1108,6 +1108,11 @@ impl Player {
         // nothing typed, the offered page.
         let mut titled = draft.attempt.clone();
         titled.paper_page = draft.paper_page(cx);
+        let practice_only = self
+            .pack
+            .lesson(&titled.lesson_id)
+            .and_then(|l| l.steps.iter().find(|step| step.id == titled.exercise_id))
+            .is_some_and(|step| crate::saved_work::rehearsal(self.pack.format_version, &step.kind));
         div()
             .id("record-form")
             .role(Role::Form)
@@ -1121,6 +1126,7 @@ impl Player {
                     .text_color(rgb(crate::theme::LEARNER))
                     .child(words("draft-title", self.attempt_title(&titled))),
             )
+            .when(practice_only, |el| el.child(words("practice-only-drawing", "Practice drawing · This study stays in your sketchbook and is kept out of skill evidence.")))
             .when(!draft.no_page, |el| {
                 el.child(field("Notebook page", &draft.page))
             })

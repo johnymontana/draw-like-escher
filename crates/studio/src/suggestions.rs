@@ -6,6 +6,7 @@ use crate::keymap::{
 use crate::paper_screens::{Namer, Names};
 use crate::player::accessibility::{group, heading, picture, status, words};
 use crate::player::shell::Room;
+use crate::saved_work::practice_only;
 use crate::theme::rgb;
 use chrono::{Datelike, Local, NaiveDate};
 use gpui::{prelude::*, *};
@@ -66,22 +67,6 @@ fn warm_up_words(lesson: &Lesson, stage: usize) -> String {
         text.push_str(&format!(" {repetitions}."));
     }
     text
-}
-
-/// Every drill step in the pack. A drawing made on one is never skill evidence for a choice.
-fn drills(pack: &Pack) -> Vec<NotEvidence> {
-    pack.lessons
-        .iter()
-        .flat_map(|l| {
-            l.steps
-                .iter()
-                .filter(|s| s.kind == StepKind::Drill)
-                .map(|s| NotEvidence {
-                    lesson: l.id.clone(),
-                    exercise: s.id.clone(),
-                })
-        })
-        .collect()
 }
 
 struct RecentPage {
@@ -206,7 +191,7 @@ impl Player {
             return;
         };
         let routes = routes(&self.pack);
-        let excluded = drills(&self.pack);
+        let excluded = practice_only(&self.pack);
         let namer = self.drawing_namer();
         self.desk.home_load = Some(cx.spawn(async move |this, cx| {
             let result = DeskPractice::load(&library, routes, excluded, namer).await;
@@ -610,7 +595,7 @@ fn study_title(names: Option<&Names>) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::{drills, name_studies, short_exercise_stage, study_title, warm_up_words};
+    use super::{name_studies, practice_only, short_exercise_stage, study_title, warm_up_words};
     use studio_curriculum::{Pack, StepKind};
     use studio_library::{Attempt, Judgment, JudgmentSource, Outcome, PracticeMode, Uuid};
 
@@ -773,7 +758,7 @@ mod tests {
             }
             assert_eq!(short_exercise_stage(lesson, None), stage);
         }
-        let excluded = drills(&pack);
+        let excluded = practice_only(&pack);
         assert!(
             excluded
                 .iter()
@@ -787,13 +772,13 @@ mod tests {
         for e in &excluded {
             let step = pack.lesson(&e.lesson).unwrap();
             let step = step.steps.iter().find(|s| s.id == e.exercise).unwrap();
-            assert_eq!(step.kind, StepKind::Drill);
+            assert!(matches!(step.kind, StepKind::Drill | StepKind::Example));
         }
         let count = pack
             .lessons
             .iter()
             .flat_map(|l| &l.steps)
-            .filter(|s| s.kind == StepKind::Drill)
+            .filter(|s| matches!(s.kind, StepKind::Drill | StepKind::Example))
             .count();
         assert_eq!(excluded.len(), count);
     }

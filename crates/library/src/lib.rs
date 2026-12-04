@@ -446,10 +446,21 @@ impl Library {
     }
 
     pub async fn progress(&self) -> Result<Vec<SkillEvidence>> {
-        self.dispatch(|repo| {
-            let rows = repo
-                .engine()?
-                .query(include_str!("../queries/skill_evidence.cypher"), &[])?;
+        self.progress_excluding(Vec::new()).await
+    }
+
+    /// Read the evidence for the installed curriculum, preserving the original drawings
+    /// and judgments when a worked example or drill is excluded.
+    pub async fn progress_excluding(
+        &self,
+        excluded: Vec<suggestions::NotEvidence>,
+    ) -> Result<Vec<SkillEvidence>> {
+        let keys = suggestions::NotEvidence::keys(&excluded)?;
+        self.dispatch(move |repo| {
+            let rows = repo.engine()?.query(
+                include_str!("../queries/skill_evidence.cypher"),
+                &[("excluded", json!(keys))],
+            )?;
             Ok(evidence::group(decode_attempts(rows)?))
         })
         .await

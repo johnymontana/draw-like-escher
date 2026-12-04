@@ -5,6 +5,30 @@
 use studio_curriculum::{Lesson, Pack};
 use studio_library::Attempt;
 
+pub(crate) fn rehearsal(format: u32, kind: &studio_curriculum::StepKind) -> bool {
+    format == 2
+        && matches!(
+            kind,
+            studio_curriculum::StepKind::Drill | studio_curriculum::StepKind::Example
+        )
+}
+
+/// These format 2 exercises are for rehearsal and remain in the sketchbook.
+pub(crate) fn practice_only(pack: &Pack) -> Vec<studio_library::suggestions::NotEvidence> {
+    pack.lessons
+        .iter()
+        .flat_map(|l| {
+            l.steps
+                .iter()
+                .filter(|step| rehearsal(pack.format_version, &step.kind))
+                .map(|s| studio_library::suggestions::NotEvidence {
+                    lesson: l.id.clone(),
+                    exercise: s.id.clone(),
+                })
+        })
+        .collect()
+}
+
 /// The position in `pack` of the lesson that still holds `a`'s exercise and check.
 pub(crate) fn lesson_index(pack: &Pack, a: &Attempt) -> Option<usize> {
     pack.lessons.iter().position(|lesson| {

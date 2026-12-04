@@ -150,6 +150,7 @@ struct Card {
     /// The step's headline, supporting text and drill target, as the lesson screen shows them.
     words: String,
     criterion: String,
+    practice_only: bool,
     transfer: String,
     reference: Option<(PathBuf, String, String)>,
     /// The step's demonstration as its stills with their text steps.
@@ -193,6 +194,7 @@ impl Card {
             prompt,
             words: crate::player::step_html(&crate::player::lesson_step(lesson, stage)),
             criterion: criterion.prompt.clone(),
+            practice_only: lesson.topic.is_some() && step.is_some_and(|s| crate::saved_work::rehearsal(2, &s.kind)),
             transfer: lesson.transfer.prompt.clone(),
             reference,
             demonstration,
@@ -222,7 +224,8 @@ impl Card {
             body.push_str(demonstration);
         }
         body.push_str(&format!(
-            "<h2>Check your drawing</h2><p>{}</p>",
+            "<h2>{}</h2><p>{}</p>",
+            if self.practice_only { "Practice check" } else { "Check your drawing" },
             escape_html(&self.criterion)
         ));
         if self.prompt != self.transfer {

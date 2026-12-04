@@ -260,12 +260,13 @@ impl Player {
             return;
         };
         let scope = browser.reveal.clone();
+        let excluded = crate::saved_work::practice_only(&self.pack);
         cx.spawn(async move |this, cx| {
             let result = async {
                 Ok::<_, anyhow::Error>((
                     library.guided_finishes().await?,
                     library.portfolio().await?,
-                    library.progress().await?,
+                    library.progress_excluding(excluded).await?,
                 ))
             }
             .await;

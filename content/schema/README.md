@@ -56,7 +56,7 @@ Format 2 adds the step kind `drill`: marks repeated and counted, such as thirty 
 
 **How the studio shows a step.** The lesson screen, the reading view and the printed exercise card lead a step with its `headline` and show its `minutes` beside the step position. A step without them falls back to its prompt: the first sentence is the headline, and a duration the prompt opens with, such as `3 minutes · `, is the suggested time. The time is shown once. A duration at the start of the prompt never stays in the text, and authored `minutes` replace it. If the prompt's first sentence repeats the headline, it is not repeated under the headline. A drill also shows its target, such as "Repeat 30 times".
 
-**Drills in practice choices.** A drill is a warm-up, never evidence. "Choose a practice" suggests a lesson because an earlier drawing showed a skill that a project needs. Its short exercise opens the suggested lesson as follows:
+**Drills in practice choices.** In format 2, drawings from drills and worked examples stay in the sketchbook. Their judgments are excluded from skill evidence and practice recommendations. "Choose a practice" suggests a lesson because an earlier drawing showed a skill that a project needs. Its short exercise opens the suggested lesson as follows:
 
 - When a `practice` step is checked against that skill, the exercise is that step. If a drill comes before it with no other practice step between them, the exercise starts at the nearest such drill. The learner then steps on to the practice. The choice names the warm-up and its target.
 - When no practice step checks the skill, the exercise starts at the lesson's first drill. Without a drill it starts at the first practice step, or at the first step.

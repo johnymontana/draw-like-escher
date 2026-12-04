@@ -82,3 +82,7 @@ The bundled Linux-origin fixture contains two original synthetic mug records, a 
 ## Returning to a lesson
 
 Finishing a guided lesson creates one `ReturnPractice` node keyed by lesson and independent exercise. Its first completion day is a local calendar date stored as a day number. The Desk offers that exercise one, three and seven calendar days later. Reopening the close preserves the first day. Skipping sets only the most recently skipped day. Saving an independent drawing of that exercise answers the invitation for that day, and its judgment follows the ordinary skill-evidence rules. Existing drawings and resume points keep their original records. Libraries created before this feature begin schedules when a guided lesson is next finished.
+
+## Practice drawings
+
+Evidence consumers pass the installed pack’s format 2 drill and example exercise IDs to `progress_excluding` and `practice_matches_excluding`. These read-only filters apply across lesson versions. The full drawings and judgments remain available in history, including after archive restore. This needs no migration or writes to existing libraries.

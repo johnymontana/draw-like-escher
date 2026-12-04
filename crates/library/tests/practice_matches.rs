@@ -106,6 +106,10 @@ fn a_drill_drawing_is_never_practice_evidence() -> anyhow::Result<()> {
             ..checked.clone()
         };
         lib.save(drill.clone()).await?;
+        // An earlier draft can still carry an observed judgment. A practice-only
+        // study stays in history but contributes no skill evidence.
+        assert!(lib.progress_excluding(drills.clone()).await?.is_empty());
+        assert_eq!(lib.attempt(drill.id).await?.unwrap(), drill);
         assert!(
             lib.practice_matches_excluding(routes.clone(), drills.clone())
                 .await?
@@ -118,7 +122,19 @@ fn a_drill_drawing_is_never_practice_evidence() -> anyhow::Result<()> {
         );
         // A checked drawing counts though it is older than the drill drawing.
         lib.save(checked.clone()).await?;
-        let found = lib.practice_matches_excluding(routes, drills).await?;
+        let mut demo_drawing = drill.clone();
+        demo_drawing.id = Uuid::new_v4();
+        demo_drawing.exercise_id = "worked-example".into();
+        lib.save(demo_drawing.clone()).await?;
+        let mut rehearsals = drills.clone();
+        rehearsals.push(studio_library::suggestions::NotEvidence {
+            lesson: demo_drawing.lesson_id.clone(),
+            exercise: demo_drawing.exercise_id.clone(),
+        });
+        let progress = lib.progress_excluding(rehearsals.clone()).await?;
+        assert_eq!(progress[0].practiced, vec![checked.clone()]);
+        assert_eq!(lib.attempt(demo_drawing.id).await?.unwrap(), demo_drawing);
+        let found = lib.practice_matches_excluding(routes, rehearsals).await?;
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].earlier.id, checked.id);
         lib.close().await

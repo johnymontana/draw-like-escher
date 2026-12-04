@@ -99,8 +99,9 @@ impl Player {
             return;
         }
         self.desk.evidence.loading = true;
+        let excluded = crate::saved_work::practice_only(&self.pack);
         cx.spawn(async move |this, cx| {
-            let result = library.progress().await;
+            let result = library.progress_excluding(excluded).await;
             let _ = this.update(cx, |this, cx| {
                 this.desk.evidence.loading = false;
                 match result {
