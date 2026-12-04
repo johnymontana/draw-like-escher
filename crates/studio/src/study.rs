@@ -18,7 +18,7 @@ use super::Player;
 use super::accessibility::{StudioControl, group, heading, picture, status, words};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use gpui_component::input::{Input, InputState};
+use gpui_component::input::{Input, InputEvent, InputState};
 use std::{path::PathBuf, time::SystemTime};
 use studio_library::{
     Attempt, Judgment, JudgmentSource, Library, Outcome, PendingSave, PracticeMode, ResumePoint,
@@ -146,6 +146,7 @@ struct Draft {
     photo: Entity<InputState>,
     /// The page corners chosen for the photo, once the studio has looked for its edges.
     marks: Option<page_marks::PageMarks>,
+    photo_request: u64,
     /// Where the photo with its corners was last laid out, for clicks on it.
     marks_bounds: crate::canvas::CachedBounds,
     observation: Entity<InputState>,
@@ -184,6 +185,7 @@ impl Draft {
             ),
             observation: field(attempt.judgment.observation.clone()),
             marks: None,
+            photo_request: 0,
             marks_bounds: Default::default(),
             attempt,
             pending: Some(pending),
@@ -212,6 +214,7 @@ pub(super) struct StudyDesk {
     draft: Option<Draft>,
     /// The page reference offered to the next drawing, read from the library.
     next_page: Option<String>,
+    photo_watch: Option<Subscription>,
     /// Caption, skill and typed photo path, hidden behind "More details".
     details: bool,
     /// Self-checks shown in full: `"form"` on the record form, or a sketchbook card's side.
@@ -274,6 +277,7 @@ impl Player {
                         if this.desk.position_changed { this.checkpoint(cx); }
                         if let Some(pending) = pending {
                             this.desk.draft = Some(Draft::recover(pending, window, cx));
+                            this.watch_typed_photo(cx);
                             this.show_screen(Screen::Capture);
                             this.restore_focus = Some(this.presentation.keys.handle("save-drawing",cx));
                             this.desk.message = Some("An earlier save was interrupted. Retry this drawing or edit the draft.".into());
@@ -503,11 +507,13 @@ impl Player {
                 no_page: false,
                 photo: field(String::new(), cx),
                 marks: None,
+                photo_request: 0,
                 marks_bounds: Default::default(),
                 observation: field(String::new(), cx),
                 pending: None,
             });
         }
+        self.watch_typed_photo(cx);
         self.show_screen(Screen::Capture);
         // The form's title counts the drawings already saved from this lesson.
         self.load_history(cx);
@@ -659,6 +665,31 @@ impl Player {
         self.offer_photo(paths.paths(), window, cx);
     }
 
+    fn watch_typed_photo(&mut self, cx: &mut Context<Self>) {
+        let Some(draft) = &self.desk.draft else {
+            return;
+        };
+        self.desk.photo_watch = Some(cx.subscribe(
+            &draft.photo,
+            |this, field, event: &InputEvent, cx| {
+                if !matches!(event, InputEvent::Change) {
+                    return;
+                }
+                let Some(draft) = this.desk.draft.as_mut().filter(|d| d.pending.is_none()) else {
+                    return;
+                };
+                let path = PathBuf::from(field.read(cx).value().trim());
+                if let Ok(path) = accept_photo(&[path]) {
+                    this.examine_photo(path, cx);
+                } else {
+                    draft.photo_request = draft.photo_request.wrapping_add(1);
+                    draft.marks = None;
+                    cx.notify();
+                }
+            },
+        ));
+    }
+
     fn offer_photo(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
         let Some(draft) = self.desk.draft.as_ref().filter(|d| d.pending.is_none()) else {
             // The form is not ready, for example while the library is still opening.
@@ -685,9 +716,12 @@ impl Player {
     /// Look for the page's edges in a chosen photo, away from the window's thread. A photo
     /// that cannot be read gets no corners; saving reports why.
     fn examine_photo(&mut self, path: PathBuf, cx: &mut Context<Self>) {
-        if let Some(draft) = self.desk.draft.as_mut() {
-            draft.marks = None;
-        }
+        let Some(draft) = self.desk.draft.as_mut() else {
+            return;
+        };
+        draft.marks = None;
+        draft.photo_request = draft.photo_request.wrapping_add(1);
+        let request = (draft.attempt.id, draft.photo_request);
         let examined = cx.background_spawn({
             let path = path.clone();
             async move { studio_library::straighten::examine(&path) }
@@ -698,6 +732,9 @@ impl Player {
                 let Some(draft) = this.desk.draft.as_mut().filter(|d| d.pending.is_none()) else {
                     return;
                 };
+                if (draft.attempt.id, draft.photo_request) != request {
+                    return;
+                }
                 // The learner may have chosen another photo meanwhile.
                 if draft.photo.read(cx).value().trim() != path.to_string_lossy() {
                     return;
@@ -1390,6 +1427,13 @@ impl Player {
                 if let Some(p) = bounds.offset(event.position) {
                     let p = frame.original(p);
                     this.change_marks(cx, |marks| marks.place(p.x, p.y));
+                    if let Some(marks) = this.desk.draft.as_ref().and_then(|d| d.marks.as_ref()) {
+                        this.restore_focus =
+                            Some(this.presentation.keys.handle(
+                                SharedString::from(format!("corner-{}", marks.selected)),
+                                cx,
+                            ));
+                    }
                 }
             }),
         );
