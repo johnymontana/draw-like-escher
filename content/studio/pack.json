@@ -155,6 +155,7 @@
   "lessons": [
     "mug/lesson.json",
     "line-weight/lesson.json",
+    "foundations/materials/lesson.json",
     "foundations/marks/lesson.json",
     "foundations/measure/lesson.json",
     "escher/edge/lesson.json",

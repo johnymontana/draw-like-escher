@@ -31,6 +31,12 @@ On 2026-12-03 the project owner decided to "assume a full spectrum kit of pencil
 
 | Lesson | Step | Grade |
 | --- | --- | --- |
+| Meet your graphite kit | prepare | 4B |
+| Meet your graphite kit | swatches | 2H, HB, 2B, 4B, 6B |
+| Meet your graphite kit | tooth | 4B |
+| Meet your graphite kit | erase | 2B |
+| Meet your graphite kit | repair | 4B |
+| Meet your graphite kit | new-papers | HB, 4B, 6B |
 | Four marks across the pencil range | sample | 2H |
 | Four marks across the pencil range | lift | HB |
 | Four marks across the pencil range | repeat | HB |

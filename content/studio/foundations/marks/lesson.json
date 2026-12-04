@@ -1,12 +1,12 @@
 {
   "id": "marks",
-  "version": 6,
+  "version": 7,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
   ],
   "prerequisites": [
-    "mug"
+    "materials"
   ],
   "topic": "foundations",
   "assets": [
