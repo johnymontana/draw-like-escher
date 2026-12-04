@@ -24,6 +24,22 @@ def tools(actool_succeeds: bool):
     return run
 
 
+class CoreRoutes(unittest.TestCase):
+    def test_missing_project_practice_route_fails_assembly(self):
+        import json
+        from profiles import check_core_routes
+
+        source = assemble.ROOT / "content/studio"
+        catalog = {}
+        for entry in json.loads((source / "pack.json").read_text())["lessons"]:
+            lesson = json.loads((source / entry).read_text())
+            catalog[lesson["id"]] = (entry, lesson)
+        check_core_routes(catalog)
+        catalog["maps-project"][1]["prerequisites"].remove("maps-contours")
+        with self.assertRaisesRegex(ValueError, "maps-contours"):
+            check_core_routes(catalog)
+
+
 class DemoDistribution(unittest.TestCase):
     def test_linux_profiles_retain_all_stills_and_disable_playback(self):
         source = assemble.ROOT / "content/studio"

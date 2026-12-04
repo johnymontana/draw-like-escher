@@ -176,6 +176,12 @@ def assemble(args):
         install_curriculum(ROOT / "content/studio", resources / "curriculum", args.curriculum)
         if not mac:
             limit_linux_playback(resources / "curriculum")
+        # Check the staged files and the final playback choices with the same loader as the app.
+        subprocess.run(
+            ["cargo", "run", "--quiet", "--locked", "--offline", "-p", "studio-curriculum",
+             "--example", "check_pack", "--", str(resources / "curriculum")],
+            cwd=ROOT, check=True,
+        )
         notices = resources / "licenses"
         notices.mkdir()
         shutil.copy2(ROOT / "packaging/Relate-LICENSE.txt", notices)

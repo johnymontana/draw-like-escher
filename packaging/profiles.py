@@ -17,6 +17,22 @@ CORE = FOUNDATIONS + tuple(unit for workshop in WORKSHOPS for unit in workshop)
 AUTHORING_SOURCES = shutil.ignore_patterns("*.strokes.json", "*.strokes.svg")
 
 
+def check_core_routes(catalog: dict) -> None:
+    """The core release has 15 foundations, four independent projects and 16 practice lessons."""
+    if len(FOUNDATIONS) != 15 or len(WORKSHOPS) != 4 or len(set(CORE)) != 35:
+        raise ValueError("Core must contain 35 distinct lessons in the published release inventory")
+    for workshop in WORKSHOPS:
+        if len(workshop) != 5:
+            raise ValueError(f"Expected four workshop lessons before project {workshop[-1]}")
+        *lessons, project_id = workshop
+        project = catalog[project_id][1]
+        missing = set(lessons) - set(project["prerequisites"])
+        if missing:
+            raise ValueError(f"{project_id} has no practice route to {sorted(missing)}")
+        if any(catalog[lesson][1]["topic"] != project["topic"] for lesson in lessons):
+            raise ValueError(f"{project_id} has lessons outside its workshop topic")
+
+
 def install_curriculum(source: Path, destination: Path, profile: str) -> None:
     if profile == "studio":
         shutil.copytree(source, destination, ignore=AUTHORING_SOURCES)
@@ -30,6 +46,11 @@ def install_curriculum(source: Path, destination: Path, profile: str) -> None:
         if data["id"] in catalog:
             raise ValueError(f"Duplicate lesson {data['id']} in source pack")
         catalog[data["id"]] = (Path(entry), data)
+    if profile == "core":
+        missing = set(CORE) - catalog.keys()
+        if missing:
+            raise ValueError(f"Missing core lessons {sorted(missing)}")
+        check_core_routes(catalog)
     selected_skills = set()
     selected_topics = set()
     selected_files = []
