@@ -126,6 +126,10 @@ pub struct PendingSave {
     pub attempt: Attempt,
     #[serde(with = "path_bytes")]
     pub photo: Option<std::path::PathBuf>,
+    /// The page corners the learner accepted or marked for the photo, straightened after
+    /// the drawing is saved. Absent when the photo is kept as taken.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page_corners: Option<crate::PageCorners>,
 }
 
 // Linux and macOS file names may contain bytes that are not UTF-8.

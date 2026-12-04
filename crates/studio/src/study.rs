@@ -660,6 +660,7 @@ impl Player {
             draft.pending = Some(PendingSave {
                 attempt,
                 photo: (!photo.is_empty()).then(|| PathBuf::from(photo)),
+                page_corners: None,
             });
         }
         let pending = draft.pending.clone().unwrap();
