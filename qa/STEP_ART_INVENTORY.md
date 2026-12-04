@@ -69,6 +69,19 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 6 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
 | 7 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
 
+## `gesture` · Capture the movement before the detail
+
+`content/studio/foundations/gesture/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `half-minute` | practice | illustrated | `twig` |
+| 2 | `watch` | example | exception | A thirty-second stroke demonstration and its five stills show the full motion. |
+| 3 | `minute` | practice | illustrated | `twig` |
+| 4 | `two-minutes` | practice | illustrated | `fold` |
+| 5 | `five-minutes` | drill | illustrated | `group` |
+| 6 | `read` | self-check | exception | Learners cover and uncover their own drawings to test the main movement. |
+
 ## `measure` · Measure the bottle before its label
 
 `content/studio/foundations/measure/lesson.json`
