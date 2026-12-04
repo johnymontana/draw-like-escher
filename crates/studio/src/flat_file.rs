@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, HashMap};
 
 #[derive(Default)]
 pub(super) struct FlatFile {
+    pub(super) recall: Option<super::study_recall::Recall>,
     drawers: BTreeMap<String, Vec<usize>>,
     labels: Vec<(String, String)>,
     active: String,
@@ -21,8 +22,10 @@ enum Preview {
 
 impl Player {
     pub(in crate::player) fn drawer_scroll(&self) -> Option<ScrollHandle> {
-        (self.desk.screen == Some(Screen::Sketchbook) && !self.desk.flat.inspecting)
-            .then(|| self.desk.flat.scroll.0.borrow().base_handle.clone())
+        (self.desk.screen == Some(Screen::Sketchbook)
+            && !self.desk.flat.inspecting
+            && self.desk.flat.recall.is_none())
+        .then(|| self.desk.flat.scroll.0.borrow().base_handle.clone())
     }
 
     pub(super) fn index_drawers(&mut self) {
@@ -68,6 +71,11 @@ impl Player {
     }
 
     pub(in crate::player) fn back_to_drawers(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.desk.flat.recall.take().is_some() {
+            self.refocus = true;
+            cx.notify();
+            return true;
+        }
         if !self.desk.flat.inspecting {
             return false;
         }

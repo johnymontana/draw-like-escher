@@ -8,6 +8,7 @@ issue_ids:
   - I-lesson-engine
   - I-mug-unit
   - I-coach-benchmark
+  - I-study-recall
 name: ADR-offline-studio-5cb7ce60
 proposed_on: 2026-12-02
 status: accepted
@@ -37,3 +38,5 @@ The full studio includes 30 local units. The packager can also select the seven-
 Correction (2026-12-04), appended with the project owner's agreement; the decision is unchanged. The full studio pack now holds 32 units, including the line-weight warm-up and the atlas capstone. The core profile in `packaging/profiles.py` selects 30 (ten foundations, sixteen workshop lessons and four projects), and the pilot still selects seven. The earlier Linux run described above opened the 30 lessons of that time; the current studio has not been run on Linux.
 
 The December 4 redesign qualified the expanded nine-unit pilot and the 35-unit core on Linux. Core contains fifteen foundations, sixteen workshop lessons and four independent projects. The release inventory is checked against the same loader the studio uses. Manual review is always available. Local pilot question lookup can be enabled for a disposable rehearsal with `DLE_PILOT_LOOKUP=1`. Real learner demand and Mac qualification are tracked as independent follow-ups. [Installed pilot](../../evidence/offline-pilot.md) · [Core inventory](../../evidence/core-curriculum.md) · [Comparison protocol](../../../research/pilot/PROTOCOL.md)
+
+The Flat file rehearsal retrieves pages through each saved judgment’s criterion and skill. It displays the stored caption and opens the original sheet. The trial runs locally under the same pilot flag. Production enablement is deferred until the participant pilot records whether learners ask to retrieve earlier work and recognize the results. [Study lookup evidence](../../evidence/study-recall.md)

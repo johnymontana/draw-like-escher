@@ -332,6 +332,23 @@ impl Library {
         self.dispatch(move |repo| repo.attempt(id)).await
     }
 
+    /// Most recent stored pages whose versioned criterion assessed this skill.
+    pub async fn recent_for_skill(&self, skill: String, limit: usize) -> Result<Vec<Attempt>> {
+        self.dispatch(move |repo| {
+            let rows = repo.engine()?.query(
+                "MATCH (a:Attempt)-[:HAS_EVIDENCE]->(:Judgment)-[:AGAINST]->(:CriterionVersion) \
+                 -[:ASSESSES]->(:Skill {id:$skill}) \
+                 RETURN a.payload AS payload ORDER BY a.captured_at_ms DESC, a.id LIMIT $limit",
+                &[
+                    ("skill", json!(skill)),
+                    ("limit", json!(i64::try_from(limit)?)),
+                ],
+            )?;
+            decode_attempts(rows)
+        })
+        .await
+    }
+
     pub async fn history(&self, limit: usize) -> Result<Vec<Attempt>> {
         self.dispatch(move |repo| {
             let rows = repo.engine()?.query(
