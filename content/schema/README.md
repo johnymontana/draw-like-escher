@@ -56,7 +56,7 @@ An optional `master_study` object on a lesson asset makes a five-centimetre crop
 | `minutes` | Optional suggested time for the step, a number above 0 and at most 120. `0.5` is thirty seconds. The studio clock may show it. It never advances the lesson and never records lateness. |
 | `repetitions` | Repetition target of a `drill` step: an integer from 1 to 500. Required on a drill step and refused on any other kind. |
 
-Format 2 adds the step kind `drill`: marks repeated and counted, such as thirty tapers, rather than a timed task. Give its count in `repetitions` and describe the mark in `prompt`.
+Format 2 adds the step kind `drill`: marks repeated and counted, such as thirty tapers, rather than a timed task. Give its count in `repetitions` and describe the mark in `prompt`. The learner can count or undo one paper repetition at a time. Completing a set leaves the stage open. On the third saved-sheet attempt of a lesson, its demonstration starts collapsed and remains available from Show demonstration or D.
 
 **How the studio shows a step.** The lesson screen, the reading view and the printed exercise card lead a step with its `headline` and show its `minutes` beside the step position. A step without them falls back to its prompt: the first sentence is the headline, and a duration the prompt opens with, such as `3 minutes · `, is the suggested time. The time is shown once. A duration at the start of the prompt never stays in the text, and authored `minutes` replace it. If the prompt's first sentence repeats the headline, it is not repeated under the headline. A drill also shows its target, such as "Repeat 30 times".
 

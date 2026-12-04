@@ -75,6 +75,10 @@ pub struct Player {
     art_ratios: HashMap<PathBuf, f32>,
     /// The current step's demonstration, if it has one.
     demo: Option<lesson_demo::StepDemo>,
+    rehearsed_lessons: std::collections::HashSet<String>,
+    /// Explicit choice for this lesson step. A new step uses its default.
+    demo_requested: Option<bool>,
+    drill_count: u32,
 }
 
 impl Player {
@@ -110,6 +114,9 @@ impl Player {
             display_scroll: ScrollHandle::new(),
             art_ratios: HashMap::new(),
             demo: None,
+            rehearsed_lessons: Default::default(),
+            demo_requested: None,
+            drill_count: 0,
         };
         // The system's reduce-motion setting can change while the studio runs: read it again
         // whenever the window comes forward.
@@ -211,6 +218,9 @@ impl Player {
 
     fn go_to(&mut self, stage: usize) {
         self.show_step_details = false;
+        self.demo_requested = None;
+        self.demo = None;
+        self.drill_count = 0;
         self.stage = stage.min(self.lesson().steps.len());
         self.leave_close();
         self.tool_error = None;
@@ -598,7 +608,9 @@ impl Player {
         }
         let art_ratio = self.art_ratio();
         let clock = self.studio_clock(cx);
-        let demo = self.step_demo(cx);
+        let demo = self.demo_visible().then(|| self.step_demo(cx)).flatten();
+        let demo_control = self.demo_disclosure(cx);
+        let drill_counter = self.drill_counter(cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
         let (phase, criterion) = match step {
@@ -670,6 +682,8 @@ impl Player {
                 )
                 .when(self.kit_open, |column| column.child(kit_list()))
             })
+            .children(drill_counter)
+            .children(demo_control)
             .children(clock)
             .when(!step_words.body.is_empty(), |el| {
                 el.child(div().text_lg().child(words("step-body", shown.to_string())))

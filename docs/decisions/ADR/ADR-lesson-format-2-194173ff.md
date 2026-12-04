@@ -13,6 +13,7 @@ issue_ids:
   - I-linux-demo-gate
   - I-hand-photos
   - I-demo-values
+  - I-drill-reps
   - I-left-handed
   - I-master-studies
 name: ADR-lesson-format-2-194173ff
@@ -72,6 +73,12 @@ Implementation (2026-12-04, I-linux-demo-gate). Linux packages retain the author
 
 Implementation for I-demo-values on 2026-12-04 adds a local photographic dissolve to the demonstration timeline. The Values squint exercise pairs a generated photograph with its aligned, low-pass, three-value derivative. Learner-controlled playback interpolates the two opacities. Reduced motion, Linux storyboard packaging and the reading and print routes use authored stills. The native player uses two ordinary image layers and its existing clock and controls. [Squint comparison](../../evidence/generated-drawing-references.md#squint-comparison)
 
+
+### Repeated paper practice
+
+For a drill, the pack supplies the target. The learner counts each repetition after making it on paper and can undo a count. The current tally travels with the exercise's local resume point. Completing the set leaves the learner on the same step and awards no evidence by itself. The rule for a saved guided drawing to count as practiced is recorded in the [library storage contract](../../../crates/library/STORAGE.md).
+
+After two distinct drawings saved for a lesson, later attempts open its demonstrations on request. This uses existing sketchbook sheets across lesson versions, so a retry, a replay, or leafing through steps cannot change the default. The technique library keeps its full catalog available at any point. The educator follow-up will assess the practiced threshold and the timing of this change.
 
 ### Drawing hand and directional instructions
 

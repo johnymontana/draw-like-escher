@@ -227,16 +227,18 @@ impl Player {
                     Some(cursor) => Some(cursor),
                     // A library imported from another installation may have drawings but no cursor.
                     None => library.history(1).await?.into_iter().next().map(|a| ResumePoint {
-                        lesson_id: a.lesson_id, version: a.version, exercise_id: a.exercise_id,
+                        lesson_id: a.lesson_id, version: a.version, exercise_id: a.exercise_id, repetitions_done: None,
                     }),
                 };
                 let next_page = library.next_page().await.ok();
-                Ok((library, pending, cursor, next_page))
+                let rehearsed = library.rehearsed_lessons().await?;
+                Ok((library, pending, cursor, next_page, rehearsed))
             }.await;
             let _ = cx.update(|window, cx| this.update(cx, |this, cx| {
                 this.desk.opening = false;
                 match opened {
-                    Ok((library,pending,cursor,next_page)) => {
+                    Ok((library,pending,cursor,next_page,rehearsed)) => {
+                        this.rehearsed_lessons = rehearsed;
                         // A saved place means an earlier session: the studio opens on the Desk.
                         let returning = cursor.is_some() && !this.desk.position_changed && !this.desk.opened_once;
                         this.desk.library = Some(library);
@@ -325,6 +327,7 @@ impl Player {
     fn position(&self) -> ResumePoint {
         let lesson = self.lesson();
         ResumePoint {
+            repetitions_done: self.drill_target().map(|_| self.drill_count),
             lesson_id: lesson.id.clone(),
             version: lesson.version,
             exercise_id: lesson
@@ -352,6 +355,10 @@ impl Player {
         };
         self.lesson = index;
         self.go_to(stage);
+        self.drill_count = cursor
+            .repetitions_done
+            .unwrap_or(0)
+            .min(self.drill_target().unwrap_or(0));
         true
     }
 
@@ -868,6 +875,19 @@ impl Player {
     }
 
     fn show_saved(&mut self, id: Uuid, cx: &mut Context<Self>) {
+        if let Some(library) = self.desk.library.clone() {
+            cx.spawn(async move |this, cx| {
+                let result = library.rehearsed_lessons().await;
+                let _ = this.update(cx, |this, cx| {
+                    match result {
+                        Ok(lessons) => this.rehearsed_lessons = lessons,
+                        Err(err) => this.tool_error = Some(crate::trouble::plain(&err)),
+                    }
+                    cx.notify();
+                });
+            })
+            .detach();
+        }
         self.desk.draft = None;
         self.show_flat_sheet(id, cx);
         self.desk.message = Some("Drawing saved to your sketchbook.".into());
@@ -1546,6 +1566,7 @@ impl Player {
         };
         let a = &saved.attempt;
         let point = ResumePoint {
+            repetitions_done: None,
             lesson_id: a.lesson_id.clone(),
             version: a.version,
             exercise_id: a.exercise_id.clone(),
