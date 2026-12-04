@@ -16,6 +16,7 @@
 use super::accessibility::{Settle, StudioControl, group, heading, status, words};
 use super::study::Screen;
 use super::{Command, Player, stage_name};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 
 /// One of the studio's four rooms, in rail order.

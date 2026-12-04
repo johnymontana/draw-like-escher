@@ -19,6 +19,7 @@ mod step_words;
 pub(crate) use step_words::{html as step_html, lesson_step};
 #[path = "study.rs"]
 mod study;
+use crate::theme::rgb;
 use browser::Browser;
 use gpui::{prelude::*, *};
 use std::collections::HashMap;

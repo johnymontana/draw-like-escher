@@ -4,6 +4,7 @@ use crate::canvas::{
 };
 use crate::keymap::{CheckWork, CopyProfiles, MarkPoint, MoveCursor, Record, StartAgain, WestEast};
 use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use std::f64::consts::TAU;
 
@@ -242,14 +243,14 @@ fn plan_frame(bounds: Bounds<Pixels>) -> Frame {
 fn line(
     window: &mut Window,
     points: impl IntoIterator<Item = Point<Pixels>>,
-    color: u32,
+    color: crate::theme::Colour,
     width: f32,
 ) {
     let points: Vec<_> = points.into_iter().collect();
     crate::canvas::stroke(window, &points, color, width)
 }
 
-fn cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+fn cross(window: &mut Window, p: Point<Pixels>, size: f32, color: crate::theme::Colour) {
     let across = point(px(size), px(0.));
     let down = point(px(0.), px(size));
     line(window, [p - across, p + across], color, 2.);

@@ -3,6 +3,7 @@
 //! back arrow show, as keycaps, because the hand that is not drawing rests on them.
 use super::{Command, Player};
 use crate::player::accessibility::StudioControl;
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use studio_curriculum::StepKind;
 

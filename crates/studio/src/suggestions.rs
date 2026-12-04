@@ -6,6 +6,7 @@ use crate::keymap::{
 };
 use crate::paper_screens::{Namer, Names};
 use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},

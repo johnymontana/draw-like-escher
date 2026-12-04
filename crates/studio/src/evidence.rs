@@ -1,5 +1,6 @@
 use super::{Draft, Player, Review, SavedDrawing, Screen};
 use crate::player::accessibility::{StudioControl, group, heading, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
 use studio_library::{Attempt, JudgmentSource, Outcome, SkillEvidence};

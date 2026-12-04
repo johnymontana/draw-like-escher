@@ -4,6 +4,7 @@ use crate::keymap::{
     CheckWork, CloseWindow, Dismiss, FocusNext, FocusPrevious, MarkPoint, OpenSuggested,
 };
 use crate::printing::escape_html as html;
+use crate::theme::{LookChoice, rgb};
 use anyhow::{Context as _, Result};
 use gpui::{prelude::*, *};
 use gpui_component::{
@@ -762,6 +763,19 @@ const FONT_SIZES: [f32; 5] = crate::theme::TEXT_SIZE_STEPS;
 struct Preferences {
     size: usize,
     reduced_motion: bool,
+    /// The look chosen under Display; a file from before there was a choice reads as daylight.
+    #[serde(default)]
+    look: LookChoice,
+}
+
+/// The name of each look on its control under Display, and the control's id.
+fn look_control(choice: LookChoice) -> (&'static str, &'static str) {
+    match choice {
+        LookChoice::Daylight => ("look-daylight", "Daylight"),
+        LookChoice::Dim => ("look-dim", "Dim"),
+        LookChoice::HighContrast => ("look-high-contrast", "High contrast"),
+        LookChoice::System => ("look-system", "Match system"),
+    }
 }
 
 pub(super) struct Presentation {
@@ -800,6 +814,7 @@ impl Presentation {
         Theme::global_mut(cx).font_size = px(FONT_SIZES[prefs.size]);
         // Demonstrations, and GPUI's own animations, read the setting from here.
         cx.set_reduce_motion(prefs.reduced_motion);
+        crate::theme::choose_look(prefs.look, cx);
         let keys = MainFocus::default();
         let presentation = Self {
             prefs,
@@ -988,6 +1003,11 @@ impl Player {
             .min(FONT_SIZES.len() - 1);
         self.save_preferences(cx);
     }
+    fn choose_look(&mut self, choice: LookChoice, cx: &mut Context<Self>) {
+        self.presentation.prefs.look = choice;
+        crate::theme::choose_look(choice, cx);
+        self.save_preferences(cx);
+    }
     fn motion(&mut self, cx: &mut Context<Self>) {
         self.presentation.follow_system_motion(cx);
         let system = self.presentation.system_reduced_motion;
@@ -1157,6 +1177,30 @@ impl Player {
                 "motion-note",
                 "With reduced motion on, demonstrations show their stills, each with its text step, instead of moving, and the studio clock shows its time in words, without the draining arc.",
             )))
+            // The look: daylight, dim, high contrast, or the system's light or dark. One choice
+            // of four, so a radio group; the chosen one is filled and bold as well as checked.
+            .child(
+                group("look", "Look")
+                    .role(Role::RadioGroup)
+                    .w_full()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap(crate::theme::GAP_ROW)
+                    .child(words("look-label", "Look"))
+                    .children(LookChoice::ALL.into_iter().map(|choice| {
+                        let chosen = self.presentation.prefs.look == choice;
+                        let (id, label) = look_control(choice);
+                        self.display_link(id, label)
+                            .studio_choice(chosen)
+                            .when(chosen, |el| {
+                                el.studio_selected().font_weight(FontWeight::BOLD)
+                            })
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.choose_look(choice, cx)),
+                            )
+                    })),
+            )
             .child(
                 self.display_link("reader", "Reading view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),

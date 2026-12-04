@@ -1,4 +1,5 @@
 use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;

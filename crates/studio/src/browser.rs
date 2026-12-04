@@ -1,5 +1,6 @@
 use super::Player;
 use super::accessibility::{StudioControl, group, heading, max_offset, revealed, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use std::{cell::Cell, rc::Rc};
 use studio_curriculum::StepKind;

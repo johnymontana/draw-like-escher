@@ -7,8 +7,25 @@
 //! with the amendments in the note): paper sheets with a graphite hairline edge on a mid-tone
 //! bench, a graphite scale for text and lines, construction blue for what the studio shows and
 //! sanguine for what the learner did, Newsreader 72pt for titles, Atkinson Hyperlegible for
-//! everything else and IBM Plex Mono for keycaps, timers and dates. Dim and high-contrast
-//! themes are not decided (I-themes): this module has one look.
+//! everything else and IBM Plex Mono for keycaps, timers and dates.
+//!
+//! Each colour token is a [`Colour`] with one value per [`Look`]: the accepted daylight look,
+//! which is the default, and two looks that are proposals for the project owner (I-themes),
+//! dim and high contrast. A view never reads a value: it passes the role to [`rgb`], which
+//! resolves it in the look the learner chose under Display. Daylight values are the accepted
+//! identity, unchanged. Dim and high contrast are not decided; until they are, they are an
+//! option in Display and never the default.
+//!
+//! - **Dim** is a dark studio for drawing at night. The bench and the sheets both go dark, so
+//!   one control style serves both grounds, and the text and accents are light: sky blue for
+//!   the studio and a light sanguine for the learner. What is drawn on a lit plate keeps a
+//!   lit plate and daylight-dark marks: lesson art (its paper is baked into the picture), the
+//!   demonstration plate with its pencil glyph, and the backdrop and lines of the comparison
+//!   guides. The main action and a selected control turn to cream with graphite text. The
+//!   focus ring is the light blue, edged in black instead of white.
+//! - **High contrast** is black ink on white sheets laid on a light grey bench, with black
+//!   edges and controls, a deep blue and a deep sanguine, and the daylight blue for the focus
+//!   ring and the tile grid. Text reaches 7:1 in this look.
 //!
 //! Rules the tokens keep:
 //!
@@ -31,8 +48,9 @@
 //! - State is never colour alone: start and end marks differ by shape or letter, the selected
 //!   control by fill and the pressed toggle by its accessible state as well.
 //!
-//! `qa/CONTRAST.md` is generated from these tokens by the tests below, which fail when a text
-//! pair falls under 4.5:1 or a boundary, selection, focus or mark pair under 3:1.
+//! `qa/CONTRAST.md` is generated from these tokens by the tests below, one table per look,
+//! which fail when a text pair falls under 4.5:1 (7:1 in high contrast) or a boundary,
+//! selection, focus or mark pair under 3:1 in any look.
 //!
 //! Spacing and radii are role tokens too (see "Spacing" and "Corners" below): a view writes
 //! `.gap(theme::GAP_ROW)`, never GPUI's named steps such as `gap_2` or `rounded_md`. Type sizes
@@ -43,178 +61,432 @@
 //! of this module, so a change of identity reaches printed pages as well as the screen. The
 //! printed pages keep their earlier look: the decision covers the screen.
 
-use gpui::{Pixels, Rems, Styled, px, rgb};
+use gpui::{App, Global, Hsla, Pixels, Rems, Rgba, Styled, WindowAppearance, px};
+use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+
+// Looks
+
+/// A palette for the whole studio. Daylight is the accepted identity and the default.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Look {
+    #[default]
+    Daylight,
+    Dim,
+    HighContrast,
+}
+
+impl Look {
+    pub const ALL: [Look; 3] = [Look::Daylight, Look::Dim, Look::HighContrast];
+    /// The look's name in the contrast table.
+    #[cfg(test)]
+    pub fn name(self) -> &'static str {
+        match self {
+            Look::Daylight => "Daylight",
+            Look::Dim => "Dim",
+            Look::HighContrast => "High contrast",
+        }
+    }
+}
+
+/// The look the learner chose under Display, kept with their other display preferences.
+/// `System` follows the operating system's appearance: daylight when it is light, dim when it
+/// is dark.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum LookChoice {
+    #[default]
+    Daylight,
+    Dim,
+    HighContrast,
+    System,
+}
+
+impl LookChoice {
+    pub const ALL: [LookChoice; 4] = [
+        LookChoice::Daylight,
+        LookChoice::Dim,
+        LookChoice::HighContrast,
+        LookChoice::System,
+    ];
+    fn look(self, system_dark: bool) -> Look {
+        match self {
+            LookChoice::Daylight => Look::Daylight,
+            LookChoice::Dim => Look::Dim,
+            LookChoice::HighContrast => Look::HighContrast,
+            LookChoice::System if system_dark => Look::Dim,
+            LookChoice::System => Look::Daylight,
+        }
+    }
+    fn index(self) -> u8 {
+        match self {
+            LookChoice::Daylight => 0,
+            LookChoice::Dim => 1,
+            LookChoice::HighContrast => 2,
+            LookChoice::System => 3,
+        }
+    }
+}
+
+/// A colour role: its value in each look.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Colour {
+    daylight: u32,
+    dim: u32,
+    high_contrast: u32,
+}
+
+/// A role from its `0xRRGGBB` value in daylight, dim and high contrast.
+const fn colour(daylight: u32, dim: u32, high_contrast: u32) -> Colour {
+    Colour {
+        daylight,
+        dim,
+        high_contrast,
+    }
+}
+
+impl Colour {
+    /// The role's `0xRRGGBB` value in `look`.
+    pub const fn in_look(self, look: Look) -> u32 {
+        match look {
+            Look::Daylight => self.daylight,
+            Look::Dim => self.dim,
+            Look::HighContrast => self.high_contrast,
+        }
+    }
+    /// The role's `0xRRGGBB` value in the look on screen.
+    pub fn hex(self) -> u32 {
+        self.in_look(look())
+    }
+}
+
+/// A role's colour in the look on screen. Views import this in place of GPUI's `rgb`, so
+/// `rgb(theme::BENCH)` follows the learner's choice.
+pub fn rgb(role: Colour) -> Rgba {
+    gpui::rgb(role.hex())
+}
+
+static LOOK: AtomicU8 = AtomicU8::new(0);
+static CHOICE: AtomicU8 = AtomicU8::new(0);
+static SYSTEM_DARK: AtomicBool = AtomicBool::new(false);
+
+/// The look on screen.
+pub fn look() -> Look {
+    match LOOK.load(Ordering::Relaxed) {
+        1 => Look::Dim,
+        2 => Look::HighContrast,
+        _ => Look::Daylight,
+    }
+}
+
+/// Puts the learner's choice on screen: every window repaints in the new look, and the
+/// component library's text fields and menus follow it.
+pub fn choose_look(choice: LookChoice, cx: &mut App) {
+    CHOICE.store(choice.index(), Ordering::Relaxed);
+    show(choice.look(SYSTEM_DARK.load(Ordering::Relaxed)), cx);
+}
+
+/// The operating system's appearance, read at start and whenever it changes. It matters only
+/// when the learner chose [`LookChoice::System`].
+pub fn follow_system(appearance: WindowAppearance, cx: &mut App) {
+    let dark = matches!(
+        appearance,
+        WindowAppearance::Dark | WindowAppearance::VibrantDark
+    );
+    SYSTEM_DARK.store(dark, Ordering::Relaxed);
+    if CHOICE.load(Ordering::Relaxed) == LookChoice::System.index() {
+        show(LookChoice::System.look(dark), cx);
+    }
+}
+
+fn show(look: Look, cx: &mut App) {
+    let index = Look::ALL.iter().position(|l| *l == look).unwrap_or(0) as u8;
+    let changed = LOOK.swap(index, Ordering::Relaxed) != index;
+    style_components(cx);
+    if changed {
+        cx.refresh_windows();
+    }
+}
+
+/// The component library's colours as the library set them, captured before the studio first
+/// changes them, so daylight keeps them exactly.
+#[derive(Clone, Copy)]
+struct LibraryColours {
+    muted_foreground: Hsla,
+    caret: Hsla,
+    selection: Hsla,
+    popover: Hsla,
+    popover_foreground: Hsla,
+    accent: Hsla,
+    accent_foreground: Hsla,
+    border: Hsla,
+}
+impl Global for LibraryColours {}
+
+/// Placeholder text, caret, text selection, menu, menu text, hovered menu item, its text and
+/// menu edge in the dim and high-contrast looks. Daylight keeps the library's own values.
+fn component_extras(look: Look) -> Option<[u32; 8]> {
+    match look {
+        Look::Daylight => None,
+        Look::Dim => Some([
+            0x8a857b,
+            TEXT.dim,
+            0x2f5b80,
+            SHEET.dim,
+            TEXT.dim,
+            HOVER_CONTROL.dim,
+            ON_CONTROL.dim,
+            BORDER.dim,
+        ]),
+        Look::HighContrast => Some([
+            0x595959,
+            TEXT.high_contrast,
+            0xb3d4f0,
+            SHEET.high_contrast,
+            TEXT.high_contrast,
+            HOVER_CONTROL.high_contrast,
+            ON_CONTROL.high_contrast,
+            BORDER.high_contrast,
+        ]),
+    }
+}
+
+/// Sets the component library's colours from the tokens in the look on screen: the edge, focus
+/// edge, fill and text of a text field, and in dim and high contrast the colours listed in
+/// [`component_extras`].
+pub fn style_components(cx: &mut App) {
+    use gpui_component::Theme;
+    if !cx.has_global::<LibraryColours>() {
+        let t = Theme::global(cx);
+        let library = LibraryColours {
+            muted_foreground: t.muted_foreground,
+            caret: t.caret,
+            selection: t.selection,
+            popover: t.popover,
+            popover_foreground: t.popover_foreground,
+            accent: t.accent,
+            accent_foreground: t.accent_foreground,
+            border: t.border,
+        };
+        cx.set_global(library);
+    }
+    let library = *cx.global::<LibraryColours>();
+    let extras = component_extras(look());
+    let colors = Theme::global_mut(cx);
+    // Text field edges and their focused edge, at 3:1 or more on the studio ground.
+    colors.input = rgb(INPUT_EDGE).into();
+    colors.ring = rgb(FOCUS_RING).into();
+    // A field's fill and its typed text.
+    colors.background = rgb(FIELD_FILL).into();
+    colors.foreground = rgb(TEXT).into();
+    let hsla = |hex: u32| -> Hsla { gpui::rgb(hex).into() };
+    let [
+        placeholder,
+        caret,
+        selection,
+        menu,
+        menu_text,
+        hover,
+        hover_text,
+        edge,
+    ] = match extras {
+        Some(values) => values.map(hsla),
+        None => [
+            library.muted_foreground,
+            library.caret,
+            library.selection,
+            library.popover,
+            library.popover_foreground,
+            library.accent,
+            library.accent_foreground,
+            library.border,
+        ],
+    };
+    colors.muted_foreground = placeholder;
+    colors.caret = caret;
+    colors.selection = selection;
+    colors.popover = menu;
+    colors.popover_foreground = menu_text;
+    colors.accent = hover;
+    colors.accent_foreground = hover_text;
+    colors.border = edge;
+}
 
 // Grounds
 
 /// The main window's ground: the bench the sheets lie on.
-pub const BENCH: u32 = 0xc9c6be;
+pub const BENCH: Colour = colour(0xc9c6be, 0x121110, 0xd9d9d9);
 /// A paper sheet on the bench: the lesson's instruction column, art plate and self-check card,
 /// the lesson close, the catalogue's lesson detail and the desk.
-pub const SHEET: u32 = 0xfbf8f1;
+pub const SHEET: Colour = colour(0xfbf8f1, 0x23211d, 0xffffff);
 /// The graphite hairline round every sheet: paper on the bench is only 1.61:1.
-pub const SHEET_EDGE: u32 = 0x5f5e5a;
+pub const SHEET_EDGE: Colour = colour(0x5f5e5a, 0x8a857b, 0x000000);
 /// Ground of every secondary window: each is one sheet of paper.
-pub const SURFACE: u32 = SHEET;
+pub const SURFACE: Colour = SHEET;
 /// Ground of the sketchbook archive window.
-pub const SURFACE_ARCHIVE: u32 = SHEET;
+pub const SURFACE_ARCHIVE: Colour = SHEET;
 /// A paper card laid on a sheet (paper screen cards).
-pub const SURFACE_CARD: u32 = 0xfffdf8;
+pub const SURFACE_CARD: Colour = colour(0xfffdf8, 0x2c2925, 0xffffff);
 /// The plate behind lesson art, the self-check card and the close's page prompt.
-pub const SURFACE_STAGE: u32 = SHEET;
+pub const SURFACE_STAGE: Colour = SHEET;
 /// Lamp mode: the dimmed bench around the lit reference (the plan's lamp bench).
-pub const LAMP_BENCH: u32 = 0x171614;
+pub const LAMP_BENCH: Colour = colour(0x171614, 0x171614, 0x000000);
 /// Lamp mode: labels on the bench, 12.22:1.
-pub const LAMP_TEXT: u32 = 0xd8d4ca;
+pub const LAMP_TEXT: Colour = colour(0xd8d4ca, 0xd8d4ca, 0xffffff);
 /// Lamp mode: control edges on the bench, 4.35:1.
-pub const LAMP_RULE: u32 = 0x807c74;
+pub const LAMP_RULE: Colour = colour(0x807c74, 0x807c74, 0xb3b3b3);
 /// Lamp mode: a hovered control on the bench; lamp text on it is 9.93:1.
-pub const LAMP_HOVER: u32 = 0x2a2825;
+pub const LAMP_HOVER: Colour = colour(0x2a2825, 0x2a2825, 0x333333);
 /// Backdrop behind the image in the comparison guides.
-pub const SURFACE_GUIDE_IMAGE: u32 = 0xefebe2;
+pub const SURFACE_GUIDE_IMAGE: Colour = colour(0xefebe2, 0xefebe2, 0xffffff);
 /// Ground of the terrain plan drawing.
-pub const SURFACE_TERRAIN_PLAN: u32 = SHEET;
+pub const SURFACE_TERRAIN_PLAN: Colour = SHEET;
 
 // Text
 
 /// Body text, on paper and on the bench alike.
-pub const TEXT: u32 = 0x1e1e1d;
+pub const TEXT: Colour = colour(0x1e1e1d, 0xebe5d7, 0x000000);
 /// Text straight on the bench: the header, the footer, captions under the art plate and the
 /// catalogue's lesson list. Graphite, never an accent.
-pub const TEXT_ON_BENCH: u32 = TEXT;
+pub const TEXT_ON_BENCH: Colour = TEXT;
 /// Body text in the sketchbook archive window.
-pub const TEXT_ARCHIVE: u32 = TEXT;
+pub const TEXT_ARCHIVE: Colour = TEXT;
 /// Body text in the drawing review and revision review windows.
-pub const TEXT_REVIEW: u32 = TEXT;
+pub const TEXT_REVIEW: Colour = TEXT;
 /// Body text in the paper screens and terrain windows; also terrain contour lines.
-pub const TEXT_TOOL: u32 = 0x3b3a38;
+pub const TEXT_TOOL: Colour = colour(0x3b3a38, 0xd9d3c5, 0x000000);
 /// Body text in the comparison guides window.
-pub const TEXT_GUIDES: u32 = TEXT;
+pub const TEXT_GUIDES: Colour = TEXT;
 /// Body text in the practice suggestions window.
-pub const TEXT_SUGGESTIONS: u32 = TEXT;
+pub const TEXT_SUGGESTIONS: Colour = TEXT;
 /// Body text in the tile tool; also tile outlines and the pivot cross.
-pub const TEXT_TILE: u32 = 0x3b3a38;
+pub const TEXT_TILE: Colour = colour(0x3b3a38, 0xd9d3c5, 0x000000);
 
 // Accents (on paper only)
 
 /// Construction blue: the studio showing something. The step line, the self-check bar and
 /// label, the catalogue's skills and prerequisites, next-step labels, guides and overlays.
-pub const ACCENT: u32 = 0x1f6fa8;
+pub const ACCENT: Colour = colour(0x1f6fa8, 0x8cc0e6, 0x0a4f8f);
 /// Sanguine: what the learner did. Their drawings' labels and dates, their route, points and
 /// ticks in the tools, their earlier observations.
-pub const LEARNER: u32 = 0xb5432a;
+pub const LEARNER: Colour = colour(0xb5432a, 0xf0947a, 0x8f2a12);
 /// Action links inside the drawing review window.
-pub const ACCENT_REVIEW_LINK: u32 = ACCENT;
+pub const ACCENT_REVIEW_LINK: Colour = ACCENT;
 /// Card labels on the paper screens.
-pub const ACCENT_CARD_LABEL: u32 = ACCENT;
+pub const ACCENT_CARD_LABEL: Colour = ACCENT;
 
 // Controls
 
-/// The one primary action's fill and edge: graphite.
-pub const PRIMARY: u32 = 0x3b3a38;
+/// The one primary action's fill and edge: graphite (cream in dim, black in high contrast).
+pub const PRIMARY: Colour = colour(0x3b3a38, 0xd9d2c3, 0x000000);
 /// The primary action under the pointer.
-pub const PRIMARY_HOVER: u32 = TEXT;
-/// Text and keycap edges on the primary action: cream.
-pub const ON_PRIMARY: u32 = SHEET;
+pub const PRIMARY_HOVER: Colour = colour(0x1e1e1d, 0xf3eee3, 0x333333);
+/// Text and keycap edges on the primary action: cream (graphite in dim).
+pub const ON_PRIMARY: Colour = colour(0xfbf8f1, 0x1b1a18, 0xffffff);
 /// A secondary control's fill, on the bench and on paper.
-pub const CONTROL_FILL: u32 = SHEET;
+pub const CONTROL_FILL: Colour = SHEET;
 /// A secondary control's label.
-pub const ON_CONTROL: u32 = TEXT;
-/// A text field's fill: white, a shade lighter than the sheet it lies on.
-pub const FIELD_FILL: u32 = 0xffffff;
+pub const ON_CONTROL: Colour = TEXT;
+/// A text field's fill: white, a shade lighter than the sheet it lies on; in dim a shade darker,
+/// a slot in the dark sheet.
+pub const FIELD_FILL: Colour = colour(0xffffff, 0x161513, 0xffffff);
 
 // Boundaries
 
 /// Control borders, dividers and sheet edges: `#5F5E5A`, 3.80:1 on the bench and 6.12:1 on
 /// paper.
-pub const BORDER: u32 = SHEET_EDGE;
+pub const BORDER: Colour = SHEET_EDGE;
 /// Control borders in the sketchbook archive window.
-pub const BORDER_ARCHIVE: u32 = BORDER;
+pub const BORDER_ARCHIVE: Colour = BORDER;
 /// Control borders and section rules in the review windows.
-pub const BORDER_REVIEW: u32 = BORDER;
+pub const BORDER_REVIEW: Colour = BORDER;
 /// Control borders in the drawing review window.
-pub const BORDER_REVIEW_CONTROL: u32 = BORDER;
+pub const BORDER_REVIEW_CONTROL: Colour = BORDER;
 /// Control borders on the paper screens.
-pub const BORDER_SCREENS_CONTROL: u32 = BORDER;
+pub const BORDER_SCREENS_CONTROL: Colour = BORDER;
 /// Edge of a paper screen card.
-pub const BORDER_CARD: u32 = BORDER;
+pub const BORDER_CARD: Colour = BORDER;
 /// Control borders in the comparison guides.
-pub const BORDER_GUIDES_CONTROL: u32 = BORDER;
+pub const BORDER_GUIDES_CONTROL: Colour = BORDER;
 /// Control borders in the terrain tool.
-pub const BORDER_TERRAIN_CONTROL: u32 = BORDER;
+pub const BORDER_TERRAIN_CONTROL: Colour = BORDER;
 /// Control borders in the tile tool.
-pub const BORDER_TILE_CONTROL: u32 = BORDER;
+pub const BORDER_TILE_CONTROL: Colour = BORDER;
 /// Control borders in the practice suggestions window.
-pub const BORDER_SUGGESTIONS_CONTROL: u32 = BORDER;
+pub const BORDER_SUGGESTIONS_CONTROL: Colour = BORDER;
 /// Section rule in the practice suggestions window.
-pub const RULE_SUGGESTIONS: u32 = BORDER;
+pub const RULE_SUGGESTIONS: Colour = BORDER;
 /// A light rule on paper only, 3.34:1 there and 2.07:1 on the bench: grid cell edges.
-pub const RULE_ON_PAPER: u32 = 0x8a8883;
+pub const RULE_ON_PAPER: Colour = colour(0x8a8883, 0x6f6b63, 0x595959);
 /// Edge of a text field (the component library's own edge is 1.15:1 on the ground).
-pub const INPUT_EDGE: u32 = BORDER;
+pub const INPUT_EDGE: Colour = BORDER;
 /// Side bar beside a quoted reader note: someone else's words, in graphite.
-pub const QUOTE_BAR_NOTES: u32 = SHEET_EDGE;
+pub const QUOTE_BAR_NOTES: Colour = SHEET_EDGE;
 /// Side bar beside the learner's own earlier observation, in sanguine.
-pub const QUOTE_BAR_STUDY: u32 = LEARNER;
+pub const QUOTE_BAR_STUDY: Colour = LEARNER;
 
 // States
 
 /// Selected row, chip or catalogue entry: a graphite fill with cream text.
-pub const SELECTED: u32 = PRIMARY;
+pub const SELECTED: Colour = PRIMARY;
 /// Text on a selected row or chip.
-pub const ON_SELECTED: u32 = ON_PRIMARY;
+pub const ON_SELECTED: Colour = ON_PRIMARY;
 /// Catalogue row under the pointer, on the bench.
-pub const HOVER_ROW: u32 = 0xd6d3cb;
+pub const HOVER_ROW: Colour = colour(0xd6d3cb, 0x2a2824, 0xf0f0f0);
 /// Secondary lesson control under the pointer.
-pub const HOVER_CONTROL: u32 = 0xefebe2;
+pub const HOVER_CONTROL: Colour = colour(0xefebe2, 0x35322d, 0xe6e6e6);
 /// Desk control under the pointer.
-pub const HOVER_DESK_CONTROL: u32 = HOVER_CONTROL;
+pub const HOVER_DESK_CONTROL: Colour = HOVER_CONTROL;
 /// Paper screen control under the pointer.
-pub const HOVER_SCREENS_CONTROL: u32 = HOVER_CONTROL;
-/// Keyboard focus ring; also the tile grid cursor: construction blue.
-pub const FOCUS_RING: u32 = ACCENT;
+pub const HOVER_SCREENS_CONTROL: Colour = HOVER_CONTROL;
+/// Keyboard focus ring; also the tile grid cursor: construction blue (sky blue in dim; the
+/// daylight blue in high contrast, where it must read on white, the bench and black controls).
+pub const FOCUS_RING: Colour = colour(0x1f6fa8, 0x8cc0e6, 0x1f6fa8);
 /// The light edge on both sides of the focus ring and under every keyboard cursor, so the
-/// ring reads against any ground, fill or image, the lamp bench included.
-pub const FOCUS_HALO: u32 = 0xffffff;
+/// ring reads against any ground, fill or image, the lamp bench included. In dim the ring is
+/// light, so its edge is black.
+pub const FOCUS_HALO: Colour = colour(0xffffff, 0x000000, 0xffffff);
 /// Stroke width of the keyboard cursors in the tile, terrain and guides tools, in pixels.
 pub const CURSOR_STROKE: f32 = 3.;
 /// Width of the halo each side of a cursor stroke, in pixels.
 pub const CURSOR_HALO_WIDTH: f32 = 1.5;
 /// Fill behind the photo drop area while a file is held over it.
-pub const FOCUS_FILL: u32 = 0xd6e7f3;
+pub const FOCUS_FILL: Colour = colour(0xd6e7f3, 0x1d3447, 0xd6e7f3);
 /// Space between a text field's edge and its text, in pixels: gpui-component 0.5's inset,
 /// which 0.12 narrowed to 10.
 pub const INPUT_INSET: f32 = 12.;
 
 // Comparison guides
 
-/// The measured angle the studio draws between the learner's points.
-pub const GUIDE_CONSTRUCTION: u32 = ACCENT;
+/// The measured angle the studio draws between the learner's points. The image backdrop stays
+/// lit in every look, so the line keeps a dark blue.
+pub const GUIDE_CONSTRUCTION: Colour = colour(0x1f6fa8, 0x1f6fa8, 0x0a4f8f);
 /// The vertical reference through the corner: the studio's line, so blue, and thinner than the
 /// measured angle.
-pub const GUIDE_REFERENCE: u32 = ACCENT;
+pub const GUIDE_REFERENCE: Colour = colour(0x1f6fa8, 0x1f6fa8, 0x0a4f8f);
 /// The rings and letters A, B and C on the points the learner placed.
-pub const GUIDE_MARK: u32 = LEARNER;
+pub const GUIDE_MARK: Colour = LEARNER;
 /// The marking cursor: a focus indicator.
-pub const GUIDE_CURSOR: u32 = FOCUS_RING;
-/// Halo under each vertex ring so it reads on any image.
-pub const GUIDE_HALO: u32 = 0xffffff;
+pub const GUIDE_CURSOR: Colour = FOCUS_RING;
+/// Halo under each vertex ring so it reads on any image: black in dim, under the light sanguine.
+pub const GUIDE_HALO: Colour = colour(0xffffff, 0x000000, 0xffffff);
 /// The prediction the learner chose (a selected chip).
-pub const GUIDE_PREDICTION_CHOSEN: u32 = SELECTED;
+pub const GUIDE_PREDICTION_CHOSEN: Colour = SELECTED;
 
 // Page corners on the record form
 
 /// The page edges the studio found in a photo: the studio's outline, so blue.
-pub const PAGE_EDGE_FOUND: u32 = ACCENT;
+pub const PAGE_EDGE_FOUND: Colour = ACCENT;
 /// The outline and rings on the corners the learner marked.
-pub const PAGE_EDGE_MARKED: u32 = LEARNER;
+pub const PAGE_EDGE_MARKED: Colour = LEARNER;
 /// The selected corner: a focus indicator.
-pub const PAGE_CORNER_CURSOR: u32 = FOCUS_RING;
-/// Halo under the outline and rings so they read on any photo.
-pub const PAGE_EDGE_HALO: u32 = 0xffffff;
-/// Behind a photo that does not fill its panel.
-pub const SURFACE_PAGE_PHOTO: u32 = SURFACE_GUIDE_IMAGE;
+pub const PAGE_CORNER_CURSOR: Colour = FOCUS_RING;
+/// Halo under the outline and rings so they read on any photo: black in dim, under the light
+/// blue and sanguine, as under the guides' rings.
+pub const PAGE_EDGE_HALO: Colour = GUIDE_HALO;
+/// Behind a photo that does not fill its panel: lit in every look, like the guides' backdrop.
+pub const SURFACE_PAGE_PHOTO: Colour = SURFACE_GUIDE_IMAGE;
 /// Width and height of the panel showing the photo while its corners are chosen, in pixels.
 pub const PAGE_PHOTO_PANEL: (f64, f64) = (360., 270.);
 /// Radius of the ring on each page corner, in pixels.
@@ -224,46 +496,46 @@ pub const PAGE_CORNER_RING: f32 = 6.;
 
 /// The learner's transect, its start ring and end square, their ticks and the profile plotted
 /// from them. Start and end differ by shape.
-pub const TERRAIN_ROUTE: u32 = LEARNER;
+pub const TERRAIN_ROUTE: Colour = LEARNER;
 /// The crossings the check found that the learner did not tick, drawn as diagonal crosses.
-pub const TERRAIN_CHECK: u32 = ACCENT;
+pub const TERRAIN_CHECK: Colour = ACCENT;
 /// The keyboard cursor on the plan.
-pub const TERRAIN_CURSOR: u32 = FOCUS_RING;
+pub const TERRAIN_CURSOR: Colour = FOCUS_RING;
 /// Height lines behind the profile plot.
-pub const TERRAIN_PROFILE_GRID: u32 = 0xd9d6ce;
+pub const TERRAIN_PROFILE_GRID: Colour = colour(0xd9d6ce, 0x3a3732, 0xbfbfbf);
 
 // Tile tool
 
 /// Fill of tiles on even positions in the preview.
-pub const TILE_FILL_EVEN: u32 = 0xd9d6ce;
+pub const TILE_FILL_EVEN: Colour = colour(0xd9d6ce, 0x3a3732, 0xd9d9d9);
 /// Fill of tiles on odd positions in the preview.
-pub const TILE_FILL_ODD: u32 = 0xefebe2;
+pub const TILE_FILL_ODD: Colour = colour(0xefebe2, 0x2c2925, 0xffffff);
 /// An edge segment of the centre tile with no matching neighbour: the studio pointing at it,
 /// in blue, at more than twice the outline's weight.
-pub const TILE_SEAM_ERROR: u32 = ACCENT;
+pub const TILE_SEAM_ERROR: Colour = ACCENT;
 /// Edge of an outline grid cell.
-pub const GRID_CELL_BORDER: u32 = RULE_ON_PAPER;
+pub const GRID_CELL_BORDER: Colour = RULE_ON_PAPER;
 /// Empty outline grid cell.
-pub const GRID_CELL: u32 = SHEET;
+pub const GRID_CELL: Colour = SHEET;
 /// Cell on the repeat square: the studio showing where the tile repeats.
-pub const GRID_REPEAT: u32 = 0x5b8db5;
+pub const GRID_REPEAT: Colour = colour(0x5b8db5, 0x4778a0, 0x5b8db5);
 /// A boundary point the learner chose: 3:1 on the repeat square as well as on an empty cell.
-pub const GRID_POINT: u32 = 0x5a2416;
+pub const GRID_POINT: Colour = colour(0x5a2416, 0xf8c9b9, 0x5a1608);
 /// The first boundary point. It also carries a letter, so it never differs by hue alone.
-pub const GRID_FIRST_POINT: u32 = 0x3b1810;
+pub const GRID_FIRST_POINT: Colour = colour(0x3b1810, 0xfbe3da, 0x2b0a03);
 /// The letter on the first and the latest boundary point.
-pub const GRID_MARK_TEXT: u32 = 0xffffff;
+pub const GRID_MARK_TEXT: Colour = colour(0xffffff, 0x1b1a18, 0xffffff);
 /// Size of that letter, in pixels: the grid cells have a fixed size of 18 px.
 pub const GRID_MARK_SIZE: f32 = 11.;
 /// Outline grid cell under the pointer.
-pub const GRID_HOVER: u32 = 0xc9d9e6;
+pub const GRID_HOVER: Colour = colour(0xc9d9e6, 0x2b4256, 0xc9d9e6);
 
 // Studio clock
 
 /// The arc of time left on a timed step: sanguine, the learner's time.
-pub const CLOCK_ARC: u32 = LEARNER;
+pub const CLOCK_ARC: Colour = LEARNER;
 /// The faint full ring under the arc, which stays when the suggested time is reached.
-pub const CLOCK_TRACK: u32 = RULE_ON_PAPER;
+pub const CLOCK_TRACK: Colour = RULE_ON_PAPER;
 /// Width of the clock's arc and ring, in pixels: a hairline.
 pub const CLOCK_STROKE: f32 = 1.5;
 /// The clock's diameter.
@@ -273,17 +545,22 @@ pub const CLOCK_DIAMETER: Rems = Rems(2.);
 
 /// The graphite a demonstration draws with: a warm dark grey, never black, laid down in
 /// translucent layers so tone builds as it does on paper (the graphite prototype's value).
-pub const DEMO_GRAPHITE: u32 = 0x2e2d2b;
+pub const DEMO_GRAPHITE: Colour = colour(0x2e2d2b, 0x2e2d2b, 0x2e2d2b);
 /// The demonstration plate's paper, and the colour of the grain that lifts graphite out of the
-/// paper's tooth.
-pub const DEMO_PAPER: u32 = SHEET;
+/// paper's tooth. A lit sheet in every look.
+pub const DEMO_PAPER: Colour = colour(0xfbf8f1, 0xfbf8f1, 0xfbf8f1);
 /// The pencil glyph and gaze dot over a demonstration, and its pressure bar: the studio showing
-/// how a mark is made, so construction blue.
-pub const DEMO_GUIDE: u32 = ACCENT;
+/// how a mark is made, so construction blue: the daylight blue on the lit plate in dim, which
+/// still reaches 3:1 on the dim bench under it.
+pub const DEMO_GUIDE: Colour = colour(0x1f6fa8, 0x1f6fa8, 0x0a4f8f);
+/// The light wash inside the pencil glyph and the edge round the gaze ring. They lie on the lit
+/// plate, so they stay white in every look: the focus halo turns black in dim, which filled the
+/// glyph dark on the plate.
+pub const DEMO_HALO: Colour = colour(0xffffff, 0xffffff, 0xffffff);
 /// The pressure bar's empty track and the scrubber's track, lines on the bench.
-pub const DEMO_TRACK: u32 = BORDER;
+pub const DEMO_TRACK: Colour = BORDER;
 /// The scrubber's played part and its thumb: graphite, like a selected control.
-pub const DEMO_PLAYED: u32 = PRIMARY;
+pub const DEMO_PLAYED: Colour = PRIMARY;
 /// Tallest a demonstration plate may be, as a share of the window's height, so its controls
 /// stay in view under it.
 pub const DEMO_PLATE_HEIGHT_SHARE: f32 = 0.45;
@@ -656,8 +933,8 @@ pub fn reading_sheet() -> &'static str {
 mod contrast {
     use super::*;
 
-    /// What a pair carries, and so the ratio it must reach: 4.5:1 for text (WCAG 1.4.3) and
-    /// 3:1 for everything else (WCAG 1.4.11).
+    /// What a pair carries, and so the ratio it must reach: 4.5:1 for text (WCAG 1.4.3), 7:1
+    /// in the high-contrast look (1.4.6), and 3:1 for everything else (WCAG 1.4.11).
     #[derive(Clone, Copy, PartialEq)]
     pub(super) enum Kind {
         Text,
@@ -668,8 +945,12 @@ mod contrast {
     }
 
     impl Kind {
-        pub(super) fn minimum(self) -> f64 {
-            if self == Kind::Text { 4.5 } else { 3. }
+        pub(super) fn minimum(self, look: Look) -> f64 {
+            match (self, look) {
+                (Kind::Text, Look::HighContrast) => 7.,
+                (Kind::Text, _) => 4.5,
+                _ => 3.,
+            }
         }
         fn name(self) -> &'static str {
             match self {
@@ -684,9 +965,15 @@ mod contrast {
 
     pub(super) struct Pair {
         pub(super) kind: Kind,
-        pub(super) fore: (&'static str, u32),
-        pub(super) back: (&'static str, u32),
+        pub(super) fore: (&'static str, Colour),
+        pub(super) back: (&'static str, Colour),
         pub(super) role: &'static str,
+    }
+
+    impl Pair {
+        pub(super) fn ratio(&self, look: Look) -> f64 {
+            ratio(self.fore.1.in_look(look), self.back.1.in_look(look))
+        }
     }
 
     macro_rules! pairs {
@@ -770,7 +1057,7 @@ mod contrast {
             Focus FOCUS_RING on SHEET: "Focus ring on a sheet and in the secondary windows";
             Focus FOCUS_RING on SURFACE_CARD: "Focus ring on a paper screen card";
             Focus FOCUS_RING on FOCUS_HALO: "Focus ring and cursors against their halo";
-            Focus FOCUS_HALO on LAMP_BENCH: "Focus halo on the lamp bench";
+            Focus FOCUS_RING on LAMP_BENCH: "Focus ring on the lamp bench";
             Focus FOCUS_HALO on PRIMARY: "Focus halo beside a primary action or selected chip";
             Focus FOCUS_HALO on GRID_POINT: "Tile cursor halo over a chosen point";
             Focus FOCUS_HALO on GRID_FIRST_POINT: "Tile cursor halo over the first point";
@@ -783,12 +1070,21 @@ mod contrast {
             Mark TERRAIN_CHECK on SURFACE_TERRAIN_PLAN: "Crossings the check found that the learner missed";
             Mark TEXT_TOOL on SURFACE_TERRAIN_PLAN: "Contour lines and the summit cross";
             Mark GUIDE_MARK on GUIDE_HALO: "Rings on the learner's points, on their halo";
+            Mark PAGE_EDGE_FOUND on PAGE_EDGE_HALO: "Page edges the studio found in a photo, on their halo";
+            Mark PAGE_EDGE_MARKED on PAGE_EDGE_HALO: "Page edges and corner rings the learner marked, on their halo";
+            Focus PAGE_CORNER_CURSOR on FOCUS_HALO: "Selected page corner against its halo";
             Mark GUIDE_CONSTRUCTION on SURFACE_GUIDE_IMAGE: "Measured angle beside the image";
             Mark GUIDE_REFERENCE on SURFACE_GUIDE_IMAGE: "Vertical reference beside the image";
             Mark TILE_SEAM_ERROR on TILE_FILL_EVEN: "Unmatched seam on a shaded tile";
             Mark TILE_SEAM_ERROR on TILE_FILL_ODD: "Unmatched seam on a light tile";
             Mark CLOCK_ARC on SHEET: "The studio clock's arc of time left, on the instruction sheet";
             Mark CLOCK_TRACK on SHEET: "The studio clock's ring under the arc";
+            Mark DEMO_GRAPHITE on DEMO_PAPER: "A demonstration's graphite, at full tone, on its plate";
+            Mark DEMO_GUIDE on DEMO_PAPER: "Pencil glyph and gaze dot over a demonstration";
+            Mark DEMO_GUIDE on DEMO_HALO: "Pencil glyph outline on its wash, gaze ring on its edge";
+            Mark DEMO_GUIDE on BENCH: "A demonstration's pressure bar, on the bench under the plate";
+            Boundary DEMO_TRACK on BENCH: "Scrubber and pressure tracks on the bench";
+            Selection DEMO_PLAYED on BENCH: "The scrubber's played part and thumb";
         ]
     }
 
@@ -819,14 +1115,17 @@ mod contrast {
      UPDATE_CONTRAST_TABLE=1 cargo test --locked --offline -p drawing-studio contrast -->
 
 Every pair the studio draws, with its WCAG 2.2 contrast ratio computed from the tokens in \
-`theme.rs` (relative luminance of sRGB). Text must reach 4.5:1 (1.4.3). Boundaries, \
-selection, focus indicators and marks in the drawing tools must reach 3:1 (1.4.11). A test \
-fails when any pair falls short or this file is stale.
+`theme.rs` (relative luminance of sRGB), in each of the studio's looks. Text must reach \
+4.5:1 (1.4.3), and 7:1 in the high-contrast look (1.4.6). Boundaries, selection, focus \
+indicators and marks in the drawing tools must reach 3:1 (1.4.11). A test fails when any \
+pair in any look falls short or this file is stale.
 
-The values are the daylight look of ADR-visual-system: paper sheets edged in graphite on a \
-mid-tone bench, construction blue for what the studio shows and sanguine for what the learner \
-did. Accent and secondary text appear only on paper, so no accent pair on `BENCH` is listed: \
-both accents fall to about 3.2:1 there. Text on the bench is graphite.
+Daylight is the look of ADR-visual-system, accepted and the default: paper sheets edged in \
+graphite on a mid-tone bench, construction blue for what the studio shows and sanguine for \
+what the learner did. Accent and secondary text appear only on paper, so no accent pair on \
+`BENCH` is listed: both accents fall to about 3.2:1 there. Text on the bench is graphite. \
+Dim and high contrast are proposals for the project owner (I-themes), offered under Display \
+and never the default.
 
 The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FOCUS_HALO` \
 edge on each side, so its neighbours are always the halo. The tile, terrain and guides \
@@ -837,22 +1136,49 @@ diagonal crosses for the crossings the check found. Blue marks are the studio's,
 marks the learner's; an unmatched tile seam is drawn in blue at more than twice the \
 outline's weight.
 
-| Kind | Foreground | Background | Ratio | Minimum | Where |
-| --- | --- | --- | --- | --- | --- |
+| Look | Pairs | Passing | Lowest text | Lowest other |
+| --- | --- | --- | --- | --- |
 ",
         );
-        for p in pairs() {
+        let all = pairs();
+        for look in Look::ALL {
+            let lowest = |text: bool| {
+                all.iter()
+                    .filter(|p| (p.kind == Kind::Text) == text)
+                    .map(|p| p.ratio(look))
+                    .fold(f64::INFINITY, f64::min)
+            };
+            let passing = all
+                .iter()
+                .filter(|p| p.ratio(look) >= p.kind.minimum(look))
+                .count();
             out.push_str(&format!(
-                "| {} | `{}` #{:06x} | `{}` #{:06x} | {:.2}:1 | {}:1 | {} |\n",
-                p.kind.name(),
-                p.fore.0,
-                p.fore.1,
-                p.back.0,
-                p.back.1,
-                ratio(p.fore.1, p.back.1),
-                p.kind.minimum(),
-                p.role
+                "| {} | {} | {} | {:.2}:1 | {:.2}:1 |\n",
+                look.name(),
+                all.len(),
+                passing,
+                lowest(true),
+                lowest(false)
             ));
+        }
+        for look in Look::ALL {
+            out.push_str(&format!(
+                "\n## {}\n\n| Kind | Foreground | Background | Ratio | Minimum | Where |\n| --- | --- | --- | --- | --- | --- |\n",
+                look.name()
+            ));
+            for p in &all {
+                out.push_str(&format!(
+                    "| {} | `{}` #{:06x} | `{}` #{:06x} | {:.2}:1 | {}:1 | {} |\n",
+                    p.kind.name(),
+                    p.fore.0,
+                    p.fore.1.in_look(look),
+                    p.back.0,
+                    p.back.1.in_look(look),
+                    p.ratio(look),
+                    p.kind.minimum(look),
+                    p.role
+                ));
+            }
         }
         out
     }
@@ -909,20 +1235,91 @@ header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:
     }
 
     #[test]
-    fn every_pair_reaches_its_contrast_minimum() {
-        let short: Vec<_> = contrast::pairs()
+    fn every_pair_reaches_its_contrast_minimum_in_every_look() {
+        let pairs = contrast::pairs();
+        let short: Vec<_> = super::Look::ALL
             .into_iter()
-            .filter(|p| contrast::ratio(p.fore.1, p.back.1) < p.kind.minimum())
-            .map(|p| {
-                format!(
-                    "{} on {}: {:.2}",
-                    p.fore.0,
-                    p.back.0,
-                    contrast::ratio(p.fore.1, p.back.1)
-                )
+            .flat_map(|look| {
+                pairs
+                    .iter()
+                    .filter(move |p| p.ratio(look) < p.kind.minimum(look))
+                    .map(move |p| {
+                        format!(
+                            "{}: {} on {}: {:.2}",
+                            look.name(),
+                            p.fore.0,
+                            p.back.0,
+                            p.ratio(look)
+                        )
+                    })
             })
             .collect();
         assert!(short.is_empty(), "under the contrast minimum: {short:?}");
+    }
+
+    /// Daylight is the accepted look: its values are the ones the decision lists, and the look
+    /// on screen starts as daylight.
+    #[test]
+    fn daylight_is_the_default_look_with_the_accepted_values() {
+        use super::*;
+        assert_eq!(Look::default(), Look::Daylight);
+        assert_eq!(LookChoice::default(), LookChoice::Daylight);
+        assert_eq!(look(), Look::Daylight);
+        for (role, hex) in [
+            (BENCH, 0xc9c6be),
+            (SHEET, 0xfbf8f1),
+            (SHEET_EDGE, 0x5f5e5a),
+            (TEXT, 0x1e1e1d),
+            (ACCENT, 0x1f6fa8),
+            (LEARNER, 0xb5432a),
+            (PRIMARY, 0x3b3a38),
+            (ON_PRIMARY, 0xfbf8f1),
+            (RULE_ON_PAPER, 0x8a8883),
+            (FIELD_FILL, 0xffffff),
+        ] {
+            assert_eq!(role.in_look(Look::Daylight), hex);
+        }
+    }
+
+    /// The choice is stored by name, an older preferences file without it reads as daylight,
+    /// and following the system gives daylight or dim.
+    #[test]
+    fn the_look_choice_is_kept_by_name() {
+        use super::LookChoice;
+        assert_eq!(
+            serde_json::to_string(&LookChoice::HighContrast).unwrap(),
+            "\"high-contrast\""
+        );
+        assert_eq!(
+            serde_json::from_str::<LookChoice>("\"system\"").unwrap(),
+            LookChoice::System
+        );
+        assert_eq!(LookChoice::System.look(true), super::Look::Dim);
+        assert_eq!(LookChoice::System.look(false), super::Look::Daylight);
+    }
+
+    /// Lesson art, the demonstration plate and the comparison guides' backdrop stay lit sheets
+    /// in every look, and what the studio draws on them stays dark enough to read there.
+    #[test]
+    fn plates_stay_lit_in_every_look() {
+        use super::*;
+        for look in Look::ALL {
+            for plate in [DEMO_PAPER, DEMO_HALO, SURFACE_GUIDE_IMAGE] {
+                assert!(
+                    contrast::ratio(plate.in_look(look), 0x000000) > 15.,
+                    "{look:?}"
+                );
+            }
+            for (mark, plate) in [
+                (DEMO_GUIDE, DEMO_PAPER),
+                (DEMO_GRAPHITE, DEMO_PAPER),
+                (DEMO_GUIDE, DEMO_HALO),
+                (GUIDE_CONSTRUCTION, SURFACE_GUIDE_IMAGE),
+                (GUIDE_REFERENCE, SURFACE_GUIDE_IMAGE),
+            ] {
+                assert!(contrast::ratio(mark.in_look(look), plate.in_look(look)) >= 4.5);
+            }
+        }
     }
 
     #[test]

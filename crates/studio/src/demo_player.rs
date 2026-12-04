@@ -23,6 +23,7 @@ use crate::keymap::{
 };
 use crate::player::accessibility::{StudioControl, group, heading, picture, status, words};
 use crate::printing::escape_html as html;
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -713,7 +714,7 @@ const LIGHT_ALPHA: f32 = 0.16;
 /// are invisible on bare paper. `width` by `height` device pixels at `scale` device pixels per
 /// point.
 fn grain_image(width: u32, height: u32, scale: f32) -> Arc<Image> {
-    let [_, r, g, b] = crate::theme::DEMO_PAPER.to_be_bytes();
+    let [_, r, g, b] = crate::theme::DEMO_PAPER.hex().to_be_bytes();
     let k = scale / 2.;
     let seed = 7;
     let image = ::image::RgbaImage::from_fn(width, height, |x, y| {
@@ -1537,7 +1538,7 @@ fn held_prefix(recording: &Recording, first: usize, t: f32) -> usize {
 
 /// The gaze dot: a blue ring with a centre, where the illustrator is looking.
 fn gaze_dot(window: &mut Window, at: Point<Pixels>) {
-    crate::canvas::ring(window, at, 9., crate::theme::FOCUS_HALO);
+    crate::canvas::ring(window, at, 9., crate::theme::DEMO_HALO);
     crate::canvas::ring(window, at, 8., crate::theme::DEMO_GUIDE);
     crate::canvas::dot(window, at, 2.5, crate::theme::DEMO_GUIDE);
 }
@@ -1575,7 +1576,7 @@ fn pencil(window: &mut Window, tip: Point<Pixels>, lead: Lead) {
     }
     body.close();
     if let Ok(path) = body.build() {
-        let mut wash = rgb(crate::theme::FOCUS_HALO);
+        let mut wash = rgb(crate::theme::DEMO_HALO);
         wash.a = 0.75;
         window.paint_path(path, wash);
     }
@@ -1902,13 +1903,15 @@ fn still_svg(recording: &Recording, t: f32, label: &str) -> String {
             path_data(&points)
         ));
     }
-    let guide = crate::theme::DEMO_GUIDE;
+    // The reading view is a printed page: it keeps the daylight plate and marks.
+    let daylight = crate::theme::Look::Daylight;
+    let guide = crate::theme::DEMO_GUIDE.in_look(daylight);
     let gaze = recording.gaze(t).map_or(String::new(), |(x, y)| {
         // About as large on a card as the player's ring is on screen.
         let r = w.max(h) / 60.;
         format!(
             "<g class=\"gaze\"><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{r:.1}\" fill=\"none\" stroke=\"#{:06x}\" stroke-width=\"{:.2}\"/><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{r:.1}\" fill=\"none\" stroke=\"#{guide:06x}\" stroke-width=\"{:.2}\"/><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{:.2}\" fill=\"#{guide:06x}\"/></g>",
-            crate::theme::FOCUS_HALO,
+            crate::theme::DEMO_HALO.in_look(daylight),
             r * 0.45,
             r * 0.2,
             r * 0.3,
@@ -1917,8 +1920,8 @@ fn still_svg(recording: &Recording, t: f32, label: &str) -> String {
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"{}\" viewBox=\"0 0 {w} {h}\" style=\"width:100%;max-width:36em;height:auto\"><rect width=\"{w}\" height=\"{h}\" fill=\"#{:06x}\"/><g fill=\"#{guide:06x}\" fill-opacity=\"{LIGHT_ALPHA}\" stroke=\"none\">{lights}</g><g fill=\"#{:06x}\" stroke=\"none\">{body}</g>{gaze}</svg>",
         html(label),
-        crate::theme::DEMO_PAPER,
-        crate::theme::DEMO_GRAPHITE,
+        crate::theme::DEMO_PAPER.in_look(daylight),
+        crate::theme::DEMO_GRAPHITE.in_look(daylight),
     )
 }
 

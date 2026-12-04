@@ -15,6 +15,7 @@
 use super::accessibility::{group, picture, status, words};
 use super::{Player, step_text};
 use crate::keymap::{ExtendClock, PauseClock, ToggleClock};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use std::time::{Duration, Instant};
 use studio_curriculum::Lesson;

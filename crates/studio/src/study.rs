@@ -14,6 +14,7 @@ mod portfolio;
 mod suggestions;
 use super::Player;
 use super::accessibility::{StudioControl, group, heading, picture, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
 use std::{path::PathBuf, time::SystemTime};

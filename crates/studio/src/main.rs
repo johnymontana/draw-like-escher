@@ -21,7 +21,7 @@ mod trouble;
 
 use gpui::{
     App, Bounds, Entity, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,
-    prelude::*, px, rgb, size,
+    prelude::*, px, size,
 };
 use gpui_component::{Root, Theme, ThemeMode};
 use keymap::QuitStudio;
@@ -57,16 +57,14 @@ fn main() -> anyhow::Result<()> {
     app.run(move |cx: &mut App| {
         gpui_component::init(cx);
         Theme::change(ThemeMode::Light, None, cx);
-        // Text field edges and their focused edge, at 3:1 or more on the studio ground.
+        // Text field edges, focused edge, fill and typed text from the tokens, in the look on
+        // screen; the learner's chosen look is put on screen when their preferences load.
+        theme::style_components(cx);
         let colors = Theme::global_mut(cx);
-        colors.input = rgb(theme::INPUT_EDGE).into();
-        colors.ring = rgb(theme::FOCUS_RING).into();
         // A focused field shows only its edge in the ring colour, without gpui-component's
         // outer ring.
         colors.focus_ring = false;
-        // A field's white fill and its typed text, and the faces every window sets in.
-        colors.background = rgb(theme::FIELD_FILL).into();
-        colors.foreground = rgb(theme::TEXT).into();
+        // The faces every window sets in.
         colors.font_family = theme::BODY_FAMILY.into();
         colors.mono_font_family = theme::MONO_FAMILY.into();
         cx.text_system()
@@ -98,6 +96,13 @@ fn main() -> anyhow::Result<()> {
                 ..Default::default()
             },
             move |window, cx| {
+                // The system's light or dark appearance, for a learner who chose to follow it.
+                theme::follow_system(window.appearance(), cx);
+                window
+                    .observe_window_appearance(|window, cx| {
+                        theme::follow_system(window.appearance(), cx)
+                    })
+                    .detach();
                 let studio = cx.new(|cx| Player::new(pack, window, cx));
                 if menus::in_window() {
                     let shell = menus::Shell::new(studio.into(), cx);
