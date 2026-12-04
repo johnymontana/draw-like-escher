@@ -93,7 +93,7 @@ impl Player {
             items.push(Overflow::UseThisSkill);
         }
         items.extend([Overflow::Print, Overflow::Packet, Overflow::Guides]);
-        if lesson.id == "mug" {
+        if crate::coach::reviewable(&lesson.id) {
             items.push(Overflow::Review);
         }
         if self.terrain_lesson() {

@@ -348,7 +348,7 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "c",
             ReviewDrawing,
             LESSON,
-            "Review the drawing (mug lesson)",
+            "Review the drawing against its available criterion",
         ),
         row(
             "t",

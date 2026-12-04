@@ -3,12 +3,13 @@ use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use gpui_component::input::InputState;
 use std::path::PathBuf;
-use studio_coach::{Cancel, Request, Review};
+use studio_coach::{Cancel, Request, Review, workshops::Workshop};
 use studio_curriculum::Lesson;
 use studio_library::{Attempt, Library, SavedReview, Uuid};
 
 pub(crate) struct SecondLook {
     criterion: String,
+    workshop: Option<Workshop>,
     lesson_label: String,
     illustration: Option<PathBuf>,
     drawing: Entity<InputState>,
@@ -46,16 +47,25 @@ impl Focusable for SecondLook {
 pub(crate) struct Subject {
     title: String,
     criterion: String,
+    workshop: Option<Workshop>,
     illustration: Option<PathBuf>,
     image: Option<PathBuf>,
     linked: Option<(Attempt, Library)>,
 }
 
 impl Subject {
-    pub(crate) fn lesson(lesson: &Lesson) -> Self {
+    pub(crate) fn lesson(lesson: &Lesson, stage: usize) -> Self {
+        let check = lesson
+            .steps
+            .get(stage)
+            .and_then(|s| s.criterion.as_deref())
+            .or_else(|| (stage >= lesson.steps.len()).then_some(lesson.transfer.criterion.as_str()))
+            .and_then(|id| lesson.criterion(id))
+            .unwrap_or(&lesson.criteria[0]);
         Self {
             title: lesson.title.clone(),
-            criterion: lesson.criteria[0].prompt.clone(),
+            criterion: check.prompt.clone(),
+            workshop: Workshop::for_lesson(&lesson.id),
             illustration: lesson.asset("compare").map(|asset| asset.file.clone()),
             image: None,
             linked: None,
@@ -72,6 +82,7 @@ impl Subject {
         Self {
             title,
             criterion: attempt.criterion_prompt.clone(),
+            workshop: Workshop::for_lesson(&attempt.lesson_id),
             illustration,
             image,
             linked: Some((attempt, library)),
@@ -89,6 +100,7 @@ impl Subject {
                 |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
             SecondLook {
                 criterion: self.criterion,
+                workshop: self.workshop,
                 lesson_label: self.title,
                 illustration: self.illustration,
                 drawing: field(
@@ -347,9 +359,13 @@ impl SecondLook {
         let cancel = Cancel::default();
         self.pending = Some(cancel.clone());
         self.status = "Looking at the selected images on this computer…".into();
-        let task = cx
-            .background_executor()
-            .spawn(async move { studio_coach::review(&req, &cancel) });
+        let workshop = self.workshop;
+        let task = cx.background_executor().spawn(async move {
+            match workshop {
+                Some(rubric) => studio_coach::review_workshop(&req, rubric, &cancel),
+                None => studio_coach::review(&req, &cancel),
+            }
+        });
         cx.spawn(async move |this, cx| {
             let r = task.await;
             let _ = this.update(cx, |this, cx| {
@@ -396,6 +412,9 @@ impl Render for SecondLook {
                 "look-first",
                 "Look at your page first. Name an edge or mark you want to investigate.",
             ))
+            .when_some(self.workshop, |body, workshop| {
+                body.child(words("workshop-paper-test", workshop.paper_test()))
+            })
             .child(self.file_row("Drawing or saved crop", "Choose drawing", &self.drawing, cx))
             .child(self.file_row(
                 "Matching reference from the same viewpoint (optional)",
@@ -539,4 +558,8 @@ impl Render for SecondLook {
                 )),
             )
     }
+}
+
+pub(crate) fn reviewable(lesson: &str) -> bool {
+    lesson == "mug" || Workshop::for_lesson(lesson).is_some()
 }

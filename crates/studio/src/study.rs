@@ -1575,7 +1575,7 @@ impl Player {
             .desk
             .library
             .as_ref()
-            .filter(|_| a.lesson_id == "mug")
+            .filter(|_| crate::coach::reviewable(&a.lesson_id))
             .map(|library| {
                 let library = library.clone();
                 let image = saved.image.clone();

@@ -154,7 +154,11 @@ impl Player {
     }
 
     fn open_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.review_for(crate::coach::Subject::lesson(self.lesson()), window, cx);
+        self.review_for(
+            crate::coach::Subject::lesson(self.lesson(), self.stage),
+            window,
+            cx,
+        );
     }
 
     fn terrain_lesson(&self) -> bool {

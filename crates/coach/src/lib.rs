@@ -1,6 +1,7 @@
 //! The local prototype runs a trusted mtmd executable with user-selected files.
 //! Call review on a background executor. Dropping a view can signal Cancel.
 mod revision;
+pub mod workshops;
 
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
@@ -44,6 +45,8 @@ struct Artifact {
 struct Manifest {
     format: u8,
     model_version: String,
+    #[serde(default)]
+    workshop_criteria: Vec<String>,
     weights: Artifact,
     projector: Artifact,
 }
@@ -229,11 +232,31 @@ fn review_with(
     cancel: &Cancel,
     deadline: Duration,
 ) -> Result<Review> {
+    run_review(req, runner, cancel, deadline, None)
+}
+
+pub fn review_workshop(
+    req: &Request,
+    workshop: workshops::Workshop,
+    cancel: &Cancel,
+) -> Result<Review> {
+    run_review(
+        req,
+        &local_runner()?,
+        cancel,
+        Duration::from_secs(180),
+        Some(workshop),
+    )
+}
+
+fn run_review(
+    req: &Request,
+    runner: &Path,
+    cancel: &Cancel,
+    deadline: Duration,
+    workshop: Option<workshops::Workshop>,
+) -> Result<Review> {
     cancel.check()?;
-    ensure!(
-        runner.is_absolute() && runner.is_file(),
-        "Install the optional local vision runner to request a model review"
-    );
     let root = req
         .manifest
         .canonicalize()
@@ -248,6 +271,17 @@ fn review_with(
         pack.format == 1 && !pack.model_version.trim().is_empty(),
         "Unsupported model pack"
     );
+    if let Some(workshop) = workshop
+        && !pack
+            .workshop_criteria
+            .iter()
+            .any(|key| key == workshop.key())
+    {
+        return Ok(Review::AuthoredCheck(format!(
+            "This model pack has no enabled review for this criterion. {}",
+            workshop.paper_test()
+        )));
+    }
     let root = root.parent().context("Locate model pack directory")?;
     let tmp = tempdir()?;
     let dir = tmp.path();
@@ -255,7 +289,8 @@ fn review_with(
     if let Some(reference) = &req.reference {
         images.push(stage_image(reference, dir, "reference")?)
     }
-    images.push(stage_image(&req.drawing, dir, "drawing")?);
+    let drawing = stage_image(&req.drawing, dir, "drawing")?;
+    images.push(drawing.clone());
     for image in &images {
         cancel.check()?;
         if let Some(reason) = image_check(&dir.join(image))? {
@@ -274,6 +309,8 @@ fn review_with(
     };
     let prompt = if region.is_some() {
         revision::prompt(&req.criterion, &req.intent)
+    } else if let Some(workshop) = workshop {
+        workshop.prompt(&req.intent, req.reference.is_some())
     } else if req.reference.is_some() {
         format!(
             "The first image is the selected matching reference. The second is the learner's drawing. Criterion: {}. Learner intent: {}. If glare or a crop obscures the feature, respond only with 'Clearer view: ' and a specific crop to provide. Otherwise respond with three short lines beginning exactly 'Observation: ', 'Try: ' and 'Check: '. Locate a visible feature, give one pencil experiment and a test on paper. Do not assign scores.",
@@ -285,6 +322,10 @@ fn review_with(
             req.intent
         )
     };
+    ensure!(
+        runner.is_absolute() && runner.is_file(),
+        "Install the optional local vision runner to request a model review"
+    );
     let weights = verify(root, &pack.weights, cancel)?;
     let projector = verify(root, &pack.projector, cancel)?;
     let out = File::create(dir.join("reply"))?;
@@ -335,6 +376,9 @@ fn review_with(
     if let Some(region) = region {
         return Ok(revision::answer(&text, region, pack));
     }
+    if let Some(workshop) = workshop {
+        return workshop.answer(&text, &dir.join(drawing), pack);
+    }
     if req.reference.is_none() {
         // Drawing alone cannot establish a likeness. Only an authored inspection
         // cue can reach the learner on this path, even if a model ignores its prompt.
@@ -375,7 +419,7 @@ mod tests {
     use std::fs;
     use std::os::unix::fs::PermissionsExt;
 
-    fn fixture(root: &Path, program: &str) -> (Request, PathBuf) {
+    pub(super) fn fixture(root: &Path, program: &str) -> (Request, PathBuf) {
         let gguf = serde_json::json!({"file":"test.gguf","sha256":format!("{:x}",Sha256::digest(b"fixture"))});
         fs::write(root.join("test.gguf"), b"fixture").unwrap();
         fs::write(

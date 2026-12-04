@@ -263,7 +263,9 @@ impl Player {
         .on_action_in(
             ctx,
             cx.listener(|this, _: &ReviewDrawing, window, cx| {
-                if this.key_context() != "Studio Lesson" || this.lesson().id != "mug" {
+                if this.key_context() != "Studio Lesson"
+                    || !crate::coach::reviewable(&this.lesson().id)
+                {
                     return cx.propagate();
                 }
                 this.open_review(window, cx);
