@@ -139,6 +139,7 @@
       "prompt": "Draw the edges between the largest light, middle and dark shapes lightly with the HB. Assign one swatch to each. Lay 2B across the whole turning face before attending to a wrinkle or scuff.",
       "asset": "fold",
       "troubleshooting": {
+        "phrases": ["cup looks flat", "mug looks flat", "drawing is flat", "drawing has no depth", "shadows disappear"],
         "symptom": "My drawing looks flat",
         "cause": "The light and shadow may be too close in value. Squint at the subject and find the single largest shape that stays dark.",
         "drill": "Group three values"

@@ -925,3 +925,22 @@ fn invalid_glossary_text_and_ambiguous_aliases_are_rejected_by_the_pack_loader()
         assert!(load_error(dir.path()).contains(expected));
     }
 }
+
+#[test]
+fn a_question_opens_only_one_matching_authored_check() {
+    let pack =
+        Pack::load(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio")).unwrap();
+    let index = pack.question_hint("My CUP looks flat!").unwrap();
+    let (lesson, step, guide) = pack.troubleshooting().nth(index).unwrap();
+    assert_eq!(pack.lessons[lesson].id, "values");
+    assert_eq!(pack.lessons[lesson].steps[step].id, "three-planes");
+    assert_eq!(guide.drill, "Group three values");
+    for unrelated in [
+        "",
+        "What is the tire pressure?",
+        "cup looks flattened",
+        "shiny graphite and crooked ellipse",
+    ] {
+        assert!(pack.question_hint(unrelated).is_none(), "{unrelated}");
+    }
+}

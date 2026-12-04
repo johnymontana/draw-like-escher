@@ -98,6 +98,7 @@
       "asset": "envelope",
       "demo": "envelope",
       "troubleshooting": {
+        "phrases": ["drawing is tiny", "drawing too small", "drawing looks tiny", "drawing keeps shrinking"],
         "symptom": "Everything comes out too small",
         "cause": "Placing small details first can gradually shrink the whole drawing. Mark the top and bottom of the intended drawing before you divide that height into widths.",
         "drill": "Block the whole envelope"

@@ -57,6 +57,10 @@ fn with_app_id(options: WindowOptions) -> WindowOptions {
     }
 }
 
+pub(crate) fn pilot_lookup_enabled() -> bool {
+    std::env::var_os("DLE_PILOT_LOOKUP").is_some_and(|value| value == "1")
+}
+
 fn main() -> anyhow::Result<()> {
     let pack = Pack::load(studio_resources()?)?;
     // The bundled icons, served without networking or an installed asset folder.

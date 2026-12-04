@@ -172,6 +172,8 @@ pub struct Step {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Troubleshooting {
+    #[serde(default)]
+    pub phrases: Vec<String>,
     pub symptom: String,
     pub cause: String,
     pub drill: String,
@@ -301,6 +303,32 @@ impl Pack {
                         .map(|guide| (lesson, stage, guide))
                 })
         })
+    }
+
+    /// Resolve one unambiguous authored symptom. Whole-word matching keeps unrelated
+    /// subjects and partial words from turning into advice.
+    pub fn question_hint(&self, question: &str) -> Option<usize> {
+        fn words(text: &str) -> Vec<String> {
+            text.split(|c: char| !c.is_alphanumeric())
+                .filter(|word| !word.is_empty())
+                .map(str::to_lowercase)
+                .collect()
+        }
+        let question = words(question);
+        let mut matches = self
+            .troubleshooting()
+            .enumerate()
+            .filter(|(_, (_, _, guide))| {
+                std::iter::once(&guide.symptom)
+                    .chain(&guide.phrases)
+                    .any(|text| {
+                        let phrase = words(text);
+                        !phrase.is_empty()
+                            && question.windows(phrase.len()).any(|part| part == phrase)
+                    })
+            });
+        let (index, _) = matches.next()?;
+        matches.next().is_none().then_some(index)
     }
 
     /// The catalogue: every lesson under its topic, topics in the pack's order and lessons

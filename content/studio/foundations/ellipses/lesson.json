@@ -145,6 +145,7 @@
       "asset": "drill",
       "demo": "ellipse",
       "troubleshooting": {
+        "phrases": ["uneven ellipses", "crooked ellipse", "ellipse is lopsided", "oval looks crooked"],
         "symptom": "My ellipses look lopsided",
         "cause": "Starting a second arc at the far end can introduce a corner and leave unequal halves. Swing through both ends in one continuous motion.",
         "drill": "Draw ellipses in boxes"

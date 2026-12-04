@@ -12,7 +12,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Lesson` | The lesson stage |
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `AcrossDesk` | The current instruction in large type; F8 returns to the Easel |
-| `Catalog` | The lesson catalog |
+| `Catalog && !Input` | The lesson catalogue outside its question field |
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
@@ -70,28 +70,28 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `=` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |
 | `+` | `studio::ZoomIn` | `Lesson || Reference` | Zoom the example in |
 | `-` | `studio::ZoomOut` | `Lesson || Reference` | Zoom the example out |
-| `g` | `studio::UseThisSkill` | `Lesson || Catalog` | Show lessons that use this skill |
+| `g` | `studio::UseThisSkill` | `Lesson || (Catalog && !Input)` | Show lessons that use this skill |
 | `k` | `studio::PrintExercise` | `Lesson` | Print the exercise card |
 | `shift-k` | `studio::PrintLessonPacket` | `Lesson` | Print the whole lesson with its captioned storyboards |
 | `v` | `studio::ComparisonGuides` | `Lesson` | Open the comparison guides |
 | `c` | `studio::ReviewDrawing` | `Lesson` | Review the drawing against its available criterion |
 | `t` | `studio::LessonTool` | `Lesson` | Open the terrain profile or tile preview (map and tessellation lessons) |
-| `up` | `studio::SelectPrevious` | `Catalog` | Select the previous lesson |
-| `down` | `studio::SelectNext` | `Catalog` | Select the next lesson |
-| `enter` | `studio::OpenLesson` | `Catalog` | Open the selected lesson (a focused button takes Enter) |
-| `i` | `studio::IndependentPrompt` | `Catalog` | Open the selected lesson's independent prompt |
-| `e` | `studio::WorkedExample` | `Catalog` | Open the selected lesson's worked example |
-| `p` | `studio::FollowPrerequisite` | `Catalog` | Follow the first prerequisite |
-| `1` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 1 |
-| `2` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 2 |
-| `3` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 3 |
-| `4` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 4 |
-| `5` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 5 |
-| `6` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 6 |
-| `7` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 7 |
-| `8` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 8 |
-| `9` | `studio::FollowPrerequisite` | `Catalog` | Follow prerequisite 9 |
-| `backspace` | `studio::PreviousSelection` | `Catalog` | Return to the previous selection |
+| `up` | `studio::SelectPrevious` | `Catalog && !Input` | Select the previous lesson |
+| `down` | `studio::SelectNext` | `Catalog && !Input` | Select the next lesson |
+| `enter` | `studio::OpenLesson` | `Catalog && !Input` | Open the selected lesson (a focused button takes Enter) |
+| `i` | `studio::IndependentPrompt` | `Catalog && !Input` | Open the selected lesson's independent prompt |
+| `e` | `studio::WorkedExample` | `Catalog && !Input` | Open the selected lesson's worked example |
+| `p` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow the first prerequisite |
+| `1` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 1 |
+| `2` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 2 |
+| `3` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 3 |
+| `4` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 4 |
+| `5` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 5 |
+| `6` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 6 |
+| `7` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 7 |
+| `8` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 8 |
+| `9` | `studio::FollowPrerequisite` | `Catalog && !Input` | Follow prerequisite 9 |
+| `backspace` | `studio::PreviousSelection` | `Catalog && !Input` | Return to the previous selection |
 | `m` | `studio::CycleComparison` | `LightTable && !Input` | Cycle split, onion skin and A/B blink |
 | `left` | `studio::MoveCursor` | `LightTable && !Input` | Move the divider left, reduce opacity or show the earlier drawing |
 | `right` | `studio::MoveCursor` | `LightTable && !Input` | Move the divider right, increase opacity or show the later drawing |

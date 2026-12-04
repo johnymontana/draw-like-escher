@@ -113,6 +113,7 @@
       "demo": "rim-arcs",
       "demo_still": 4,
       "troubleshooting": {
+        "phrases": ["shiny graphite", "shiny darks", "darks are shiny", "shiny shadows"],
         "symptom": "My darks look shiny",
         "cause": "Heavy pressure can flatten the paper tooth. Try two light families of strokes and compare the patch as you tilt it towards the lamp.",
         "drill": "Layer a shadow patch"

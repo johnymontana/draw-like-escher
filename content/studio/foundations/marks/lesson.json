@@ -168,6 +168,7 @@
       "asset": "taper",
       "demo": "taper",
       "troubleshooting": {
+        "phrases": ["hairy lines", "fuzzy lines", "lines look fuzzy", "scratchy lines"],
         "symptom": "My lines look hairy",
         "cause": "Several short strokes can leave a fuzzy edge where you meant one long line. Rehearse the distance above the paper before the point touches down.",
         "drill": "Pull three HB tapers"

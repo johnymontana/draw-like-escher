@@ -2,6 +2,7 @@ use super::Player;
 use super::accessibility::{StudioControl, group, heading, max_offset, revealed, words};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
+use gpui_component::input::{Input, InputEvent, InputState};
 use std::{cell::Cell, collections::HashSet, rc::Rc, time::Duration};
 use studio_curriculum::StepKind;
 
@@ -113,6 +114,9 @@ fn lesson_time(lesson: &studio_curriculum::Lesson) -> Option<String> {
 pub(super) struct Browser {
     pub selected: usize,
     guide: Option<usize>,
+    question: Option<Entity<InputState>>,
+    question_events: Option<Subscription>,
+    no_hint: bool,
     progress: CatalogueProgress,
     progress_error: Option<String>,
     pub scroll: ScrollHandle,
@@ -131,6 +135,9 @@ impl Browser {
         Self {
             selected,
             guide: None,
+            question: None,
+            question_events: None,
+            no_hint: false,
             progress: CatalogueProgress::default(),
             progress_error: None,
             scroll: ScrollHandle::new(),
@@ -403,7 +410,7 @@ impl Player {
                 CatalogCommand::Close | CatalogCommand::Back => self.show_guide(None, cx),
                 CatalogCommand::Next => self.show_guide(Some((index + 1).min(count - 1)), cx),
                 CatalogCommand::Previous => self.show_guide(Some(index.saturating_sub(1)), cx),
-                CatalogCommand::Open => self.start_guide_drill(index, cx),
+                CatalogCommand::Open if !browser.no_hint => self.start_guide_drill(index, cx),
                 _ => {}
             }
             return;
@@ -444,6 +451,11 @@ impl Player {
         let browser = self.browser.as_ref().unwrap();
         if let Some(index) = browser.guide {
             let mut body = String::from("<h1>Drawing troubleshooting</h1>");
+            if browser.no_hint {
+                body.push_str(
+                    "<p id='no-hint'>No single authored check matched. Choose a symptom below.</p>",
+                );
+            }
             for (n, (lesson, stage, guide)) in self.pack.troubleshooting().enumerate() {
                 let unit = &self.pack.lessons[lesson];
                 let step = &unit.steps[stage];
@@ -459,7 +471,11 @@ impl Player {
             return Ok((
                 "Drawing troubleshooting".into(),
                 body,
-                format!("symptom-{index}"),
+                if browser.no_hint {
+                    "no-hint".into()
+                } else {
+                    format!("symptom-{index}")
+                },
             ));
         }
         let title = self.catalog_title();
@@ -636,7 +652,40 @@ impl Player {
     fn show_guide(&mut self, index: Option<usize>, cx: &mut Context<Self>) {
         if let Some(browser) = &mut self.browser {
             browser.guide = index;
+            browser.no_hint = false;
             browser.page.set_offset(Default::default());
+        }
+        self.refocus = true;
+        cx.notify();
+    }
+
+    fn open_guide(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::pilot_lookup_enabled() {
+            let field = cx.new(|cx| InputState::new(window, cx).placeholder("My cup looks flat"));
+            let events = cx.subscribe(&field, |this, _, event, cx| {
+                if matches!(event, InputEvent::PressEnter { .. }) {
+                    this.find_hint(cx);
+                }
+            });
+            if let Some(browser) = &mut self.browser {
+                browser.question = Some(field);
+                browser.question_events = Some(events);
+            }
+        }
+        self.show_guide(Some(0), cx);
+    }
+
+    fn find_hint(&mut self, cx: &mut Context<Self>) {
+        let Some(browser) = &mut self.browser else {
+            return;
+        };
+        let Some(field) = &browser.question else {
+            return;
+        };
+        let matched = self.pack.question_hint(&field.read(cx).value());
+        browser.no_hint = matched.is_none();
+        if let Some(index) = matched {
+            browser.guide = Some(index);
         }
         self.refocus = true;
         cx.notify();
@@ -669,12 +718,12 @@ impl Player {
                 self.presentation
                     .keys
                     .control(("symptom", n), entry.symptom.clone())
-                    .studio_choice(index == n)
+                    .studio_choice(index == n && !browser.no_hint)
                     .cursor_pointer()
                     .map(crate::theme::sheet)
                     .px(crate::theme::CONTROL_PAD_X)
                     .py(crate::theme::CONTROL_PAD_Y)
-                    .when(index == n, |el| {
+                    .when(index == n && !browser.no_hint, |el| {
                         el.font_weight(FontWeight::BOLD)
                             .border_color(rgb(crate::theme::ACCENT))
                     })
@@ -698,6 +747,30 @@ impl Player {
                             .font_family(crate::theme::DISPLAY_FAMILY)
                             .text_2xl(),
                     )
+                    .when_some(browser.question.as_ref(), |panel, field| {
+                        panel.child(
+                            div()
+                                .flex()
+                                .flex_col()
+                                .gap(crate::theme::GAP_ROW)
+                                .child(words("hint-label", "What looks wrong in your drawing?"))
+                                .child(
+                                    Input::new(field)
+                                        .aria_label("What looks wrong in your drawing?"),
+                                )
+                                .child(
+                                    self.catalog_button("find-hint", "Find one check", false)
+                                        .self_start()
+                                        .on_click(cx.listener(|this, _, _, cx| this.find_hint(cx))),
+                                ),
+                        )
+                    })
+                    .when(browser.no_hint, |panel| {
+                        panel.child(super::accessibility::status(
+                            "unmatched-question",
+                            "No single authored check matched. Choose a symptom below.",
+                        ))
+                    })
                     .child(
                         div()
                             .flex()
@@ -705,31 +778,33 @@ impl Player {
                             .gap(crate::theme::GAP_ROW)
                             .children(choices),
                     )
-                    .child(
-                        div()
-                            .map(crate::theme::sheet)
-                            .p(crate::theme::SHEET_PAD)
-                            .flex()
-                            .flex_col()
-                            .gap(crate::theme::GAP_BLOCK)
-                            .child(heading("symptom-title", 2, guide.symptom.clone()).text_xl())
-                            .child(words("likely-cause", guide.cause.clone()))
-                            .child(
-                                self.presentation
-                                    .keys
-                                    .control("open-drill", guide.drill.clone())
-                                    .self_start()
-                                    .cursor_pointer()
-                                    .px(crate::theme::CONTROL_PAD_X)
-                                    .py(crate::theme::CONTROL_PAD_Y)
-                                    .bg(rgb(crate::theme::PRIMARY))
-                                    .text_color(rgb(crate::theme::ON_PRIMARY))
-                                    .child(guide.drill.clone())
-                                    .on_click(cx.listener(move |this, _, _, cx| {
-                                        this.start_guide_drill(index, cx)
-                                    })),
-                            ),
-                    )
+                    .when(!browser.no_hint, |panel| {
+                        panel.child(
+                            div()
+                                .map(crate::theme::sheet)
+                                .p(crate::theme::SHEET_PAD)
+                                .flex()
+                                .flex_col()
+                                .gap(crate::theme::GAP_BLOCK)
+                                .child(heading("symptom-title", 2, guide.symptom.clone()).text_xl())
+                                .child(words("likely-cause", guide.cause.clone()))
+                                .child(
+                                    self.presentation
+                                        .keys
+                                        .control("open-drill", guide.drill.clone())
+                                        .self_start()
+                                        .cursor_pointer()
+                                        .px(crate::theme::CONTROL_PAD_X)
+                                        .py(crate::theme::CONTROL_PAD_Y)
+                                        .bg(rgb(crate::theme::PRIMARY))
+                                        .text_color(rgb(crate::theme::ON_PRIMARY))
+                                        .child(guide.drill.clone())
+                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                            this.start_guide_drill(index, cx)
+                                        })),
+                                ),
+                        )
+                    })
                     .child(
                         self.catalog_button("back-to-catalog", "Return to lessons", false)
                             .self_start()
@@ -970,7 +1045,9 @@ impl Player {
                                 "Drawing troubleshooting",
                                 false,
                             )
-                            .on_click(cx.listener(|this, _, _, cx| this.show_guide(Some(0), cx))),
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.open_guide(window, cx)),
+                            ),
                         )
                     })
                     .child(

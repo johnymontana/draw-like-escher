@@ -256,6 +256,7 @@ impl Lesson {
                 ensure!(
                     [&guide.symptom, &guide.cause, &guide.drill]
                         .into_iter()
+                        .chain(&guide.phrases)
                         .all(|text| !text.trim().is_empty()),
                     "step '{}': troubleshooting needs a symptom, possible cause and drill",
                     step.id

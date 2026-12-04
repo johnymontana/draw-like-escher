@@ -147,8 +147,8 @@ const STUDIO_KEYS: &str = "Studio && !Input";
 const DESK: &str = "Desk && !Input";
 const LESSON: &str = "Lesson";
 const LESSON_OR_REFERENCE: &str = "Lesson || Reference";
-const LESSON_OR_CATALOG: &str = "Lesson || Catalog";
-const CATALOG: &str = "Catalog";
+const LESSON_OR_CATALOG: &str = "Lesson || (Catalog && !Input)";
+const CATALOG: &str = "Catalog && !Input";
 const GUIDES: &str = "Guides";
 const LIGHT_TABLE: &str = "LightTable && !Input";
 const TERRAIN: &str = "Terrain";
@@ -870,7 +870,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Lesson` | The lesson stage |
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `AcrossDesk` | The current instruction in large type; F8 returns to the Easel |
-| `Catalog` | The lesson catalog |
+| `Catalog && !Input` | The lesson catalogue outside its question field |
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
