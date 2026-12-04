@@ -1,0 +1,126 @@
+{
+  "cases": [
+    {
+      "case": "example",
+      "criterion": "shared-contour",
+      "elapsed_ms": 78459,
+      "instruction": "Choose a closer, evenly lit crop that includes a shared contour or repeat seam.",
+      "intent": "I want to check whether the intended feature reads at paper size.",
+      "matching_reference": true,
+      "route": "clearer-view",
+      "source": "content/studio/escher/tile/art/nine.png"
+    },
+    {
+      "case": "deliberate-style",
+      "criterion": "shared-contour",
+      "elapsed_ms": 85131,
+      "instruction": "Choose a closer, evenly lit crop that includes a shared contour or repeat seam.",
+      "intent": "I turned one repeat deliberately to break the pattern.",
+      "matching_reference": false,
+      "route": "clearer-view",
+      "source": "content/studio/escher/tile/art/flip.png"
+    },
+    {
+      "case": "glare",
+      "criterion": "shared-contour",
+      "elapsed_ms": 30582,
+      "instruction": "Choose a closer, evenly lit crop that includes a shared contour or repeat seam.",
+      "intent": "I want to check this faint drawing.",
+      "matching_reference": false,
+      "route": "clearer-view",
+      "source": "research/vision/evaluation/fixtures/glare.png"
+    },
+    {
+      "case": "example",
+      "criterion": "first-action",
+      "elapsed_ms": 144342,
+      "instruction": "Dark and light marks are visible in the upper left of this crop. Start there and locate the outlines of the intended first action and a competing control. Cover the words. Lighten one secondary outline in a tracing and point to the first action at arm’s length. Compare it with your intended action. Compare the tracing with the original. Point to the mark that supports your reading before changing your drawing.",
+      "intent": "I want to check whether the intended feature reads at paper size.",
+      "matching_reference": true,
+      "route": "localized",
+      "source": "content/studio/ui/hierarchy/art/weights.png"
+    },
+    {
+      "case": "deliberate-style",
+      "criterion": "first-action",
+      "elapsed_ms": 86272,
+      "instruction": "Dark and light marks are visible in the lower left of this crop. Start there and locate the outlines of the intended first action and a competing control. Cover the words. Lighten one secondary outline in a tracing and point to the first action at arm’s length. Compare it with your intended action. Compare the tracing with the original. Point to the mark that supports your reading before changing your drawing.",
+      "intent": "I intend these two choices to share equal weight.",
+      "matching_reference": false,
+      "route": "localized",
+      "source": "content/studio/ui/hierarchy/art/competition.png"
+    },
+    {
+      "case": "glare",
+      "criterion": "first-action",
+      "elapsed_ms": 24220,
+      "instruction": "Choose a closer, evenly lit crop that includes the outlines of the intended first action and a competing control.",
+      "intent": "I want to check this faint drawing.",
+      "matching_reference": false,
+      "route": "clearer-view",
+      "source": "research/vision/evaluation/fixtures/glare.png"
+    },
+    {
+      "case": "example",
+      "criterion": "route-legibility",
+      "elapsed_ms": 34167,
+      "instruction": "Dark and light marks are visible in the upper right of this crop. Start there and locate a fork where a route, a label or a contour can be compared. Lay tracing paper over the fork at pocket size. Follow the route past the nearest label. Mark any place where you accidentally follow a contour instead. Compare the tracing with the original. Point to the mark that supports your reading before changing your drawing.",
+      "intent": "I want to check whether the intended feature reads at paper size.",
+      "matching_reference": true,
+      "route": "localized",
+      "source": "content/studio/maps/legend/art/pocket-key.png"
+    },
+    {
+      "case": "deliberate-style",
+      "criterion": "route-legibility",
+      "elapsed_ms": 32424,
+      "instruction": "Choose a closer, evenly lit crop that includes a fork where a route, a label or a contour can be compared.",
+      "intent": "I want the hand-lettered place name to dominate this souvenir map.",
+      "matching_reference": false,
+      "route": "clearer-view",
+      "source": "content/studio/maps/legend/art/collision.png"
+    },
+    {
+      "case": "glare",
+      "criterion": "route-legibility",
+      "elapsed_ms": 26654,
+      "instruction": "Choose a closer, evenly lit crop that includes a fork where a route, a label or a contour can be compared.",
+      "intent": "I want to check this faint drawing.",
+      "matching_reference": false,
+      "route": "clearer-view",
+      "source": "research/vision/evaluation/fixtures/glare.png"
+    },
+    {
+      "case": "example",
+      "criterion": "field-evidence",
+      "elapsed_ms": 29145,
+      "instruction": "Choose a closer, evenly lit crop that includes an observed feature a reader can locate on the specimen drawing.",
+      "intent": "I want to check whether the intended feature reads at paper size.",
+      "matching_reference": true,
+      "route": "clearer-view",
+      "source": "content/studio/nature/specimens/art/equal-bars.png"
+    },
+    {
+      "case": "deliberate-style",
+      "criterion": "field-evidence",
+      "elapsed_ms": 28263,
+      "instruction": "Choose a closer, evenly lit crop that includes an observed feature a reader can locate on the specimen drawing.",
+      "intent": "I enlarged one specimen for a detail drawing and intend to label the magnification.",
+      "matching_reference": false,
+      "route": "clearer-view",
+      "source": "content/studio/nature/specimens/art/mixed-bars.png"
+    },
+    {
+      "case": "glare",
+      "criterion": "field-evidence",
+      "elapsed_ms": 34727,
+      "instruction": "Dark and light marks are visible in the upper left of this crop. Start there and locate an observed feature a reader can locate on the specimen drawing. Choose two equal spans on the subject and your page. Count one visible feature, such as leaf teeth, in each span. Write what you see beside the marks. Compare the tracing with the original. Point to the mark that supports your reading before changing your drawing.",
+      "intent": "I want to check this faint drawing.",
+      "matching_reference": false,
+      "route": "localized",
+      "source": "research/vision/evaluation/fixtures/glare.png"
+    }
+  ],
+  "model": "Qwen3-VL-2B-Instruct 52d6c8ff Q4_K_M",
+  "runner": "llama.cpp b12930, CPU"
+}
