@@ -83,6 +83,10 @@ impl Rooms {
 
 /// The room shown from the Desk's resume card and from the Easel's place on the rail.
 const CONTINUE: &str = "desk-continue";
+/// The breadcrumb's link to the catalogue, above a lesson.
+const CRUMB_CATALOGUE: &str = "crumb-catalogue";
+/// The breadcrumb's link to the sketchbook, above the portfolio or skill evidence.
+const CRUMB_SKETCHBOOK: &str = "crumb-sketchbook";
 
 impl Player {
     /// Show `room`. From the rail, focus stays on the room's rail item, where Tab goes on into
@@ -161,9 +165,10 @@ impl Player {
     }
 
     /// Escape: back one level. A Flat file view returns to the sketchbook; on the Easel the
-    /// record form, lamp mode and the tray close, focus in a demonstration returns to the step,
-    /// and the lesson rises to the catalogue. A room's top level, the Desk, the Bench, the
-    /// sketchbook and the catalogue, returns to the room's place on the rail, where Escape stops.
+    /// record form, lamp mode, the tray and the clock's actions close, focus in a demonstration
+    /// returns to the step, and the lesson rises to the catalogue. A room's top level, the Desk,
+    /// the Bench, the sketchbook and the catalogue, returns to the room's place on the rail,
+    /// where Escape stops.
     pub(super) fn back_one_level(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let in_demo = self
             .demo
@@ -179,6 +184,7 @@ impl Player {
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
             Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
             Room::Easel if self.tray => self.close_tray(window, cx),
+            Room::Easel if self.clock_options_shown() => self.fold_clock_options(window, cx),
             Room::Easel if in_demo => {
                 // The step settles focus on its primary action, as when it opened.
                 self.refocus = true;
@@ -284,7 +290,7 @@ impl Player {
                 .h_full()
                 .flex()
                 .flex_col()
-                .child(self.breadcrumb())
+                .child(self.breadcrumb(cx))
                 .child(room),
         )
     }
@@ -377,16 +383,73 @@ impl Player {
         trail
     }
 
-    fn breadcrumb(&self) -> Stateful<Div> {
-        let trail = self.breadcrumb_trail().join("  ›  ");
+    /// Whether the Easel shows the lesson or its close, which keep no title band of their own.
+    fn lesson_on_show(&self) -> bool {
+        self.rooms.room == Room::Easel
+            && self.browser.is_none()
+            && self.desk.screen.is_none()
+            && !self.quiet
+    }
+
+    /// The trail, with each level above the one on show that the rail does not reach as a
+    /// link: the catalogue above a lesson, the sketchbook above a Flat file view. On the lesson
+    /// the Display toggle sits at its end.
+    fn breadcrumb(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let trail = self.breadcrumb_trail();
+        let last = trail.len().saturating_sub(1);
+        let mut crumbs: Vec<AnyElement> = Vec::new();
+        for (n, crumb) in trail.into_iter().enumerate() {
+            if n > 0 {
+                crumbs.push(div().child("›").into_any_element());
+            }
+            let link = |id: &'static str, label: String| {
+                self.presentation
+                    .keys
+                    .control(id, label.clone())
+                    .studio_link()
+                    .cursor_pointer()
+                    .underline()
+                    .child(label)
+            };
+            let item = match (n < last, n, self.rooms.room) {
+                (true, 1, Room::Easel) => link(CRUMB_CATALOGUE, crumb)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        // As the All lessons key does, from the lesson or its record form.
+                        this.desk.screen = None;
+                        this.show_browser(cx)
+                    }))
+                    .into_any_element(),
+                (true, 1, Room::FlatFile) => link(CRUMB_SKETCHBOOK, crumb)
+                    .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
+                    .into_any_element(),
+                _ => words(("breadcrumb-crumb", n), crumb).into_any_element(),
+            };
+            crumbs.push(item);
+        }
         group("breadcrumb", "You are here")
             .flex_none()
+            .flex()
+            .items_center()
+            .justify_between()
+            .gap(crate::theme::GAP_ROW)
             .px(crate::theme::BREADCRUMB_PAD_X)
             .py(crate::theme::BREADCRUMB_PAD_Y)
             .border_b_1()
             .border_color(rgb(crate::theme::BORDER))
             .text_sm()
-            .child(words("breadcrumb-trail", trail))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap(crate::theme::GAP_ROW)
+                    .children(crumbs),
+            )
+            .when(self.lesson_on_show(), |el| {
+                el.child(self.display_toggle(cx).flex_none())
+            })
     }
 
     /// A room's title band: its heading and the display toggle, as on the other screens.
@@ -396,6 +459,7 @@ impl Player {
             .justify_between()
             .flex_wrap()
             .items_center()
+            .gap(crate::theme::GAP_ROW)
             .px(crate::theme::DESK_BAND_PAD_X)
             .py(crate::theme::DESK_BAND_PAD_Y)
             .border_b_1()

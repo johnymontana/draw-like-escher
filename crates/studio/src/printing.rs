@@ -132,6 +132,8 @@ struct Card {
     reference: Option<(PathBuf, String, String)>,
     /// The step's demonstration as its stills with their text steps.
     demonstration: Option<String>,
+    /// On a timed step, the studio clock's suggested time and keys.
+    clock: Option<String>,
 }
 
 impl Card {
@@ -171,6 +173,7 @@ impl Card {
             transfer: lesson.transfer.prompt.clone(),
             reference,
             demonstration,
+            clock: crate::player::clock_keys_html(lesson, stage),
         }
     }
 
@@ -181,6 +184,9 @@ impl Card {
             escape_html(&self.exercise),
             escape_html(&self.prompt)
         );
+        if let Some(clock) = &self.clock {
+            body.push_str(clock);
+        }
         if let Some((path, description, credit)) = &self.reference {
             body.push_str(&format!(
                 "<figure><p>{}</p><figcaption><p>{} · {}</p></figcaption></figure>",
@@ -545,6 +551,8 @@ mod tests {
         let card = Card::for_lesson(lesson, 0).render().unwrap();
         assert!(card.contains("data:image/png;base64,") && card.contains("Notebook and page"));
         assert!(card.contains(&crate::kit::card_html()));
+        // A timed step's card names the studio clock's keys.
+        assert!(card.contains(&crate::player::clock_keys_html(lesson, 0).unwrap()));
         let transfer = Card::for_lesson(lesson, lesson.steps.len())
             .render()
             .unwrap();

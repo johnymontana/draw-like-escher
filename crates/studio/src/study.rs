@@ -135,6 +135,9 @@ struct Draft {
     attempt: Attempt,
     caption: Entity<InputState>,
     page: Entity<InputState>,
+    /// The page after the last saved drawing, offered as the page field's placeholder and
+    /// saved when nothing is typed there.
+    offered_page: String,
     photo: Entity<InputState>,
     observation: Entity<InputState>,
     pending: Option<PendingSave>,
@@ -147,6 +150,7 @@ impl Draft {
         Self {
             caption: field(attempt.caption.clone()),
             page: field(attempt.paper_page.clone().unwrap_or_default()),
+            offered_page: String::new(),
             photo: field(
                 pending
                     .photo
@@ -397,7 +401,10 @@ impl Player {
             // typed caption replaces it rather than running on from it.
             let caption =
                 cx.new(|cx| InputState::new(window, cx).placeholder(lesson.title.clone()));
-            // `set_value` leaves the cursor after the offered page, ready to correct it.
+            // The page after the last saved drawing is the page field's placeholder in the same
+            // way, so typing a page number replaces the offered one.
+            let offered_page = self.desk.next_page.clone().unwrap_or_default();
+            let page = cx.new(|cx| InputState::new(window, cx).placeholder(offered_page.clone()));
             let mut field = |text: String, cx: &mut Context<Self>| {
                 cx.new(|cx| {
                     let mut input = InputState::new(window, cx);
@@ -434,7 +441,8 @@ impl Player {
                     },
                 },
                 caption,
-                page: field(self.desk.next_page.clone().unwrap_or_default(), cx),
+                page,
+                offered_page,
                 photo: field(String::new(), cx),
                 observation: field(String::new(), cx),
                 pending: None,
@@ -622,7 +630,10 @@ impl Player {
             if attempt.caption.is_empty() {
                 attempt.caption = default_caption;
             }
-            let page = get(&draft.page);
+            // An empty page field saves its placeholder, the offered page.
+            let page = Some(get(&draft.page))
+                .filter(|page| !page.is_empty())
+                .unwrap_or_else(|| draft.offered_page.clone());
             let photo = get(&draft.photo);
             if page.is_empty() && photo.is_empty() {
                 self.desk.message =
@@ -928,9 +939,15 @@ impl Player {
                         .px(px(crate::theme::INPUT_INSET)),
                 )
         };
-        // The title this drawing will carry in the sketchbook, with the page as typed.
+        // The title this drawing will carry in the sketchbook, with the page as typed or, with
+        // nothing typed, the offered page.
         let mut titled = draft.attempt.clone();
         let page = draft.page.read(cx).value().trim().to_owned();
+        let page = if page.is_empty() && !frozen {
+            draft.offered_page.clone()
+        } else {
+            page
+        };
         titled.paper_page = (!page.is_empty()).then_some(page);
         div()
             .id("record-form")
@@ -1346,21 +1363,14 @@ impl Player {
             Some(Screen::Portfolio) => "Your portfolio",
             _ => "Your sketchbook",
         };
-        let header =
+        // The title and its controls keep a gap between them, and the controls wrap under the
+        // title as one group when the band is too narrow for both.
+        let controls =
             div()
                 .flex()
-                .justify_between()
                 .flex_wrap()
                 .items_center()
-                .px(crate::theme::DESK_BAND_PAD_X)
-                .py(crate::theme::DESK_BAND_PAD_Y)
-                .border_b_1()
-                .border_color(rgb(crate::theme::BORDER))
-                .child(
-                    heading("desk-title", 1, title)
-                        .font_family(crate::theme::DISPLAY_FAMILY)
-                        .text_2xl(),
-                )
+                .gap(crate::theme::GAP_ROW)
                 .child(self.display_toggle(cx))
                 .when(
                     matches!(
@@ -1402,6 +1412,22 @@ impl Player {
                     self.link("back-to-drawing", "Return to drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.leave_desk(window, cx))),
                 );
+        let header = div()
+            .flex()
+            .justify_between()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_ROW)
+            .px(crate::theme::DESK_BAND_PAD_X)
+            .py(crate::theme::DESK_BAND_PAD_Y)
+            .border_b_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .child(
+                heading("desk-title", 1, title)
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_2xl(),
+            )
+            .child(controls);
         // The header stays put unless the whole page scrolls; the body always scrolls.
         self.presentation.keys.region(Some(&self.desk.scroll));
         let content = if self.desk.screen == Some(Screen::Portfolio) {
@@ -1485,7 +1511,7 @@ impl Player {
         use crate::printing::escape_html as html;
         if self.desk.screen == Some(Screen::Capture) {
             let mut body = String::from(
-                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and already holds the page after your last saved drawing. Tab moves to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
+                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and offers the page after your last saved drawing; typing a page number replaces it. Tab moves to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
             );
             if let Some(draft) = &self.desk.draft {
                 body.push_str(&format!(

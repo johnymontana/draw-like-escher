@@ -28,7 +28,7 @@ A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 eac
 
 Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
 
-A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, and Escape and the letter keys still work as on the lesson.
+A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, Escape returns focus to the step, and the letter keys still work as on the lesson.
 
 | Keys | Action | Context | What it does |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `cmd-0` | `studio::DefaultText` | `Studio` | Restore 100% text |
 | `pageup` | `studio::ScrollPageUp` | `Studio` | Scroll the lesson or desk up (not the catalog) |
 | `pagedown` | `studio::ScrollPageDown` | `Studio` | Scroll the lesson or desk down (not the catalog) |
-| `escape` | `studio::Dismiss` | `Studio` | Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view or close the More tray; on the lesson, open the catalog; on a room's first screen, move focus to the rail |
+| `escape` | `studio::Dismiss` | `Studio` | Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view, close the More tray or fold the clock's actions; from a demonstration, return focus to the step; on the lesson, open the catalog; on a room's first screen, move focus to the rail |
 | `ctrl-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `cmd-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `b` | `studio::OpenSketchbook` | `Studio && !Input` | Open the sketchbook (not in reference view) |

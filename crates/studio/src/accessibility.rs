@@ -890,6 +890,9 @@ pub(super) fn lesson_body(
                 Some(&lesson.transfer.criterion),
             ));
         body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h{step_level}><p>{}</p>",n+1,html(prompt)));
+        if let Some(clock) = super::clock_keys_html(lesson, n) {
+            body.push_str(&clock);
+        }
         if let Some(c) = criterion.and_then(|id| lesson.criterion(id)) {
             body.push_str(&format!(
                 "<p><strong>Check your drawing.</strong> {}</p>",
