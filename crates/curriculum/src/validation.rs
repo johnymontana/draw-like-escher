@@ -5,12 +5,17 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub(crate) fn local_file(root: &Path, relative: &str, field: &str) -> Result<PathBuf> {
+pub(crate) fn relative_path(relative: &str, field: &str) -> Result<()> {
     ensure!(
         !relative.contains(['\\', ':'])
             && relative.split('/').all(|s| !matches!(s, "" | "." | "..")),
         "{field}: expected a local relative file path, got '{relative}'"
     );
+    Ok(())
+}
+
+pub(crate) fn local_file(root: &Path, relative: &str, field: &str) -> Result<PathBuf> {
+    relative_path(relative, field)?;
     let candidate = root.join(relative);
     let file = candidate
         .canonicalize()
@@ -175,7 +180,7 @@ impl Lesson {
             let context = format!("demo '{}'", demo.id);
             demo.file = local_file(root, &demo.path, &context)?;
             demo.demonstration = Demonstration::load(&demo.file).context(context)?;
-            demo_stills.insert(demo.id.clone(), demo.demonstration.stills.len());
+            demo_stills.insert(demo.id.clone(), demo.demonstration.still_count());
         }
         let mut criteria = HashSet::new();
         for criterion in &self.criteria {

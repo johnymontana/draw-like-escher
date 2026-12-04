@@ -136,7 +136,11 @@ The demonstration lasts until its last stroke ends, at most 600000 ms (ten minut
 - *Eraser marks and lifting.* Lifting graphite with a kneaded eraser needs a real hand, which the decision gives to photographed still sequences. A pressure of 0 already marks where the pencil leaves the paper.
 - *Ghost passes* (a hovering pencil that leaves no mark). Not yet: the ghosting demonstration (I-demo-line-control) will show whether it needs a stroke that draws nothing; until then, light strokes and captions describe it.
 - *Dashed strokes.* A pencil draws a dashed construction line as one light line or as separate short strokes, and the converter turns dashes into one line.
-- *Photographed still sequences.* They become a second `kind` with the photographs themselves (I-hand-photos), whose acceptance needs the photographs, their rights and model releases. The player already steps photographs with the same controls.
+### Photographic sequences
+
+In format 2 a demo declaration may point to a photographic sequence. Its JSON object holds `kind` set to `"photographs"`, a nonblank `title` and a `photographs` array with six to twelve entries. Each entry gives `right` and `left` as local JPEG or PNG paths relative to the **sequence file**, and `text` as a nonblank caption. The two images show the same movement from the perspective of the chosen drawing hand. The sequence's declaration in the lesson carries the source, creation method, redistribution terms and model-release information.
+
+The studio steps these frames manually with arrow keys and photograph buttons. The hand switch changes only the photograph. The reading view and printable exercise card include both hand views with their captions. [Complete six-frame sequence](../studio/line-weight/hand-studies/lift/sequence.json) · [Generated photographic reference decision](../../docs/decisions/ADR/ADR-generated-teaching-photographs-729cd8bf.md)
 
 **Converting art.** The `svg-strokes` tool turns an SVG drawing, such as a lesson's art source, into a first-draft demonstration and a stroke plan that sets order, direction, speed, pressure, captions and stills without code. [Author a demonstration](DEMONSTRATION_AUTHORING.md)
 

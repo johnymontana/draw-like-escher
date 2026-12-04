@@ -48,6 +48,22 @@ fn encoded_png(image: &image::DynamicImage) -> Result<String> {
     ))
 }
 
+/// Preserve the small authored files in a two-handed sequence. Re-encoding every frame
+/// while opening a full lesson's reading view would block the studio on image processing.
+pub(crate) fn hand_photo(path: &Path, description: &str) -> Result<String> {
+    let bytes = std::fs::read(path)?;
+    let mime = match image::guess_format(&bytes)? {
+        image::ImageFormat::Png => "image/png",
+        image::ImageFormat::Jpeg => "image/jpeg",
+        _ => anyhow::bail!("A hand photograph must be a JPEG or PNG"),
+    };
+    Ok(format!(
+        "<img alt=\"{}\" style=\"width:100%;max-width:20em;height:auto;filter:grayscale(1)\" src=\"data:{mime};base64,{}\">",
+        escape_html(description),
+        STANDARD.encode(bytes)
+    ))
+}
+
 fn photo(path: &Path, description: &str, max_width: u32, max_height: u32) -> Result<String> {
     let (w, h) = image::image_dimensions(path)?;
     ensure!(w > 0 && h > 0, "Image dimensions must be positive");
@@ -599,6 +615,40 @@ mod tests {
             std::fs::write(path, &card).unwrap();
         }
     }
+    #[test]
+    fn photographic_exercise_cards_include_both_hands_offline() {
+        let pack = Pack::load(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio"),
+        )
+        .unwrap();
+        for lesson in &pack.lessons {
+            for (stage, step) in lesson.steps.iter().enumerate() {
+                let Some(demo) = step.demo.as_deref().and_then(|id| lesson.demo(id)) else {
+                    continue;
+                };
+                let photos = &demo.demonstration.photographs;
+                if photos.is_empty() {
+                    continue;
+                }
+                let card = Card::for_lesson(lesson, stage).render().unwrap();
+                assert_eq!(
+                    card.matches("data:image/jpeg;base64,").count(),
+                    2 * photos.len()
+                );
+                for photo in photos {
+                    assert!(card.contains(&escape_html(&photo.text)));
+                }
+                if let Some(dir) = std::env::var_os("DLE_HAND_CARDS_OUT") {
+                    std::fs::write(
+                        std::path::Path::new(&dir).join(format!("{}.html", demo.id)),
+                        card,
+                    )
+                    .unwrap();
+                }
+            }
+        }
+    }
+
     #[test]
     fn a_drill_sheet_is_its_own_document() {
         let sheet = crate::drills::DrillSheet::new(4821);

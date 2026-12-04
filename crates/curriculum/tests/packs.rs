@@ -776,3 +776,37 @@ fn a_format_1_pack_refuses_topics() {
         "{msg}"
     );
 }
+
+#[test]
+fn hand_sequences_validate_both_hand_paths_and_every_caption() {
+    let (dir, _, _, demo, _) = draft_format_2();
+    let shipped = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../content/studio/line-weight/hand-studies/lift");
+    for file in fs::read_dir(&shipped).unwrap().map(Result::unwrap) {
+        if file.path().extension().is_some_and(|e| e == "jpg") {
+            fs::copy(file.path(), demo.with_file_name(file.file_name())).unwrap();
+        }
+    }
+    let input: Value =
+        serde_json::from_slice(&fs::read(shipped.join("sequence.json")).unwrap()).unwrap();
+    write(&demo, &input);
+    let pack = Pack::load(dir.path()).unwrap();
+    assert_eq!(pack.lessons[0].demos[0].demonstration.still_count(), 6);
+    for (field, value, reason) in [
+        (
+            "/photographs/2/left",
+            json!("../elsewhere.jpg"),
+            "local relative",
+        ),
+        ("/photographs/2/right", json!("absent.jpg"), "open"),
+        ("/photographs/2/text", json!("  "), "text is empty"),
+        ("/strokes", json!([]), "unknown field"),
+        ("/photographs", json!([]), "6 to 12"),
+    ] {
+        let mut changed = input.clone();
+        set_at(&mut changed, field, value);
+        write(&demo, &changed);
+        let error = load_error(dir.path());
+        assert!(error.contains(reason), "{field}: {error}");
+    }
+}

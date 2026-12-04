@@ -4,7 +4,10 @@
 //! The limits below are part of that contract; change both together.
 use anyhow::{Result, bail, ensure};
 use serde::Deserialize;
-use std::{fs, path::Path};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 /// Most strokes in one demonstration (ADR-lesson-format-2-194173ff, Outcome: 300 strokes of
 /// at most 4 paths each, until slower machines are measured).
@@ -27,13 +30,13 @@ pub const MAX_POINTS_PER_HIGHLIGHT: usize = 64;
 /// Largest demonstration file read.
 const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
 
-/// What a demonstration file holds. Only recorded strokes exist so far; photographed still
-/// sequences of real hands become a second kind with the photographs (I-hand-photos).
+/// A stroke file and a sequence of hand photographs use separate authoring layouts.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DemoKind {
     #[default]
     Strokes,
+    Photographs,
 }
 
 /// A parsed and checked demonstration file.
@@ -41,6 +44,9 @@ pub enum DemoKind {
 #[serde(deny_unknown_fields)]
 pub struct Demonstration {
     pub kind: DemoKind,
+    /// Resolved hand photographs. Stroke files have no photographs.
+    #[serde(skip)]
+    pub photographs: Vec<Photograph>,
     pub title: String,
     pub plate: Plate,
     pub strokes: Vec<Stroke>,
@@ -60,6 +66,28 @@ pub struct Demonstration {
     /// the first mark. Each is shown from `at_ms` until the next caption of either kind.
     #[serde(default)]
     pub captions: Vec<TimedCaption>,
+}
+
+/// Right- and left-hand views of the same captioned movement. Files are resolved inside
+/// the sequence directory when the demonstration is loaded.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Photograph {
+    pub right: String,
+    pub left: String,
+    pub text: String,
+    #[serde(skip)]
+    pub right_file: PathBuf,
+    #[serde(skip)]
+    pub left_file: PathBuf,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PhotoSequence {
+    kind: DemoKind,
+    title: String,
+    photographs: Vec<Photograph>,
 }
 
 /// A caption shown from `at_ms` until the next caption, a stroke's or a timed one.
@@ -176,7 +204,18 @@ impl Demonstration {
             file.display()
         );
         let bytes = fs::read(file)?;
-        Self::from_json(&bytes).map_err(|err| anyhow::anyhow!("{}: {err}", file.display()))
+        let mut demo =
+            Self::from_json(&bytes).map_err(|err| anyhow::anyhow!("{}: {err}", file.display()))?;
+        if !demo.photographs.is_empty() {
+            let root = file.canonicalize()?;
+            let root = root.parent().expect("a demonstration is a file");
+            for (i, photo) in demo.photographs.iter_mut().enumerate() {
+                let field = format!("{} photograph {}", file.display(), i + 1);
+                photo.right_file = crate::validation::local_file(root, &photo.right, &field)?;
+                photo.left_file = crate::validation::local_file(root, &photo.left, &field)?;
+            }
+        }
+        Ok(demo)
     }
 
     /// Parse and check demonstration JSON that is not in a pack, such as a file an authoring
@@ -188,9 +227,28 @@ impl Demonstration {
             size <= MAX_FILE_BYTES,
             "{size} bytes; a demonstration file holds at most {MAX_FILE_BYTES} bytes"
         );
-        let demo: Self = serde_json::from_slice(bytes).map_err(|err| anyhow::anyhow!("{err}"))?;
+        let raw: serde_json::Value = serde_json::from_slice(bytes)?;
+        let demo: Self = if raw.get("kind").and_then(|k| k.as_str()) == Some("photographs") {
+            let photos: PhotoSequence = serde_json::from_value(raw)?;
+            Self {
+                kind: photos.kind,
+                title: photos.title,
+                photographs: photos.photographs,
+                ..Default::default()
+            }
+        } else {
+            serde_json::from_value(raw)?
+        };
         demo.check()?;
         Ok(demo)
+    }
+
+    /// Number of positions reachable using the still controls.
+    pub fn still_count(&self) -> usize {
+        match self.kind {
+            DemoKind::Photographs => self.photographs.len(),
+            DemoKind::Strokes => self.stills.len(),
+        }
     }
 
     /// When the last stroke ends.
@@ -201,6 +259,22 @@ impl Demonstration {
     /// Check every rule of the format (content/schema/README.md, "Demonstration files").
     pub fn check(&self) -> Result<()> {
         ensure!(!self.title.trim().is_empty(), "title is empty");
+        if self.kind == DemoKind::Photographs {
+            ensure!(
+                (6..=12).contains(&self.photographs.len()),
+                "a photo sequence needs 6 to 12 photographs"
+            );
+            for (n, photo) in self.photographs.iter().enumerate() {
+                ensure!(
+                    !photo.text.trim().is_empty(),
+                    "photographs[{n}]: text is empty"
+                );
+                for path in [&photo.left, &photo.right] {
+                    crate::validation::relative_path(path, &format!("photographs[{n}]"))?;
+                }
+            }
+            return Ok(());
+        }
         let Plate { width, height } = self.plate;
         for (name, side) in [("width", width), ("height", height)] {
             ensure!(
