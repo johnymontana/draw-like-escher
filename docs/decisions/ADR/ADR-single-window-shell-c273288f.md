@@ -12,6 +12,7 @@ issue_ids:
   - I-bench-tools
   - I-sheets
   - I-flat-file
+  - I-light-table
 name: ADR-single-window-shell-c273288f
 proposed_on: 2026-12-03
 status: accepted
@@ -66,3 +67,5 @@ Implementation record (2026-12-04, I-bench-tools and I-sheets). Tile preview, te
 The 980 × 720 private Wayland run exercised the three Bench tools, fine and coarse tile movement and the terrain check. A separate Linux run saved an exercise document by keyboard and returned to the original lesson. With an unsaved drawing open, the archive sheet exported a ZIP, restored it into a fresh directory and declined to switch sketchbooks. The macOS installation and Safari print qualification for these sheets still requires a Mac.
 
 Easel implementation (2026-12-04, I-easel-tools). Pencil comparison and drawing review share the studio stage. Opening a saved page temporarily moves from the Flat file to the Easel. Escape restores the selected sketchbook page and its invoking control. A private Wayland session exercised landmark keys, the paper-only comparison, the authored mug review with no vision pack and the return to the same lesson step. Reopening a saved paper comparison with Enter after Escape confirmed focus restoration.
+
+Light table implementation (2026-12-04, I-light-table). Two selected drawings open on the Easel. Split clips the earlier photograph at an adjustable divider, onion skin superimposes the later photograph at adjustable opacity, and blink switches instantly between the two. Reduced motion selects blink on entry and every change is learner-driven. Mixed and paper-only pairs show their page references alongside any available photograph. Authored reflection and the optional local model remain available for two studies of the same skill. Private Wayland runs exercised all three views and returned focus to the selected pair. The keyboard-only run selected two drawer tiles with Tab and Enter, switched each mode, returned to the same focused tile with Escape and opened the pair again with Enter. [Wayland captures of split, onion skin, blink and two paper pages](../../evidence/studio/light-table.webp)

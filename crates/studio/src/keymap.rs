@@ -35,6 +35,7 @@ actions!(
         PrintExercise,
         PrintLessonPacket,
         ComparisonGuides,
+        CycleComparison,
         ReviewDrawing,
         LessonTool,
         SelectPrevious,
@@ -146,6 +147,7 @@ const LESSON_OR_REFERENCE: &str = "Lesson || Reference";
 const LESSON_OR_CATALOG: &str = "Lesson || Catalog";
 const CATALOG: &str = "Catalog";
 const GUIDES: &str = "Guides";
+const LIGHT_TABLE: &str = "LightTable && !Input";
 const TERRAIN: &str = "Terrain";
 const TILE: &str = "TileGrid";
 const CHOICES: &str = "Choices";
@@ -153,8 +155,9 @@ const CHOICES: &str = "Choices";
 const DEMO: &str = crate::demo_player::DEMO_CONTEXT;
 /// The room rail at the main window's left edge, while one of its rooms has focus.
 pub(crate) const RAIL: &str = "Rail";
-/// Every window other than the main studio window.
-pub(crate) const SECONDARY_WINDOW: &str = "SecondaryWindow";
+/// An embedded tool or sheet and its control traversal within a studio room.
+pub(crate) const TOOL_FRAME: &str = "ToolFrame";
+const ROOM_TOOL: &str = "Studio > ToolFrame";
 
 /// One row of the keyboard table. The app reads only the binding; the table reads the rest.
 #[cfg_attr(not(test), allow(dead_code))]
@@ -374,6 +377,24 @@ pub fn shortcuts() -> Vec<Shortcut> {
         "Return to the previous selection",
     ));
     rows.extend([
+        row(
+            "m",
+            CycleComparison,
+            LIGHT_TABLE,
+            "Cycle split, onion skin and A/B blink",
+        ),
+        row(
+            "left",
+            MoveCursor(-1, 0),
+            LIGHT_TABLE,
+            "Move the divider left, reduce opacity or show the earlier drawing",
+        ),
+        row(
+            "right",
+            MoveCursor(1, 0),
+            LIGHT_TABLE,
+            "Move the divider right, increase opacity or show the later drawing",
+        ),
         row("escape", Dismiss, GUIDES, "Close the comparison guides"),
         row("left", MoveCursor(-1, 0), GUIDES, "Move the cursor left"),
         row("right", MoveCursor(1, 0), GUIDES, "Move the cursor right"),
@@ -473,17 +494,16 @@ pub fn shortcuts() -> Vec<Shortcut> {
     ]);
     rows.extend(demonstration_rows());
     rows.extend([
-        row("escape", Dismiss, SECONDARY_WINDOW, "Close this window"),
         row(
             "tab",
             FocusNext,
-            SECONDARY_WINDOW,
+            ROOM_TOOL,
             "Move focus to the next control",
         ),
         row(
             "shift-tab",
             FocusPrevious,
-            SECONDARY_WINDOW,
+            ROOM_TOOL,
             "Move focus to the previous control",
         ),
     ]);
@@ -791,10 +811,11 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides on the Easel |
+| `LightTable && !Input` | The light table on the Easel, outside its text fields |
 | `Terrain` | The terrain profile on the Bench |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | Tonight’s study on the Desk, while one of its controls has focus |
-| `SecondaryWindow` | Every window other than the main studio window: compare two studies |
+| `Studio > ToolFrame` | A mounted room tool while its frame, buttons or fields hold focus |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
@@ -1007,6 +1028,20 @@ mod tests {
 
     #[test]
     fn easel_tools_keep_the_lesson_in_place() {
+        assert!(
+            dispatched(
+                "m",
+                &["Root", "Studio EaselTool", "ToolFrame LightTable", "Input"]
+            )
+            .is_empty()
+        );
+        assert!(
+            dispatched(
+                "right",
+                &["Root", "Studio EaselTool", "ToolFrame LightTable", "Input"]
+            )
+            .is_empty()
+        );
         let guides = &["Root", "Studio EaselTool", "Guides"];
         assert_eq!(dispatched("right", guides)[0], "studio::MoveCursor");
         assert_eq!(dispatched("escape", guides)[0], "studio::Dismiss");
@@ -1068,17 +1103,17 @@ mod tests {
     }
 
     #[test]
-    fn every_secondary_window_closes_and_moves_focus_from_the_keyboard() {
+    fn mounted_tools_return_and_move_focus_from_the_keyboard() {
         let close = if cfg!(target_os = "macos") {
             "cmd-w"
         } else {
             "ctrl-w"
         };
         for stack in [
-            &["Root", "SecondaryWindow"][..],
-            &["Root", "SecondaryWindow", "Input"],
-            &["Guides SecondaryWindow"],
-            &["Choices SecondaryWindow"],
+            &["Root", "Studio Bench", "ToolFrame"][..],
+            &["Root", "Studio EaselTool", "ToolFrame", "Input"],
+            &["Root", "Studio EaselTool", "ToolFrame Guides"],
+            &["Root", "Studio EaselTool", "ToolFrame LightTable"],
         ] {
             assert_eq!(
                 dispatched("escape", stack)[0],

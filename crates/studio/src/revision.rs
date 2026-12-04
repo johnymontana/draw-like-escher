@@ -1,66 +1,98 @@
-use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::player::accessibility::{StudioControl, WindowKeys, heading, status, words};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use gpui_component::{Root, input::InputState};
+use gpui_component::input::InputState;
 use std::path::PathBuf;
 use studio_coach::{Cancel, ImageRole, Request, Review};
 use studio_library::{Attempt, Library, RevisionNote, Uuid};
 
-type Study = (Attempt, Option<PathBuf>);
+pub(crate) type Study = (Attempt, Option<PathBuf>);
 
-/// `titles` names the earlier and the later drawing as the sketchbook does, and `skill` is the
-/// title of the skill both practise.
-pub(crate) fn open(
-    earlier: Study,
-    later: Study,
-    titles: (String, String),
-    skill: String,
+pub(crate) struct Pair {
+    pub(crate) earlier: Study,
+    pub(crate) later: Study,
+    pub(crate) titles: (String, String),
+    /// A guided revision is meaningful only when both attempts practise the same skill.
+    pub(crate) skill: Option<String>,
+}
+
+pub(crate) fn stage(
+    pair: Pair,
     library: Library,
+    keys: WindowKeys,
+    reduced_motion: bool,
+    window: &mut Window,
     cx: &mut App,
-) {
-    let bounds = Bounds::centered(None, size(px(780.), px(740.)), cx);
-    let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(bounds)),
-        titlebar: Some(TitlebarOptions {
-            title: Some("Compare two studies".into()),
-            ..Default::default()
+) -> Entity<Comparison> {
+    let view = cx.new(|cx| Comparison {
+        pair,
+        library,
+        reflection: cx.new(|cx| InputState::new(window, cx)),
+        manifest: cx.new(|cx| {
+            InputState::new(window, cx)
+                .default_value(std::env::var("DLE_VISION_PACK").unwrap_or_default())
         }),
-        ..Default::default()
-    };
-    if let Err(error) = crate::open_window(cx, options, move |win, cx| {
-        let focus = cx.focus_handle();
-        focus.focus(win, cx);
-        let view = cx.new(|cx| Comparison {
-            earlier,
-            later,
-            titles,
-            skill,
-            library,
-            reflection: cx.new(|cx| InputState::new(win, cx)),
-            manifest: cx.new(|cx| {
-                InputState::new(win, cx)
-                    .default_value(std::env::var("DLE_VISION_PACK").unwrap_or_default())
-            }),
-            result: None,
-            kept: Vec::new(),
-            pending: None,
-            saving: false,
-            message: String::new(),
-            focus,
-            keys: WindowKeys::default(),
-        });
-        view.update(cx, |view, cx| view.history(cx));
-        cx.new(|cx| Root::new(view, win, cx))
-    }) {
-        eprintln!("Open revision comparison: {error}");
+        result: None,
+        kept: Vec::new(),
+        pending: None,
+        saving: false,
+        message: String::new(),
+        focus: cx.focus_handle(),
+        mode: Mode::initial(reduced_motion),
+        split: 50,
+        opacity: 50,
+        later_visible: false,
+        bounds: Default::default(),
+        loading_pages: false,
+        keys,
+    });
+    view.update(cx, |view, cx| {
+        view.load_pages(cx);
+        view.history(cx);
+    });
+    view
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Mode {
+    Split,
+    Onion,
+    Blink,
+}
+
+impl Mode {
+    const ALL: [Self; 3] = [Self::Split, Self::Onion, Self::Blink];
+    fn initial(reduced_motion: bool) -> Self {
+        if reduced_motion {
+            Self::Blink
+        } else {
+            Self::Split
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Self::Split => "Split",
+            Self::Onion => "Onion skin",
+            Self::Blink => "Blink",
+        }
+    }
+    fn next(self) -> Self {
+        match self {
+            Self::Split => Self::Onion,
+            Self::Onion => Self::Blink,
+            Self::Blink => Self::Split,
+        }
     }
 }
 
-struct Comparison {
-    earlier: Study,
-    later: Study,
-    titles: (String, String),
-    skill: String,
+pub(crate) struct Comparison {
+    pair: Pair,
+    mode: Mode,
+    split: u8,
+    opacity: u8,
+    later_visible: bool,
+    bounds: crate::canvas::CachedBounds,
+    loading_pages: bool,
     library: Library,
     reflection: Entity<InputState>,
     manifest: Entity<InputState>,
@@ -73,6 +105,12 @@ struct Comparison {
     keys: WindowKeys,
 }
 
+impl Focusable for Comparison {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
+}
+
 impl Drop for Comparison {
     fn drop(&mut self) {
         if let Some(signal) = &self.pending {
@@ -82,8 +120,42 @@ impl Drop for Comparison {
 }
 
 impl Comparison {
+    /// A Flat file grid loads only thumbnails. Resolve the two originals (or their
+    /// straightened derivatives) off the UI thread after the stage has opened.
+    fn load_pages(&mut self, cx: &mut Context<Self>) {
+        let needed = |page: &Study| page.0.media.clone().filter(|_| page.1.is_none());
+        let earlier = needed(&self.pair.earlier);
+        let later = needed(&self.pair.later);
+        if earlier.is_none() && later.is_none() {
+            return;
+        }
+        self.loading_pages = true;
+        let library = self.library.clone();
+        cx.spawn(async move |this, cx| {
+            let earlier = match earlier {
+                Some(media) => library.display_path(media).await.ok(),
+                None => None,
+            };
+            let later = match later {
+                Some(media) => library.display_path(media).await.ok(),
+                None => None,
+            };
+            let _ = this.update(cx, |view, cx| {
+                if earlier.is_some() {
+                    view.pair.earlier.1 = earlier;
+                }
+                if later.is_some() {
+                    view.pair.later.1 = later;
+                }
+                view.loading_pages = false;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn history(&mut self, cx: &mut Context<Self>) {
-        let (first, second) = (self.earlier.0.id, self.later.0.id);
+        let (first, second) = (self.pair.earlier.0.id, self.pair.later.0.id);
         let library = self.library.clone();
         cx.spawn(async move |this, cx| {
             let history = library.revision_notes(first, second).await;
@@ -113,10 +185,10 @@ impl Comparison {
                 "Write what changed, or describe what you cannot tell from the two pages.".into();
         } else {
             self.message.clear();
-            let later = &self.later.0;
+            let later = &self.pair.later.0;
             self.result = Some(RevisionNote {
                 id: Uuid::new_v4(),
-                earlier: self.earlier.0.id,
+                earlier: self.pair.earlier.0.id,
                 later: later.id,
                 skill: later.skill_id.clone(),
                 criterion_key: format!(
@@ -140,7 +212,7 @@ impl Comparison {
             return;
         }
         let (Some((reference, drawing)), Some(note)) = (
-            self.earlier.1.as_ref().zip(self.later.1.as_ref()),
+            self.pair.earlier.1.as_ref().zip(self.pair.later.1.as_ref()),
             self.result.as_ref(),
         ) else {
             return;
@@ -156,7 +228,7 @@ impl Comparison {
             drawing: drawing.clone(),
             reference: Some(reference.clone()),
             role: ImageRole::EarlierStudy,
-            criterion: self.later.0.criterion_prompt.clone(),
+            criterion: self.pair.later.0.criterion_prompt.clone(),
             intent: note.reflection.clone(),
         };
         let cancel = Cancel::default();
@@ -241,26 +313,47 @@ fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
         .cursor_pointer()
         .child(label)
 }
-fn study(label: &'static str, title: &str, (_, image): &Study) -> Div {
-    // `min_w_0` lets a long title wrap inside its half of the row.
-    let mut card = div()
+fn paper_page(study: &Study, title: &str) -> Stateful<Div> {
+    let mut page = div()
+        .relative()
         .flex_1()
         .min_w_0()
+        .h_full()
+        .map(crate::theme::sheet)
         .flex()
         .flex_col()
-        .gap(crate::theme::GAP_TIGHT)
-        .child(div().font_weight(FontWeight::BOLD).child(label))
-        .child(title.to_owned());
-    if let Some(path) = image {
-        card = card.child(
-            img(path.clone())
-                .w_full()
-                .h(px(135.))
-                .object_fit(ObjectFit::Contain),
-        );
+        .items_center()
+        .justify_center()
+        .gap(crate::theme::GAP_ROW)
+        .p(crate::theme::CARD_PAD);
+    if let Some(path) = &study.1 {
+        page = page.child(img(path.clone()).size_full().object_fit(ObjectFit::Contain));
+    } else {
+        let reference = study
+            .0
+            .paper_page
+            .as_deref()
+            .filter(|page| !page.trim().is_empty())
+            .map(|page| format!("Page {page}"))
+            .unwrap_or_else(|| "Unnumbered page".to_owned());
+        page = page
+            .child(div().text_sm().child(if study.0.media.is_some() {
+                "Photo unavailable"
+            } else {
+                "Paper drawing"
+            }))
+            .child(
+                div()
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_3xl()
+                    .child(reference),
+            );
     }
-    card
+    page.id(SharedString::from(study.0.id.to_string()))
+        .role(Role::Group)
+        .aria_label(title.to_owned())
 }
+
 fn note_view(note: &RevisionNote) -> Div {
     div()
         .flex()
@@ -281,81 +374,233 @@ fn note_view(note: &RevisionNote) -> Div {
         )
         .child(note.comparison.clone())
 }
-impl Render for Comparison {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut body = div()
-            .p(crate::theme::WINDOW_PAD)
-            .flex()
-            .flex_col()
-            .gap(crate::theme::GAP_BLOCK)
-            .child(
-                heading("compare-title", 1, "Compare two studies")
-                    .text_3xl()
-                    .font_family(crate::theme::DISPLAY_FAMILY),
-            )
-            .child(words(
-                "compare-skill",
-                format!("Both practise {}", self.skill),
-            ))
-            .child(
-                div()
-                    .flex()
-                    .gap(crate::theme::GAP_BLOCK)
-                    .child(study("Earlier", &self.titles.0, &self.earlier))
-                    .child(study("Later", &self.titles.1, &self.later)),
-            );
-        if let Some(note) = &self.result {
-            body = body.child(note_view(note));
-            if self.pending.is_some() {
-                body = body.child(action(&self.keys, "Cancel image comparison", cx).on_click(
-                    cx.listener(|view, _, _, _| {
-                        if let Some(c) = &view.pending {
-                            c.cancel();
-                        }
-                    }),
-                ));
-            } else if !self.saving {
-                if self.earlier.1.is_some() && self.later.1.is_some() && note.model.is_none() {
-                    body = body
-                        .child("Local coach model (optional)")
-                        .child(
-                            self.keys
-                                .field(&self.manifest, "Local coach model (optional)", cx),
-                        )
-                        .child(
-                            action(&self.keys, "Compare photographs with local model", cx)
-                                .on_click(cx.listener(|view, _, _, cx| view.model(cx))),
-                        );
-                }
-                body = body.child(
-                    div()
-                        .flex()
-                        .gap(crate::theme::GAP_ROW)
-                        .child(
-                            action(&self.keys, "Keep this note", cx)
-                                .on_click(cx.listener(|view, _, _, cx| view.keep(cx))),
-                        )
-                        .child(action(&self.keys, "Dismiss", cx).on_click(cx.listener(
-                            |view, _, _, cx| {
-                                view.result = None;
-                                view.message = "Comparison dismissed.".into();
-                                cx.notify();
-                            },
-                        ))),
-                );
-            }
-        } else {
-            body = body
-                .child("What do you notice when you look from the earlier study to the later one?")
-                .child(self.keys.field(
-                    &self.reflection,
-                    "What do you notice when you look from the earlier study to the later one?",
-                    cx,
-                ))
+impl Comparison {
+    fn has_photos(&self) -> bool {
+        self.pair.earlier.1.is_some() && self.pair.later.1.is_some()
+    }
+
+    fn adjust(&mut self, direction: i8) {
+        let adjust = |value: u8| (i16::from(value) + 5 * i16::from(direction)).clamp(0, 100) as u8;
+        match self.mode {
+            Mode::Split => self.split = adjust(self.split),
+            Mode::Onion => self.opacity = adjust(self.opacity),
+            Mode::Blink => self.later_visible = direction > 0,
+        }
+    }
+
+    fn set_from_pointer(&mut self, position: Point<Pixels>) {
+        let Some(bounds) = self.bounds.get() else {
+            return;
+        };
+        let fraction = (position.x - bounds.left()) / bounds.size.width.max(px(1.));
+        let value = (fraction.clamp(0., 1.) * 100.).round() as u8;
+        match self.mode {
+            Mode::Split => self.split = value,
+            Mode::Onion => self.opacity = value,
+            Mode::Blink => self.later_visible = fraction >= 0.5,
+        }
+    }
+
+    fn plates(&self, window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
+        let height = (f32::from(window.viewport_size().height) * 0.53).clamp(160., 770.);
+        let stage = div()
+            .id("light-table-plates")
+            .relative()
+            .w_full()
+            .h(px(height))
+            .overflow_hidden()
+            .bg(rgb(crate::theme::SURFACE_PAGE_PHOTO));
+        if self.loading_pages {
+            return stage
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(status("loading-sheets", "Opening the selected pages…"));
+        }
+        let (Some(a), Some(b)) = (&self.pair.earlier.1, &self.pair.later.1) else {
+            return stage
+                .flex()
+                .gap(crate::theme::GAP_ROW)
+                .child(paper_page(&self.pair.earlier, &self.pair.titles.0))
+                .child(paper_page(&self.pair.later, &self.pair.titles.1));
+        };
+        let width = (crate::player::framed_room_width(window)
+            - 2. * crate::theme::WINDOW_PAD.0 * f32::from(window.rem_size())
+            - 4.)
+            .max(1.);
+        let photo = |path: &PathBuf| {
+            img(path.clone())
+                .absolute()
+                .top_0()
+                .left_0()
+                .w(px(width))
+                .h(px(height))
+                .object_fit(ObjectFit::Contain)
+        };
+        let stage = match self.mode {
+            Mode::Split => stage
+                .child(photo(b))
                 .child(
-                    action(&self.keys, "Reveal comparison", cx)
-                        .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
-                );
+                    div()
+                        .absolute()
+                        .left_0()
+                        .top_0()
+                        .h_full()
+                        .w(relative(f32::from(self.split) / 100.))
+                        .overflow_hidden()
+                        .bg(rgb(crate::theme::SURFACE_PAGE_PHOTO))
+                        .child(photo(a)),
+                )
+                .child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left(relative(f32::from(self.split) / 100.))
+                        .h_full()
+                        .border_l_2()
+                        .border_color(rgb(crate::theme::SHEET_EDGE)),
+                ),
+            Mode::Onion => stage
+                .child(photo(a))
+                .child(photo(b).opacity(f32::from(self.opacity) / 100.)),
+            Mode::Blink => stage.child(photo(if self.later_visible { b } else { a })),
+        };
+        stage
+            .role(Role::Image)
+            .aria_label(format!(
+                "{} comparison. {}",
+                self.mode.label(),
+                self.readout()
+            ))
+            .child(crate::canvas::overlay(self.bounds.clone(), |_, _| {}))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|view, event: &MouseDownEvent, window, cx| {
+                    view.focus.focus(window, cx);
+                    view.set_from_pointer(event.position);
+                    cx.notify();
+                }),
+            )
+            .on_mouse_move(cx.listener(|view, event: &MouseMoveEvent, _, cx| {
+                if event.pressed_button == Some(MouseButton::Left) {
+                    view.set_from_pointer(event.position);
+                    cx.notify();
+                }
+            }))
+    }
+
+    fn readout(&self) -> String {
+        match self.mode {
+            Mode::Split => format!("Earlier drawing on the left · {}% of the plate", self.split),
+            Mode::Onion => format!("Later drawing at {}% opacity", self.opacity),
+            Mode::Blink => format!(
+                "Showing the {} drawing",
+                if self.later_visible {
+                    "later"
+                } else {
+                    "earlier"
+                }
+            ),
+        }
+    }
+
+    fn toolbar(&self, cx: &mut Context<Self>) -> Div {
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_ROW)
+            .children(Mode::ALL.map(|mode| {
+                action(&self.keys, mode.label(), cx)
+                    .studio_pressed(self.mode == mode)
+                    .when(self.mode == mode, |button| {
+                        button
+                            .bg(rgb(crate::theme::SELECTED))
+                            .text_color(rgb(crate::theme::ON_SELECTED))
+                    })
+                    .on_click(cx.listener(move |view, _, _, cx| {
+                        view.mode = mode;
+                        cx.notify();
+                    }))
+            }))
+            .child(status("light-table-setting", self.readout()))
+    }
+}
+
+impl Render for Comparison {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut body = div().w_full()
+            .p(crate::theme::WINDOW_PAD)
+            .flex().flex_col().gap(crate::theme::GAP_BLOCK)
+            .child(heading("compare-title", 1, "Light table").text_3xl().font_family(crate::theme::DISPLAY_FAMILY))
+            .child(div().flex().gap(crate::theme::GAP_BLOCK).children([
+                ("Earlier", &self.pair.titles.0), ("Later", &self.pair.titles.1)
+            ].into_iter().map(|(label, title)| div().min_w_0().flex_1()
+                .child(div().font_weight(FontWeight::BOLD).child(label)).child(title.clone()))))
+            .when(self.has_photos(), |body| body.child(self.toolbar(cx)))
+            .child(self.plates(window, cx))
+            .when(self.has_photos(), |body| body.child(words("light-table-keys", "M changes view. Left and Right move the divider, change opacity or switch drawings.")));
+        if let Some(skill) = &self.pair.skill {
+            body = body.child(words("compare-skill", format!("Both practise {skill}")));
+            if let Some(note) = &self.result {
+                body = body.child(note_view(note));
+                if self.pending.is_some() {
+                    body = body.child(action(&self.keys, "Cancel image comparison", cx).on_click(
+                        cx.listener(|view, _, _, _| {
+                            if let Some(c) = &view.pending {
+                                c.cancel();
+                            }
+                        }),
+                    ));
+                } else if !self.saving {
+                    if self.pair.earlier.1.is_some()
+                        && self.pair.later.1.is_some()
+                        && note.model.is_none()
+                    {
+                        body = body
+                            .child("Local coach model (optional)")
+                            .child(self.keys.field(
+                                &self.manifest,
+                                "Local coach model (optional)",
+                                cx,
+                            ))
+                            .child(
+                                action(&self.keys, "Compare photographs with local model", cx)
+                                    .on_click(cx.listener(|view, _, _, cx| view.model(cx))),
+                            );
+                    }
+                    body = body.child(
+                        div()
+                            .flex()
+                            .gap(crate::theme::GAP_ROW)
+                            .child(
+                                action(&self.keys, "Keep this note", cx)
+                                    .on_click(cx.listener(|view, _, _, cx| view.keep(cx))),
+                            )
+                            .child(action(&self.keys, "Dismiss", cx).on_click(cx.listener(
+                                |view, _, _, cx| {
+                                    view.result = None;
+                                    view.message = "Comparison dismissed.".into();
+                                    cx.notify();
+                                },
+                            ))),
+                    );
+                }
+            } else {
+                body = body
+                    .child(
+                        "What do you notice when you look from the earlier study to the later one?",
+                    )
+                    .child(self.keys.field(
+                        &self.reflection,
+                        "What do you notice when you look from the earlier study to the later one?",
+                        cx,
+                    ))
+                    .child(
+                        action(&self.keys, "Reveal comparison", cx)
+                            .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
+                    );
+            }
         }
         if !self.message.is_empty() {
             body = body.child(status("compare-message", self.message.clone()));
@@ -372,15 +617,30 @@ impl Render for Comparison {
             );
         }
         self.keys
-            .frame("revision-scroll", &self.focus, None)
+            .embedded_frame("revision-scroll", &self.focus, Some("LightTable"))
+            .on_action(
+                cx.listener(|view, _: &crate::keymap::CycleComparison, _, cx| {
+                    if view.has_photos() {
+                        view.mode = view.mode.next();
+                        cx.notify();
+                    }
+                }),
+            )
+            .on_action(
+                cx.listener(|view, action: &crate::keymap::MoveCursor, _, cx| {
+                    if view.has_photos() && action.0 != 0 {
+                        view.adjust(action.0);
+                        cx.notify();
+                    }
+                }),
+            )
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
-                body.child(
-                    action(&self.keys, "Return to sketchbook", cx)
-                        .on_click(|_, win, _| win.remove_window()),
-                ),
+                body.child(action(&self.keys, "Return to sketchbook", cx).on_click(
+                    |_, window, cx| window.dispatch_action(Box::new(crate::keymap::Dismiss), cx),
+                )),
             )
     }
 }

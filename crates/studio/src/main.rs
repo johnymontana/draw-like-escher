@@ -162,6 +162,7 @@ mod tests {
                     "paper_screens.rs",
                     "guides.rs",
                     "coach.rs",
+                    "revision.rs",
                     "suggestions.rs",
                     "archive.rs",
                     "printing.rs",

@@ -102,6 +102,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Tools › Predict | AC Is Longer | 3 | `3` | `studio::Predict` |
 | Tools | Repeat Unaided | H | `h` | `studio::RepeatUnaided` |
 | Tools | Change Zoom | Z | `z` | `studio::ToggleZoom` |
+| Tools | Next Light Table View | M | `m` | `studio::CycleComparison` |
 | Tools | Start Again | N | `n` | `studio::StartAgain` |
 | Tools | West–East Example Path | W | `w` | `studio::WestEast` |
 | Tools | Copy Recorded Profiles | C | `c` | `studio::CopyProfiles` |
@@ -204,6 +205,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Tools › Predict | AC Is Longer | 3 | `3` | `studio::Predict` |
 | Tools | Repeat Unaided | H | `h` | `studio::RepeatUnaided` |
 | Tools | Change Zoom | Z | `z` | `studio::ToggleZoom` |
+| Tools | Next Light Table View | M | `m` | `studio::CycleComparison` |
 | Tools | Start Again | N | `n` | `studio::StartAgain` |
 | Tools | West–East Example Path | W | `w` | `studio::WestEast` |
 | Tools | Copy Recorded Profiles | C | `c` | `studio::CopyProfiles` |

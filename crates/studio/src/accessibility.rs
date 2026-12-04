@@ -1,6 +1,6 @@
 //! Presentation preferences, keyboard controls, and a local semantic reading view.
 use super::{Player, stage_name};
-use crate::keymap::{CheckWork, CloseWindow, Dismiss, FocusNext, FocusPrevious, MarkPoint};
+use crate::keymap::{CheckWork, FocusNext, FocusPrevious, MarkPoint};
 use crate::printing::escape_html as html;
 use crate::theme::{LookChoice, rgb};
 use anyhow::{Context as _, Result};
@@ -514,17 +514,9 @@ pub(crate) fn present_sheet<V: Render>(
     first.focus(window, cx);
 }
 
-/// Keyboard operation for one secondary window, until the one-window shell replaces them.
-///
-/// [`WindowKeys::frame`] is the window's outer element: it declares the `SecondaryWindow` key
-/// context, so Esc and the platform close shortcut close the window and Tab moves through its
-/// controls. Each [`WindowKeys::control`] is a tab stop with the studio focus style, and a
-/// control or text field that takes focus scrolls into view.
-///
-/// Focus is always visible. A window without a tool context opens with its first control
-/// focused; a tool window (comparison guides, terrain) opens with the window
-/// itself focused, outlined at its edge, so its arrow, Space and Enter keys work at once. When
-/// the focused control removes itself, focus moves to the control that took its place.
+/// A room tool or sheet owns its scroll position, tab stops and focus ring.
+/// A tool with its own keys takes focus at its frame so its controls work immediately.
+/// A form gives focus to its first field. If a control disappears, its successor takes focus.
 #[derive(Clone, Default)]
 pub(crate) struct WindowKeys {
     scroll: ScrollHandle,
@@ -557,19 +549,6 @@ fn yield_to_button<A: Action>(
 }
 
 impl WindowKeys {
-    /// The scrolling outer element. `root` holds focus while no control does; focus it when
-    /// the window opens. `tool` names the window's own key context, if it has one.
-    pub(crate) fn frame(
-        &self,
-        id: impl Into<ElementId>,
-        root: &FocusHandle,
-        tool: Option<&'static str>,
-    ) -> Stateful<Div> {
-        self.scroll_frame(id.into(), root, tool, false)
-            .on_action(|_: &Dismiss, window, _| window.remove_window())
-            .on_action(|_: &CloseWindow, window, _| window.remove_window())
-    }
-
     pub(crate) fn for_room(scroll: ScrollHandle) -> Self {
         Self {
             scroll,
@@ -584,20 +563,8 @@ impl WindowKeys {
         root: &FocusHandle,
         tool: Option<&'static str>,
     ) -> Stateful<Div> {
-        self.scroll_frame(id.into(), root, tool, true)
-    }
-
-    fn scroll_frame(
-        &self,
-        id: ElementId,
-        root: &FocusHandle,
-        tool: Option<&'static str>,
-        embedded: bool,
-    ) -> Stateful<Div> {
         let mut context = KeyContext::default();
-        if !embedded {
-            context.add(crate::keymap::SECONDARY_WINDOW);
-        }
+        context.add(crate::keymap::TOOL_FRAME);
         if let Some(tool) = tool {
             context.add(tool);
         }
@@ -665,7 +632,7 @@ impl WindowKeys {
                             return;
                         }
                         // The room rail, breadcrumb or menu can intentionally take focus.
-                        if embedded && focused.is_some() {
+                        if focused.is_some() {
                             return;
                         }
                         // The focused control removed itself, which would leave focus nowhere, and
@@ -1356,7 +1323,7 @@ mod tests {
                 let action = s.binding.action().name();
                 assert!(
                     withheld.contains(&action),
-                    "WindowKeys::frame must withhold {action}"
+                    "WindowKeys::embedded_frame must withhold {action}"
                 );
             }
         }
