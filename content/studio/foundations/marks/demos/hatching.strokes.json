@@ -40,8 +40,8 @@
       "tone": 0.7,
       "width": [0.3, 2.6],
       "caption": "Look at the gap between them and place the next stroke halfway.",
-      "still": "The third stroke goes halfway between the guides, placed by eye.",
-      "note": "The gaze dot sits in the gap the stroke will divide: the format cannot shade the gap itself."
+      "still": "The third stroke goes halfway between the guides, placed by eye. The lit band runs across the gap it halves.",
+      "note": "While each of the three halving strokes is judged, a highlight runs across the gap it halves (plan `highlights`, at fixed times) and the gaze dot is off the plate; it comes back to lead the pencil for the strokes that fill the rest. Move the highlight times with the strokes when a pause or duration changes."
     },
     {
       "shape": "#h4",
@@ -170,6 +170,26 @@
     }
   ],
   "stills": [],
+  "highlights": [
+    {
+      "from_ms": 2410,
+      "until_ms": 3120,
+      "points": [[100, 170], [330, 170]],
+      "width": 26
+    },
+    {
+      "from_ms": 3570,
+      "until_ms": 4280,
+      "points": [[100, 170], [210, 170]],
+      "width": 26
+    },
+    {
+      "from_ms": 4560,
+      "until_ms": 5239,
+      "points": [[220, 170], [330, 170]],
+      "width": 26
+    }
+  ],
   "gaze": [
     {
       "at_ms": 0,
@@ -182,19 +202,7 @@
       "y": 170
     },
     {
-      "at_ms": 2410,
-      "x": 215,
-      "y": 170
-    },
-    {
-      "at_ms": 3570,
-      "x": 155,
-      "y": 170
-    },
-    {
-      "at_ms": 4560,
-      "x": 275,
-      "y": 170
+      "at_ms": 2410
     },
     {
       "at_ms": 5790,
@@ -240,6 +248,9 @@
       "at_ms": 11650,
       "x": 431,
       "y": 170
+    },
+    {
+      "at_ms": 14650
     }
   ]
 }
