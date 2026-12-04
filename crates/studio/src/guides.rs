@@ -4,6 +4,7 @@ use crate::keymap::{
     CheckWork, MarkPoint, MoveCursor, Predict, RepeatUnaided, StartAgain, ToggleZoom, UndoMark,
 };
 use crate::player::accessibility::{StudioControl, WindowKeys, group, heading, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use std::path::PathBuf;
 
@@ -298,7 +299,7 @@ impl Guide {
     }
 }
 
-fn stroke(win: &mut Window, points: &[Point<Pixels>], color: u32, width: f32) {
+fn stroke(win: &mut Window, points: &[Point<Pixels>], color: crate::theme::Colour, width: f32) {
     crate::canvas::stroke(win, points, color, width)
 }
 

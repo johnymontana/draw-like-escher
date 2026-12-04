@@ -1,6 +1,7 @@
 //! Rehearse a paper interface with the learner's own ordered study cards.
 use crate::player::accessibility::{WindowKeys, heading, status};
 use crate::printing::{document, escape_html, image_data, open_export};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
 use std::{collections::HashMap, path::PathBuf};

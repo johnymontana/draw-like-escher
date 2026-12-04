@@ -23,6 +23,7 @@ use crate::keymap::{
 };
 use crate::player::accessibility::{StudioControl, group, heading, picture, status, words};
 use crate::printing::escape_html as html;
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -541,7 +542,7 @@ impl Render for Chunk {
 /// are invisible on bare paper. `width` by `height` device pixels at `scale` device pixels per
 /// point.
 fn grain_image(width: u32, height: u32, scale: f32) -> Arc<Image> {
-    let [_, r, g, b] = crate::theme::DEMO_PAPER.to_be_bytes();
+    let [_, r, g, b] = crate::theme::DEMO_PAPER.hex().to_be_bytes();
     let k = scale / 2.;
     let seed = 7;
     let image = ::image::RgbaImage::from_fn(width, height, |x, y| {
@@ -1667,8 +1668,9 @@ fn still_svg(recording: &Recording, t: f32, label: &str) -> String {
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"{}\" viewBox=\"0 0 {w} {h}\" style=\"width:100%;max-width:36em;height:auto\"><rect width=\"{w}\" height=\"{h}\" fill=\"#{:06x}\"/><g fill=\"#{:06x}\" stroke=\"none\">{body}</g></svg>",
         html(label),
-        crate::theme::DEMO_PAPER,
-        crate::theme::DEMO_GRAPHITE,
+        // The reading view is a printed page: it keeps the daylight plate.
+        crate::theme::DEMO_PAPER.in_look(crate::theme::Look::Daylight),
+        crate::theme::DEMO_GRAPHITE.in_look(crate::theme::Look::Daylight),
     )
 }
 

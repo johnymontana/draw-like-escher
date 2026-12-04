@@ -29,7 +29,7 @@ impl Render for Sheet {
         });
         div()
             .size_full()
-            .bg(rgb(theme::BENCH))
+            .bg(theme::rgb(theme::BENCH))
             .font_family(theme::BODY_FAMILY)
             .p(theme::GAP_SECTION)
             .child(
@@ -56,7 +56,7 @@ impl Render for Sheet {
                                     .flex()
                                     .items_center()
                                     .gap(theme::GAP_ROW)
-                                    .child(icons::icon(&name).text_color(rgb(theme::TEXT)))
+                                    .child(icons::icon(&name).text_color(theme::rgb(theme::TEXT)))
                                     .child(name)
                             })),
                     )
@@ -65,9 +65,9 @@ impl Render for Sheet {
                             .flex()
                             .gap(theme::GAP_BLOCK)
                             .items_center()
-                            .child(icons::icon("crosshair").text_color(rgb(theme::ACCENT)))
+                            .child(icons::icon("crosshair").text_color(theme::rgb(theme::ACCENT)))
                             .child("The studio shows")
-                            .child(icons::icon("pencil").text_color(rgb(theme::LEARNER)))
+                            .child(icons::icon("pencil").text_color(theme::rgb(theme::LEARNER)))
                             .child("The learner made"),
                     ),
             )

@@ -2,6 +2,7 @@
 //! the skill practised, and next steps that each open a lesson.
 use crate::player::Player;
 use crate::player::accessibility::{group, heading, picture, status, words};
+use crate::theme::rgb;
 use chrono::{Local, NaiveDate, TimeZone};
 use gpui::{prelude::*, *};
 use std::path::PathBuf;

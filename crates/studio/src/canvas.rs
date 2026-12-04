@@ -11,6 +11,7 @@
 //! A ribbon's triangles are filled as one path under the non-zero rule, each wound the same
 //! way, so where a sharp turn folds the inner edge back over itself the overlap is covered
 //! once and does not darken, whether the colour is opaque or translucent.
+use crate::theme::{Colour, rgb};
 use gpui::{prelude::*, *};
 use std::{cell::Cell, path::PathBuf, rc::Rc};
 
@@ -122,7 +123,7 @@ pub(crate) fn image_stage(
     dimensions: Coord,
     panel: Coord,
     frame: ImageFrame,
-    background: u32,
+    background: Colour,
 ) -> Stateful<Div> {
     div()
         .id(id)
@@ -197,7 +198,7 @@ fn outline(points: &[Point<Pixels>], closed: bool, width: Option<f32>) -> Option
 }
 
 /// Paint an open polyline straight away.
-pub(crate) fn stroke(window: &mut Window, points: &[Point<Pixels>], color: u32, width: f32) {
+pub(crate) fn stroke(window: &mut Window, points: &[Point<Pixels>], color: Colour, width: f32) {
     if let Some(path) = outline(points, false, Some(width)) {
         window.paint_path(path, rgb(color))
     }
@@ -209,7 +210,7 @@ pub(crate) fn stroke(window: &mut Window, points: &[Point<Pixels>], color: u32, 
 // arms along them. The keyboard cursor is a 3 px cross over a light halo.
 
 /// An open ring of `radius` around `p`, 2 px wide.
-pub(crate) fn ring(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32) {
+pub(crate) fn ring(window: &mut Window, p: Point<Pixels>, radius: f32, color: Colour) {
     let at = |i: i32| {
         let a = i as f32 * std::f32::consts::TAU / 24.;
         p + point(px(radius * a.cos()), px(radius * a.sin()))
@@ -219,7 +220,7 @@ pub(crate) fn ring(window: &mut Window, p: Point<Pixels>, radius: f32, color: u3
 }
 
 /// A filled disc of `radius` around `p`.
-pub(crate) fn dot(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32) {
+pub(crate) fn dot(window: &mut Window, p: Point<Pixels>, radius: f32, color: Colour) {
     let points: Vec<_> = (0..24)
         .map(|i| {
             let a = i as f32 * std::f32::consts::TAU / 24.;
@@ -232,7 +233,7 @@ pub(crate) fn dot(window: &mut Window, p: Point<Pixels>, radius: f32, color: u32
 }
 
 /// A square outline reaching `half` from `p` on each side, 2 px wide.
-pub(crate) fn square(window: &mut Window, p: Point<Pixels>, half: f32, color: u32) {
+pub(crate) fn square(window: &mut Window, p: Point<Pixels>, half: f32, color: Colour) {
     let corner = |(x, y): (f32, f32)| p + point(px(x * half), px(y * half));
     let corners = [
         (-1., -1.),
@@ -246,7 +247,7 @@ pub(crate) fn square(window: &mut Window, p: Point<Pixels>, half: f32, color: u3
 }
 
 /// An × reaching `size` from `p` along both diagonals, 2 px wide.
-pub(crate) fn diagonal_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+pub(crate) fn diagonal_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: Colour) {
     let (a, b) = (point(px(size), px(size)), point(px(size), px(-size)));
     stroke(window, &[p - a, p + a], color, 2.);
     stroke(window, &[p - b, p + b], color, 2.);
@@ -254,7 +255,7 @@ pub(crate) fn diagonal_cross(window: &mut Window, p: Point<Pixels>, size: f32, c
 
 /// The keyboard cursor: a [`CURSOR_STROKE`](crate::theme::CURSOR_STROKE) cross reaching `size`
 /// from `p`, over a light halo, so it reads on any image or plan.
-pub(crate) fn cursor_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+pub(crate) fn cursor_cross(window: &mut Window, p: Point<Pixels>, size: f32, color: Colour) {
     let width = crate::theme::CURSOR_STROKE;
     let halo = width + 2. * crate::theme::CURSOR_HALO_WIDTH;
     let strokes = [
@@ -279,7 +280,8 @@ fn enclose(points: impl IntoIterator<Item = Point<Pixels>>, margin: f32) -> Opti
 
 struct Finished {
     path: Path,
-    color: Rgba,
+    /// Resolved when painted, so a kept layer follows a change of look.
+    color: Colour,
     bounds: Bounds<Pixels>,
 }
 
@@ -289,11 +291,11 @@ pub(crate) struct Layer {
     items: Vec<Finished>,
 }
 impl Layer {
-    fn push(&mut self, path: Option<Path>, color: u32, bounds: Option<Bounds<Pixels>>) {
+    fn push(&mut self, path: Option<Path>, color: Colour, bounds: Option<Bounds<Pixels>>) {
         if let (Some(path), Some(bounds)) = (path, bounds) {
             self.items.push(Finished {
                 path,
-                color: rgb(color),
+                color,
                 bounds,
             })
         }
@@ -303,13 +305,13 @@ impl Layer {
         &mut self,
         points: &[Point<Pixels>],
         closed: bool,
-        color: u32,
+        color: Colour,
         width: f32,
     ) {
         let bounds = enclose(points.iter().copied(), width * 2.);
         self.push(outline(points, closed, Some(width)), color, bounds)
     }
-    pub(crate) fn fill(&mut self, points: &[Point<Pixels>], color: u32) {
+    pub(crate) fn fill(&mut self, points: &[Point<Pixels>], color: Colour) {
         let bounds = enclose(points.iter().copied(), 0.);
         self.push(outline(points, true, None), color, bounds)
     }
@@ -320,7 +322,7 @@ impl Layer {
         samples: &[Sample],
         min_width: f32,
         max_width: f32,
-        color: u32,
+        color: Colour,
     ) {
         let triangles = ribbon_triangles(samples, min_width, max_width);
         let corners = triangles
@@ -332,7 +334,7 @@ impl Layer {
     }
     pub(crate) fn paint(&self, window: &mut Window) {
         for item in &self.items {
-            window.paint_path(item.path.clone(), item.color)
+            window.paint_path(item.path.clone(), rgb(item.color))
         }
     }
     #[allow(dead_code)] // Read by the demonstration player and its tests.
@@ -604,9 +606,22 @@ mod tests {
     fn layers_hit_test_from_cached_bounds_topmost_first() {
         let at = |x: f32, y: f32| point(px(x), px(y));
         let mut layer = Layer::default();
-        layer.fill(&[at(0., 0.), at(100., 0.), at(100., 100.), at(0., 100.)], 0);
-        layer.ribbon(&[sample(20., 50., 1.), sample(80., 50., 1.)], 0., 10., 0);
-        layer.stroke(&[at(200., 0.), at(200., 50.)], false, 0, 2.);
+        layer.fill(
+            &[at(0., 0.), at(100., 0.), at(100., 100.), at(0., 100.)],
+            crate::theme::TEXT,
+        );
+        layer.ribbon(
+            &[sample(20., 50., 1.), sample(80., 50., 1.)],
+            0.,
+            10.,
+            crate::theme::TEXT,
+        );
+        layer.stroke(
+            &[at(200., 0.), at(200., 50.)],
+            false,
+            crate::theme::TEXT,
+            2.,
+        );
         assert_eq!(layer.len(), 3);
         assert_eq!(
             layer.hit(at(50., 52.)),
@@ -625,8 +640,8 @@ mod tests {
             Some(Bounds::from_corners(at(20., 45.), at(80., 55.)))
         );
         // Nothing is added for an empty outline or a ribbon with no triangles.
-        layer.stroke(&[], false, 0, 1.);
-        layer.ribbon(&[sample(0., 0., 1.)], 1., 1., 0);
+        layer.stroke(&[], false, crate::theme::TEXT, 1.);
+        layer.ribbon(&[sample(0., 0., 1.)], 1., 1., crate::theme::TEXT);
         assert_eq!(layer.len(), 3);
     }
 
@@ -636,7 +651,7 @@ mod tests {
         let mut builds = 0;
         let square = |layer: &mut Layer| {
             let at = |x: f32, y: f32| point(px(x), px(y));
-            layer.fill(&[at(0., 0.), at(1., 0.), at(1., 1.)], 0)
+            layer.fill(&[at(0., 0.), at(1., 0.), at(1., 1.)], crate::theme::TEXT)
         };
         for key in [1, 1, 1, 2, 2, 1] {
             cache.ensure(key, |layer| {

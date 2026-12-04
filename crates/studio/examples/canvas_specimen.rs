@@ -88,8 +88,8 @@ impl Render for Specimen {
             .flex()
             .flex_col()
             .gap_2()
-            .bg(rgb(theme::SURFACE))
-            .text_color(rgb(theme::TEXT_TOOL))
+            .bg(theme::rgb(theme::SURFACE))
+            .text_color(theme::rgb(theme::TEXT_TOOL))
             .child(
                 div()
                     .text_xl()

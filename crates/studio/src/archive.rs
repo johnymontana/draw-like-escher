@@ -1,6 +1,7 @@
 //! Local sketchbook backup, restore and startup selection.
 use super::super::Player;
 use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use anyhow::{Result, ensure};
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};

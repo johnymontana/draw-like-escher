@@ -5,6 +5,7 @@ use crate::keymap::{
     OpenSuggested,
 };
 use crate::player::accessibility::{WindowKeys, heading, status};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},

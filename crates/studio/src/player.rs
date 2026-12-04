@@ -15,6 +15,7 @@ mod lesson_demo;
 mod shell;
 #[path = "study.rs"]
 mod study;
+use crate::theme::rgb;
 use browser::Browser;
 use gpui::{prelude::*, *};
 use std::collections::HashMap;

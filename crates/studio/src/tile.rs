@@ -2,6 +2,7 @@
 use crate::canvas::{Coord, Frame, SharedPaths};
 use crate::keymap::{MarkPoint, MoveCursor};
 use crate::player::accessibility::{StudioControl, WindowKeys, heading, picture, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use std::collections::HashSet;
 

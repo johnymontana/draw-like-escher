@@ -19,12 +19,12 @@
 //! unchanged: the studio handles a letter in the context in front before the menu sees it.
 use crate::keymap::*;
 use crate::player::accessibility::{StudioControl, accessible_name};
+use crate::theme::rgb;
 use gpui::{
     Action, AnyView, App, AppContext as _, Context, DismissEvent, Entity, FocusHandle, Focusable,
     HighlightStyle, InteractiveElement, IntoElement, Keymap, Menu, MenuItem, MouseButton,
     ParentElement, Render, Role, StatefulInteractiveElement, Styled, StyledText, Subscription,
     SystemMenuType, UnderlineStyle, Window, anchored, deferred, div, prelude::FluentBuilder, px,
-    rgb,
 };
 use gpui_component::menu::PopupMenu;
 

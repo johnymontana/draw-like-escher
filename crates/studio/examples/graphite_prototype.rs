@@ -1064,7 +1064,7 @@ impl Render for Prototype {
             .flex_shrink_0()
             .bg(rgb(PAPER))
             .border_1()
-            .border_color(rgb(theme::BORDER));
+            .border_color(theme::rgb(theme::BORDER));
         let plate = match self.opts.scene {
             Scene::Patch | Scene::Demo => {
                 let plate = plate.children(self.chunks.iter().map(|c| {
@@ -1145,8 +1145,8 @@ impl Render for Prototype {
             .flex()
             .flex_col()
             .gap_2()
-            .bg(rgb(theme::SURFACE))
-            .text_color(rgb(theme::TEXT_TOOL))
+            .bg(theme::rgb(theme::SURFACE))
+            .text_color(theme::rgb(theme::TEXT_TOOL))
             .child(self.header(finished, t, cx))
             .child(plate)
             .child(
