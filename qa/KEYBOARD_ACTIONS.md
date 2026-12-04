@@ -21,6 +21,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
+The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail.
+
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
 Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
@@ -40,7 +42,7 @@ Nothing in a lesson advances on a timer. Left and Right move one step at a time 
 | `cmd-0` | `studio::DefaultText` | `Studio` | Restore 100% text |
 | `pageup` | `studio::ScrollPageUp` | `Studio` | Scroll the lesson or desk up (not the catalog) |
 | `pagedown` | `studio::ScrollPageDown` | `Studio` | Scroll the lesson or desk down (not the catalog) |
-| `escape` | `studio::Dismiss` | `Studio` | Close display controls; else leave the desk or catalog; else leave reference view; on the lesson, open the catalog |
+| `escape` | `studio::Dismiss` | `Studio` | Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view or close the More tray; on the lesson, open the catalog; on a room's first screen, move focus to the rail |
 | `ctrl-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `cmd-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `b` | `studio::OpenSketchbook` | `Studio && !Input` | Open the sketchbook (not in reference view) |
@@ -120,6 +122,14 @@ Nothing in a lesson advances on a timer. Left and Right move one step at a time 
 | `escape` | `studio::Dismiss` | `SecondaryWindow` | Close this window |
 | `tab` | `studio::FocusNext` | `SecondaryWindow` | Move focus to the next control |
 | `shift-tab` | `studio::FocusPrevious` | `SecondaryWindow` | Move focus to the previous control |
+| `cmd-1` | `studio::ShowDesk` | `Studio` | Show the Desk |
+| `ctrl-1` | `studio::ShowDesk` | `Studio` | Show the Desk |
+| `cmd-2` | `studio::ShowEasel` | `Studio` | Show the Easel: the lesson |
+| `ctrl-2` | `studio::ShowEasel` | `Studio` | Show the Easel: the lesson |
+| `cmd-3` | `studio::ShowFlatFile` | `Studio` | Show the Flat file: the sketchbook |
+| `ctrl-3` | `studio::ShowFlatFile` | `Studio` | Show the Flat file: the sketchbook |
+| `cmd-4` | `studio::ShowBench` | `Studio` | Show the Bench: the workshop tools |
+| `ctrl-4` | `studio::ShowBench` | `Studio` | Show the Bench: the workshop tools |
 | `f10` | `studio::OpenMenuBar` | `MenuShell` | Open the first menu of the in-window menu bar, or close the open menu |
 | `alt-d` | `studio::OpenMenu` | `MenuShell` | Open the Drawing Studio menu (in-window menu bar on macOS) |
 | `alt-f` | `studio::OpenMenu` | `MenuShell` | Open the File menu |

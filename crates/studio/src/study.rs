@@ -171,11 +171,11 @@ struct SavedDrawing {
 pub(super) struct StudyDesk {
     pub(super) scroll: ScrollHandle,
     pub screen: Option<Screen>,
-    library: Option<Library>,
+    pub(super) library: Option<Library>,
     opening: bool,
     opened_once: bool,
     opening_error: Option<String>,
-    message: Option<String>,
+    pub(super) message: Option<String>,
     draft: Option<Draft>,
     /// The page reference offered to the next drawing, read from the library.
     next_page: Option<String>,
@@ -218,6 +218,8 @@ impl Player {
                 this.desk.opening = false;
                 match opened {
                     Ok((library,pending,cursor,next_page)) => {
+                        // A saved place means an earlier session: the studio opens on the Desk.
+                        let returning = cursor.is_some() && !this.desk.position_changed && !this.desk.opened_once;
                         this.desk.library = Some(library);
                         this.desk.next_page = next_page;
                         if !this.desk.position_changed && !this.desk.opened_once &&
@@ -228,11 +230,12 @@ impl Player {
                         if this.desk.position_changed { this.checkpoint(cx); }
                         if let Some(pending) = pending {
                             this.desk.draft = Some(Draft::recover(pending, window, cx));
-                            this.desk.screen = Some(Screen::Capture);
+                            this.show_screen(Screen::Capture);
                             this.desk.message = Some("An earlier save was interrupted. Retry this drawing or edit the draft.".into());
                             this.browser = None;
                             this.quiet = false;
                         }
+                        if returning { this.open_on_desk(); }
                         if this.desk.screen == Some(Screen::Sketchbook) { this.load_history(cx); }
                         if this.desk.screen == Some(Screen::Evidence) { this.open_evidence(cx); }
                         if this.desk.screen==Some(Screen::Portfolio) {this.open_portfolio(cx);}
@@ -255,6 +258,7 @@ impl Player {
             self.desk.message = None;
         }
         self.desk.screen = Some(screen);
+        self.enter_screen(screen);
     }
 
     fn lesson_title(&self, lesson_id: &str) -> Option<&str> {
@@ -459,6 +463,7 @@ impl Player {
 
     pub(super) fn leave_desk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.desk.screen = None;
+        self.rooms.room = super::shell::Room::Easel;
         self.desk.message = None;
         // A drawing saved from the lesson close appears there on return.
         if self.closing() {
@@ -1398,7 +1403,7 @@ impl Player {
         };
         // The desk is one sheet on the bench, under its header band.
         let body = div()
-            .w(super::column_width(window, 960.))
+            .w(self.room_column(window, 960.))
             .mx_auto()
             .my(crate::theme::GAP_SECTION)
             .map(crate::theme::sheet)

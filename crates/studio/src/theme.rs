@@ -414,6 +414,24 @@ pub const FOCUS_RING_OUTSET: Pixels = px(4.);
 /// Outer corner of the focus ring. Its inner edges follow it inward by their border widths.
 pub const FOCUS_RING_RADIUS: f32 = 10.;
 
+// The studio shell
+
+/// Width of the room rail at the window's left edge. It is in rems, so a room's icon and its
+/// label ("Flat file" is the longest) fit at every text size.
+pub const RAIL_WIDTH: Rems = Rems(5.5);
+/// Between the rail's edges and its rooms, and between one room and the next.
+pub const RAIL_PAD: Rems = Rems(0.25);
+/// Above and below a room's icon and label.
+pub const RAIL_ITEM_PAD_Y: Rems = Rems(0.5);
+/// Width of the bar beside the selected room, which marks it by shape as well as by fill.
+pub const RAIL_MARKER: Rems = Rems(0.25);
+/// Either side of the breadcrumb at the top of the room.
+pub const BREADCRUMB_PAD_X: Rems = Rems(1.25);
+/// Above and below the breadcrumb.
+pub const BREADCRUMB_PAD_Y: Rems = Rems(0.25);
+/// Widest reading column of the Desk and the Bench, in multiples of the base text size.
+pub const ROOM_MEASURE_REMS: f32 = 40.;
+
 // Lesson stage
 
 /// Share of the lesson stage's width that the art plate takes when the instructions sit

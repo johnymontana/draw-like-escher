@@ -38,6 +38,7 @@ The assembler takes a new output path, verifies the engine archive, and bundles 
 
 | Task | Controls |
 | --- | --- |
+| Find your way | The studio is one window. The rail at its left edge moves between four rooms: the **Desk** (where you stopped), the **Easel** (the lesson and the catalog), the **Flat file** (the sketchbook, portfolio and skill evidence) and the **Bench** (the workshop tools). **Command–1** to **Command–4** on Mac, or **Ctrl–1** to **Ctrl–4** on Linux, show them. **Tab** moves from the rail into the room, and **Esc** goes back one level. The first launch opens on the mug lesson; later launches open on the Desk. |
 | Choose a lesson | **L** opens the catalog. Use **↑/↓** to select, **Enter** for the guided sequence, or **I** for the independent exercise. **G** shows related lessons, **E** opens the worked example, and **Backspace** returns to the previous selection. |
 | Draw at your own pace | **←/→** move between stages. **H** hides or reveals the example. **Space** plays or pauses a worked sequence at five-second intervals. **R** opens a quiet full-screen reference, **+/−** zoom it, and **Esc** returns to the prompt. |
 | Record a study | **S** opens the record form with the next notebook page already filled in. Add a photo of your page if you like. Save with **Ctrl–Enter** on Linux or **Command–Enter** on Mac. An interrupted save can be retried with the original drawing ID. |

@@ -1,5 +1,6 @@
 //! The studio window's key context and its handlers for the actions in `crate::keymap`.
 use super::browser::CatalogCommand;
+use super::shell::Room;
 use super::study::Screen;
 use super::{Command, Player};
 use crate::keymap::{
@@ -7,8 +8,8 @@ use crate::keymap::{
     IndependentPrompt, LargerText, LessonTool, NextExampleStage, NextStage, OpenEvidence,
     OpenLesson, OpenPortfolio, OpenSketchbook, PreviousExampleStage, PreviousSelection,
     PreviousStage, PrintExercise, ReadingView, Record, ReferenceView, ReviewDrawing, SaveDrawing,
-    ScrollPageDown, ScrollPageUp, SelectNext, SelectPrevious, SmallerText, ToggleExample,
-    UseThisSkill, WorkedExample, ZoomIn, ZoomOut,
+    ScrollPageDown, ScrollPageUp, SelectNext, SelectPrevious, ShowBench, ShowDesk, ShowEasel,
+    ShowFlatFile, SmallerText, ToggleExample, UseThisSkill, WorkedExample, ZoomIn, ZoomOut,
 };
 use gpui::{prelude::*, *};
 
@@ -37,9 +38,12 @@ impl OnActionIn for Stateful<Div> {
 }
 
 impl Player {
-    /// `Studio` plus the screen on show: `Desk`, `Catalog`, `Reference` or `Lesson`.
+    /// `Studio` plus the screen on show: `Home` (the Desk room), `Bench`, `Desk` (the Flat file
+    /// and the record form), `Catalog`, `Reference` or `Lesson`.
     pub(super) fn key_context(&self) -> &'static str {
-        if self.desk.screen.is_some() {
+        if let Some(context) = self.room_key_context() {
+            context
+        } else if self.desk.screen.is_some() {
             "Studio Desk"
         } else if self.browser.is_some() {
             "Studio Catalog"
@@ -122,7 +126,7 @@ impl Player {
                 if this.quiet {
                     return cx.propagate();
                 }
-                if this.browser.is_some() {
+                if this.browser.is_some() && this.rooms.room == Room::Easel {
                     this.catalog_command(CatalogCommand::Close, cx);
                 } else {
                     this.desk.screen = None;
@@ -287,22 +291,39 @@ impl Player {
                 this.open_archive(window, cx)
             }),
         )
+        .on_action_in(
+            ctx,
+            cx.listener(|this, _: &ShowDesk, window, cx| {
+                this.show_room(Room::Desk, false, window, cx)
+            }),
+        )
+        .on_action_in(
+            ctx,
+            cx.listener(|this, _: &ShowEasel, window, cx| {
+                this.show_room(Room::Easel, false, window, cx)
+            }),
+        )
+        .on_action_in(
+            ctx,
+            cx.listener(|this, _: &ShowFlatFile, window, cx| {
+                this.show_room(Room::FlatFile, false, window, cx)
+            }),
+        )
+        .on_action_in(
+            ctx,
+            cx.listener(|this, _: &ShowBench, window, cx| {
+                this.show_room(Room::Bench, false, window, cx)
+            }),
+        )
     }
 
-    /// Escape backs out one layer at a time.
+    /// Escape backs out one level at a time: the display controls first, then the room's own
+    /// levels (see `Player::back_one_level`).
     fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
         if self.presentation.controls_open {
             self.toggle_presentation(window, cx);
-        } else if self.desk.screen.is_some() {
-            self.leave_desk(window, cx);
-        } else if self.browser.is_some() {
-            self.catalog_command(CatalogCommand::Close, cx);
-        } else if self.quiet {
-            self.apply(Command::Return, window, cx);
-        } else if self.tray {
-            self.close_tray(window, cx);
         } else {
-            self.show_browser(cx);
+            self.back_one_level(window, cx);
         }
     }
 

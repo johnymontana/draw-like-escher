@@ -173,6 +173,7 @@ impl Choices {
                         p.desk.screen = None;
                         p.browser = None;
                         p.quiet = false;
+                        p.rooms.room = crate::player::shell::Room::Easel;
                         p.lesson = i;
                         p.go_to(stage);
                         p.checkpoint(cx);

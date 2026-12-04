@@ -1,0 +1,685 @@
+//! The one-window shell (ADR-single-window-shell): a rail at the window's left edge that moves
+//! between four rooms, a breadcrumb at the top of the room, and the room itself.
+//!
+//! - **Desk** is home: where the learner stopped, and the way to everything else.
+//! - **Easel** is the lesson, with the catalogue above it and the record form beside it.
+//! - **Flat file** is the sketchbook, with the portfolio and skill evidence as views of it.
+//! - **Bench** holds the workshop tools.
+//!
+//! The rooms keep one focus order, rail then room then the room's actions, because the rail's
+//! focus handles sort ahead of the window root: settling focus from the root reaches the room's
+//! first control, and Shift-Tab from there reaches the rail. Escape goes back one level, ending
+//! on the rail, as [`Player::back_one_level`] describes.
+//!
+//! The first launch opens straight into the first lesson; a launch that finds a saved place
+//! opens on the Desk.
+use super::accessibility::{Settle, StudioControl, group, heading, status, words};
+use super::study::Screen;
+use super::{Command, Player, stage_name};
+use gpui::{prelude::*, *};
+
+/// One of the studio's four rooms, in rail order.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Room {
+    Desk,
+    #[default]
+    Easel,
+    FlatFile,
+    Bench,
+}
+
+impl Room {
+    pub(super) const ALL: [Room; 4] = [Room::Desk, Room::Easel, Room::FlatFile, Room::Bench];
+
+    pub(super) fn label(self) -> &'static str {
+        match self {
+            Room::Desk => "Desk",
+            Room::Easel => "Easel",
+            Room::FlatFile => "Flat file",
+            Room::Bench => "Bench",
+        }
+    }
+
+    fn icon(self) -> &'static str {
+        match self {
+            Room::Desk => "pin",
+            Room::Easel => "pencil",
+            Room::FlatFile => "drawer",
+            Room::Bench => "dividers",
+        }
+    }
+
+    /// The element id of the room's rail item.
+    fn id(self) -> &'static str {
+        match self {
+            Room::Desk => "room-desk",
+            Room::Easel => "room-easel",
+            Room::FlatFile => "room-flat-file",
+            Room::Bench => "room-bench",
+        }
+    }
+}
+
+/// The shell's own state: the room on show and where each room was left.
+#[derive(Default)]
+pub(super) struct Rooms {
+    pub(super) room: Room,
+    /// The Flat file view to show on return: the sketchbook, portfolio or skill evidence.
+    shelf: Option<Screen>,
+    /// The Desk's and the Bench's scroll area.
+    pub(super) scroll: ScrollHandle,
+}
+
+impl Rooms {
+    /// The rooms, with the rail's focus handles given to `keys` ahead of the window root in
+    /// tab order, so Tab reaches the rail first and settling focus from the root skips it.
+    pub(super) fn new(keys: &super::accessibility::MainFocus, cx: &mut App) -> Self {
+        for room in Room::ALL {
+            keys.seed(room.id(), &cx.focus_handle().tab_stop(true).tab_index(-1));
+        }
+        Self::default()
+    }
+}
+
+/// The room shown from the Desk's resume card and from the Easel's place on the rail.
+const CONTINUE: &str = "desk-continue";
+
+impl Player {
+    /// Show `room`. From the rail, focus stays on the room's rail item, where Tab goes on into
+    /// the room; from a shortcut or a link, or from the rail item of the room already on show,
+    /// focus settles in the room.
+    pub(super) fn show_room(
+        &mut self,
+        room: Room,
+        from_rail: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let moved = room != self.rooms.room;
+        if moved {
+            self.leave_room();
+            match room {
+                Room::FlatFile => match self.rooms.shelf {
+                    Some(Screen::Portfolio) => self.open_portfolio(cx),
+                    Some(Screen::Evidence) => self.open_evidence(cx),
+                    _ => self.open_sketchbook(cx),
+                },
+                _ => self.rooms.room = room,
+            }
+            if room == Room::Easel && self.closing() {
+                // A drawing saved meanwhile appears on the lesson close.
+                self.load_close(cx);
+            }
+            // Leaving the Flat file from here never hands focus back to a lesson control.
+            self.presentation.desk_origin = None;
+        }
+        if from_rail && moved {
+            self.refocus = false;
+            self.presentation
+                .keys
+                .handle(room.id(), cx)
+                .focus(window, cx);
+        } else {
+            self.refocus = true;
+        }
+        cx.notify();
+    }
+
+    /// Close what belongs only to the room on show: the catalogue, lamp mode, the lesson's
+    /// tray, the record form and a Flat file view. The lesson keeps its place.
+    fn leave_room(&mut self) {
+        self.browser = None;
+        self.quiet = false;
+        self.tray = false;
+        self.presentation.catalog_origin = None;
+        if self.desk.screen.take().is_some() {
+            self.desk.message = None;
+        }
+    }
+
+    /// Called when a desk screen opens: the record form belongs to the Easel and the other
+    /// screens are the Flat file.
+    pub(super) fn enter_screen(&mut self, screen: Screen) {
+        if screen == Screen::Capture {
+            self.rooms.room = Room::Easel;
+        } else {
+            self.rooms.room = Room::FlatFile;
+            self.rooms.shelf = Some(screen);
+        }
+    }
+
+    /// Called when the library first opens. A saved place means the learner has drawn here
+    /// before, so the studio opens on the Desk, unless the learner has already moved on.
+    pub(super) fn open_on_desk(&mut self) {
+        if self.rooms.room == Room::Easel
+            && self.desk.screen.is_none()
+            && self.browser.is_none()
+            && !self.quiet
+        {
+            self.rooms.room = Room::Desk;
+        }
+    }
+
+    /// Escape: back one level. A Flat file view returns to the sketchbook; on the Easel the
+    /// record form, lamp mode and the tray close, and the lesson rises to the catalogue. A
+    /// room's top level, the Desk, the Bench, the sketchbook and the catalogue, returns to the
+    /// room's place on the rail, where Escape stops.
+    pub(super) fn back_one_level(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.rooms.room {
+            Room::FlatFile
+                if matches!(self.desk.screen, Some(Screen::Portfolio | Screen::Evidence)) =>
+            {
+                self.open_sketchbook(cx)
+            }
+            Room::Easel if self.desk.screen.is_some() => self.leave_desk(window, cx),
+            Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
+            Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
+            Room::Easel if self.tray => self.close_tray(window, cx),
+            Room::Easel => self.show_browser(cx),
+            Room::Desk | Room::Bench | Room::FlatFile => self.focus_rail(window, cx),
+        }
+    }
+
+    /// Focus the rail item of the room on show; on the rail already, Escape does nothing.
+    fn focus_rail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.presentation
+            .keys
+            .handle(self.rooms.room.id(), cx)
+            .focus(window, cx);
+        cx.notify();
+    }
+
+    /// The key context of the Desk and the Bench, which answer only the keys of every room.
+    pub(super) fn room_key_context(&self) -> Option<&'static str> {
+        match self.rooms.room {
+            Room::Desk => Some("Studio Home"),
+            Room::Bench => Some("Studio Bench"),
+            Room::Easel | Room::FlatFile => None,
+        }
+    }
+
+    /// Where focus settles on the Desk (its resume button) and on the Bench (its first control).
+    pub(super) fn room_settle(&self, cx: &mut App) -> Option<Settle> {
+        match self.rooms.room {
+            Room::Desk => Some(Settle::Control(self.presentation.keys.handle(CONTINUE, cx))),
+            Room::Bench => Some(Settle::First),
+            Room::Easel | Room::FlatFile => None,
+        }
+    }
+
+    /// Whether the rail and the breadcrumb show: everywhere but lamp mode, which dims the
+    /// window to the reference.
+    fn framed(&self) -> bool {
+        !self.quiet
+    }
+
+    /// The room's width: the window's, less the rail's.
+    pub(super) fn room_width(&self, window: &Window) -> f32 {
+        let width = f32::from(window.viewport_size().width);
+        if !self.framed() {
+            return width;
+        }
+        // The rail's right edge is a 1 px hairline.
+        let rail = crate::theme::RAIL_WIDTH.0 * f32::from(window.rem_size()) + 1.;
+        (width - rail).max(0.)
+    }
+
+    /// The room's size: the window's, less the rail's width.
+    pub(super) fn room_size(&self, window: &Window) -> Size<Pixels> {
+        size(px(self.room_width(window)), window.viewport_size().height)
+    }
+
+    /// The width of a centred reading column in the room: the room's width less a margin
+    /// either side, up to `max`. A wrapping column needs a definite width (see
+    /// [`super::column_width`]).
+    pub(super) fn room_column(&self, window: &Window, max: f32) -> Pixels {
+        let rem = f32::from(window.rem_size());
+        let room = self.room_width(window) - 2. * crate::theme::GAP_SECTION.0 * rem;
+        px(room.max(rem).min(max))
+    }
+
+    /// The scroll area that Page Up and Page Down move.
+    pub(super) fn page_scroll(&self) -> &ScrollHandle {
+        match self.rooms.room {
+            Room::Desk | Room::Bench => &self.rooms.scroll,
+            _ if self.desk.screen.is_some() => &self.desk.scroll,
+            _ => &self.scroll,
+        }
+    }
+
+    /// The window: the rail and the breadcrumb beside and above `room`. The window root holds
+    /// the focus, the key context and the actions, so every room and the rail answer the same
+    /// keys.
+    pub(super) fn frame(&self, room: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
+        let root = div()
+            .id("studio")
+            .track_focus(&self.focus)
+            .tab_group()
+            .key_context(self.key_context())
+            .map(|el| self.studio_actions(el, cx))
+            .size_full()
+            .flex()
+            .bg(rgb(crate::theme::BENCH))
+            .text_color(rgb(crate::theme::TEXT_ON_BENCH));
+        if !self.framed() {
+            return root.child(room);
+        }
+        // The rail lies outside every scroll area.
+        self.presentation.keys.region(None);
+        root.child(self.rail(cx)).child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .h_full()
+                .flex()
+                .flex_col()
+                .child(self.breadcrumb())
+                .child(room),
+        )
+    }
+
+    /// The four rooms, one above the other, each an icon over its name. The room on show is
+    /// filled, set in bold, marked by a bar at the window's edge and exposed as selected.
+    fn rail(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let current = self.rooms.room;
+        group("rooms", "Rooms")
+            .role(Role::TabList)
+            .flex_none()
+            .w(crate::theme::RAIL_WIDTH)
+            .h_full()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::RAIL_PAD)
+            .py(crate::theme::RAIL_PAD)
+            .pr(crate::theme::RAIL_PAD)
+            .border_r_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .children(Room::ALL.into_iter().map(|room| {
+                let selected = room == current;
+                let (text, marker) = if selected {
+                    (crate::theme::ON_SELECTED, crate::theme::TEXT_ON_BENCH)
+                } else {
+                    (crate::theme::TEXT_ON_BENCH, crate::theme::BENCH)
+                };
+                let item = self
+                    .presentation
+                    .keys
+                    .control(room.id(), room.label())
+                    .role(Role::Tab)
+                    .aria_selected(selected)
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .gap(crate::theme::GAP_TIGHT)
+                    .py(crate::theme::RAIL_ITEM_PAD_Y)
+                    .rounded(crate::theme::RADIUS_CONTROL)
+                    .cursor_pointer()
+                    .text_color(rgb(text))
+                    .map(|el| match selected {
+                        true => el.studio_selected().font_weight(FontWeight::BOLD),
+                        false => el.hover(|el| el.bg(rgb(crate::theme::HOVER_ROW))),
+                    })
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.show_room(room, true, window, cx)
+                    }))
+                    .child(crate::icons::icon(room.icon()).text_color(rgb(text)))
+                    .child(div().w_full().text_xs().text_center().child(room.label()));
+                div()
+                    .flex()
+                    .gap(crate::theme::RAIL_PAD)
+                    .child(
+                        div()
+                            .flex_none()
+                            .w(crate::theme::RAIL_MARKER)
+                            .rounded_r(crate::theme::RADIUS_KEYCAP)
+                            .bg(rgb(marker)),
+                    )
+                    .child(item)
+            }))
+    }
+
+    /// Where the learner is, from the room down: "Easel › The shape inside a handle".
+    pub(super) fn breadcrumb_trail(&self) -> Vec<String> {
+        let mut trail = vec![self.rooms.room.label().to_string()];
+        match self.rooms.room {
+            Room::Desk | Room::Bench => {}
+            Room::FlatFile => {
+                trail.push("Sketchbook".into());
+                match self.desk.screen {
+                    Some(Screen::Portfolio) => trail.push("Portfolio".into()),
+                    Some(Screen::Evidence) => trail.push("Skill evidence".into()),
+                    _ => {}
+                }
+            }
+            Room::Easel => {
+                trail.push("All lessons".into());
+                if self.browser.is_none() {
+                    trail.push(self.lesson().title.clone());
+                    if self.desk.screen == Some(Screen::Capture) {
+                        trail.push("Record your drawing".into());
+                    }
+                }
+            }
+        }
+        trail
+    }
+
+    fn breadcrumb(&self) -> Stateful<Div> {
+        let trail = self.breadcrumb_trail().join("  ›  ");
+        group("breadcrumb", "You are here")
+            .flex_none()
+            .px(crate::theme::BREADCRUMB_PAD_X)
+            .py(crate::theme::BREADCRUMB_PAD_Y)
+            .border_b_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .text_sm()
+            .child(words("breadcrumb-trail", trail))
+    }
+
+    /// A room's title band: its heading and the display toggle, as on the other screens.
+    fn room_header(&self, title: &'static str, cx: &mut Context<Self>) -> Div {
+        div()
+            .flex()
+            .justify_between()
+            .flex_wrap()
+            .items_center()
+            .px(crate::theme::DESK_BAND_PAD_X)
+            .py(crate::theme::DESK_BAND_PAD_Y)
+            .border_b_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .child(
+                heading("room-title", 1, title)
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_2xl(),
+            )
+            .child(self.display_toggle(cx))
+    }
+
+    /// The Desk or the Bench: a title band over one scrolling sheet.
+    pub(super) fn room_view(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let (title, body) = match self.rooms.room {
+            Room::Bench => ("Bench", self.bench(cx)),
+            _ => ("Desk", self.desk_home(cx)),
+        };
+        let rem = f32::from(window.rem_size());
+        let column = self.room_column(window, crate::theme::ROOM_MEASURE_REMS * rem);
+        self.presentation.keys.region(Some(&self.rooms.scroll));
+        let sheet = div()
+            .w(column)
+            .mx_auto()
+            .my(crate::theme::GAP_SECTION)
+            .map(crate::theme::sheet)
+            .px(crate::theme::DESK_PAD_X)
+            .py(crate::theme::DESK_PAD_Y)
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_SECTION)
+            .child(body);
+        div()
+            .size_full()
+            .min_h_0()
+            .flex()
+            .flex_col()
+            .child(self.room_header(title, cx))
+            .child(
+                div()
+                    .id("room-scroll")
+                    .track_scroll(&self.rooms.scroll)
+                    .overflow_y_scroll()
+                    .flex_1()
+                    .min_h_0()
+                    .child(sheet),
+            )
+    }
+
+    /// Where the learner stopped and the one button that goes back to it, then the way to the
+    /// catalogue, the sketchbook and practice suggestions. I-desk-home builds the full Desk.
+    fn desk_home(&self, cx: &mut Context<Self>) -> Div {
+        let lesson = self.lesson();
+        let steps = lesson.steps.len() + 1;
+        let place = match lesson.steps.get(self.stage) {
+            Some(step) => format!(
+                "{}    ·    Step {} of {steps}",
+                stage_name(&step.kind),
+                self.stage + 1
+            ),
+            None => format!("Independent drawing    ·    Step {steps} of {steps}"),
+        };
+        let resume = group("desk-resume", "Continue where you stopped")
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .child(
+                div()
+                    .text_sm()
+                    .font_weight(FontWeight::BOLD)
+                    .text_color(rgb(crate::theme::ACCENT))
+                    .child("Continue where you stopped"),
+            )
+            .child(
+                heading("desk-lesson", 2, lesson.title.clone())
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_xl(),
+            )
+            .child(words("desk-place", place))
+            .child(
+                div().flex().child(
+                    self.button_face(CONTINUE, "Continue lesson", true)
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.show_room(Room::Easel, false, window, cx)
+                        })),
+                ),
+            );
+        let elsewhere = group("desk-elsewhere", "Elsewhere in the studio")
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .pt(crate::theme::GAP_SECTION)
+            .border_t_1()
+            .border_color(rgb(crate::theme::RULE_ON_PAPER))
+            .child(
+                heading("desk-elsewhere-title", 2, "Elsewhere in the studio")
+                    .text_sm()
+                    .font_weight(FontWeight::BOLD),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap(crate::theme::GAP_ROW)
+                    .child(
+                        self.button_face("desk-catalog", "All lessons", false)
+                            .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx))),
+                    )
+                    .child(
+                        self.button_face("desk-sketchbook", "Sketchbook", false)
+                            .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx))),
+                    )
+                    .child(
+                        self.button_face("desk-suggestions", "Practice suggestions", false)
+                            .on_click(cx.listener(|this, _, _, cx| this.open_practice_choices(cx))),
+                    ),
+            );
+        div()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_SECTION)
+            .child(resume)
+            .child(elsewhere)
+            .when_some(self.tool_error.clone(), |el, error| {
+                el.child(status("room-error", error))
+            })
+    }
+
+    /// The workshop tools, each opening in its own window until I-bench-tools brings them
+    /// onto the Bench.
+    fn bench(&self, cx: &mut Context<Self>) -> Div {
+        let library = self.desk.library.clone();
+        div()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_SECTION)
+            .child(words(
+                "bench-introduction",
+                "The workshop tools for the tessellation, map and paper lessons. Each tool opens in its own window.",
+            ))
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap(crate::theme::GAP_ROW)
+                    .child(
+                        self.button_face("bench-tile", "Tile preview", false)
+                            .on_click(cx.listener(|_, _, _, cx| crate::tile::open(cx))),
+                    )
+                    .child(
+                        self.button_face("bench-terrain", "Terrain profile", false)
+                            .on_click(cx.listener(|this, _, _, cx| this.open_terrain(cx))),
+                    )
+                    .when_some(library, |row, library| {
+                        row.child(
+                            self.button_face("bench-paper-screens", "Paper screens", false)
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    if let Err(err) =
+                                        crate::paper_screens::open(library.clone(), cx)
+                                    {
+                                        this.tool_error = Some(format!(
+                                            "Could not open the paper screens. {err:#}"
+                                        ));
+                                        cx.notify();
+                                    }
+                                })),
+                        )
+                    }),
+            )
+            .when_some(self.tool_error.clone(), |el, error| {
+                el.child(status("room-error", error))
+            })
+    }
+
+    /// The reading view of the Desk or the Bench; `None` in the other rooms.
+    pub(super) fn room_reading_view(&self) -> Option<(String, String)> {
+        use crate::printing::escape_html as html;
+        match self.rooms.room {
+            Room::Desk => {
+                let lesson = self.lesson();
+                Some((
+                    "Desk".into(),
+                    format!(
+                        "<h1>Desk</h1><h2>Continue where you stopped</h2><p>{}, step {} of {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue, Sketchbook opens the Flat file, and Practice suggestions opens a window of choices.</p>",
+                        html(&lesson.title),
+                        (self.stage + 1).min(lesson.steps.len() + 1),
+                        lesson.steps.len() + 1
+                    ),
+                ))
+            }
+            Room::Bench => Some((
+                "Bench".into(),
+                "<h1>Bench</h1><p>The workshop tools for the tessellation, map and paper lessons: Tile preview, Terrain profile and Paper screens. Each tool opens in its own window.</p>".into(),
+            )),
+            Room::Easel | Room::FlatFile => None,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Room;
+    use gpui::{KeyContext, Keymap, Keystroke};
+
+    /// Actions a keystroke dispatches in a context stack, highest precedence first.
+    fn dispatched(keys: &'static str, stack: &[&str]) -> Vec<&'static str> {
+        let keymap = Keymap::new(
+            crate::keymap::shortcuts()
+                .into_iter()
+                .map(|s| s.binding)
+                .collect(),
+        );
+        let stack: Vec<KeyContext> = stack
+            .iter()
+            .map(|c| KeyContext::parse(c).unwrap())
+            .collect();
+        keymap
+            .bindings_for_input(&[Keystroke::parse(keys).unwrap()], &stack)
+            .0
+            .iter()
+            .map(|b| b.action().name())
+            .collect()
+    }
+
+    #[test]
+    fn every_room_answers_the_room_keys_and_only_the_easel_steps_the_lesson() {
+        let rooms = [
+            "studio::ShowDesk",
+            "studio::ShowEasel",
+            "studio::ShowFlatFile",
+            "studio::ShowBench",
+        ];
+        for screen in [
+            "Studio Home",
+            "Studio Lesson",
+            "Studio Catalog",
+            "Studio Desk",
+            "Studio Bench",
+            "Studio Reference",
+        ] {
+            for (room, keys) in rooms.iter().zip([
+                ["cmd-1", "ctrl-1"],
+                ["cmd-2", "ctrl-2"],
+                ["cmd-3", "ctrl-3"],
+                ["cmd-4", "ctrl-4"],
+            ]) {
+                for keys in keys {
+                    assert_eq!(
+                        dispatched(keys, &["Root", screen]),
+                        [*room],
+                        "{keys} {screen}"
+                    );
+                }
+            }
+            for keys in ["b", "l", "s", "escape", "f1", "f2"] {
+                assert!(
+                    !dispatched(keys, &["Root", screen]).is_empty(),
+                    "{keys} {screen}"
+                );
+            }
+        }
+        // A text field keeps typed letters but still answers the room keys.
+        assert_eq!(
+            dispatched("cmd-1", &["Root", "Studio Desk", "Input"]),
+            ["studio::ShowDesk"]
+        );
+        for screen in ["Studio Home", "Studio Bench"] {
+            for keys in ["left", "right", "space", "r", "h", "up", "enter", "p", "e"] {
+                assert!(
+                    dispatched(keys, &["Root", screen]).is_empty(),
+                    "{keys} {screen}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_rail_names_four_rooms_in_order() {
+        let labels: Vec<_> = Room::ALL.iter().map(|r| r.label()).collect();
+        assert_eq!(labels, ["Desk", "Easel", "Flat file", "Bench"]);
+        assert_eq!(
+            Room::default(),
+            Room::Easel,
+            "the first launch opens the lesson"
+        );
+    }
+
+    #[test]
+    fn every_room_has_an_icon_that_ships() {
+        for room in Room::ALL {
+            let path = format!("icons/{}.svg", room.icon());
+            assert!(
+                crate::icons::ICONS.iter().any(|(p, _)| *p == path),
+                "{path}"
+            );
+        }
+    }
+}

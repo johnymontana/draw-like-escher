@@ -7,6 +7,8 @@ mod browser;
 mod commands;
 #[path = "footer.rs"]
 mod footer;
+#[path = "shell.rs"]
+mod shell;
 #[path = "study.rs"]
 mod study;
 use browser::Browser;
@@ -31,6 +33,8 @@ enum Command {
 
 pub struct Player {
     desk: StudyDesk,
+    /// The room on show and the rail that moves between rooms.
+    rooms: shell::Rooms,
     presentation: Presentation,
     browser: Option<Browser>,
     tool_error: Option<String>,
@@ -58,9 +62,11 @@ impl Player {
     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
+        let presentation = Presentation::load(cx);
         let mut player = Self {
             desk: StudyDesk::default(),
-            presentation: Presentation::load(cx),
+            rooms: shell::Rooms::new(&presentation.keys, cx),
+            presentation,
             browser: None,
             tool_error: None,
             pack,
@@ -337,6 +343,7 @@ const REFERENCE_VIEW: &str = "reference-view";
 impl Render for Player {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let studio = self.studio(window, cx);
+        let studio = self.frame(studio, cx);
         // A control met for the first time gets its lasting focus handle, and the window draws
         // once more so the control carries it before the learner can reach it.
         if self.presentation.keys.fill(cx) {
@@ -358,13 +365,15 @@ impl Player {
         if self.desk.screen.is_some() || self.browser.is_some() {
             self.tray = false;
         }
-        let size = window.viewport_size();
+        let size = self.room_size(window);
         let text = f32::from(window.rem_size());
         let compact = f32::from(size.width) / text < 42. || f32::from(size.height) / text < 27.;
         let keys = &self.presentation.keys;
         // After a screen change one control holds focus: the lesson's primary action, the
         // close's record button, or a desk screen's first control.
-        let settle = if self.desk.screen.is_some() {
+        let settle = if let Some(settle) = self.room_settle(cx) {
+            settle
+        } else if self.desk.screen.is_some() {
             Settle::First
         } else if self.browser.is_some() || self.quiet {
             Settle::Lost
@@ -375,17 +384,17 @@ impl Player {
         };
         let base = div()
             .id("paper-practice")
-            .track_focus(&self.focus)
-            .tab_group()
-            .key_context(self.key_context())
-            .map(|el| self.studio_actions(el, cx))
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .w_full()
             .flex()
             .flex_col()
             .bg(rgb(crate::theme::BENCH))
             .text_color(rgb(crate::theme::TEXT_ON_BENCH))
             .child(self.presentation.keys.settle(&self.focus, settle));
-        let whole_page = compact && self.browser.is_none() && !self.quiet;
+        // The Desk and the Bench keep their title band and scroll their sheet below it.
+        let whole_page =
+            compact && self.browser.is_none() && !self.quiet && self.room_key_context().is_none();
         // In a small window the whole page scrolls, header and footer included.
         let page = whole_page.then(|| {
             if self.desk.screen.is_some() {
@@ -407,6 +416,9 @@ impl Player {
         let base = base.when(self.presentation.controls_open, |el| {
             el.child(self.display_controls(cx))
         });
+        if self.room_key_context().is_some() {
+            return base.child(self.room_view(window, cx));
+        }
         if self.desk.screen.is_some() {
             return base.child(self.study_view(whole_page, window, cx));
         }
@@ -583,7 +595,7 @@ impl Player {
                         .children(example_controls.map(|c| c.flex_none())),
                 )
         } else {
-            let column = column_width(window, 920.);
+            let column = self.room_column(window, 920.);
             let gutters = if compact { 1.5 } else { 4. } * text;
             let art_width = f32::from(column) - gutters;
             let art_height = (art_width / art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO))
@@ -643,11 +655,6 @@ impl Player {
                 .border_color(rgb(crate::theme::BORDER))
                 .px(crate::theme::GUTTER)
                 .py(crate::theme::BAND_PAD_Y)
-                .child(
-                    div()
-                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
-                        .child("Drawing studio"),
-                )
                 .child(self.display_toggle(cx))
                 .child(
                     self.presentation
