@@ -1358,6 +1358,8 @@ mod tests {
             // The stored caption, which can be an older automatic one, printed as it is.
             ["card.study", ".caption"].concat(),
             ["escape_html(&a", ".caption)"].concat(),
+            ["earlier", ".caption"].concat(),
+            ["older", ".caption"].concat(),
         ];
         let alternate = [":#", "}"].concat();
         for entry in std::fs::read_dir(dir).unwrap() {

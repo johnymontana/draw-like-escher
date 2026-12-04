@@ -430,30 +430,7 @@ impl Player {
     /// Names drawings for the paper screens, which open from the Portfolio and the Bench and
     /// load their own drawings: titles as in the sketchbook, never a stored caption alone.
     pub(in crate::player) fn drawing_namer(&self) -> crate::paper_screens::Namer {
-        use super::labels;
-        let titles: std::collections::HashMap<String, String> = self
-            .pack
-            .lessons
-            .iter()
-            .map(|lesson| (lesson.id.clone(), lesson.title.clone()))
-            .collect();
-        std::rc::Rc::new(move |a, saved| {
-            let lesson = titles.get(&a.lesson_id).map(String::as_str);
-            let subject = lesson
-                .map(str::to_owned)
-                .unwrap_or_else(|| labels::subject_from_id(&a.lesson_id));
-            let number = labels::attempt_number(saved, a);
-            let page = a.paper_page.as_deref();
-            let now = std::time::SystemTime::now()
-                .duration_since(std::time::SystemTime::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_millis() as i64;
-            crate::paper_screens::Names {
-                title: labels::title(&subject, number, page, a.captured_at_ms, now),
-                printed: labels::dated_title(&subject, number, page, a.captured_at_ms),
-                caption: labels::own_caption(a, lesson).map(str::to_owned),
-            }
-        })
+        pack_namer(&self.pack)
     }
 
     /// A project's name: its lesson's title, or the slug in plain words.
@@ -581,4 +558,33 @@ impl Player {
                 .map(|drawing| self.portfolio_row(drawing, cx)),
         )
     }
+}
+
+/// Names drawings as the sketchbook does, for windows that load their own drawings (the paper
+/// screens and the practice choices): the title with page and day, and the caption only when
+/// the learner wrote one, never an older automatic caption.
+pub(super) fn pack_namer(pack: &studio_curriculum::Pack) -> crate::paper_screens::Namer {
+    use super::labels;
+    let titles: std::collections::HashMap<String, String> = pack
+        .lessons
+        .iter()
+        .map(|lesson| (lesson.id.clone(), lesson.title.clone()))
+        .collect();
+    std::rc::Rc::new(move |a, saved| {
+        let lesson = titles.get(&a.lesson_id).map(String::as_str);
+        let subject = lesson
+            .map(str::to_owned)
+            .unwrap_or_else(|| labels::subject_from_id(&a.lesson_id));
+        let number = labels::attempt_number(saved, a);
+        let page = a.paper_page.as_deref();
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::SystemTime::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis() as i64;
+        crate::paper_screens::Names {
+            title: labels::title(&subject, number, page, a.captured_at_ms, now),
+            printed: labels::dated_title(&subject, number, page, a.captured_at_ms),
+            caption: labels::own_caption(a, lesson).map(str::to_owned),
+        }
+    })
 }
