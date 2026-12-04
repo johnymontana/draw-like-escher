@@ -1,5 +1,7 @@
 //! Offline, versioned lessons for the paper drawing studio.
 pub mod demo;
+mod glossary;
+pub use glossary::GlossaryTerm;
 mod resources;
 mod validation;
 
@@ -36,6 +38,7 @@ pub struct Pack {
     pub topics: Vec<Topic>,
     pub skills: Vec<Skill>,
     pub lessons: Vec<Lesson>,
+    glossary: glossary::Glossary,
 }
 
 /// Format 2: a larger unit of the curriculum, such as Foundations or Maps.
@@ -97,6 +100,8 @@ pub struct Asset {
     pub description: String,
     /// An optional five-centimetre copying exercise in the technique library (format 2).
     pub master_study: Option<MasterStudy>,
+    #[serde(default)]
+    pub glossary: Vec<GlossaryTerm>,
     /// Absolute path resolved and checked at load time.
     #[serde(skip)]
     pub file: PathBuf,
@@ -275,7 +280,9 @@ impl Pack {
                 topic.id
             );
         }
+        let glossary = glossary::Glossary::build(&lessons)?;
         Ok(Self {
+            glossary,
             format_version: index.format_version,
             topics,
             skills: index.skills,

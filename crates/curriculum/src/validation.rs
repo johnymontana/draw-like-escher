@@ -78,7 +78,7 @@ pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
         .flatten()
         .enumerate()
     {
-        for field in ["left_hand_description", "master_study"] {
+        for field in ["left_hand_description", "master_study", "glossary"] {
             if asset.get(field).is_some() {
                 needs(format!("assets[{n}]: field `{field}`"))?;
             }

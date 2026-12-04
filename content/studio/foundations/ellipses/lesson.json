@@ -1,6 +1,6 @@
 {
   "id": "ellipses",
-  "version": 3,
+  "version": 4,
   "title": "Ellipses with round ends",
   "skills": [
     "ellipses"
@@ -17,7 +17,25 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/axes.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Left: a wide ellipse with its long axis, a blue dashed line through the widest span, and its short axis, a blue dashed line across the middle. A small square marks the right angle where they cross. Blue rings circle the two ends, where the curve turns round. Right: three ellipses of the same length, one open, one narrower and one very thin, each on its own dashed long axis, all with round ends. A schematic diagram, not a graphite drawing."
+      "description": "Left: a wide ellipse with its long axis, a blue dashed line through the widest span, and its short axis, a blue dashed line across the middle. A small square marks the right angle where they cross. Blue rings circle the two ends, where the curve turns round. Right: three ellipses of the same length, one open, one narrower and one very thin, each on its own dashed long axis, all with round ends. A schematic diagram, not a graphite drawing.",
+      "glossary": [
+        {
+          "term": "Ellipse",
+          "definition": "An ellipse is the rounded shape a circle presents when seen obliquely.",
+          "observation": "Follow the whole rim through both ends and look for a continuous turn.",
+          "aliases": [
+            "ellipses"
+          ]
+        },
+        {
+          "term": "Minor axis",
+          "definition": "The minor axis crosses an ellipse through its centre at its narrowest span.",
+          "observation": "Compare the short centre line with the longer one at a right angle.",
+          "aliases": [
+            "short axis"
+          ]
+        }
+      ]
     },
     {
       "id": "orbit",
@@ -26,7 +44,17 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/orbit.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Three panels left to right. 1, circle in the air: three dashed loops, slightly different, with an arrow showing the hand swinging anticlockwise just above the paper. 2, drop in on the move: one dashed loop with a solid line starting from a blue dot at the top, where the point touches down, and running round to the left. 3, round twice, lift off: two close light lines make the whole ellipse, and at the top a short line thins and fades as the pencil rises off the paper. A schematic diagram, not a graphite drawing."
+      "description": "Three panels left to right. 1, circle in the air: three dashed loops, slightly different, with an arrow showing the hand swinging anticlockwise just above the paper. 2, drop in on the move: one dashed loop with a solid line starting from a blue dot at the top, where the point touches down, and running round to the left. 3, round twice, lift off: two close light lines make the whole ellipse, and at the top a short line thins and fades as the pencil rises off the paper. A schematic diagram, not a graphite drawing.",
+      "glossary": [
+        {
+          "term": "Ghosting",
+          "definition": "Ghosting rehearses the path of a mark in the air before the pencil lands.",
+          "observation": "Follow the dashed orbit several times before making a single contact with the page.",
+          "aliases": [
+            "ghost"
+          ]
+        }
+      ]
     },
     {
       "id": "drill",

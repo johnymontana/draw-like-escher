@@ -1,6 +1,6 @@
 {
   "id": "compose",
-  "version": 2,
+  "version": 3,
   "title": "Choose the first place the eye lands",
   "skills": [
     "composition"
@@ -17,7 +17,17 @@
       "source": "Original teaching diagram. Editable drawing: art/arrangements.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "Three small frames contain the same cup and pear, separated, overlapping or clustered to the left with open space at the right."
+      "description": "Three small frames contain the same cup and pear, separated, overlapping or clustered to the left with open space at the right.",
+      "glossary": [
+        {
+          "term": "Thumbnail",
+          "definition": "A thumbnail is a small, quick plan of a composition.",
+          "observation": "Compare the arrangements as large shapes before adding any details.",
+          "aliases": [
+            "thumbnails"
+          ]
+        }
+      ]
     },
     {
       "id": "contrast",
@@ -26,7 +36,17 @@
       "source": "Original teaching diagram. Editable drawing: art/contrast.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "In the left thumbnail the dark pear stands in front of a pale mug. In the right thumbnail the pear is lighter and the darker mug edge attracts the eye."
+      "description": "In the left thumbnail the dark pear stands in front of a pale mug. In the right thumbnail the pear is lighter and the darker mug edge attracts the eye.",
+      "glossary": [
+        {
+          "term": "Focal point",
+          "definition": "A focal point is the part of a composition that first holds your attention.",
+          "observation": "Compare where your eye lands in the different arrangements of contrast.",
+          "aliases": [
+            "focal points"
+          ]
+        }
+      ]
     },
     {
       "id": "tangent",
@@ -35,7 +55,17 @@
       "source": "Original teaching diagram. Editable drawing: art/tangent.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "The mug handle just touches the pear’s side in the first thumbnail. A clear band of ground separates them in the second."
+      "description": "The mug handle just touches the pear’s side in the first thumbnail. A clear band of ground separates them in the second.",
+      "glossary": [
+        {
+          "term": "Tangent",
+          "definition": "A tangent is a just-touching alignment that can make separate shapes look joined.",
+          "observation": "Find the awkward contact and compare it with the clearer gap or overlap.",
+          "aliases": [
+            "tangents"
+          ]
+        }
+      ]
     }
   ],
   "criteria": [

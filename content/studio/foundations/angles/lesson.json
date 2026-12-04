@@ -1,6 +1,6 @@
 {
   "id": "angles",
-  "version": 1,
+  "version": 2,
   "title": "Sight a plumb and carry an angle",
   "skills": [
     "sight-measurement"
@@ -18,7 +18,17 @@
       "creator": "Drawing Studio using OpenAI image generation",
       "source": "Generated pitcher and hand studies, with generated registration and angle guides, on 2026-12-04. Synthetic subjects. See docs/evidence/generated-hand-sequences.md for inspection and origins.",
       "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
-      "attribution": "Drawing Studio · generated hand study"
+      "attribution": "Drawing Studio · generated hand study",
+      "glossary": [
+        {
+          "term": "Plumb",
+          "definition": "A plumb is a true vertical that helps you compare sideways positions.",
+          "observation": "Follow the hanging pencil down from the pitcher’s lip and find the foot beside it.",
+          "aliases": [
+            "plumb line"
+          ]
+        }
+      ]
     },
     {
       "id": "trial",
@@ -27,7 +37,18 @@
       "creator": "Drawing Studio using OpenAI image generation",
       "source": "Generated pitcher and hand studies, with generated registration and angle guides, on 2026-12-04. Synthetic subjects. See docs/evidence/generated-hand-sequences.md for inspection and origins.",
       "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
-      "attribution": "Drawing Studio · generated hand study"
+      "attribution": "Drawing Studio · generated hand study",
+      "glossary": [
+        {
+          "term": "Slant",
+          "definition": "A slant is the direction of a line in relation to horizontal or vertical.",
+          "observation": "Compare the hovering pencil with the trial line and find where they begin to diverge.",
+          "aliases": [
+            "slants",
+            "slanted"
+          ]
+        }
+      ]
     }
   ],
   "demos": [

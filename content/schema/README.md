@@ -48,6 +48,8 @@ Topics need format 2 because a format 1 reader refuses unknown fields: a pack th
 
 An optional `master_study` object on a lesson asset makes a five-centimetre crop available for copying from the technique library. Supply a nonblank `title` and `prompt`. The surrounding asset supplies the description, source record, creator, rights and credit. The crop dimensions refer to the physical sheet recorded by the collecting institution.
 
+An asset can also declare an optional `glossary` array. Each entry has a `term`, a one-sentence `definition` and a one-sentence `observation` that directs attention to the picture. Optional `aliases` supply spelling and inflection variants. Names and aliases have to be distinct across the installed pack. The studio build loads the bundled pack and fails on a missing illustration, blank description, blank entry or ambiguous name.
+
 | Step field (format 2) | Meaning |
 | --- | --- |
 | `demo` | Optional ID of a demonstration in this lesson's `demos`, shown with the step. |

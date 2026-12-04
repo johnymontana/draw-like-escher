@@ -834,6 +834,26 @@ impl Player {
         self.mount_easel_tool("Technique library", view, window, cx);
     }
 
+    pub(super) fn open_glossary_term(
+        &mut self,
+        index: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let view = cx.new(|cx| {
+            let mut library = crate::technique_library::Techniques::new(
+                self.pack.clone(),
+                self.lesson,
+                self.stage,
+                self.rooms.scroll.clone(),
+                cx,
+            );
+            library.show_term(index);
+            library
+        });
+        self.mount_easel_tool("Illustrated glossary", view, window, cx);
+    }
+
     pub(super) fn review_for(
         &mut self,
         subject: crate::coach::Subject,

@@ -212,6 +212,31 @@ impl Player {
         self.stage + 1 >= self.lesson().steps.len()
     }
 
+    fn linked_prompt(&self, id: &'static str, prompt: &str, cx: &mut Context<Self>) -> AnyElement {
+        let matches = self.pack.terms_in(prompt);
+        if matches.is_empty() {
+            return words(id, prompt.to_string()).into_any_element();
+        }
+        let style = HighlightStyle {
+            underline: Some(UnderlineStyle {
+                thickness: px(1.),
+                color: None,
+                wavy: false,
+            }),
+            ..Default::default()
+        };
+        let text = StyledText::new(prompt.to_owned())
+            .with_highlights(matches.iter().map(|(range, _)| (range.clone(), style)));
+        let ranges = matches.iter().map(|(range, _)| range.clone()).collect();
+        let player = cx.weak_entity();
+        InteractiveText::new(id, text)
+            .on_click(ranges, move |selected, window, cx| {
+                let index = matches[selected].1;
+                let _ = player.update(cx, |this, cx| this.open_glossary_term(index, window, cx));
+            })
+            .into_any_element()
+    }
+
     fn stage_position(&self) -> String {
         if self.stage < self.lesson().steps.len() {
             format!("Step {} of {}", self.stage + 1, self.lesson().steps.len())
@@ -652,7 +677,12 @@ impl Player {
                     .text_color(rgb(crate::theme::ACCENT)),
             )
             .child(
-                heading("step-headline", 1, step_words.headline.to_string())
+                div()
+                    .id("step-headline")
+                    .role(Role::Heading)
+                    .aria_level(1)
+                    .aria_label(step_words.headline.to_owned())
+                    .child(self.linked_prompt("step-headline-words", step_words.headline, cx))
                     .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_size(crate::theme::STEP_HEADLINE_SIZE)
                     .line_height(relative(crate::theme::STEP_HEADLINE_LEADING)),
@@ -690,7 +720,11 @@ impl Player {
             .children(demo_control)
             .children(clock)
             .when(!step_words.body.is_empty(), |el| {
-                el.child(div().text_lg().child(words("step-body", shown.to_string())))
+                el.child(
+                    div()
+                        .text_lg()
+                        .child(self.linked_prompt("step-body", shown, cx)),
+                )
             })
             .when(expandable, |el| {
                 let label = if self.show_step_details {

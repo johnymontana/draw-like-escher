@@ -15,6 +15,7 @@ issue_ids:
   - I-demo-values
   - I-drill-reps
   - I-left-handed
+  - I-glossary
   - I-master-studies
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
@@ -90,3 +91,5 @@ Linux verification used a saved preference, both positions of the mug handle, an
 A format 2 asset may carry a copying prompt for a five-centimetre detail of a historical drawing. The technique library reads that entry from the installed pack, so the image, rights, alternative description and activity travel together in each packaging profile. [Museum records and crop dimensions](../../evidence/master-study-crops.md)
 
 Format 2 steps can include an authored troubleshooting symptom, likely cause and action. The catalogue reads these from the installed pack and starts the selected step directly. The accessible reading view includes each explanation and its practice instruction. [Linux catalogue and ellipse exercise](../../evidence/studio/drawing-troubleshooting.webp)
+
+Glossary entries belong to illustrated assets in format 2. Each entry adds a definition, an observation and optional aliases. This keeps the image, its alternative description and its credit together in the profiles containing that lesson. The build checks the glossary while loading the pack.

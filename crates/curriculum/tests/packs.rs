@@ -608,6 +608,11 @@ fn a_format_1_pack_refuses_what_format_2_added() {
             "assets[0]: field `master_study` needs format_version 2",
         ),
         (
+            "/assets",
+            json!([{"glossary":[]}]),
+            "assets[0]: field `glossary` needs format_version 2",
+        ),
+        (
             "/steps/1/minutes",
             json!(3),
             "steps[1]: field `minutes` needs format_version 2",
@@ -852,5 +857,62 @@ fn tonal_studies_resolve_local_images_and_interpolate_their_timeline() {
             Demonstration::from_json(&serde_json::to_vec(&invalid).unwrap()).is_err(),
             "{field}"
         );
+    }
+}
+
+#[test]
+fn the_illustrated_glossary_matches_whole_terms_and_prefers_the_longer_phrase() {
+    let pack =
+        Pack::load(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio")).unwrap();
+    assert!(pack.glossary().len() >= 25);
+    assert!(
+        pack.glossary()
+            .all(|(term, asset)| !term.observation.is_empty()
+                && asset.file.is_file()
+                && !asset.description.is_empty())
+    );
+    let text = "É — CORE SHADOW, cross-hatching, reflected light and tapered. Revalued.";
+    let matches: Vec<_> = pack
+        .terms_in(text)
+        .into_iter()
+        .map(|(range, i)| (&text[range], &pack.glossary().nth(i).unwrap().0.term))
+        .collect();
+    assert_eq!(
+        matches
+            .iter()
+            .map(|(word, term)| (*word, term.as_str()))
+            .collect::<Vec<_>>(),
+        vec![
+            ("CORE SHADOW", "Core shadow"),
+            ("cross-hatching", "Cross-hatching"),
+            ("reflected light", "Reflected light"),
+            ("tapered", "Taper")
+        ]
+    );
+}
+
+#[test]
+fn invalid_glossary_text_and_ambiguous_aliases_are_rejected_by_the_pack_loader() {
+    let (dir, path, mut lesson, _, _) = draft_format_2();
+    let fixture = json!({"id":"detail", "path":"near-edge.demo.json","creator":"A","source":"Museum","rights":"CC0","description":"A dark swatch","attribution":"B"});
+    for (entry, expected) in [
+        (
+            json!({"term":"Tooth","definition":" ","observation":"Find the high spots."}),
+            "needs a definition and an observation",
+        ),
+        (
+            json!({"term":"Taper","aliases":["taper"],"definition":"A narrowing line.","observation":"Follow its tip."}),
+            "ambiguous glossary term or alias",
+        ),
+        (
+            json!({"term":"Tooth","aliases":["  "],"definition":"Texture.","observation":"Find the high spots."}),
+            "empty or untrimmed glossary name",
+        ),
+    ] {
+        let mut art = fixture.clone();
+        art["glossary"] = json!([entry]);
+        lesson["assets"] = json!([art]);
+        write(&path, &lesson);
+        assert!(load_error(dir.path()).contains(expected));
     }
 }

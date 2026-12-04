@@ -1,6 +1,6 @@
 {
   "id": "gesture",
-  "version": 1,
+  "version": 2,
   "title": "Capture the movement before the detail",
   "skills": [
     "close-observation",
@@ -27,7 +27,17 @@
       "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · generated reference",
-      "description": "A pale twig runs diagonally from its cut end at lower left and forks near the middle. Its lit upper bark turns grey underneath. The cast shadow touches the cut end, then separates into a dark fork on the right."
+      "description": "A pale twig runs diagonally from its cut end at lower left and forks near the middle. Its lit upper bark turns grey underneath. The cast shadow touches the cut end, then separates into a dark fork on the right.",
+      "glossary": [
+        {
+          "term": "Gesture",
+          "definition": "A gesture is a fast drawing of the movement running through a subject.",
+          "observation": "Follow the twig from its base to the farthest tip in one sweeping motion.",
+          "aliases": [
+            "gestures"
+          ]
+        }
+      ]
     },
     {
       "id": "group",

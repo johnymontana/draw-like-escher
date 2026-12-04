@@ -1,6 +1,6 @@
 {
   "id": "mug",
-  "version": 4,
+  "version": 5,
   "title": "The shape inside a handle",
   "skills": [
     "negative-space"
@@ -36,7 +36,17 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "left_hand_description": "Three dark dots mark the highest edge, lowest edge and left side of the widest span. A dashed horizontal stroke crosses the gap near the top.",
-      "description": "Three dark dots mark the highest edge, lowest edge and right side of the widest span. A dashed horizontal stroke crosses the gap near the top."
+      "description": "Three dark dots mark the highest edge, lowest edge and right side of the widest span. A dashed horizontal stroke crosses the gap near the top.",
+      "glossary": [
+        {
+          "term": "Landmark",
+          "definition": "A landmark is an identifiable point you can locate again on the subject and drawing.",
+          "observation": "Locate the handle joins on the mug before connecting them.",
+          "aliases": [
+            "landmarks"
+          ]
+        }
+      ]
     },
     {
       "id": "opening",
@@ -46,7 +56,17 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "left_hand_description": "The opening alone. Its left edge slants inward from top to bottom. It has a broad upper end and a narrow, almost flat base.",
-      "description": "The opening alone. Its right edge slants inward from top to bottom. It has a broad upper end and a narrow, almost flat base."
+      "description": "The opening alone. Its right edge slants inward from top to bottom. It has a broad upper end and a narrow, almost flat base.",
+      "glossary": [
+        {
+          "term": "Negative space",
+          "definition": "Negative space is the visible shape of the background between or around objects.",
+          "observation": "Trace the patch of background enclosed by the mug handle.",
+          "aliases": [
+            "negative spaces"
+          ]
+        }
+      ]
     },
     {
       "id": "rebuild",
