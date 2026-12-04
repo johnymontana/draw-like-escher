@@ -10,8 +10,8 @@ mod labels;
 mod portfolio;
 #[path = "suggestions.rs"]
 mod suggestions;
+use super::Player;
 use super::accessibility::{StudioControl, group, heading, picture, status, words};
-use super::{GREEN, PAPER, Player, RULE};
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
 use std::{path::PathBuf, time::SystemTime};
@@ -809,14 +809,14 @@ impl Player {
             .keys
             .control(id, label.clone())
             .cursor_pointer()
-            .rounded_md()
+            .rounded(crate::theme::RADIUS_CONTROL)
             .border_1()
-            .border_color(rgb(RULE))
-            .px_3()
-            .py_2()
+            .border_color(rgb(crate::theme::BORDER))
+            .px(crate::theme::CONTROL_PAD_X)
+            .py(crate::theme::CONTROL_PAD_Y)
             .text_sm()
-            .bg(rgb(PAPER))
-            .text_color(rgb(GREEN))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::ACCENT))
             .map(|e| match selected {
                 true => e.studio_selected(),
                 false => e.hover(|e| e.bg(rgb(crate::theme::HOVER_DESK_CONTROL))),
@@ -858,7 +858,7 @@ impl Player {
         div()
             .flex()
             .flex_col()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .child(
                 div().flex().child(
                     self.link(
@@ -881,8 +881,8 @@ impl Player {
                     div()
                         .w_full()
                         .border_l_2()
-                        .border_color(rgb(GREEN))
-                        .pl_3()
+                        .border_color(rgb(crate::theme::ACCENT))
+                        .pl(crate::theme::INDENT)
                         .child(words(
                             SharedString::from(format!("check-question-{key}")),
                             prompt.to_owned(),
@@ -900,7 +900,7 @@ impl Player {
             div()
                 .flex()
                 .flex_col()
-                .gap_1()
+                .gap(crate::theme::GAP_TIGHT)
                 .child(div().text_sm().child(label))
                 .child(
                     Input::new(input)
@@ -919,11 +919,11 @@ impl Player {
             .aria_label("Record your drawing")
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .child(
                 div()
                     .text_sm()
-                    .text_color(rgb(GREEN))
+                    .text_color(rgb(crate::theme::ACCENT))
                     .child(words("draft-title", self.attempt_title(&titled))),
             )
             .child(field("Notebook page", &draft.page))
@@ -974,7 +974,7 @@ impl Player {
                     .flex()
                     .items_start()
                     .flex_wrap()
-                    .gap_2()
+                    .gap(crate::theme::GAP_ROW)
                     .when(!self.desk.saving, |row| {
                         row.child(
                             // The form's one primary action.
@@ -985,13 +985,13 @@ impl Player {
                                     if frozen { "Retry save" } else { "Save drawing" },
                                 )
                                 .cursor_pointer()
-                                .rounded_md()
+                                .rounded(crate::theme::RADIUS_CONTROL)
                                 .border_1()
-                                .border_color(rgb(GREEN))
-                                .px_3()
-                                .py_2()
+                                .border_color(rgb(crate::theme::ACCENT))
+                                .px(crate::theme::CONTROL_PAD_X)
+                                .py(crate::theme::CONTROL_PAD_Y)
                                 .text_sm()
-                                .bg(rgb(GREEN))
+                                .bg(rgb(crate::theme::ACCENT))
                                 .text_color(rgb(crate::theme::ON_ACCENT))
                                 .hover(|e| e.bg(rgb(crate::theme::ACCENT_HOVER)))
                                 .child(if frozen { "Retry save" } else { "Save drawing" })
@@ -1027,7 +1027,7 @@ impl Player {
             self.link("choose-photo", label)
                 .on_click(cx.listener(|this, _, win, cx| this.choose_photo(win, cx)))
         };
-        let row = div().flex().flex_col().gap_2().child(
+        let row = div().flex().flex_col().gap(crate::theme::GAP_ROW).child(
             div()
                 .text_sm()
                 .child(words("photo-label", "Page photo (optional)")),
@@ -1043,12 +1043,12 @@ impl Player {
                     .flex()
                     .flex_wrap()
                     .items_center()
-                    .gap_3()
-                    .p_4()
+                    .gap(crate::theme::GAP_BLOCK)
+                    .p(crate::theme::CARD_PAD)
                     .border_1()
                     .border_dashed()
-                    .border_color(rgb(RULE))
-                    .rounded_md()
+                    .border_color(rgb(crate::theme::BORDER))
+                    .rounded(crate::theme::RADIUS_CARD)
                     .drag_over::<ExternalPaths>(|style, _, _, _| {
                         style
                             .bg(rgb(crate::theme::FOCUS_FILL))
@@ -1067,7 +1067,7 @@ impl Player {
                 .flex()
                 .flex_wrap()
                 .items_center()
-                .gap_3()
+                .gap(crate::theme::GAP_BLOCK)
                 .when(path.is_file(), |el| {
                     el.child(
                         picture("draft-photo", "Photo of your page")
@@ -1124,11 +1124,16 @@ impl Player {
             .min_w_0()
             .flex()
             .flex_col()
-            .gap_2()
-            .p_3()
+            .gap(crate::theme::GAP_ROW)
+            .p(crate::theme::INSET_PAD)
             .border_1()
-            .border_color(rgb(RULE))
-            .child(div().text_sm().text_color(rgb(GREEN)).child(side));
+            .border_color(rgb(crate::theme::BORDER))
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(crate::theme::ACCENT))
+                    .child(side),
+            );
         let Some(saved) = selected else {
             return card.child(words(
                 "empty",
@@ -1238,7 +1243,7 @@ impl Player {
         let shared = skill.clone();
         div()
             .flex()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .items_center()
             .child(
                 self.link("review-revision", "Review revision")
@@ -1261,7 +1266,7 @@ impl Player {
     }
 
     fn sketchbook(&self, compact: bool, cx: &mut Context<Self>) -> Div {
-        let panel = div().flex().flex_col().gap_3();
+        let panel = div().flex().flex_col().gap(crate::theme::GAP_BLOCK);
         if self.desk.loading_history {
             return panel.child(words("loading", "Opening your drawings…"));
         }
@@ -1276,7 +1281,7 @@ impl Player {
             .child(
                 div()
                     .flex()
-                    .gap_3()
+                    .gap(crate::theme::GAP_BLOCK)
                     .when(compact, |row| row.flex_col())
                     .child(self.drawing_card("First drawing", self.desk.left, cx))
                     .child(self.drawing_card("Comparison", self.desk.right, cx)),
@@ -1287,10 +1292,10 @@ impl Player {
                 group(SharedString::from(format!("row-{id}")), title.clone())
                     .flex()
                     .items_center()
-                    .gap_2()
+                    .gap(crate::theme::GAP_ROW)
                     .border_t_1()
-                    .border_color(rgb(RULE))
-                    .py_2()
+                    .border_color(rgb(crate::theme::BORDER))
+                    .py(crate::theme::ROW_PAD_Y)
                     .child(div().flex_1().child(words("title", title.clone())))
                     .child(
                         self.link(SharedString::from(format!("left-{id}")), "Show left")
@@ -1328,10 +1333,10 @@ impl Player {
                 .justify_between()
                 .flex_wrap()
                 .items_center()
-                .px_5()
-                .py_3()
+                .px(crate::theme::DESK_BAND_PAD_X)
+                .py(crate::theme::DESK_BAND_PAD_Y)
                 .border_b_1()
-                .border_color(rgb(RULE))
+                .border_color(rgb(crate::theme::BORDER))
                 .child(
                     heading("desk-title", 1, title)
                         .font_family(crate::theme::DISPLAY_FAMILY)
@@ -1394,11 +1399,11 @@ impl Player {
         let body = div()
             .w(super::column_width(window, 960.))
             .mx_auto()
-            .px_6()
-            .py_4()
+            .px(crate::theme::DESK_PAD_X)
+            .py(crate::theme::DESK_PAD_Y)
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .when(self.desk.opening, |el| {
                 el.child(words("opening", "Opening local library…"))
             })
@@ -1410,10 +1415,10 @@ impl Player {
                     div()
                         .flex()
                         .flex_col()
-                        .gap_2()
+                        .gap(crate::theme::GAP_ROW)
                         .border_l_2()
-                        .border_color(rgb(GREEN))
-                        .pl_3()
+                        .border_color(rgb(crate::theme::ACCENT))
+                        .pl(crate::theme::INDENT)
                         .child(words(
                             "library-unavailable",
                             "The local library is unavailable. You can keep drawing on paper.",

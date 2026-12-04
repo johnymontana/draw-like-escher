@@ -296,7 +296,7 @@ impl Choices {
     }
 
     fn body(&self, cx: &mut Context<Self>) -> Div {
-        let base = div().flex().flex_col().gap_3();
+        let base = div().flex().flex_col().gap(crate::theme::GAP_BLOCK);
         if self.loading {
             return base.child("Looking through your local sketchbook…");
         }
@@ -316,7 +316,7 @@ impl Choices {
             .unwrap_or_default();
         base.child(div().text_xl().child(target.title.clone()))
             .child(format!("Your study “{}{page}” records {}. This exercise uses the same skill in preparation for “{}”.",earlier.caption,skill.to_lowercase(),project.title))
-            .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl_3().child(earlier.judgment.observation.clone()))
+            .child(div().border_l_2().border_color(rgb(crate::theme::QUOTE_BAR_STUDY)).pl(crate::theme::INDENT).child(earlier.judgment.observation.clone()))
             .child(self.action("earlier","Open earlier study",Destination::Earlier(earlier.id),cx))
             .child(self.action("short-drill","Try the short exercise",self.short_exercise(found),cx))
             .child(self.action("related-project","Open the project",Destination::Lesson(found.route.project.clone(),0),cx))
@@ -332,9 +332,9 @@ fn control(
     keys.control(id, label.clone(), cx)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_SUGGESTIONS_CONTROL))
-        .rounded_md()
-        .px_3()
-        .py_2()
+        .rounded(crate::theme::RADIUS_CONTROL)
+        .px(crate::theme::CONTROL_PAD_X)
+        .py(crate::theme::CONTROL_PAD_Y)
         .text_sm()
         .cursor_pointer()
         .child(label)
@@ -348,10 +348,10 @@ impl Render for Choices {
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_SUGGESTIONS))
-            .p_5()
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_4()
+            .gap(crate::theme::GAP_SECTION)
             .map(|el| self.choice_actions(el, cx))
             .child(
                 div()
@@ -380,7 +380,7 @@ impl Render for Choices {
         }
         if let Some(older) = &self.revisit {
             let lesson = &self.lessons[&older.lesson_id];
-            content=content.child(div().border_t_1().border_color(rgb(crate::theme::RULE_SUGGESTIONS)).pt_3().flex().flex_col().gap_1()
+            content=content.child(div().border_t_1().border_color(rgb(crate::theme::RULE_SUGGESTIONS)).pt(crate::theme::SECTION_SPACE).flex().flex_col().gap(crate::theme::GAP_TIGHT)
                 .child(format!("Revisit “{}” after a week or more. Try the current independent prompt, then compare with that page.",older.caption))
                 .child(self.action("delayed","Try a delayed revisit",Destination::Lesson(older.lesson_id.clone(),lesson.transfer),cx))
                 .child(self.action("old-page","Open the original study",Destination::Earlier(older.id),cx)));

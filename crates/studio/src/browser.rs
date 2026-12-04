@@ -1,5 +1,5 @@
+use super::Player;
 use super::accessibility::{StudioControl, heading, words};
-use super::{GREEN, INK, PAPER, Player, RULE};
 use gpui::{prelude::*, *};
 use studio_curriculum::StepKind;
 
@@ -182,17 +182,25 @@ impl Player {
             .id(id)
             .studio_control(label)
             .cursor_pointer()
-            .rounded_md()
+            .rounded(crate::theme::RADIUS_CONTROL)
             .border_1()
-            .px_3()
-            .py_2()
+            .px(crate::theme::CONTROL_PAD_X)
+            .py(crate::theme::CONTROL_PAD_Y)
             .text_sm()
-            .border_color(rgb(if primary { GREEN } else { RULE }))
-            .bg(rgb(if primary { GREEN } else { PAPER }))
+            .border_color(rgb(if primary {
+                crate::theme::ACCENT
+            } else {
+                crate::theme::BORDER
+            }))
+            .bg(rgb(if primary {
+                crate::theme::ACCENT
+            } else {
+                crate::theme::SURFACE
+            }))
             .text_color(rgb(if primary {
                 crate::theme::ON_ACCENT
             } else {
-                INK
+                crate::theme::TEXT
             }))
             .hover(|el| el.opacity(0.8))
             .child(label)
@@ -231,10 +239,10 @@ impl Player {
                     .control(("lesson", index), item.title.clone())
                     .studio_choice(active)
                     .cursor_pointer()
-                    .px_4()
-                    .py_3()
+                    .px(crate::theme::CATALOG_ROW_PAD_X)
+                    .py(crate::theme::CATALOG_ROW_PAD_Y)
                     .border_b_1()
-                    .border_color(rgb(RULE))
+                    .border_color(rgb(crate::theme::BORDER))
                     .map(|el| match active {
                         true => el.studio_selected(),
                         false => el.hover(|el| el.bg(rgb(crate::theme::HOVER_ROW))),
@@ -248,14 +256,19 @@ impl Player {
             .when_else(narrow, |el| el.w_full(), |el| el.w(px(width - list_width)))
             .overflow_y_scroll()
             .flex_1()
-            .p_5()
+            .p(crate::theme::WINDOW_PAD)
             .child(
                 div()
                     .w_full()
                     .flex()
                     .flex_col()
-                    .gap_4()
-                    .child(div().text_sm().text_color(rgb(GREEN)).child(skills))
+                    .gap(crate::theme::GAP_SECTION)
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(rgb(crate::theme::ACCENT))
+                            .child(skills),
+                    )
                     .child(
                         heading("catalog-lesson", 2, lesson.title.clone())
                             .font_family(crate::theme::DISPLAY_FAMILY)
@@ -271,7 +284,7 @@ impl Player {
                             .flex()
                             .items_start()
                             .flex_wrap()
-                            .gap_2()
+                            .gap(crate::theme::GAP_ROW)
                             .child(self.catalog_button("open", "Open lesson", true).on_click(
                                 cx.listener(|this, _, _, cx| this.open_catalog_lesson(false, cx)),
                             ))
@@ -286,7 +299,7 @@ impl Player {
                         div()
                             .flex()
                             .flex_wrap()
-                            .gap_2()
+                            .gap(crate::theme::GAP_ROW)
                             .child(
                                 self.catalog_button("reference-exercise", "Worked example", false)
                                     .on_click(cx.listener(|this, _, _, cx| {
@@ -305,9 +318,18 @@ impl Player {
                             }),
                     )
                     .when(!lesson.prerequisites.is_empty(), |el| {
-                        el.child(div().text_sm().text_color(rgb(GREEN)).child("Prepare with"))
-                            .children(lesson.prerequisites.iter().enumerate().filter_map(
-                                |(index, id)| {
+                        el.child(
+                            div()
+                                .text_sm()
+                                .text_color(rgb(crate::theme::ACCENT))
+                                .child("Prepare with"),
+                        )
+                        .children(
+                            lesson
+                                .prerequisites
+                                .iter()
+                                .enumerate()
+                                .filter_map(|(index, id)| {
                                     let prerequisite = self.pack.lesson(id)?;
                                     Some(
                                         div()
@@ -316,14 +338,14 @@ impl Player {
                                             .studio_link()
                                             .cursor_pointer()
                                             .underline()
-                                            .text_color(rgb(GREEN))
+                                            .text_color(rgb(crate::theme::ACCENT))
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 this.follow_prerequisite(index, cx)
                                             }))
                                             .child(prerequisite.title.clone()),
                                     )
-                                },
-                            ))
+                                }),
+                        )
                     })
                     .when(!browser.trail.is_empty(), |el| {
                         el.child(
@@ -341,9 +363,9 @@ impl Player {
             .child(
                 div()
                     .border_b_1()
-                    .border_color(rgb(RULE))
-                    .px_5()
-                    .py_3()
+                    .border_color(rgb(crate::theme::BORDER))
+                    .px(crate::theme::DESK_BAND_PAD_X)
+                    .py(crate::theme::DESK_BAND_PAD_Y)
                     .flex()
                     .items_center()
                     .justify_between()
@@ -378,9 +400,9 @@ impl Player {
             .child(
                 div()
                     .border_t_1()
-                    .border_color(rgb(RULE))
-                    .px_5()
-                    .py_2()
+                    .border_color(rgb(crate::theme::BORDER))
+                    .px(crate::theme::DESK_BAND_PAD_X)
+                    .py(crate::theme::HINT_BAND_PAD_Y)
                     .text_sm()
                     .child("↑ ↓  Choose lesson      Enter  Open lesson      I  Independent prompt"),
             )

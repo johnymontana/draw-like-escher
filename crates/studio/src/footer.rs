@@ -1,7 +1,7 @@
 //! The lesson footer: Back and one primary action, with every other lesson command in an
 //! overflow tray. Labels carry no shortcuts, because the menu bar lists them. Only Space and the
 //! back arrow show, as keycaps, because the hand that is not drawing rests on them.
-use super::{Command, PAPER, Player, RULE};
+use super::{Command, Player};
 use crate::player::accessibility::StudioControl;
 use gpui::{prelude::*, *};
 use studio_curriculum::StepKind;
@@ -145,13 +145,13 @@ impl Player {
     /// A small key label beside a button's text.
     fn keycap(key: &'static str, primary: bool) -> Div {
         div()
-            .px_1()
-            .rounded_sm()
+            .px(crate::theme::TAG_PAD_X)
+            .rounded(crate::theme::RADIUS_KEYCAP)
             .border_1()
             .border_color(rgb(if primary {
                 crate::theme::ON_ACCENT
             } else {
-                RULE
+                crate::theme::BORDER
             }))
             .text_xs()
             .child(key)
@@ -171,7 +171,7 @@ impl Player {
             .when_some(keycap, |el, key| {
                 el.flex()
                     .items_center()
-                    .gap_2()
+                    .gap(crate::theme::GAP_ROW)
                     .child(Self::keycap(key, primary))
             })
     }
@@ -202,7 +202,7 @@ impl Player {
             .when_some(keycap, |el, key| {
                 el.flex()
                     .items_center()
-                    .gap_2()
+                    .gap(crate::theme::GAP_ROW)
                     .child(Self::keycap(key, true))
             })
     }
@@ -215,19 +215,19 @@ impl Player {
             .studio_pressed(self.tray)
             .aria_expanded(self.tray)
             .cursor_pointer()
-            .px_3()
-            .py_2()
+            .px(crate::theme::CONTROL_PAD_X)
+            .py(crate::theme::CONTROL_PAD_Y)
             .text_sm()
             .whitespace_nowrap()
-            .rounded_md()
+            .rounded(crate::theme::RADIUS_CONTROL)
             .border_1()
-            .border_color(rgb(RULE))
+            .border_color(rgb(crate::theme::BORDER))
             // Pressed while open: the selected fill with its light text, and no hover fill under
             // that text (I-state-contrast).
             .map(|el| match self.tray {
                 true => el.studio_selected(),
                 false => el
-                    .bg(rgb(PAPER))
+                    .bg(rgb(crate::theme::SURFACE))
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL))),
             })
             .on_click(cx.listener(|this, _, window, cx| this.toggle_tray(window, cx)))
@@ -244,23 +244,23 @@ impl Player {
             .left_8()
             .flex()
             .flex_col()
-            .gap_1()
-            .p_2()
-            .rounded_md()
+            .gap(crate::theme::GAP_TIGHT)
+            .p(crate::theme::TRAY_PAD)
+            .rounded(crate::theme::RADIUS_CARD)
             .border_1()
-            .border_color(rgb(RULE))
-            .bg(rgb(PAPER))
+            .border_color(rgb(crate::theme::BORDER))
+            .bg(rgb(crate::theme::SURFACE))
             .shadow_md()
             .children(items.into_iter().map(|item| {
                 self.presentation
                     .keys
                     .control(item.id(), item.label())
                     .cursor_pointer()
-                    .px_3()
-                    .py_2()
+                    .px(crate::theme::CONTROL_PAD_X)
+                    .py(crate::theme::CONTROL_PAD_Y)
                     .text_sm()
                     .whitespace_nowrap()
-                    .rounded_md()
+                    .rounded(crate::theme::RADIUS_CONTROL)
                     .border_1()
                     .border_color(transparent_black())
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
@@ -287,11 +287,11 @@ impl Player {
             .flex_none()
             .flex()
             .items_center()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .border_t_1()
-            .border_color(rgb(RULE))
-            .px_8()
-            .py_3()
+            .border_color(rgb(crate::theme::BORDER))
+            .px(crate::theme::GUTTER)
+            .py(crate::theme::BAND_PAD_Y)
             .child(self.tray_toggle(cx))
             .when(self.tray, |row| row.child(self.tray(cx)))
             .child(div().flex_1())

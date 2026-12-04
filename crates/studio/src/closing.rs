@@ -1,7 +1,7 @@
 //! The lesson close: after a lesson's last step, the learner's own drawings from the session,
 //! the skill practised, and next steps that each open a lesson.
+use crate::player::Player;
 use crate::player::accessibility::{group, heading, picture, status, words};
-use crate::player::{GREEN, PAPER, Player, RULE};
 use chrono::{Local, NaiveDate, TimeZone};
 use gpui::{prelude::*, *};
 use std::path::PathBuf;
@@ -295,15 +295,15 @@ impl Player {
         .w(px(width))
         .flex()
         .flex_col()
-        .gap_2()
-        .p_4()
-        .rounded_md()
+        .gap(crate::theme::GAP_ROW)
+        .p(crate::theme::CARD_PAD)
+        .rounded(crate::theme::RADIUS_CARD)
         .border_1()
-        .border_color(rgb(RULE))
+        .border_color(rgb(crate::theme::BORDER))
         .child(
             div()
                 .text_sm()
-                .text_color(rgb(GREEN))
+                .text_color(rgb(crate::theme::ACCENT))
                 .child(words("label", label.to_owned())),
         )
         .child(
@@ -338,10 +338,10 @@ impl Player {
                 .flex_col()
                 .justify_center()
                 .items_center()
-                .gap_1()
+                .gap(crate::theme::GAP_TIGHT)
                 .border_1()
                 .border_dashed()
-                .border_color(rgb(RULE))
+                .border_color(rgb(crate::theme::BORDER))
                 .child(words("on-paper-label", "On paper"))
                 .child(div().text_xl().child(words(
                     "on-paper-page",
@@ -390,7 +390,7 @@ impl Player {
         let drawings = div()
             .w(px(content))
             .flex()
-            .gap_4()
+            .gap(crate::theme::GAP_SECTION)
             .when(!paired, |row| row.flex_col())
             .children(close.drawings.iter().enumerate().map(|(n, drawing)| {
                 let label = match (close.drawings.len(), n) {
@@ -404,11 +404,11 @@ impl Player {
             .w(px(content))
             .flex()
             .flex_col()
-            .gap_3()
-            .p_4()
-            .rounded_md()
+            .gap(crate::theme::GAP_BLOCK)
+            .p(crate::theme::CARD_PAD)
+            .rounded(crate::theme::RADIUS_CARD)
             .border_l_2()
-            .border_color(rgb(GREEN))
+            .border_color(rgb(crate::theme::ACCENT))
             .bg(rgb(crate::theme::SURFACE_STAGE))
             .child(div().w(px(content - 2. * rem)).text_xl().child(words(
                 "keep-page",
@@ -421,12 +421,12 @@ impl Player {
                         .keys
                         .control("close-record", "Record drawing")
                         .cursor_pointer()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
+                        .px(crate::theme::CONTROL_PAD_X)
+                        .py(crate::theme::CONTROL_PAD_Y)
+                        .rounded(crate::theme::RADIUS_CONTROL)
                         .border_1()
-                        .border_color(rgb(RULE))
-                        .bg(rgb(PAPER))
+                        .border_color(rgb(crate::theme::BORDER))
+                        .bg(rgb(crate::theme::SURFACE))
                         .text_sm()
                         .child("Record drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx))),
@@ -441,8 +441,12 @@ impl Player {
         };
         // A pixel to spare, so rounding never pushes the last card of a row onto the next.
         let card_width = ((content - (columns - 1.) * rem) / columns - 1.).floor();
-        let cards = div().w(px(content)).flex().flex_wrap().gap_4().children(
-            self.next_steps().into_iter().enumerate().map(|(n, step)| {
+        let cards = div()
+            .w(px(content))
+            .flex()
+            .flex_wrap()
+            .gap(crate::theme::GAP_SECTION)
+            .children(self.next_steps().into_iter().enumerate().map(|(n, step)| {
                 let inner = card_width - 2. * rem - 2.;
                 let opens = step.lesson;
                 let name = format!("{}: {}", step.eyebrow, step.title);
@@ -454,19 +458,19 @@ impl Player {
                     .w(px(card_width))
                     .flex()
                     .flex_col()
-                    .gap_2()
-                    .p_4()
-                    .rounded_md()
+                    .gap(crate::theme::GAP_ROW)
+                    .p(crate::theme::CARD_PAD)
+                    .rounded(crate::theme::RADIUS_CARD)
                     .border_1()
-                    .border_color(rgb(RULE))
-                    .bg(rgb(PAPER))
+                    .border_color(rgb(crate::theme::BORDER))
+                    .bg(rgb(crate::theme::SURFACE))
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
                     .on_click(cx.listener(move |this, _, _, cx| this.open_next_step(opens, cx)))
                     .child(
                         div()
                             .w(px(inner))
                             .text_sm()
-                            .text_color(rgb(GREEN))
+                            .text_color(rgb(crate::theme::ACCENT))
                             .child(step.eyebrow),
                     )
                     .child(
@@ -479,8 +483,7 @@ impl Player {
                     .when_some(step.body, |el, body| {
                         el.child(div().w(px(inner)).text_sm().child(body))
                     })
-            }),
-        );
+            }));
         div()
             .id("lesson-close")
             .when(!whole_page, |el| {
@@ -493,16 +496,16 @@ impl Player {
                 div()
                     .mx_auto()
                     .w(column)
-                    .px_8()
-                    .py_5()
+                    .px(crate::theme::GUTTER)
+                    .py(crate::theme::STAGE_PAD_Y)
                     .flex()
                     .flex_col()
-                    .gap_4()
+                    .gap(crate::theme::GAP_SECTION)
                     // Announced when the close opens, so the learner hears that the lesson ended.
                     .child(
                         status("lesson-complete", "Lesson complete")
                             .text_sm()
-                            .text_color(rgb(GREEN)),
+                            .text_color(rgb(crate::theme::ACCENT)),
                     )
                     .child(
                         heading("close-title", 1, lesson.title.clone())
@@ -530,7 +533,7 @@ impl Player {
                     })
                     .child(
                         heading("next-heading", 2, "Choose what to draw next")
-                            .pt_2()
+                            .pt(crate::theme::SECTION_SPACE_SMALL)
                             .font_weight(FontWeight::BOLD)
                             .text_size(crate::theme::STEP_HEADLINE_SIZE),
                     )
@@ -543,22 +546,22 @@ impl Player {
     pub(in crate::player) fn close_footer(&self, cx: &mut Context<Self>) -> AnyElement {
         div()
             .flex()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .items_center()
             .justify_end()
             .border_t_1()
-            .border_color(rgb(RULE))
-            .px_8()
-            .py_3()
+            .border_color(rgb(crate::theme::BORDER))
+            .px(crate::theme::GUTTER)
+            .py(crate::theme::BAND_PAD_Y)
             .child(
                 self.presentation
                     .keys
                     .control("record-drawing", "Record drawing")
-                    .px_3()
-                    .py_2()
+                    .px(crate::theme::CONTROL_PAD_X)
+                    .py(crate::theme::CONTROL_PAD_Y)
                     .border_1()
-                    .border_color(rgb(RULE))
-                    .rounded_md()
+                    .border_color(rgb(crate::theme::BORDER))
+                    .rounded(crate::theme::RADIUS_CONTROL)
                     .cursor_pointer()
                     .text_sm()
                     .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx)))

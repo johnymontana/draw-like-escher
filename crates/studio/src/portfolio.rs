@@ -1,4 +1,4 @@
-use super::{GREEN, Player, RULE, SavedDrawing, Screen};
+use super::{Player, SavedDrawing, Screen};
 use crate::player::accessibility::{StudioControl, group, heading, words};
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
@@ -107,7 +107,7 @@ impl Player {
         let row = div()
             .flex()
             .flex_wrap()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .child(
                 self.link(
                     "skill-filter",
@@ -146,7 +146,11 @@ impl Player {
                     cx.notify();
                 })),
             );
-        let mut panel = div().flex().flex_col().gap_2().child(row);
+        let mut panel = div()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .child(row);
         if let Some(field) = filters.choosing {
             let values: BTreeSet<_> = self
                 .desk
@@ -175,7 +179,7 @@ impl Player {
             .role(Role::RadioGroup)
             .flex()
             .flex_wrap()
-            .gap_2();
+            .gap(crate::theme::GAP_ROW);
             for item in std::iter::once(None).chain(values.into_iter().map(Some)) {
                 let value = item.clone().unwrap_or_else(|| "All".into());
                 let label = match (&item, field) {
@@ -233,7 +237,7 @@ impl Player {
 
     fn edition_view(&self, cx: &mut Context<Self>) -> Div {
         let ids = &self.desk.portfolio.edition;
-        let mut edition = div().flex().flex_col().gap_2().child(
+        let mut edition = div().flex().flex_col().gap(crate::theme::GAP_ROW).child(
             heading(
                 "edition-heading",
                 2,
@@ -275,10 +279,10 @@ impl Player {
             let row = group(SharedString::from(format!("edition-{id}")), place.clone())
                 .flex()
                 .items_center()
-                .gap_2()
+                .gap(crate::theme::GAP_ROW)
                 .border_b_1()
-                .border_color(rgb(RULE))
-                .py_1()
+                .border_color(rgb(crate::theme::BORDER))
+                .py(crate::theme::LINE_ROW_PAD_Y)
                 .child(div().flex_1().child(words("place", place)))
                 .when(position > 0, |row| {
                     row.child(
@@ -425,10 +429,10 @@ impl Player {
             .reader
             .as_ref()
             .is_some_and(|(open, _)| *open == id);
-        let mut row=group(SharedString::from(format!("portfolio-{id}")), title.clone()).border_t_1().border_color(rgb(RULE)).py_3().flex().flex_col().gap_2()
+        let mut row=group(SharedString::from(format!("portfolio-{id}")), title.clone()).border_t_1().border_color(rgb(crate::theme::BORDER)).py(crate::theme::ENTRY_PAD_Y).flex().flex_col().gap(crate::theme::GAP_ROW)
             .child(heading("title", 3, title.clone()).font_family(crate::theme::DISPLAY_FAMILY).text_lg())
-            .child(div().text_sm().text_color(rgb(GREEN)).child(words("meta", format!("{} · {} · {}",date(a.captured_at_ms),self.skill_title(&a.skill_id),super::closing::made_at(crate::saved_work::lesson_of(&self.pack, a),&a.exercise_id)))))
-            .child(div().flex().items_start().flex_wrap().gap_2()
+            .child(div().text_sm().text_color(rgb(crate::theme::ACCENT)).child(words("meta", format!("{} · {} · {}",date(a.captured_at_ms),self.skill_title(&a.skill_id),super::closing::made_at(crate::saved_work::lesson_of(&self.pack, a),&a.exercise_id)))))
+            .child(div().flex().items_start().flex_wrap().gap(crate::theme::GAP_ROW)
                 .child(self.link(SharedString::from(format!("portfolio-study-{id}")),format!("Open study: {title}")).on_click(cx.listener(move|this,_,_,cx|{
                     this.desk.right=Some(id);this.show_screen(Screen::Sketchbook);cx.notify();
                 })))
@@ -455,8 +459,8 @@ impl Player {
                         .map(|(n, text)| {
                             div()
                                 .border_l_2()
-                                .border_color(rgb(GREEN))
-                                .pl_3()
+                                .border_color(rgb(crate::theme::ACCENT))
+                                .pl(crate::theme::INDENT)
                                 .child(words(("note", n), text.clone()))
                         }),
                 )
@@ -493,7 +497,7 @@ impl Player {
         let panel = div()
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .when_some(self.desk.library.clone(), |panel, library| {
                 panel.child(
                     self.link("paper-screens", "Paper screen prototype")
@@ -509,7 +513,7 @@ impl Player {
             .child(self.edition_view(cx))
             .child(
                 heading("all-drawings", 2, "All drawings")
-                    .mt_3()
+                    .mt(crate::theme::SECTION_SPACE)
                     .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_xl(),
             )

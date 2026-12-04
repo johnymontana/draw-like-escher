@@ -11,12 +11,16 @@
 //! `qa/CONTRAST.md` is generated from these tokens by the tests below, which fail when a text
 //! pair falls under 4.5:1 or a boundary, selection, focus or mark pair under 3:1.
 //!
-//! Spacing and radii use GPUI's named steps at the call sites (`p_1`..`p_8`, `gap_1`..`gap_3`
-//! on a 4 px grid at the default text size; `rounded_md` for controls and cards,
-//! `rounded_sm` for paper-screen controls). Type sizes other than the roles below use GPUI's
-//! named scale (`text_xs`, `text_sm`, `text_lg`, `text_xl`, `text_2xl`, `text_3xl`).
+//! Spacing and radii are role tokens too (see "Spacing" and "Corners" below): a view writes
+//! `.gap(theme::GAP_ROW)`, never GPUI's named steps such as `gap_2` or `rounded_md`. Type sizes
+//! other than the roles below use GPUI's named scale (`text_xs`, `text_sm`, `text_lg`,
+//! `text_xl`, `text_2xl`, `text_3xl`).
+//!
+//! The print, drill, atlas and reading stylesheets are built from the print tokens at the end
+//! of this module, so a change of identity reaches printed pages as well as the screen.
 
-use gpui::Rems;
+use gpui::{Pixels, Rems, px};
+use std::sync::LazyLock;
 
 // Grounds
 
@@ -198,6 +202,119 @@ pub const TEXT_SIZE_STEPS: [f32; 5] = [16., 20., 24., 28., 32.];
 /// The base text size, in pixels, shown as 100%.
 pub const TEXT_SIZE_REFERENCE: f32 = 16.;
 
+// Spacing
+//
+// Every gap, padding and margin in the views is one of these roles. They are in rems, so they
+// grow with the studio's text size; at 100% text a rem is 16 px and the values sit on a 4 px
+// grid. A role names the job, so two roles may share a value today and part later.
+
+/// Between the lines of one item: a title and its meta line, the entries of the tray, a
+/// drawing and its caption.
+pub const GAP_TIGHT: Rems = Rems(0.25);
+/// Between controls in a row and items of a list or panel.
+pub const GAP_ROW: Rems = Rems(0.5);
+/// Between the blocks of a column: the lesson title, step line, headline and body; the panels
+/// of the sketchbook and the secondary windows.
+pub const GAP_BLOCK: Rems = Rems(0.75);
+/// Between sections and cards: drawings side by side, the next-step cards, the catalogue's
+/// lesson detail.
+pub const GAP_SECTION: Rems = Rems(1.);
+/// Between the instruction column and the art plate on the lesson stage.
+pub const GAP_STAGE: Rems = Rems(2.);
+
+/// Inside a button or link control, across.
+pub const CONTROL_PAD_X: Rems = Rems(0.75);
+/// Inside a button or link control, down.
+pub const CONTROL_PAD_Y: Rems = Rems(0.5);
+/// Inside a small bordered control (the Display toggle, the guides and terrain buttons, a
+/// keyboard help row), across.
+pub const SMALL_CONTROL_PAD_X: Rems = Rems(0.5);
+/// Inside a small bordered control, down.
+pub const SMALL_CONTROL_PAD_Y: Rems = Rems(0.25);
+/// Inside a one-line chip button (the archive and paper screens windows), across.
+pub const CHIP_PAD_X: Rems = Rems(0.75);
+/// Inside a one-line chip button, down.
+pub const CHIP_PAD_Y: Rems = Rems(0.25);
+/// Either side of a keycap's key or a point letter over a drawing.
+pub const TAG_PAD_X: Rems = Rems(0.25);
+/// Inside the display controls bar under the header, across.
+pub const TOOLBAR_PAD_X: Rems = Rems(0.75);
+/// Inside the display controls bar, down.
+pub const TOOLBAR_PAD_Y: Rems = Rems(0.5);
+
+/// The main window's side gutters: the header, the stage, the self-check card, the lesson
+/// close and the footer all start this far in.
+pub const GUTTER: Rems = Rems(2.);
+/// The side gutters of the stacked lesson in a narrow window.
+pub const GUTTER_COMPACT: Rems = Rems(0.75);
+/// Above and below the header and footer bands of the main window; also the space between the
+/// self-check card and the footer.
+pub const BAND_PAD_Y: Rems = Rems(0.75);
+/// Above and below the lesson stage and the lesson close.
+pub const STAGE_PAD_Y: Rems = Rems(1.25);
+/// Side padding of the catalogue's and the desk's header bands and of the catalogue's key hint.
+pub const DESK_BAND_PAD_X: Rems = Rems(1.25);
+/// Above and below the catalogue's and the desk's header bands.
+pub const DESK_BAND_PAD_Y: Rems = Rems(0.75);
+/// Above and below the catalogue's key hint band.
+pub const HINT_BAND_PAD_Y: Rems = Rems(0.5);
+/// Inside a row of the catalogue's lesson list, across.
+pub const CATALOG_ROW_PAD_X: Rems = Rems(1.);
+/// Inside a row of the catalogue's lesson list, down.
+pub const CATALOG_ROW_PAD_Y: Rems = Rems(0.75);
+/// Side padding of the desk's column (sketchbook, record form, portfolio, skill evidence).
+pub const DESK_PAD_X: Rems = Rems(1.5);
+/// Above and below the desk's column.
+pub const DESK_PAD_Y: Rems = Rems(1.);
+/// Inside the edge of a secondary window and of the catalogue's lesson detail.
+pub const WINDOW_PAD: Rems = Rems(1.25);
+/// Inside the edge of the sketchbook archive window.
+pub const WINDOW_PAD_WIDE: Rems = Rems(1.5);
+/// Inside the edge of a window that gives its room to a drawing (comparison guides, terrain).
+pub const CANVAS_WINDOW_PAD: Rems = Rems(1.);
+/// Round the lit reference in lamp mode.
+pub const LAMP_PAD: Rems = Rems(1.);
+/// Inside a card: a next-step card, the drawings on the lesson close, the photo drop area, the
+/// paper screen deck, an art plate's fallback caption.
+pub const CARD_PAD: Rems = Rems(1.);
+/// Inside an inset panel: the self-check card and the sketchbook's comparison side.
+pub const INSET_PAD: Rems = Rems(0.75);
+/// Inside the More tray.
+pub const TRAY_PAD: Rems = Rems(0.5);
+/// Between a quote bar or accent rule and the text beside it.
+pub const INDENT: Rems = Rems(0.75);
+/// Between a reader note's bar and its text on the paper screens.
+pub const INDENT_NARROW: Rems = Rems(0.5);
+/// Between a skill evidence study's accent rule and its text.
+pub const INDENT_WIDE: Rems = Rems(1.);
+/// Above and below a row of the sketchbook list.
+pub const ROW_PAD_Y: Rems = Rems(0.5);
+/// Above and below an entry between rules: a portfolio entry, a check in the drawing review.
+pub const ENTRY_PAD_Y: Rems = Rems(0.75);
+/// Above and below a row of the edition list.
+pub const LINE_ROW_PAD_Y: Rems = Rems(0.25);
+/// Between a section rule and what follows it, or above a section heading.
+pub const SECTION_SPACE: Rems = Rems(0.75);
+/// The same, for a smaller step: a kept note, the next-step heading, the paper screen deck.
+pub const SECTION_SPACE_SMALL: Rems = Rems(0.5);
+/// Under the skill evidence header, above its rule.
+pub const SECTION_SPACE_LARGE: Rems = Rems(1.);
+
+// Corners
+
+/// Corner of a control: buttons, links, chips and choices.
+pub const RADIUS_CONTROL: Rems = Rems(0.375);
+/// Corner of a card or panel: next-step cards, the tray, the self-check card, the photo drop.
+pub const RADIUS_CARD: Rems = Rems(0.375);
+/// Corner of a keycap.
+pub const RADIUS_KEYCAP: Rems = Rems(0.25);
+/// Corner of a control on the paper screens.
+pub const RADIUS_SCREENS_CONTROL: Rems = Rems(0.25);
+/// How far the focus ring stands outside its control.
+pub const FOCUS_RING_OUTSET: Pixels = px(4.);
+/// Outer corner of the focus ring. Its inner edges follow it inward by their border widths.
+pub const FOCUS_RING_RADIUS: f32 = 10.;
+
 // Lesson stage
 
 /// Share of the lesson stage's width that the art plate takes when the instructions sit
@@ -214,49 +331,154 @@ pub const STACKED_ART_HEIGHT_SHARE: f32 = 0.55;
 /// Width-to-height ratio assumed for art whose own size cannot be read.
 pub const ART_FALLBACK_RATIO: f32 = 5. / 3.;
 
+// Print palette and type
+//
+// Printed pages, the atlas booklet and the reading view are styled from these tokens. They are
+// CSS values, so each is the text that lands in the stylesheet.
+
+/// The page ground of printed sheets, and the hollow end mark on a drill sheet.
+pub const PRINT_PAPER: &str = "white";
+/// Body text, titles and drill marks on printed exercise, review and drill sheets.
+pub const PRINT_INK: &str = "#202421";
+/// Captions, metadata and drill numbers on printed sheets.
+pub const PRINT_INK_QUIET: &str = "#373b38";
+/// Cell borders of a printed comparison table.
+pub const PRINT_RULE: &str = "#89918b";
+/// The dashed edge of a blank drawing space on a printed sheet.
+pub const PRINT_BLANK_EDGE: &str = "#788078";
+/// Guide lines on a drill sheet.
+pub const PRINT_GUIDE: &str = "#5d655f";
+/// Body text in the atlas booklet.
+pub const ATLAS_INK: &str = "#202820";
+/// The outer edge of the atlas strip.
+pub const ATLAS_EDGE: &str = "#262c27";
+/// Fold lines between the atlas panels.
+pub const ATLAS_FOLD: &str = "#555d55";
+/// The dashed edge of an atlas drawing space.
+pub const ATLAS_SPACE_EDGE: &str = "#7b807b";
+/// The prompt inside an atlas drawing space.
+pub const ATLAS_SPACE_TEXT: &str = "#3e443e";
+/// The page ground of the reading view.
+pub const READING_PAPER: &str = "#fff";
+/// Body text in the reading view.
+pub const READING_INK: &str = "#192c23";
+/// The focus outline of a link in the reading view.
+pub const READING_FOCUS: &str = "#124272";
+/// Body face on printed sheets and the atlas booklet.
+pub const PRINT_BODY_FACE: &str = "Arial,sans-serif";
+/// Title face on printed sheets, the atlas booklet and the reading view.
+pub const PRINT_DISPLAY_FACE: &str = "Georgia,serif";
+/// Body face in the reading view.
+pub const READING_BODY_FACE: &str = "system-ui,sans-serif";
+
+/// Body size and leading on printed exercise and review sheets.
+pub const PRINT_BODY_SIZE: &str = "11pt/1.42";
+/// Sheet title on printed exercise and review sheets.
+pub const PRINT_TITLE_SIZE: &str = "22pt";
+/// Section heading on printed exercise and review sheets.
+pub const PRINT_HEADING_SIZE: &str = "15pt";
+/// Captions and metadata on printed exercise and review sheets.
+pub const PRINT_META_SIZE: &str = "9pt";
+/// Body size and leading on a drill sheet.
+pub const DRILL_BODY_SIZE: &str = "10pt/1.35";
+/// Title of a drill sheet.
+pub const DRILL_TITLE_SIZE: &str = "18pt";
+/// Heading of one drill.
+pub const DRILL_HEADING_SIZE: &str = "12.5pt";
+/// How-to line under a drill heading.
+pub const DRILL_HOW_SIZE: &str = "9.5pt";
+/// Metadata on a drill sheet.
+pub const DRILL_META_SIZE: &str = "8.5pt";
+/// Labels inside a drill drawing, in drawing units (millimetres).
+pub const DRILL_LABEL_SIZE: &str = "3.4px";
+/// Numbers inside a drill drawing, in drawing units (millimetres).
+pub const DRILL_NUMBER_SIZE: &str = "2.8px";
+/// Body size and leading in the atlas booklet.
+pub const ATLAS_BODY_SIZE: &str = "10pt/1.27";
+/// Panel captions in the atlas booklet, in the title face.
+pub const ATLAS_CAPTION_SIZE: &str = "11pt/1.18";
+/// Title of the atlas booklet.
+pub const ATLAS_TITLE_SIZE: &str = "19pt";
+/// Panel headings in the atlas booklet.
+pub const ATLAS_HEADING_SIZE: &str = "13pt";
+/// Metadata, page references and space prompts in the atlas booklet.
+pub const ATLAS_META_SIZE: &str = "8.5pt";
+/// The edition line and fold labels in the atlas booklet.
+pub const ATLAS_SMALL_SIZE: &str = "8pt";
+/// Body size and leading in the reading view.
+pub const READING_BODY_SIZE: &str = "1.15rem/1.55";
+
 // Print and export stylesheets
 
 /// Stylesheet for printed exercises, review sheets and paper screens.
-pub const PRINT_SHEET: &str = r#"
-@page { margin: 16mm; }
-* { box-sizing:border-box; } body { margin: 12mm auto; max-width: 185mm; color:#202421; background:white; font:11pt/1.42 Arial,sans-serif; overflow-wrap:anywhere; }
-h1,h2 {font-family:Georgia,serif; font-weight:normal; page-break-after:avoid;} h1 {font-size:22pt;margin:0 0 4mm} h2 {font-size:15pt;margin:4mm 0 2mm}
-p {margin:1.5mm 0 3mm} figure {margin:3mm 0;break-inside:avoid} img {max-width:100%;object-fit:contain} figcaption,.meta {font-size:9pt;color:#373b38}
-table {width:100%;table-layout:fixed;border-collapse:collapse} td {width:50%;vertical-align:top;padding:3mm;border:1px solid #89918b} .blank {height:42mm;border:1px dashed #788078;padding:3mm}
-@media print {body {margin:0;max-width:none} .page {page-break-before:always;break-before:page}}
-"#;
+pub fn print_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"
+@page {{ margin: 16mm; }}
+* {{ box-sizing:border-box; }} body {{ margin: 12mm auto; max-width: 185mm; color:{PRINT_INK}; background:{PRINT_PAPER}; font:{PRINT_BODY_SIZE} {PRINT_BODY_FACE}; overflow-wrap:anywhere; }}
+h1,h2 {{font-family:{PRINT_DISPLAY_FACE}; font-weight:normal; page-break-after:avoid;}} h1 {{font-size:{PRINT_TITLE_SIZE};margin:0 0 4mm}} h2 {{font-size:{PRINT_HEADING_SIZE};margin:4mm 0 2mm}}
+p {{margin:1.5mm 0 3mm}} figure {{margin:3mm 0;break-inside:avoid}} img {{max-width:100%;object-fit:contain}} figcaption,.meta {{font-size:{PRINT_META_SIZE};color:{PRINT_INK_QUIET}}}
+table {{width:100%;table-layout:fixed;border-collapse:collapse}} td {{width:50%;vertical-align:top;padding:3mm;border:1px solid {PRINT_RULE}}} .blank {{height:42mm;border:1px dashed {PRINT_BLANK_EDGE};padding:3mm}}
+@media print {{body {{margin:0;max-width:none}} .page {{page-break-before:always;break-before:page}}}}
+"#
+        )
+    });
+    &SHEET
+}
 
 /// Stylesheet for warm-up drill sheets. Drawings are sized in millimetres and the page keeps
 /// the browser's paper size, so a sheet prints at actual size on Letter or A4.
-pub const DRILL_SHEET: &str = r#"
-@page { margin: 12mm; }
-* { box-sizing:border-box; } body { margin: 8mm auto; max-width: 180mm; color:#202421; background:white; font:10pt/1.35 Arial,sans-serif; }
-h1,h2 {font-family:Georgia,serif; font-weight:normal; margin:0; page-break-after:avoid;} h1 {font-size:18pt} h2 {font-size:12.5pt;margin-top:3.5mm}
-p {margin:1mm 0 1.5mm} .meta {font-size:8.5pt;color:#373b38} .how {font-size:9.5pt}
-section {break-inside:avoid} svg {display:block;overflow:visible}
-svg .guide {fill:none;stroke:#5d655f;stroke-width:.35} svg .tick, svg .sample {stroke:#202421;stroke-width:.5;stroke-linecap:round}
-svg .start {fill:#202421} svg .end {fill:white;stroke:#202421;stroke-width:.45}
-svg .label {font:3.4px Arial,sans-serif;fill:#202421} svg .end-left {text-anchor:end} svg .number {font:2.8px Arial,sans-serif;fill:#373b38}
-@media print {body {margin:0;max-width:none}}
-"#;
+pub fn drill_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"
+@page {{ margin: 12mm; }}
+* {{ box-sizing:border-box; }} body {{ margin: 8mm auto; max-width: 180mm; color:{PRINT_INK}; background:{PRINT_PAPER}; font:{DRILL_BODY_SIZE} {PRINT_BODY_FACE}; }}
+h1,h2 {{font-family:{PRINT_DISPLAY_FACE}; font-weight:normal; margin:0; page-break-after:avoid;}} h1 {{font-size:{DRILL_TITLE_SIZE}}} h2 {{font-size:{DRILL_HEADING_SIZE};margin-top:3.5mm}}
+p {{margin:1mm 0 1.5mm}} .meta {{font-size:{DRILL_META_SIZE};color:{PRINT_INK_QUIET}}} .how {{font-size:{DRILL_HOW_SIZE}}}
+section {{break-inside:avoid}} svg {{display:block;overflow:visible}}
+svg .guide {{fill:none;stroke:{PRINT_GUIDE};stroke-width:.35}} svg .tick, svg .sample {{stroke:{PRINT_INK};stroke-width:.5;stroke-linecap:round}}
+svg .start {{fill:{PRINT_INK}}} svg .end {{fill:{PRINT_PAPER};stroke:{PRINT_INK};stroke-width:.45}}
+svg .label {{font:{DRILL_LABEL_SIZE} {PRINT_BODY_FACE};fill:{PRINT_INK}}} svg .end-left {{text-anchor:end}} svg .number {{font:{DRILL_NUMBER_SIZE} {PRINT_BODY_FACE};fill:{PRINT_INK_QUIET}}}
+@media print {{body {{margin:0;max-width:none}}}}
+"#
+        )
+    });
+    &SHEET
+}
 
 /// Stylesheet for the folded atlas booklet.
-pub const ATLAS_SHEET: &str = r#"
-@page{size:landscape;margin:10mm}
-*{box-sizing:border-box}body{margin:0 auto;max-width:280mm;color:#202820;background:white;font:10pt/1.27 Arial,sans-serif}
-h1,h2,p{margin:0 0 2mm}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:19pt}h2{font-size:13pt}
-header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.45mm solid #262c27;width:100%;height:105mm;break-inside:avoid}
-.panel{min-width:0;padding:3.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm;overflow-wrap:anywhere}
-.panel+.panel{border-left:.35mm dashed #555d55}.panel:nth-child(3){border-left-style:dotted}
-.meta{font-size:8.5pt}.panel h2{margin:0}.drawing{display:block;height:48mm;width:100%;object-fit:contain}
-.space{height:48mm;flex-shrink:0;border:1px dashed #7b807b;padding:2mm;color:#3e443e;font-size:8.5pt}
-.caption{font:11pt/1.18 Georgia,serif;margin:0}.page-ref{font-size:8.5pt;margin:0}.edition-line{margin:auto 0 0;font-size:8pt}
-.assembly{max-width:250mm}.notes{break-before:page;page-break-before:always;overflow-wrap:anywhere}.notes p{white-space:pre-wrap}.folds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:8pt}
-.folds span{padding-left:1mm}.notes section{margin:5mm 0}@media screen{body{padding:6mm}.strip{min-height:105mm;height:auto}.assembly{margin-top:4mm}}
-"#;
+pub fn atlas_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"
+@page{{size:landscape;margin:10mm}}
+*{{box-sizing:border-box}}body{{margin:0 auto;max-width:280mm;color:{ATLAS_INK};background:{PRINT_PAPER};font:{ATLAS_BODY_SIZE} {PRINT_BODY_FACE}}}
+h1,h2,p{{margin:0 0 2mm}}h1,h2{{font-family:{PRINT_DISPLAY_FACE};font-weight:normal}}h1{{font-size:{ATLAS_TITLE_SIZE}}}h2{{font-size:{ATLAS_HEADING_SIZE}}}
+header,.assembly,.notes{{padding:3mm 0}}.strip{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.45mm solid {ATLAS_EDGE};width:100%;height:105mm;break-inside:avoid}}
+.panel{{min-width:0;padding:3.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm;overflow-wrap:anywhere}}
+.panel+.panel{{border-left:.35mm dashed {ATLAS_FOLD}}}.panel:nth-child(3){{border-left-style:dotted}}
+.meta{{font-size:{ATLAS_META_SIZE}}}.panel h2{{margin:0}}.drawing{{display:block;height:48mm;width:100%;object-fit:contain}}
+.space{{height:48mm;flex-shrink:0;border:1px dashed {ATLAS_SPACE_EDGE};padding:2mm;color:{ATLAS_SPACE_TEXT};font-size:{ATLAS_META_SIZE}}}
+.caption{{font:{ATLAS_CAPTION_SIZE} {PRINT_DISPLAY_FACE};margin:0}}.page-ref{{font-size:{ATLAS_META_SIZE};margin:0}}.edition-line{{margin:auto 0 0;font-size:{ATLAS_SMALL_SIZE}}}
+.assembly{{max-width:250mm}}.notes{{break-before:page;page-break-before:always;overflow-wrap:anywhere}}.notes p{{white-space:pre-wrap}}.folds{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:{ATLAS_SMALL_SIZE}}}
+.folds span{{padding-left:1mm}}.notes section{{margin:5mm 0}}@media screen{{body{{padding:6mm}}.strip{{min-height:105mm;height:auto}}.assembly{{margin-top:4mm}}}}
+"#
+        )
+    });
+    &SHEET
+}
 
 /// Stylesheet for the fresh reading view opened in the browser.
-pub const READING_SHEET: &str = "body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1.15rem/1.55 system-ui,sans-serif;color:#192c23;background:#fff}h1,h2{font-family:Georgia,serif}img{display:block;max-width:100%;max-height:27rem}a:focus-visible{outline:3px solid #124272}section{margin:2.5em 0}";
+pub fn reading_sheet() -> &'static str {
+    static SHEET: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"body{{max-width:52rem;margin:2rem auto;padding:0 1rem;font:{READING_BODY_SIZE} {READING_BODY_FACE};color:{READING_INK};background:{READING_PAPER}}}h1,h2{{font-family:{PRINT_DISPLAY_FACE}}}img{{display:block;max-width:100%;max-height:27rem}}a:focus-visible{{outline:3px solid {READING_FOCUS}}}section{{margin:2.5em 0}}"#
+        )
+    });
+    &SHEET
+}
 
 /// The contrast table: every text, boundary, selection, focus and mark pair the studio draws,
 /// with its WCAG 2.2 contrast ratio computed from the tokens above.
@@ -451,6 +673,42 @@ diagonal crosses for the others.
 mod tests {
     use super::contrast;
 
+    /// The stylesheets as they were before they were built from tokens (I-token-call-sites).
+    /// Update these only when a printed page is meant to change.
+    pub(super) const PRINT_SHEET_BEFORE: &str = r#"
+@page { margin: 16mm; }
+* { box-sizing:border-box; } body { margin: 12mm auto; max-width: 185mm; color:#202421; background:white; font:11pt/1.42 Arial,sans-serif; overflow-wrap:anywhere; }
+h1,h2 {font-family:Georgia,serif; font-weight:normal; page-break-after:avoid;} h1 {font-size:22pt;margin:0 0 4mm} h2 {font-size:15pt;margin:4mm 0 2mm}
+p {margin:1.5mm 0 3mm} figure {margin:3mm 0;break-inside:avoid} img {max-width:100%;object-fit:contain} figcaption,.meta {font-size:9pt;color:#373b38}
+table {width:100%;table-layout:fixed;border-collapse:collapse} td {width:50%;vertical-align:top;padding:3mm;border:1px solid #89918b} .blank {height:42mm;border:1px dashed #788078;padding:3mm}
+@media print {body {margin:0;max-width:none} .page {page-break-before:always;break-before:page}}
+"#;
+    pub(super) const DRILL_SHEET_BEFORE: &str = r#"
+@page { margin: 12mm; }
+* { box-sizing:border-box; } body { margin: 8mm auto; max-width: 180mm; color:#202421; background:white; font:10pt/1.35 Arial,sans-serif; }
+h1,h2 {font-family:Georgia,serif; font-weight:normal; margin:0; page-break-after:avoid;} h1 {font-size:18pt} h2 {font-size:12.5pt;margin-top:3.5mm}
+p {margin:1mm 0 1.5mm} .meta {font-size:8.5pt;color:#373b38} .how {font-size:9.5pt}
+section {break-inside:avoid} svg {display:block;overflow:visible}
+svg .guide {fill:none;stroke:#5d655f;stroke-width:.35} svg .tick, svg .sample {stroke:#202421;stroke-width:.5;stroke-linecap:round}
+svg .start {fill:#202421} svg .end {fill:white;stroke:#202421;stroke-width:.45}
+svg .label {font:3.4px Arial,sans-serif;fill:#202421} svg .end-left {text-anchor:end} svg .number {font:2.8px Arial,sans-serif;fill:#373b38}
+@media print {body {margin:0;max-width:none}}
+"#;
+    pub(super) const ATLAS_SHEET_BEFORE: &str = r#"
+@page{size:landscape;margin:10mm}
+*{box-sizing:border-box}body{margin:0 auto;max-width:280mm;color:#202820;background:white;font:10pt/1.27 Arial,sans-serif}
+h1,h2,p{margin:0 0 2mm}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:19pt}h2{font-size:13pt}
+header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:.45mm solid #262c27;width:100%;height:105mm;break-inside:avoid}
+.panel{min-width:0;padding:3.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm;overflow-wrap:anywhere}
+.panel+.panel{border-left:.35mm dashed #555d55}.panel:nth-child(3){border-left-style:dotted}
+.meta{font-size:8.5pt}.panel h2{margin:0}.drawing{display:block;height:48mm;width:100%;object-fit:contain}
+.space{height:48mm;flex-shrink:0;border:1px dashed #7b807b;padding:2mm;color:#3e443e;font-size:8.5pt}
+.caption{font:11pt/1.18 Georgia,serif;margin:0}.page-ref{font-size:8.5pt;margin:0}.edition-line{margin:auto 0 0;font-size:8pt}
+.assembly{max-width:250mm}.notes{break-before:page;page-break-before:always;overflow-wrap:anywhere}.notes p{white-space:pre-wrap}.folds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:8pt}
+.folds span{padding-left:1mm}.notes section{margin:5mm 0}@media screen{body{padding:6mm}.strip{min-height:105mm;height:auto}.assembly{margin-top:4mm}}
+"#;
+    pub(super) const READING_SHEET_BEFORE: &str = r#"body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1.15rem/1.55 system-ui,sans-serif;color:#192c23;background:#fff}h1,h2{font-family:Georgia,serif}img{display:block;max-width:100%;max-height:27rem}a:focus-visible{outline:3px solid #124272}section{margin:2.5em 0}"#;
+
     #[test]
     fn contrast_ratios_follow_the_wcag_formula() {
         assert!((contrast::ratio(0x000000, 0xffffff) - 21.).abs() < 1e-9);
@@ -532,5 +790,67 @@ mod tests {
             found.is_empty(),
             "move these values into theme.rs: {found:?}"
         );
+    }
+
+    /// Spacing and corners come from the roles in this module: no view calls GPUI's named
+    /// steps (`gap_2`, `px_3`, `rounded_md`) or passes a raw length to a spacing or corner
+    /// method, and no view keeps its own alias for a colour token.
+    #[test]
+    fn views_route_spacing_radii_and_colours_through_tokens() {
+        const SPACING: &[&str] = &[
+            "p", "px", "py", "pt", "pb", "pl", "pr", "m", "mx", "my", "mt", "mb", "ml", "mr",
+            "gap", "gap_x", "gap_y",
+        ];
+        const CORNERS: &[&str] = &["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+        let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut found = Vec::new();
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") || path.ends_with("theme.rs") {
+                continue;
+            }
+            let source = std::fs::read_to_string(&path).unwrap();
+            for (n, line) in source.lines().enumerate() {
+                let b = line.as_bytes();
+                let mut bad = line.contains("const ") && line.contains(": u32 =");
+                for i in (0..b.len()).filter(|&i| b[i] == b'.') {
+                    let end = (i + 1..b.len()).find(|&j| !ident(b[j])).unwrap_or(b.len());
+                    if b.get(end) != Some(&b'(') {
+                        continue;
+                    }
+                    let name = &line[i + 1..end];
+                    let arg = &line[end + 1..];
+                    let step = name.rsplit_once('_').is_some_and(|(method, size)| {
+                        (SPACING.contains(&method)
+                            && size.bytes().next().is_some_and(|c| c.is_ascii_digit()))
+                            || (method == "rounded" && CORNERS.contains(&size))
+                    });
+                    let raw = (SPACING.contains(&name) || name == "rounded")
+                        && ["px(", "rems(", ""].iter().any(|unit| {
+                            arg.strip_prefix(unit)
+                                .and_then(|rest| rest.bytes().next())
+                                .is_some_and(|c| c.is_ascii_digit())
+                        });
+                    bad |= step || raw;
+                }
+                if bad {
+                    found.push(format!("{}:{}", path.display(), n + 1));
+                }
+            }
+        }
+        assert!(
+            found.is_empty(),
+            "use the spacing, corner and colour roles in theme.rs: {found:?}"
+        );
+    }
+
+    /// Building the stylesheets from print tokens changed no byte of them.
+    #[test]
+    fn stylesheets_built_from_print_tokens_match_the_earlier_sheets() {
+        assert_eq!(super::print_sheet(), PRINT_SHEET_BEFORE);
+        assert_eq!(super::drill_sheet(), DRILL_SHEET_BEFORE);
+        assert_eq!(super::atlas_sheet(), ATLAS_SHEET_BEFORE);
+        assert_eq!(super::reading_sheet(), READING_SHEET_BEFORE);
     }
 }

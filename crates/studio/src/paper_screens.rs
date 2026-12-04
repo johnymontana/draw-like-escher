@@ -174,9 +174,9 @@ fn button(
     keys.control(id.into(), label.clone(), cx)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_SCREENS_CONTROL))
-        .rounded_sm()
-        .px_3()
-        .py_1()
+        .rounded(crate::theme::RADIUS_SCREENS_CONTROL)
+        .px(crate::theme::CHIP_PAD_X)
+        .py(crate::theme::CHIP_PAD_Y)
         .cursor_pointer()
         .hover(|s| s.bg(rgb(crate::theme::HOVER_SCREENS_CONTROL)))
         .child(label)
@@ -310,9 +310,9 @@ impl Screens {
         let mut content = div()
             .flex()
             .flex_col()
-            .gap_2()
-            .mt_2()
-            .p_4()
+            .gap(crate::theme::GAP_ROW)
+            .mt(crate::theme::SECTION_SPACE_SMALL)
+            .p(crate::theme::CARD_PAD)
             .bg(rgb(crate::theme::SURFACE_CARD))
             .border_1()
             .border_color(rgb(crate::theme::BORDER_CARD))
@@ -340,7 +340,7 @@ impl Screens {
         } else {
             content = content.child(EMPTY_BRANCH);
         }
-        let mut actions = div().flex().flex_wrap().gap_2();
+        let mut actions = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
         actions = match self.frame {
             Frame::Start => actions.child(self.turn("Begin entry", Frame::Entry, cx)),
             Frame::Entry => actions
@@ -360,10 +360,10 @@ impl Render for Screens {
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_TOOL))
-            .p_5()
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .child(
                 div()
                     .flex()
@@ -412,7 +412,11 @@ impl Render for Screens {
             }
         }
         if !deck.flows.is_empty() {
-            let mut list = div().flex().flex_wrap().gap_2().child("Saved flows");
+            let mut list = div()
+                .flex()
+                .flex_wrap()
+                .gap(crate::theme::GAP_ROW)
+                .child("Saved flows");
             for (index, ids) in deck.flows.iter().enumerate() {
                 if let Some(first) = ids.first() {
                     let chosen = ids.clone();
@@ -465,7 +469,7 @@ impl Render for Screens {
                     div()
                         .border_l_2()
                         .border_color(rgb(crate::theme::QUOTE_BAR_NOTES))
-                        .pl_2()
+                        .pl(crate::theme::INDENT_NARROW)
                         .child(note.clone()),
                 );
             }

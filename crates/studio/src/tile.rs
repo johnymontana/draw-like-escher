@@ -20,8 +20,6 @@ const EXAMPLE: &[Site] = &[
     (2, 4),
     (0, 2),
 ];
-const INK: u32 = crate::theme::TEXT_TILE;
-const PAPER: u32 = crate::theme::SURFACE;
 
 fn translate(p: Site, column: i32, row: i32, rotate: bool) -> Site {
     let mut p = p;
@@ -161,11 +159,11 @@ pub(crate) fn open(cx: &mut App) {
 /// `id` stays the same when a toggle changes its label, so the toggle keeps keyboard focus.
 fn control(keys: &WindowKeys, id: &'static str, name: &'static str, cx: &mut App) -> Stateful<Div> {
     keys.control(id, name, cx)
-        .px_3()
-        .py_2()
+        .px(crate::theme::CONTROL_PAD_X)
+        .py(crate::theme::CONTROL_PAD_Y)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_TILE_CONTROL))
-        .rounded_md()
+        .rounded(crate::theme::RADIUS_CONTROL)
         .cursor_pointer()
         .text_sm()
         .child(name)
@@ -246,7 +244,7 @@ impl Render for Tile {
                                     },
                                 );
                             }
-                            layer.stroke(&pts, valid, INK, 1.3);
+                            layer.stroke(&pts, valid, crate::theme::TEXT_TILE, 1.3);
                         }
                     }
                     for &(a, b) in &missing {
@@ -256,13 +254,13 @@ impl Render for Tile {
                     layer.stroke(
                         &[c - point(px(4.), px(0.)), c + point(px(4.), px(0.))],
                         false,
-                        INK,
+                        crate::theme::TEXT_TILE,
                         1.5,
                     );
                     layer.stroke(
                         &[c - point(px(0.), px(4.)), c + point(px(0.), px(4.))],
                         false,
-                        INK,
+                        crate::theme::TEXT_TILE,
                         1.5,
                     );
                 });
@@ -356,7 +354,7 @@ impl Render for Tile {
         let controls = div()
             .flex()
             .flex_wrap()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .child(
                 control(&self.keys, "New outline", "New outline", cx).on_click(cx.listener(
                     |this, _, _, cx| {
@@ -425,11 +423,11 @@ impl Render for Tile {
             .h(px(326.))
             .overflow_hidden()
             .child(plot);
-        self.keys.frame("tile-tool", &self.focus, None).size_full().bg(rgb(PAPER)).text_color(rgb(INK)).p_5().flex().flex_col().gap_3()
+        self.keys.frame("tile-tool", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TILE)).p(crate::theme::WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_BLOCK)
             .child(heading("tile-title", 1, "Tile preview").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
             .child(words("tile-intro", "Choose grid points in boundary order. Use the arrow keys to move the outlined point and Enter to add it. The shaded square sets the repeat distance. The cross marks the center pivot."))
             .child(controls)
-            .child(div().flex().flex_wrap().gap_4().child(grid).child(preview))
+            .child(div().flex().flex_wrap().gap(crate::theme::GAP_SECTION).child(grid).child(preview))
             // Announced as the cursor moves and points are added.
             .child(status("tile-status", format!("Grid point ({}, {}). {} boundary points. {message}", self.cursor.0, self.cursor.1, self.points.len())))
     }

@@ -232,9 +232,9 @@ impl Comparison {
 
 fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
     keys.control(label, label, cx)
-        .px_3()
-        .py_2()
-        .rounded_md()
+        .px(crate::theme::CONTROL_PAD_X)
+        .py(crate::theme::CONTROL_PAD_Y)
+        .rounded(crate::theme::RADIUS_CONTROL)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_REVIEW))
         .cursor_pointer()
@@ -247,7 +247,7 @@ fn study(label: &'static str, title: &str, (_, image): &Study) -> Div {
         .min_w_0()
         .flex()
         .flex_col()
-        .gap_1()
+        .gap(crate::theme::GAP_TIGHT)
         .child(div().font_weight(FontWeight::BOLD).child(label))
         .child(title.to_owned());
     if let Some(path) = image {
@@ -264,7 +264,7 @@ fn note_view(note: &RevisionNote) -> Div {
     div()
         .flex()
         .flex_col()
-        .gap_1()
+        .gap(crate::theme::GAP_TIGHT)
         .child(
             div()
                 .italic()
@@ -283,10 +283,10 @@ fn note_view(note: &RevisionNote) -> Div {
 impl Render for Comparison {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div()
-            .p_5()
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .child(
                 heading("compare-title", 1, "Compare two studies")
                     .text_3xl()
@@ -299,7 +299,7 @@ impl Render for Comparison {
             .child(
                 div()
                     .flex()
-                    .gap_3()
+                    .gap(crate::theme::GAP_BLOCK)
                     .child(study("Earlier", &self.titles.0, &self.earlier))
                     .child(study("Later", &self.titles.1, &self.later)),
             );
@@ -329,7 +329,7 @@ impl Render for Comparison {
                 body = body.child(
                     div()
                         .flex()
-                        .gap_2()
+                        .gap(crate::theme::GAP_ROW)
                         .child(
                             action(&self.keys, "Keep this note", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.keep(cx))),
@@ -365,7 +365,7 @@ impl Render for Comparison {
         for note in &self.kept {
             body = body.child(
                 note_view(note)
-                    .pt_2()
+                    .pt(crate::theme::SECTION_SPACE_SMALL)
                     .border_t_1()
                     .border_color(rgb(crate::theme::BORDER_REVIEW)),
             );

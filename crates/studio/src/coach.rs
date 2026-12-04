@@ -141,11 +141,11 @@ fn button_with_id(
     cx: &mut App,
 ) -> Stateful<Div> {
     keys.control(id, name, cx)
-        .px_3()
-        .py_2()
+        .px(crate::theme::CONTROL_PAD_X)
+        .py(crate::theme::CONTROL_PAD_Y)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_REVIEW_CONTROL))
-        .rounded_md()
+        .rounded(crate::theme::RADIUS_CONTROL)
         .cursor_pointer()
         .child(name)
 }
@@ -189,7 +189,7 @@ impl SecondLook {
             div()
                 .flex()
                 .items_center()
-                .gap_2()
+                .gap(crate::theme::GAP_ROW)
                 .child(div().flex_1().child(self.keys.field(&field, label, cx)))
                 .child(button(&self.keys, picker, cx).on_click(
                     cx.listener(move |this, _, win, cx| this.choose(field.clone(), win, cx)),
@@ -370,10 +370,10 @@ impl Render for SecondLook {
         let mut body = div()
             .mx_auto()
             .w(crate::player::column_width(window, 740.))
-            .p_5()
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .child(
                 heading("review-title", 1, "Review a drawing")
                     .font_family(crate::theme::DISPLAY_FAMILY)
@@ -468,7 +468,7 @@ impl Render for SecondLook {
                 div()
                     .border_t_1()
                     .border_color(rgb(crate::theme::BORDER_REVIEW))
-                    .pt_3()
+                    .pt(crate::theme::SECTION_SPACE)
                     .font_weight(FontWeight::BOLD)
                     .child("Authored self-check"),
             )
@@ -485,10 +485,10 @@ impl Render for SecondLook {
             let mut card = div()
                 .border_t_1()
                 .border_color(rgb(crate::theme::BORDER_REVIEW))
-                .py_3()
+                .py(crate::theme::ENTRY_PAD_Y)
                 .flex()
                 .flex_col()
-                .gap_1()
+                .gap(crate::theme::GAP_TIGHT)
                 .child("Kept suggestion")
                 .child(review.observation.clone())
                 .child(review.experiment.clone())
