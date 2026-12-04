@@ -140,6 +140,11 @@ pub fn menus(platform: Platform) -> Vec<Section> {
     bar.push(section(
         "Go",
         vec![
+            item("Desk", ShowDesk),
+            item("Easel", ShowEasel),
+            item("Flat File", ShowFlatFile),
+            item("Bench", ShowBench),
+            Separator,
             item("All Lessons", AllLessons),
             item("Sketchbook", OpenSketchbook),
             item("Portfolio", OpenPortfolio),

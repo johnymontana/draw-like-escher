@@ -371,7 +371,7 @@ impl Player {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let rem = f32::from(window.rem_size());
-        let column = crate::player::column_width(window, CLOSE_MEASURE_REMS * rem);
+        let column = self.room_column(window, CLOSE_MEASURE_REMS * rem);
         // The close is one sheet, a margin in from the stage, and its content sits inside the
         // sheet's padding and hairline.
         let margin = crate::theme::GAP_SECTION.0 * rem;

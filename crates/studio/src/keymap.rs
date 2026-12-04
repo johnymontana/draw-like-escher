@@ -67,6 +67,9 @@ actions!(studio, [ToggleClock, PauseClock, ExtendClock]);
 // the main window included.
 actions!(studio, [CloseWindow, FocusNext, FocusPrevious]);
 
+// The rooms of the one-window shell, in rail order (I-shell-frame).
+actions!(studio, [ShowDesk, ShowEasel, ShowFlatFile, ShowBench]);
+
 /// Follow the numbered prerequisite of the selected catalog lesson, counting from zero.
 #[derive(Clone, Copy, PartialEq, Debug, Action)]
 #[action(namespace = studio, no_json)]
@@ -224,7 +227,7 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "escape",
             Dismiss,
             STUDIO,
-            "Close display controls; else leave the desk or catalog; else leave reference view; on the lesson, open the catalog",
+            "Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view or close the More tray; on the lesson, open the catalog; on a room's first screen, move focus to the rail",
         ),
         row("ctrl-enter", SaveDrawing, STUDIO, "Save the record form"),
         row("cmd-enter", SaveDrawing, STUDIO, "Save the record form"),
@@ -433,6 +436,7 @@ pub fn shortcuts() -> Vec<Shortcut> {
         ),
     ]);
     rows.extend(clock_rows());
+    rows.extend(room_rows());
     rows.extend(in_window_menu_rows());
     rows.extend(menu_bar_rows());
     rows
@@ -502,6 +506,41 @@ fn demonstration_rows() -> Vec<Shortcut> {
         row("end", DemoEnd, DEMO, "Go to the end, or the last still"),
         row("up", DemoFaster, DEMO, "Faster, up to full speed"),
         row("down", DemoSlower, DEMO, "Slower, down to a quarter speed"),
+    ]
+}
+
+/// Keys that show each room of the shell, in rail order: Command (Control on Linux) with the
+/// room's place on the rail. They work in every room and in text fields.
+fn room_rows() -> Vec<Shortcut> {
+    vec![
+        row("cmd-1", ShowDesk, STUDIO, "Show the Desk"),
+        row("ctrl-1", ShowDesk, STUDIO, "Show the Desk"),
+        row("cmd-2", ShowEasel, STUDIO, "Show the Easel: the lesson"),
+        row("ctrl-2", ShowEasel, STUDIO, "Show the Easel: the lesson"),
+        row(
+            "cmd-3",
+            ShowFlatFile,
+            STUDIO,
+            "Show the Flat file: the sketchbook",
+        ),
+        row(
+            "ctrl-3",
+            ShowFlatFile,
+            STUDIO,
+            "Show the Flat file: the sketchbook",
+        ),
+        row(
+            "cmd-4",
+            ShowBench,
+            STUDIO,
+            "Show the Bench: the workshop tools",
+        ),
+        row(
+            "ctrl-4",
+            ShowBench,
+            STUDIO,
+            "Show the Bench: the workshop tools",
+        ),
     ]
 }
 
@@ -662,6 +701,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
+
+The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail.
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 

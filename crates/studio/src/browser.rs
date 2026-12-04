@@ -94,6 +94,7 @@ impl Player {
         }
         self.quiet = false;
         self.refocus = true;
+        self.rooms.room = super::shell::Room::Easel;
         self.browser = Some(Browser::new(self.lesson, self.pack.catalogue_order()));
         self.select_catalog(self.lesson, cx);
     }
@@ -368,7 +369,7 @@ impl Player {
             .map(|s| s.title.as_str())
             .collect::<Vec<_>>()
             .join("  ·  ");
-        let width = f32::from(window.viewport_size().width);
+        let width = self.room_width(window);
         let narrow = width / f32::from(window.rem_size()) < 41.;
         let list_width = (width * 0.36).min(390.);
         let list = div()

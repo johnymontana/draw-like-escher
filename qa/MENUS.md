@@ -40,6 +40,10 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | View › Demonstration | Go to End | ↘ | `end` | `studio::DemoEnd` |
 | View › Demonstration | Faster | ↑ | `up` | `studio::DemoFaster` |
 | View › Demonstration | Slower | ↓ | `down` | `studio::DemoSlower` |
+| Go | Desk | ⌘1 | `cmd-1` | `studio::ShowDesk` |
+| Go | Easel | ⌘2 | `cmd-2` | `studio::ShowEasel` |
+| Go | Flat File | ⌘3 | `cmd-3` | `studio::ShowFlatFile` |
+| Go | Bench | ⌘4 | `cmd-4` | `studio::ShowBench` |
 | Go | All Lessons | L | `l` | `studio::AllLessons` |
 | Go | Sketchbook | B | `b` | `studio::OpenSketchbook` |
 | Go | Portfolio | P | `p` | `studio::OpenPortfolio` |
@@ -130,6 +134,10 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | View › Demonstration | Faster | Up | `up` | `studio::DemoFaster` |
 | View › Demonstration | Slower | Down | `down` | `studio::DemoSlower` |
 | View | Full Screen | F11 | `f11` | `studio::ToggleFullScreen` |
+| Go | Desk | Ctrl+1 | `ctrl-1` | `studio::ShowDesk` |
+| Go | Easel | Ctrl+2 | `ctrl-2` | `studio::ShowEasel` |
+| Go | Flat File | Ctrl+3 | `ctrl-3` | `studio::ShowFlatFile` |
+| Go | Bench | Ctrl+4 | `ctrl-4` | `studio::ShowBench` |
 | Go | All Lessons | L | `l` | `studio::AllLessons` |
 | Go | Sketchbook | B | `b` | `studio::OpenSketchbook` |
 | Go | Portfolio | P | `p` | `studio::OpenPortfolio` |
