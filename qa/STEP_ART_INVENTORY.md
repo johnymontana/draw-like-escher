@@ -8,7 +8,7 @@ Statuses:
 - **exception**: the step deliberately has no picture, for the reason given.
 - **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
 
-Totals: 207 steps; 143 illustrated, 64 exceptions, 0 pending. Every lesson has at least one illustrated step.
+Totals: 213 steps; 149 illustrated, 64 exceptions, 0 pending. Every lesson has at least one illustrated step.
 
 Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide, or 4000 pixels wide for the mug, marks and line-weight lessons, whose art is checked on a full-screen stage (I-art-resolution; `tools/render-art`). They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
 
@@ -116,10 +116,23 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | --- | --- | --- | --- | --- |
 | 1 | `set-light` | practice | illustrated | `lamp-plan` · new, AI-drawn, awaiting illustrator review |
 | 2 | `scale` | example | illustrated | `scale` |
-| 3 | `three-planes` | example | illustrated | `planes` |
+| 3 | `three-planes` | example | illustrated | `fold` · generated reference |
 | 4 | `spotty` | error | illustrated | `masses` |
 | 5 | `join` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`masses`) |
 | 6 | `squint` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `side-light` · Study five forms in one light
+
+`content/studio/foundations/side-light/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `observe-sphere` | practice | illustrated | `sphere` · generated reference |
+| 2 | `observe-cube` | practice | illustrated | `cube` · generated reference |
+| 3 | `observe-cylinder` | practice | illustrated | `cylinder` · generated reference |
+| 4 | `observe-fold` | practice | illustrated | `fold` · generated reference |
+| 5 | `observe-twig` | practice | illustrated | `twig` · generated reference |
+| 6 | `observe-group` | self-check | illustrated | `group` · generated reference |
 
 ## `hatching` · Turn a cylinder with hatching
 
