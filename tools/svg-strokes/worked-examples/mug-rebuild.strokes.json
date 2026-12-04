@@ -1,0 +1,56 @@
+{
+  "svg": "../../../content/studio/mug/art/rebuild.svg",
+  "title": "Build the handle around the opening",
+  "speed": 140,
+  "pause_ms": 400,
+  "strokes": [
+    {
+      "shape": "4",
+      "tone": 0.45,
+      "caption": "Draw the opening first, as one light closed shape.",
+      "still": "The opening comes first: the patch of table seen through the handle.",
+      "look": [240, 155],
+      "note": "The opening's outline, from its top left corner round to the right."
+    },
+    {
+      "shape": "3",
+      "cuts": [0.225, 0.565, 0.765],
+      "part": 2,
+      "caption": "Build the handle around the gap.",
+      "still": "The handle is drawn around the opening, and the gap keeps its shape.",
+      "note": "The mug's outline is one closed path in the art. The cuts break it at the rim's right end, the handle's foot and the bottom left corner; part 2 is the handle."
+    },
+    {
+      "shape": "5",
+      "pressure": "swell",
+      "caption": "Then the rim, as one ellipse.",
+      "look": [140, 75],
+      "still": "The rim's ellipse sits across the top.",
+      "note": "The rim. Part 1 of the outline runs along the rim's top edge, so it is left out rather than drawn twice."
+    },
+    {
+      "shape": "3",
+      "cuts": [0.225, 0.565, 0.765],
+      "part": 3,
+      "caption": "Close the body: down the near side and along the base.",
+      "note": "From the handle's foot down and along the bottom."
+    },
+    {
+      "shape": "3",
+      "cuts": [0.225, 0.565, 0.765],
+      "part": 4,
+      "reverse": true,
+      "note": "The far side, drawn down from the rim instead of up from the base."
+    },
+    {
+      "shape": "6",
+      "pressure": "taper",
+      "still": "Finished: the mug is built around the opening, which never changed.",
+      "note": "A light line for the inside of the handle."
+    },
+    { "shape": "1", "skip": true, "note": "The page colour." },
+    { "shape": "2", "skip": true, "note": "The mug's light fill." },
+    { "shape": "7", "skip": true, "note": "The green tint inside the opening." },
+    { "shape": "8", "skip": true, "note": "The green outline of the opening: a teaching colour, not graphite." }
+  ]
+}

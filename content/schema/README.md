@@ -94,6 +94,8 @@ The demonstration lasts until its last stroke ends, at most 600000 ms (ten minut
 
 **Authoring strokes.** One path never darkens where it overlaps itself, but separate strokes do, as graphite does. Author a stroke that crosses itself or turns back on its own track by more than about 150 degrees as separate strokes. Keep gentle curves and sharp corners that do not overlap as one stroke. Strokes are authored as a right-handed illustrator draws them. The left-handed setting mirrors the plate and the stroke direction, and never the text.
 
+**Converting art.** The `svg-strokes` tool turns an SVG drawing, such as a lesson's art source, into a first-draft demonstration and a stroke plan that sets order, direction, speed, pressure, captions and stills without code. [Author a demonstration](DEMONSTRATION_AUTHORING.md)
+
 ## Saved work across versions
 
 The version records what the learner saw. It does not decide whether saved work still belongs to the lesson. A picture-only or wording-only change keeps a learner's drawings and resume point with the lesson. Only a change to the lesson's steps or self-check criteria breaks the link.

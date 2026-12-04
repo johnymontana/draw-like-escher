@@ -1,0 +1,20 @@
+[package]
+name = "svg-strokes"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Convert lesson-art SVG sources into first-draft demonstration stroke files, offline."
+
+# A standalone authoring tool with its own lockfile, outside the studio workspace, so nothing
+# here is compiled into the packaged studio. It checks every file it writes with the studio's
+# own curriculum loader (a path dependency), and parses SVG with the roxmltree and svgtypes
+# releases tools/render-art already locks, so it builds offline from the local registry cache.
+[workspace]
+
+[dependencies]
+anyhow = "1"
+roxmltree = "=0.20.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+studio-curriculum = { path = "../../crates/curriculum" }
+svgtypes = "=0.15.3"
