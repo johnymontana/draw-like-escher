@@ -299,7 +299,12 @@ fn quick_records_number_pages_and_keep_an_unreviewed_judgment_for_later() -> any
         paper_only.id = Uuid::new_v4();
         paper_only.captured_at_ms += 1;
         paper_only.paper_page = None;
-        lib.save(paper_only).await?;
+        let loose_sheet = lib.save(paper_only).await?;
+        assert_eq!(lib.attempt(loose_sheet).await?.unwrap().paper_page, None);
+        assert_eq!(
+            lib.attempt(first.id).await?.unwrap().paper_page.as_deref(),
+            Some("1")
+        );
         assert_eq!(lib.next_page().await?, "3");
         assert!(lib.progress().await?[0].pending.contains(&second));
         // The later review answers the check once and only for a known drawing.

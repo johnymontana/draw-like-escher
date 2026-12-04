@@ -143,6 +143,7 @@ struct Draft {
     /// The page after the last saved drawing, offered as the page field's placeholder and
     /// saved when nothing is typed there.
     offered_page: String,
+    no_page: bool,
     photo: Entity<InputState>,
     /// The page corners chosen for the photo, once the studio has looked for its edges.
     marks: Option<page_marks::PageMarks>,
@@ -153,6 +154,20 @@ struct Draft {
 }
 
 impl Draft {
+    fn paper_page(&self, cx: &App) -> Option<String> {
+        if self.no_page {
+            return None;
+        }
+        let value = self.page.read(cx).value();
+        let typed = value.trim();
+        let page = if typed.is_empty() {
+            &self.offered_page
+        } else {
+            typed
+        };
+        (!page.is_empty()).then(|| page.to_owned())
+    }
+
     fn recover(pending: PendingSave, window: &mut Window, cx: &mut Context<Player>) -> Self {
         let mut field = |text: String| cx.new(|cx| InputState::new(window, cx).default_value(text));
         let attempt = pending.attempt.clone();
@@ -160,6 +175,7 @@ impl Draft {
             caption: field(attempt.caption.clone()),
             page: field(attempt.paper_page.clone().unwrap_or_default()),
             offered_page: String::new(),
+            no_page: attempt.paper_page.is_none(),
             photo: field(
                 pending
                     .photo
@@ -476,6 +492,7 @@ impl Player {
                 caption,
                 page,
                 offered_page,
+                no_page: false,
                 photo: field(String::new(), cx),
                 marks: None,
                 marks_bounds: Default::default(),
@@ -734,13 +751,12 @@ impl Player {
                 attempt.caption = default_caption;
             }
             // An empty page field saves its placeholder, the offered page.
-            let page = Some(get(&draft.page))
-                .filter(|page| !page.is_empty())
-                .unwrap_or_else(|| draft.offered_page.clone());
+            let page = draft.paper_page(cx);
             let photo = get(&draft.photo);
-            if page.is_empty() && photo.is_empty() {
-                self.desk.message =
-                    Some("Enter a notebook page or choose a local drawing image.".into());
+            if page.is_none() && photo.is_empty() && !draft.no_page {
+                self.desk.message = Some(
+                    "Enter a notebook page, select No notebook page, or choose a photo.".into(),
+                );
                 cx.notify();
                 return;
             }
@@ -763,7 +779,7 @@ impl Player {
                 return;
             }
             let page_corners = marks.and_then(|marks| marks.to_save());
-            attempt.paper_page = (!page.is_empty()).then_some(page);
+            attempt.paper_page = page;
             attempt.judgment.observation = get(&draft.observation);
             if attempt.judgment.outcome == Outcome::Observed
                 && attempt.judgment.observation.is_empty()
@@ -1083,13 +1099,7 @@ impl Player {
         // The title this drawing will carry in the sketchbook, with the page as typed or, with
         // nothing typed, the offered page.
         let mut titled = draft.attempt.clone();
-        let page = draft.page.read(cx).value().trim().to_owned();
-        let page = if page.is_empty() && !frozen {
-            draft.offered_page.clone()
-        } else {
-            page
-        };
-        titled.paper_page = (!page.is_empty()).then_some(page);
+        titled.paper_page = draft.paper_page(cx);
         div()
             .id("record-form")
             .role(Role::Form)
@@ -1103,7 +1113,27 @@ impl Player {
                     .text_color(rgb(crate::theme::LEARNER))
                     .child(words("draft-title", self.attempt_title(&titled))),
             )
-            .child(field("Notebook page", &draft.page))
+            .when(!draft.no_page, |el| {
+                el.child(field("Notebook page", &draft.page))
+            })
+            .when(!frozen, |el| {
+                el.child(
+                    self.desk_button("no-notebook-page", "No notebook page", draft.no_page)
+                        .self_start()
+                        .role(Role::CheckBox)
+                        .aria_toggled(draft.no_page.into())
+                        .when(draft.no_page, |button| button.child(" ✓"))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            if let Some(draft) = this.desk.draft.as_mut() {
+                                draft.no_page = !draft.no_page;
+                            }
+                            cx.notify();
+                        })),
+                )
+            })
+            .when(frozen && draft.no_page, |el| {
+                el.child(words("saved-no-page", "No notebook page"))
+            })
             .child(self.check_disclosure(
                 "form",
                 &draft.attempt.skill_id,
@@ -1832,7 +1862,7 @@ impl Player {
         use crate::printing::escape_html as html;
         if self.desk.screen == Some(Screen::Capture) {
             let mut body = String::from(
-                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and offers the page after your last saved drawing; typing a page number replaces it. Tab moves to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. The studio then looks for the page's edges on a darker surface and outlines them. Choose Straighten to the edges found, Mark the corners, or Keep as taken. To mark, choose a corner, then use Move left, Move right, Move up and Move down, with Small steps for fine placement, or click the photo where the corner is; each click places the chosen corner and selects the next. Saving straightens the photo so it lines up with your other pages; the original photo is kept unchanged. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
+                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and offers the page after your last saved drawing; typing a page number replaces it. Tab to No notebook page and press Space for a loose sheet. Tab again to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. The studio then looks for the page's edges on a darker surface and outlines them. Choose Straighten to the edges found, Mark the corners, or Keep as taken. To mark, choose a corner, then use Move left, Move right, Move up and Move down, with Small steps for fine placement, or click the photo where the corner is; each click places the chosen corner and selects the next. Saving straightens the photo so it lines up with your other pages; the original photo is kept unchanged. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
             );
             if let Some(draft) = &self.desk.draft {
                 body.push_str(&format!(
