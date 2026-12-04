@@ -1541,19 +1541,13 @@ impl Player {
             })))
     }
 
-    fn revision_control(&self, cx: &mut Context<Self>) -> Div {
+    fn show_selected_pair(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let find = |id| self.desk.history.iter().find(|d| Some(d.attempt.id) == id);
         let Some((left, right)) = find(self.desk.left).zip(find(self.desk.right)) else {
-            return div();
+            return;
         };
-        if left.attempt.id == right.attempt.id {
-            return div().text_sm().child(words(
-                "revision-hint",
-                "Choose two different drawings to review a revision.",
-            ));
-        }
         let Some(library) = self.desk.library.clone() else {
-            return div();
+            return;
         };
         let pair = |drawing: &SavedDrawing| (drawing.attempt.clone(), drawing.image.clone());
         let (earlier, later) = if (left.attempt.captured_at_ms, left.attempt.id)
@@ -1566,17 +1560,27 @@ impl Player {
         let titles = (self.attempt_title(&earlier.0), self.attempt_title(&later.0));
         let skill = (left.attempt.skill_id == right.attempt.skill_id)
             .then(|| self.skill_title(&left.attempt.skill_id));
-        div().child(
-            self.link("review-revision", "Open light table")
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    let pair = crate::revision::Pair {
-                        earlier: earlier.clone(),
-                        later: later.clone(),
-                        titles: titles.clone(),
-                        skill: skill.clone(),
-                    };
-                    this.open_light_table(pair, library.clone(), window, cx);
-                })),
+        self.open_light_table(
+            crate::revision::Pair {
+                earlier,
+                later,
+                titles,
+                skill,
+            },
+            library,
+            window,
+            cx,
+        );
+    }
+
+    fn revision_control(&self, cx: &mut Context<Self>) -> Div {
+        div().when(
+            self.desk.right.is_some() && self.desk.right != self.desk.left,
+            |el| {
+                el.child(self.link("review-revision", "Open light table").on_click(
+                    cx.listener(|this, _, window, cx| this.show_selected_pair(window, cx)),
+                ))
+            },
         )
     }
 
@@ -1637,7 +1641,9 @@ impl Player {
             Some(Screen::Capture) => "Record your drawing",
             Some(Screen::Evidence) => "Skill evidence",
             Some(Screen::Portfolio) => "Your portfolio",
-            Some(Screen::Sketchbook) if self.desk.right.is_some() => "Compare sheets",
+            Some(Screen::Sketchbook) if self.desk.flat.inspecting && self.desk.right.is_some() => {
+                "Compare sheets"
+            }
             _ => "Flat file",
         };
         // The title and its controls keep a gap between them, and the controls wrap under the

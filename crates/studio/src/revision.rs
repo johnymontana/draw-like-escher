@@ -43,9 +43,13 @@ pub(crate) fn stage(
         opacity: 50,
         later_visible: false,
         bounds: Default::default(),
+        loading_pages: false,
         keys,
     });
-    view.update(cx, |view, cx| view.history(cx));
+    view.update(cx, |view, cx| {
+        view.load_pages(cx);
+        view.history(cx);
+    });
     view
 }
 
@@ -88,6 +92,7 @@ pub(crate) struct Comparison {
     opacity: u8,
     later_visible: bool,
     bounds: crate::canvas::CachedBounds,
+    loading_pages: bool,
     library: Library,
     reflection: Entity<InputState>,
     manifest: Entity<InputState>,
@@ -115,6 +120,40 @@ impl Drop for Comparison {
 }
 
 impl Comparison {
+    /// A Flat file grid loads only thumbnails. Resolve the two originals (or their
+    /// straightened derivatives) off the UI thread after the stage has opened.
+    fn load_pages(&mut self, cx: &mut Context<Self>) {
+        let needed = |page: &Study| page.0.media.clone().filter(|_| page.1.is_none());
+        let earlier = needed(&self.pair.earlier);
+        let later = needed(&self.pair.later);
+        if earlier.is_none() && later.is_none() {
+            return;
+        }
+        self.loading_pages = true;
+        let library = self.library.clone();
+        cx.spawn(async move |this, cx| {
+            let earlier = match earlier {
+                Some(media) => library.display_path(media).await.ok(),
+                None => None,
+            };
+            let later = match later {
+                Some(media) => library.display_path(media).await.ok(),
+                None => None,
+            };
+            let _ = this.update(cx, |view, cx| {
+                if earlier.is_some() {
+                    view.pair.earlier.1 = earlier;
+                }
+                if later.is_some() {
+                    view.pair.later.1 = later;
+                }
+                view.loading_pages = false;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn history(&mut self, cx: &mut Context<Self>) {
         let (first, second) = (self.pair.earlier.0.id, self.pair.later.0.id);
         let library = self.library.clone();
@@ -371,6 +410,13 @@ impl Comparison {
             .h(px(height))
             .overflow_hidden()
             .bg(rgb(crate::theme::SURFACE_PAGE_PHOTO));
+        if self.loading_pages {
+            return stage
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(status("loading-sheets", "Opening the selected pages…"));
+        }
         let (Some(a), Some(b)) = (&self.pair.earlier.1, &self.pair.later.1) else {
             return stage
                 .flex()

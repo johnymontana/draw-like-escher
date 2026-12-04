@@ -80,18 +80,18 @@ impl Player {
         true
     }
 
-    fn select_sheet(&mut self, id: Uuid, cx: &mut Context<Self>) {
+    fn select_sheet(&mut self, id: Uuid, window: &mut Window, cx: &mut Context<Self>) {
+        self.desk.review = None;
         match self.desk.left {
-            Some(first) if first == id => self.desk.left = None,
+            Some(first) if first == id => {
+                self.desk.left = self.desk.right.take();
+            }
             Some(_) => {
                 self.desk.right = Some(id);
-                self.desk.flat.inspecting = true;
-                self.refocus = true;
-                self.load_history(cx);
+                self.show_selected_pair(window, cx);
             }
             None => self.desk.left = Some(id),
         }
-        self.desk.review = None;
         cx.notify();
     }
 
@@ -128,7 +128,7 @@ impl Player {
         let paper = a.paper_page.clone().unwrap_or_else(|| "Paper study".into());
         let (subject, details) = self.desk.flat.labels[index].clone();
         let label = format!("{subject}, {details}");
-        let selected = self.desk.left == Some(id);
+        let selected = self.desk.left == Some(id) || self.desk.right == Some(id);
         let thumb = media
             .as_ref()
             .and_then(|m| self.desk.flat.previews.get(&m.digest));
@@ -214,7 +214,7 @@ impl Player {
                         )
                     }),
             )
-            .on_click(cx.listener(move |this, _, _, cx| this.select_sheet(id, cx)))
+            .on_click(cx.listener(move |this, _, window, cx| this.select_sheet(id, window, cx)))
     }
 
     pub(super) fn flat_grid(&self, compact: bool, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -253,26 +253,39 @@ impl Player {
             .gap(crate::theme::GAP_ROW)
             .child(words(
                 "flat-instruction",
-                if self.desk.left.is_some() {
+                if self.desk.right.is_some() {
+                    "Two sheets selected."
+                } else if self.desk.left.is_some() {
                     "Choose a second sheet to compare."
                 } else {
                     "Select two sheets to compare."
                 },
             ))
+            .when(self.desk.right.is_some(), |el| {
+                el.child(self.revision_control(cx))
+            })
             .when(self.desk.left.is_some(), |el| {
                 el.child(
-                    self.link("flat-inspect", "Open selected sheet")
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.desk.flat.inspecting = true;
-                            this.refocus = true;
-                            this.load_history(cx);
-                            cx.notify();
-                        })),
+                    self.link(
+                        "flat-inspect",
+                        if self.desk.right.is_some() {
+                            "Inspect selected sheets"
+                        } else {
+                            "Open selected sheet"
+                        },
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.desk.flat.inspecting = true;
+                        this.refocus = true;
+                        this.load_history(cx);
+                        cx.notify();
+                    })),
                 )
                 .child(
                     self.link("flat-clear", "Clear selection")
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.desk.left = None;
+                            this.desk.right = None;
                             cx.notify();
                         })),
                 )
