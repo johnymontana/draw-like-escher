@@ -58,9 +58,11 @@ The native-engine tests check the rule on macOS with the darwin-arm64 engine, as
 Not yet verified:
 
 - None of these tests has been run on Linux against `librelate_ffi.so`.
-- The import panel for straightening has not been seen on screen. I-photo-align stays open for that check.
+- The import panel for straightening has been seen only on macOS. On 2026-12-04 (I-photo-align, wave 13) two synthetic photos of one page were dragged onto the record form, marked by keyboard and by pointer, and saved. The panel was named in the accessibility tree, and the two straightened pages overlaid within 4.5 px. Each original stayed byte-identical to its digest. The record form on Linux Wayland and X11 has not been seen.
 - Real phone photos have not been measured. Lens distortion, shadows, patterned surfaces and EXIF-rotated JPEGs are untested, and no EXIF orientation is applied to an original or a derivative.
 
 Revisit if a derived image ever has to carry information that cannot be recomputed from the original and graph, or if rebuild time after a restore becomes a problem for learners.
 
 Outcome (2026-12-04): accepted by the project owner as a record of what the library already does. The checks named above as outstanding stay outstanding: nothing has been run on Linux, the corner panel's on-screen check belongs to I-photo-align, and real phone photos have not been measured.
+
+Update (2026-12-04): the corner panel's on-screen check on macOS is done (I-photo-align, evidence in `.studio-state/evidence/I-photo-align/verify-wave-13/`). The Linux checks and real phone photos stay outstanding.
