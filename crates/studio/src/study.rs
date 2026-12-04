@@ -63,8 +63,7 @@ fn accept_drop(paths: &[PathBuf], interrupted: bool) -> Result<PathBuf, &'static
 /// key no element counts as hovered: a learner who saved or opened the sketchbook by keyboard
 /// could drop a photo and see nothing happen. The first move of the drag is replayed as an
 /// ordinary mouse move, which switches the modality, so `on_drop` and the drop area's
-/// highlight answer wherever the file is released. The studio has no drags of its own, so an
-/// active drag here is always a file from outside.
+/// highlight answer wherever the file is released. Typed drop targets distinguish external files from sheets being rearranged on the portfolio wall.
 fn file_drags_count_as_pointer() -> impl IntoElement {
     canvas(
         |_, _, _| {},
@@ -1862,6 +1861,9 @@ impl Player {
     /// Read the exact snapshots currently selected in the native window.
     pub(super) fn desk_reading_view(&self) -> anyhow::Result<(String, String)> {
         use crate::printing::escape_html as html;
+        if self.desk.screen == Some(Screen::Portfolio) {
+            return Ok(self.edition_reading_view());
+        }
         if self.desk.screen == Some(Screen::Capture) {
             let mut body = String::from(
                 "<h1>Record your drawing</h1><p>The notebook page field receives focus first and offers the page after your last saved drawing; typing a page number replaces it. Tab to No notebook page and press Space for a loose sheet. Tab again to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. The studio then looks for the page's edges on a darker surface and outlines them. Choose Straighten to the edges found, Mark the corners, or Keep as taken. To mark, choose a corner, then use Move left, Move right, Move up and Move down, with Small steps for fine placement, or click the photo where the corner is; each click places the chosen corner and selects the next. Saving straightens the photo so it lines up with your other pages; the original photo is kept unchanged. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",

@@ -19,9 +19,44 @@ pub(super) struct Portfolio {
     choosing: Option<Field>,
     edition: Vec<Uuid>,
     updating: bool,
+    saved_order: Vec<Uuid>,
+    loaded: bool,
+    page: usize,
+    detail: Option<Uuid>,
     reader: Option<(Uuid, Entity<InputState>)>,
     notes: Vec<String>,
     submitting_note: bool,
+}
+
+/// Drag data names the study instead of retaining its old position in a changing wall.
+#[derive(Clone)]
+struct EditionDrag {
+    id: Uuid,
+    title: String,
+}
+
+impl Render for EditionDrag {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .bg(rgb(crate::theme::SHEET))
+            .border_1()
+            .border_color(rgb(crate::theme::ACCENT))
+            .px(crate::theme::CONTROL_PAD_X)
+            .py(crate::theme::CONTROL_PAD_Y)
+            .child(self.title.clone())
+    }
+}
+
+fn move_to_slot(order: &[Uuid], from: Uuid, to: Uuid) -> Option<Vec<Uuid>> {
+    let a = order.iter().position(|id| *id == from)?;
+    let b = order.iter().position(|id| *id == to)?;
+    if a == b {
+        return None;
+    }
+    let mut result = order.to_owned();
+    result.remove(a);
+    result.insert(b, from);
+    Some(result)
 }
 
 fn date(ms: i64) -> String {
@@ -47,7 +82,12 @@ impl Player {
             let result = library.edition().await;
             let _ = this.update(cx, |this, cx| {
                 match result {
-                    Ok(ids) => this.desk.portfolio.edition = ids,
+                    Ok(ids) if !this.desk.portfolio.loaded => {
+                        this.desk.portfolio.saved_order = ids.clone();
+                        this.desk.portfolio.edition = ids;
+                        this.desk.portfolio.loaded = true;
+                    }
+                    Ok(_) => {}
                     Err(err) => {
                         this.desk.message = Some(format!(
                             "Could not read the edition. {}",
@@ -63,31 +103,46 @@ impl Player {
     }
 
     fn update_edition(&mut self, ids: Vec<Uuid>, cx: &mut Context<Self>) {
-        if self.desk.portfolio.updating {
+        if !self.desk.portfolio.loaded {
+            return;
+        }
+        self.desk.portfolio.edition = ids;
+        self.flush_edition(cx);
+        cx.notify();
+    }
+
+    fn flush_edition(&mut self, cx: &mut Context<Self>) {
+        let wall = &mut self.desk.portfolio;
+        if wall.updating || wall.edition == wall.saved_order {
             return;
         }
         let Some(library) = self.desk.library.clone() else {
             return;
         };
-        self.desk.portfolio.updating = true;
+        wall.updating = true;
+        let order = wall.edition.clone();
         cx.spawn(async move |this, cx| {
-            let result = library.set_edition(ids.clone()).await;
+            let result = library.set_edition(order.clone()).await;
             let _ = this.update(cx, |this, cx| {
-                this.desk.portfolio.updating = false;
+                let wall = &mut this.desk.portfolio;
+                wall.updating = false;
                 match result {
-                    Ok(()) => this.desk.portfolio.edition = ids,
+                    Ok(()) => wall.saved_order = order,
                     Err(error) => {
+                        if wall.edition == order {
+                            wall.edition = wall.saved_order.clone();
+                        }
                         this.desk.message = Some(format!(
                             "Could not save the edition order. {}",
                             crate::trouble::plain(&error)
-                        ))
+                        ));
                     }
                 }
+                this.flush_edition(cx);
                 cx.notify();
             });
         })
         .detach();
-        cx.notify();
     }
 
     fn toggle_edition(&mut self, id: Uuid, cx: &mut Context<Self>) {
@@ -100,11 +155,9 @@ impl Player {
         self.update_edition(ids, cx);
     }
 
-    fn move_study(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
-        let mut ids = self.desk.portfolio.edition.clone();
-        if from < ids.len() && to < ids.len() {
-            ids.swap(from, to);
-            self.update_edition(ids, cx);
+    fn move_study(&mut self, from: Uuid, to: Uuid, cx: &mut Context<Self>) {
+        if let Some(order) = move_to_slot(&self.desk.portfolio.edition, from, to) {
+            self.update_edition(order, cx);
         }
     }
 
@@ -202,6 +255,8 @@ impl Player {
                                 Field::Skill => this.desk.portfolio.skill = item.clone(),
                                 Field::Project => this.desk.portfolio.project = item.clone(),
                             }
+                            this.desk.portfolio.page = 0;
+                            this.desk.portfolio.detail = None;
                             this.desk.portfolio.choosing = None;
                             cx.notify();
                         })),
@@ -277,52 +332,93 @@ impl Player {
                     }
                 })),
         );
-        for (position, id) in ids.iter().copied().enumerate() {
+        let mut wall = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
+        for (position, &id) in ids.iter().enumerate() {
             let Some(drawing) = self.desk.history.iter().find(|d| d.attempt.id == id) else {
                 continue;
             };
             let title = self.attempt_title(&drawing.attempt);
-            let place = format!("{}   {title}", position + 1);
-            let row = group(SharedString::from(format!("edition-{id}")), place.clone())
+            let drag = EditionDrag {
+                id,
+                title: title.clone(),
+            };
+            let mut controls = div().flex().flex_wrap().gap(crate::theme::GAP_TIGHT);
+            for (direction, to) in [
+                ("Earlier", position.checked_sub(1).and_then(|n| ids.get(n))),
+                ("Later", ids.get(position + 1)),
+            ] {
+                if let Some(&to) = to {
+                    controls = controls.child(
+                        self.link(
+                            SharedString::from(format!("wall-{direction}-{id}")),
+                            direction,
+                        )
+                        .aria_label(format!("Move {title} {direction}"))
+                        .on_click(cx.listener(move |this, _, _, cx| this.move_study(id, to, cx))),
+                    );
+                }
+            }
+            let card =
+                group(
+                    SharedString::from(format!("wall-{id}")),
+                    format!("Edition position {}: {title}", position + 1),
+                )
+                .w(crate::theme::EDITION_TILE_WIDTH)
+                .max_w_full()
                 .flex()
-                .items_center()
-                .gap(crate::theme::GAP_ROW)
-                .border_b_1()
-                .border_color(rgb(crate::theme::BORDER))
-                .py(crate::theme::LINE_ROW_PAD_Y)
-                .child(div().flex_1().child(words("place", place)))
-                .when(position > 0, |row| {
-                    row.child(
-                        self.link(
-                            SharedString::from(format!("earlier-{id}")),
-                            format!("Earlier: {title}"),
-                        )
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.move_study(position, position - 1, cx)
-                        })),
-                    )
+                .flex_col()
+                .gap(crate::theme::GAP_TIGHT)
+                .bg(rgb(crate::theme::SHEET))
+                .border_1()
+                .border_color(rgb(crate::theme::SHEET_EDGE))
+                .drag_over::<EditionDrag>(|style, _, _, _| {
+                    style.border_color(rgb(crate::theme::ACCENT)).border_2()
                 })
-                .when(position + 1 < ids.len(), |row| {
-                    row.child(
-                        self.link(
-                            SharedString::from(format!("later-{id}")),
-                            format!("Later: {title}"),
-                        )
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.move_study(position, position + 1, cx)
-                        })),
-                    )
-                })
+                .on_drop(cx.listener(move |this, drag: &EditionDrag, _, cx| {
+                    this.move_study(drag.id, id, cx)
+                }))
                 .child(
-                    self.link(
-                        SharedString::from(format!("remove-{id}")),
-                        format!("Remove: {title}"),
-                    )
-                    .on_click(cx.listener(move |this, _, _, cx| this.toggle_edition(id, cx))),
+                    div()
+                        .id(SharedString::from(format!("edition-photo-{id}")))
+                        .cursor_move()
+                        .child(self.file_preview(&drawing.attempt, cx))
+                        .on_drag(drag, |data, _, _, cx| cx.new(|_| data.clone())),
+                )
+                .child(
+                    div()
+                        .px(crate::theme::CONTROL_PAD_X)
+                        .flex()
+                        .flex_col()
+                        .gap(crate::theme::GAP_TIGHT)
+                        .child(
+                            div()
+                                .text_sm()
+                                .text_color(rgb(crate::theme::LEARNER))
+                                .child(format!("Print position {}", position + 1)),
+                        )
+                        .child(
+                            div()
+                                .font_family(crate::theme::DISPLAY_FAMILY)
+                                .child(title.clone()),
+                        )
+                        .child(
+                            controls.child(
+                                self.link(SharedString::from(format!("remove-{id}")), "Remove")
+                                    .aria_label(format!("Remove {title} from edition"))
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.toggle_edition(id, cx)
+                                    })),
+                            ),
+                        ),
                 );
-            edition = edition.child(row);
+            wall = wall.child(card);
         }
         edition
+            .child(words(
+                "wall-help",
+                "Drag a sheet onto another position, or use Earlier and Later.",
+            ))
+            .child(wall)
     }
 
     fn read_notes(&mut self, id: Uuid, window: &mut Window, cx: &mut Context<Self>) {
@@ -502,6 +598,27 @@ impl Player {
         row
     }
 
+    pub(super) fn edition_reading_view(&self) -> (String, String) {
+        use crate::printing::escape_html as html;
+        let mut body = String::from("<h1>Your portfolio</h1><h2>Edition order</h2>");
+        let ids = &self.desk.portfolio.edition;
+        if ids.is_empty() {
+            body.push_str("<p>Choose drawings for the edition from the portfolio.</p>");
+        } else {
+            body.push_str("<p>The edition prints in this order. Drag a sheet to a new position, or focus Earlier or Later and press Enter.</p><ol>");
+            for id in ids {
+                if let Some(drawing) = self.desk.history.iter().find(|d| d.attempt.id == *id) {
+                    body.push_str(&format!(
+                        "<li>{}</li>",
+                        html(&self.printed_title(&drawing.attempt))
+                    ));
+                }
+            }
+            body.push_str("</ol>");
+        }
+        ("Your portfolio".into(), body)
+    }
+
     pub(super) fn portfolio_view(&self, cx: &mut Context<Self>) -> Div {
         let filters = &self.desk.portfolio;
         let visible: Vec<_> = self
@@ -544,11 +661,139 @@ impl Player {
         if visible.is_empty() {
             return panel.child(words("no-match", "No drawings match these filters."));
         }
-        panel.children(
-            visible
-                .into_iter()
-                .map(|drawing| self.portfolio_row(drawing, cx)),
+        const PER_PAGE: usize = 6;
+        let pages = visible.len().div_ceil(PER_PAGE);
+        let page = filters.page.min(pages - 1);
+        let mut picker = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
+        for drawing in visible.iter().skip(page * PER_PAGE).take(PER_PAGE) {
+            let a = &drawing.attempt;
+            let id = a.id;
+            let title = self.attempt_title(a);
+            let in_edition = filters.edition.contains(&id);
+            picker = picker.child(
+                group(SharedString::from(format!("picker-{id}")), title.clone())
+                    .w(crate::theme::EDITION_TILE_WIDTH)
+                    .max_w_full()
+                    .flex()
+                    .flex_col()
+                    .border_1()
+                    .border_color(rgb(crate::theme::BORDER))
+                    .child(self.file_preview(a, cx))
+                    .child(
+                        div()
+                            .px(crate::theme::CONTROL_PAD_X)
+                            .flex()
+                            .flex_col()
+                            .gap(crate::theme::GAP_TIGHT)
+                            .child(
+                                div()
+                                    .font_family(crate::theme::DISPLAY_FAMILY)
+                                    .child(title.clone()),
+                            )
+                            .child(
+                                div()
+                                    .flex()
+                                    .flex_wrap()
+                                    .gap(crate::theme::GAP_TIGHT)
+                                    .child(
+                                        self.link(
+                                            SharedString::from(format!("pick-{id}")),
+                                            if in_edition {
+                                                "In edition"
+                                            } else {
+                                                "Add to edition"
+                                            },
+                                        )
+                                        .studio_pressed(in_edition)
+                                        .aria_label(format!(
+                                            "{}: {title}",
+                                            if in_edition {
+                                                "Remove from edition"
+                                            } else {
+                                                "Add to edition"
+                                            }
+                                        ))
+                                        .on_click(
+                                            cx.listener(move |this, _, _, cx| {
+                                                this.toggle_edition(id, cx)
+                                            }),
+                                        ),
+                                    )
+                                    .child(
+                                        self.link(
+                                            SharedString::from(format!("detail-{id}")),
+                                            "Study details",
+                                        )
+                                        .aria_label(format!("Study details: {title}"))
+                                        .on_click(
+                                            cx.listener(move |this, _, _, cx| {
+                                                this.desk.portfolio.detail = Some(id);
+                                                this.restore_focus =
+                                                    Some(this.presentation.keys.handle(
+                                                        SharedString::from(format!(
+                                                            "portfolio-study-{id}"
+                                                        )),
+                                                        cx,
+                                                    ));
+                                                cx.notify();
+                                            }),
+                                        ),
+                                    ),
+                            ),
+                    ),
+            );
+        }
+        let controls = div()
+            .flex()
+            .flex_wrap()
+            .gap(crate::theme::GAP_ROW)
+            .items_center()
+            .child(words(
+                "portfolio-page",
+                format!(
+                    "Drawings {}–{} of {}",
+                    page * PER_PAGE + 1,
+                    ((page + 1) * PER_PAGE).min(visible.len()),
+                    visible.len()
+                ),
+            ))
+            .when(page > 0, |row| {
+                row.child(
+                    self.link("portfolio-newer", "Newer drawings")
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.desk.portfolio.page = page - 1;
+                            cx.notify();
+                        })),
+                )
+            })
+            .when(page + 1 < pages, |row| {
+                row.child(
+                    self.link("portfolio-older", "Older drawings")
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.desk.portfolio.page = page + 1;
+                            cx.notify();
+                        })),
+                )
+            });
+        panel.child(controls).child(picker).when_some(
+            filters
+                .detail
+                .and_then(|id| visible.iter().find(|d| d.attempt.id == id)),
+            |panel, d| panel.child(self.portfolio_row(d, cx)),
         )
+    }
+}
+
+#[cfg(test)]
+mod wall_tests {
+    use super::move_to_slot;
+    use studio_library::Uuid;
+    #[test]
+    fn moving_a_sheet_places_it_in_the_target_slot_without_reversing_other_sheets() {
+        let [a, b, c, d] = std::array::from_fn(|_| Uuid::new_v4());
+        assert_eq!(move_to_slot(&[a, b, c, d], a, c), Some(vec![b, c, a, d]));
+        assert_eq!(move_to_slot(&[a, b, c, d], d, b), Some(vec![a, d, b, c]));
+        assert_eq!(move_to_slot(&[a, b], a, a), None);
     }
 }
 
