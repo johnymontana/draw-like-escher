@@ -48,6 +48,9 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Lesson | Comparison Guides… | V | `v` | `studio::ComparisonGuides` |
 | Lesson | Review Drawing… | C | `c` | `studio::ReviewDrawing` |
 | Lesson | Terrain Profile or Tile Preview… | T | `t` | `studio::LessonTool` |
+| Lesson | Hide or Show Studio Clock | M | `m` | `studio::ToggleClock` |
+| Lesson | Pause or Resume Studio Clock | W | `w` | `studio::PauseClock` |
+| Lesson | Add a Minute to Studio Clock | X | `x` | `studio::ExtendClock` |
 | Catalog | Previous Lesson | ↑ | `up` | `studio::SelectPrevious` |
 | Catalog | Next Lesson | ↓ | `down` | `studio::SelectNext` |
 | Catalog | Open Lesson | ↩ | `enter` | `studio::OpenLesson` |
@@ -125,6 +128,9 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Lesson | Comparison Guides… | V | `v` | `studio::ComparisonGuides` |
 | Lesson | Review Drawing… | C | `c` | `studio::ReviewDrawing` |
 | Lesson | Terrain Profile or Tile Preview… | T | `t` | `studio::LessonTool` |
+| Lesson | Hide or Show Studio Clock | M | `m` | `studio::ToggleClock` |
+| Lesson | Pause or Resume Studio Clock | W | `w` | `studio::PauseClock` |
+| Lesson | Add a Minute to Studio Clock | X | `x` | `studio::ExtendClock` |
 | Catalog | Previous Lesson | Up | `up` | `studio::SelectPrevious` |
 | Catalog | Next Lesson | Down | `down` | `studio::SelectNext` |
 | Catalog | Open Lesson | Enter | `enter` | `studio::OpenLesson` |

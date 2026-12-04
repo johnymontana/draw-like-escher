@@ -1111,10 +1111,10 @@ impl Player {
                 .studio_pressed(self.presentation.reduced_motion())
                 .on_click(cx.listener(|this, _, _, cx| this.motion(cx))),
             )
-            // Timed playback is gone, so the setting has nothing to change yet: say so.
+            // Say what the setting changes: the studio clock drops its arc for words.
             .child(div().text_sm().child(words(
                 "motion-note",
-                "Nothing in the studio moves on its own yet; this setting is kept for animated demonstrations.",
+                "With reduced motion on, the studio clock shows its time in words, without the draining arc.",
             )))
             .child(
                 self.display_link("reader", "Reading view")

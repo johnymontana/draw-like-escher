@@ -120,6 +120,9 @@ Nothing in a lesson advances on a timer. Left and Right move one step at a time 
 | `escape` | `studio::Dismiss` | `SecondaryWindow` | Close this window |
 | `tab` | `studio::FocusNext` | `SecondaryWindow` | Move focus to the next control |
 | `shift-tab` | `studio::FocusPrevious` | `SecondaryWindow` | Move focus to the previous control |
+| `m` | `studio::ToggleClock` | `Lesson` | Hide the studio clock for this session, or show it again |
+| `w` | `studio::PauseClock` | `Lesson` | Pause or resume the studio clock |
+| `x` | `studio::ExtendClock` | `Lesson` | Add a minute to the studio clock |
 | `f10` | `studio::OpenMenuBar` | `MenuShell` | Open the first menu of the in-window menu bar, or close the open menu |
 | `alt-d` | `studio::OpenMenu` | `MenuShell` | Open the Drawing Studio menu (in-window menu bar on macOS) |
 | `alt-f` | `studio::OpenMenu` | `MenuShell` | Open the File menu |

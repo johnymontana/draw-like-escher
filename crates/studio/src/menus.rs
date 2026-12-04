@@ -148,6 +148,10 @@ pub fn menus(platform: Platform) -> Vec<Section> {
             item("Comparison Guides…", ComparisonGuides),
             item("Review Drawing…", ReviewDrawing),
             item("Terrain Profile or Tile Preview…", LessonTool),
+            Separator,
+            item("Hide or Show Studio Clock", ToggleClock),
+            item("Pause or Resume Studio Clock", PauseClock),
+            item("Add a Minute to Studio Clock", ExtendClock),
         ],
     ));
     const PREREQUISITES: [&str; 9] = [

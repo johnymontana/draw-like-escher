@@ -3,6 +3,8 @@ pub(crate) mod accessibility;
 use accessibility::{Presentation, Settle, StudioControl, group, heading, picture, status, words};
 #[path = "browser.rs"]
 mod browser;
+#[path = "clock.rs"]
+mod clock;
 #[path = "commands.rs"]
 mod commands;
 #[path = "footer.rs"]
@@ -42,6 +44,8 @@ pub struct Player {
     /// The lesson footer's overflow tray is open.
     tray: bool,
     zoom: usize,
+    /// The studio clock on a timed step, kept in memory only.
+    clock: clock::StudioClock,
     focus: FocusHandle,
     refocus: bool,
     /// A control to focus at the next render, given back after a screen closes.
@@ -70,6 +74,7 @@ impl Player {
             quiet: false,
             tray: false,
             zoom: 0,
+            clock: Default::default(),
             focus,
             refocus: false,
             restore_focus: None,
@@ -379,6 +384,7 @@ impl Player {
             .tab_group()
             .key_context(self.key_context())
             .map(|el| self.studio_actions(el, cx))
+            .map(|el| self.clock_actions(el, cx))
             .size_full()
             .flex()
             .flex_col()
@@ -432,6 +438,7 @@ impl Player {
                 );
         }
         let art_ratio = self.art_ratio();
+        let clock = self.studio_clock(cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
         let (phase, prompt, criterion) = match step {
@@ -477,6 +484,7 @@ impl Player {
                     .text_sm()
                     .text_color(rgb(crate::theme::ACCENT)),
             )
+            .children(clock)
             .child(
                 heading("step-headline", 2, step_words.headline.to_string())
                     .font_weight(FontWeight::BOLD)
