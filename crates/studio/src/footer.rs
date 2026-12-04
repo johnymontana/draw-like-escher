@@ -246,6 +246,14 @@ impl Player {
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL))),
             })
             .on_click(cx.listener(|this, _, window, cx| this.toggle_tray(window, cx)))
+            .flex()
+            .items_center()
+            .gap(crate::theme::GAP_TIGHT)
+            .child(crate::icons::icon("drawer").text_color(rgb(if self.tray {
+                crate::theme::ON_SELECTED
+            } else {
+                crate::theme::ON_CONTROL
+            })))
             .child("More")
     }
 

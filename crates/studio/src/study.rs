@@ -1138,8 +1138,18 @@ impl Player {
                 .child(div().text_sm().child(label))
                 .child(
                     Input::new(input)
-                        .aria_label(label)
-                        .disabled(frozen)
+                        .aria_label(if frozen {
+                            format!("{label}, read only")
+                        } else {
+                            label.to_owned()
+                        })
+                        .readonly(frozen)
+                        .when(frozen, |field| {
+                            field
+                                .bg(rgb(crate::theme::FROZEN_FIELD_FILL))
+                                .text_color(rgb(crate::theme::FROZEN_FIELD_TEXT))
+                                .border_color(rgb(crate::theme::INPUT_EDGE))
+                        })
                         .px(px(crate::theme::INPUT_INSET)),
                 )
         };

@@ -369,7 +369,7 @@ pub const TEXT_TOOL: Colour = colour(0x3b3a38, 0xd9d3c5, 0x000000);
 pub const TEXT_GUIDES: Colour = TEXT;
 /// Body text in the practice suggestions window.
 pub const TEXT_SUGGESTIONS: Colour = TEXT;
-/// Body text in the tile tool; also tile outlines and the pivot cross.
+/// Body text in the tile tool and the pivot cross.
 pub const TEXT_TILE: Colour = colour(0x3b3a38, 0xd9d3c5, 0x000000);
 
 // Accents (on paper only)
@@ -400,6 +400,9 @@ pub const ON_CONTROL: Colour = TEXT;
 /// A text field's fill: white, a shade lighter than the sheet it lies on; in dim a shade darker,
 /// a slot in the dark sheet.
 pub const FIELD_FILL: Colour = colour(0xffffff, 0x161513, 0xffffff);
+/// Retry-only fields stay readable and selectable while inputs are frozen.
+pub const FROZEN_FIELD_FILL: Colour = HOVER_CONTROL;
+pub const FROZEN_FIELD_TEXT: Colour = TEXT;
 
 // Boundaries
 
@@ -522,6 +525,8 @@ pub const TILE_FILL_ODD: Colour = colour(0xefebe2, 0x2c2925, 0xffffff);
 /// An edge segment of the centre tile with no matching neighbour: the studio pointing at it,
 /// in blue, at more than twice the outline's weight.
 pub const TILE_SEAM_ERROR: Colour = ACCENT;
+/// Construction outline around each repeated tile.
+pub const TILE_OUTLINE: Colour = colour(0x244e68, 0xb2d5eb, 0x08375e);
 /// Edge of an outline grid cell.
 pub const GRID_CELL_BORDER: Colour = RULE_ON_PAPER;
 /// Empty outline grid cell.
@@ -805,6 +810,8 @@ pub const INSTRUCTION_MIN_REMS: f32 = 18.;
 pub const STACKED_ART_HEIGHT_SHARE: f32 = 0.55;
 /// Width-to-height ratio assumed for art whose own size cannot be read.
 pub const ART_FALLBACK_RATIO: f32 = 5. / 3.;
+/// Reference enlargement stops retain the same aspect ratio at every size.
+pub const REFERENCE_SCALES: [f32; 4] = [1.0, 1.5, 2.0, 2.5];
 
 // Print palette and type
 //
@@ -1055,6 +1062,8 @@ mod contrast {
             Text ON_CONTROL on HOVER_DESK_CONTROL: "Desk control label under the pointer";
             Text ON_CONTROL on HOVER_SCREENS_CONTROL: "Paper screen control label under the pointer";
             Text TEXT on FIELD_FILL: "Text typed in a field";
+            Text FROZEN_FIELD_TEXT on FROZEN_FIELD_FILL: "Read-only value of an interrupted drawing";
+            Boundary INPUT_EDGE on FROZEN_FIELD_FILL: "Edge of an interrupted drawing's locked field";
             Text TEXT on FOCUS_FILL: "Photo drop area while a file is held over it";
             Text TEXT_ARCHIVE on SURFACE_ARCHIVE: "Sketchbook archive window";
             Text TEXT_REVIEW on SURFACE: "Drawing review and revision review windows";
@@ -1101,9 +1110,9 @@ mod contrast {
             Boundary QUOTE_BAR_STUDY on SURFACE: "Bar beside the learner's earlier observation";
             Boundary GRID_CELL_BORDER on GRID_CELL: "Edge of an outline grid cell";
             Boundary GRID_REPEAT on GRID_CELL: "Cells on the repeat square";
-            Boundary TEXT_TILE on TILE_FILL_EVEN: "Tile outline on a shaded tile";
-            Boundary TEXT_TILE on TILE_FILL_ODD: "Tile outline on a light tile";
-            Boundary TEXT_TILE on SURFACE: "Tile outline on the ground";
+            Boundary TILE_OUTLINE on TILE_FILL_EVEN: "Tile outline on a shaded tile";
+            Boundary TILE_OUTLINE on TILE_FILL_ODD: "Tile outline on a light tile";
+            Boundary TILE_OUTLINE on SURFACE: "Tile outline on the ground";
             Selection SELECTED on BENCH: "Selected lesson row or pressed toggle on the bench";
             Selection SELECTED on SHEET: "Selected chip, prediction or pressed toggle on paper";
             Selection GRID_POINT on GRID_CELL: "A chosen tile point on an empty cell";
@@ -1123,6 +1132,7 @@ mod contrast {
             Focus GUIDE_CURSOR on FOCUS_HALO: "Guides cursor against its halo";
             Focus TERRAIN_CURSOR on FOCUS_HALO: "Terrain cursor against its halo";
             Focus TERRAIN_CURSOR on SURFACE_TERRAIN_PLAN: "Terrain cursor on the plan";
+            Mark ACCENT on SURFACE_TERRAIN_PLAN: "The studio-supplied example transect";
             Mark TERRAIN_ROUTE on SURFACE_TERRAIN_PLAN: "The learner's transect, start ring, end square and ticks";
             Mark TERRAIN_CHECK on SURFACE_TERRAIN_PLAN: "Crossings the check found that the learner missed";
             Mark TEXT_TOOL on SURFACE_TERRAIN_PLAN: "Contour lines and the summit cross";

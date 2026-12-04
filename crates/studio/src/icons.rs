@@ -51,23 +51,27 @@ pub struct StudioAssets;
 
 impl AssetSource for StudioAssets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
-        Ok(ICONS
-            .iter()
-            .find(|(p, _)| *p == path)
-            .map(|(_, bytes)| Cow::Borrowed(*bytes)))
+        if let Some((_, bytes)) = ICONS.iter().find(|(name, _)| *name == path) {
+            return Ok(Some(Cow::Borrowed(*bytes)));
+        }
+        Ok(gpui_kit_assets::Assets::get(path).map(|asset| asset.data))
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        Ok(ICONS
-            .iter()
-            .filter(|(p, _)| p.starts_with(path))
-            .map(|(p, _)| SharedString::from(*p))
-            .collect())
+        let mut paths = gpui_kit_assets::Assets.list(path)?;
+        paths.extend(
+            ICONS
+                .iter()
+                .filter(|(name, _)| name.starts_with(path))
+                .map(|(name, _)| SharedString::from(*name)),
+        );
+        paths.sort();
+        paths.dedup();
+        Ok(paths)
     }
 }
 
 /// The icon called `name` (for example `"plumb-line"`), sized to sit beside a label.
-#[allow(dead_code)] // The interface lanes place icons; the icon sheet example draws every one.
 pub fn icon(name: &str) -> Svg {
     svg()
         .path(SharedString::from(format!("icons/{name}.svg")))
@@ -78,6 +82,7 @@ pub fn icon(name: &str) -> Svg {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use gpui_component::IconNamed;
 
     /// Every file in the icon folder is served, and each one is a 24-unit square drawn with
     /// strokes at the one icon weight.
@@ -111,7 +116,20 @@ mod tests {
                 "{file}"
             );
         }
-        assert_eq!(StudioAssets.list("icons/").unwrap().len(), files.len());
+        let listed = StudioAssets.list("icons/").unwrap();
+        for component in [
+            gpui_component::IconName::Close,
+            gpui_component::IconName::Check,
+            gpui_component::IconName::ChevronRight,
+        ] {
+            let path = component.path();
+            assert!(listed.contains(&path));
+            let bytes = StudioAssets
+                .load(&path)
+                .unwrap()
+                .expect("bundled component icon");
+            assert!(std::str::from_utf8(&bytes).unwrap().contains("<svg"));
+        }
         assert!(StudioAssets.load("icons/missing.svg").unwrap().is_none());
     }
 }

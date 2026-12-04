@@ -257,7 +257,7 @@ impl Player {
                 self.go_to(self.stage - 1)
             }
             Command::Enlarge if self.asset().is_some() && !self.hidden => {
-                self.zoom = (self.zoom + 1).min(3);
+                self.zoom = (self.zoom + 1).min(crate::theme::REFERENCE_SCALES.len() - 1);
             }
             Command::Reduce => self.zoom = self.zoom.saturating_sub(1),
             _ => {}
@@ -299,6 +299,23 @@ impl Player {
             .whitespace_nowrap()
             .rounded(crate::theme::RADIUS_CONTROL)
             .border_1()
+            .when_some(
+                match id {
+                    "zoom-in" => Some("zoom-in"),
+                    "zoom-out" => Some("zoom-out"),
+                    REFERENCE_VIEW => Some("lamp"),
+                    _ => None,
+                },
+                |el, name| {
+                    el.flex().items_center().gap(crate::theme::GAP_TIGHT).child(
+                        crate::icons::icon(name).text_color(rgb(if self.quiet {
+                            crate::theme::LAMP_TEXT
+                        } else {
+                            crate::theme::ON_CONTROL
+                        })),
+                    )
+                },
+            )
             .child(label);
         if self.quiet {
             // Lamp mode: every control is dimmed to the bench so only the reference is lit.
@@ -354,7 +371,7 @@ impl Player {
     /// height, and the art overflows the plate and is cut off.
     fn reference(&self, plate: Div) -> impl IntoElement {
         let asset = self.asset().expect("visible reference has an asset");
-        let scale = 1. + self.zoom as f32 * 0.5;
+        let scale = crate::theme::REFERENCE_SCALES[self.zoom];
         let left = self.presentation.left_handed();
         let caption = asset.description_for(left).to_owned();
         plate
@@ -403,9 +420,10 @@ impl Player {
             .when(self.zoom > 0, |row| {
                 row.child(self.button("zoom-out", "Zoom out", Command::Reduce, false, cx))
             })
-            .when(self.zoom < 3, |row| {
-                row.child(self.button("zoom-in", "Zoom in", Command::Enlarge, false, cx))
-            })
+            .when(
+                self.zoom + 1 < crate::theme::REFERENCE_SCALES.len(),
+                |row| row.child(self.button("zoom-in", "Zoom in", Command::Enlarge, false, cx)),
+            )
             .when(!self.quiet, |row| {
                 row.child(self.button(
                     REFERENCE_VIEW,
@@ -818,7 +836,12 @@ impl Player {
                 )
         } else {
             let column = self.room_column(window, 920.);
-            let gutters = if compact { 1.5 } else { 4. } * text;
+            let gutter = if compact {
+                crate::theme::GUTTER_COMPACT
+            } else {
+                crate::theme::GUTTER
+            };
+            let gutters = 2. * gutter.0 * text;
             let art_width = f32::from(column) - gutters;
             let art_height = (art_width / art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO))
                 .min(f32::from(size.height) * crate::theme::STACKED_ART_HEIGHT_SHARE);
