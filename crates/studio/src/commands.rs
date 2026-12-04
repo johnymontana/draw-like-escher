@@ -65,13 +65,23 @@ impl Player {
         // The lesson opened from the catalog settles focus on its primary action before the
         // Enter that opened it is released; that key-up, the first one after the opening, must
         // not click the primary as well.
-        let el = el.capture_key_up(cx.listener(|this, _: &KeyUpEvent, window, _| {
-            if let Some(at) = this.opened_on_enter.take()
-                && at.elapsed() < std::time::Duration::from_secs(2)
-            {
-                window.prevent_default();
-            }
-        }));
+        let el = el
+            .on_action_in(
+                ctx,
+                cx.listener(|_, _: &crate::keymap::ShowKeycaps, _, cx| {
+                    crate::shortcut_preferences::show_keycaps(true, cx);
+                }),
+            )
+            .capture_key_up(cx.listener(|this, event: &KeyUpEvent, window, cx| {
+                if crate::keymap::releases_keycaps(event) {
+                    crate::shortcut_preferences::show_keycaps(false, cx);
+                }
+                if let Some(at) = this.opened_on_enter.take()
+                    && at.elapsed() < std::time::Duration::from_secs(2)
+                {
+                    window.prevent_default();
+                }
+            }));
         el.on_action_in(
             ctx,
             cx.listener(|this, _: &crate::keymap::TechniqueLibrary, window, cx| {
@@ -352,7 +362,9 @@ impl Player {
     /// Escape backs out one level at a time: the display controls first, then the room's own
     /// levels (see `Player::back_one_level`).
     fn dismiss(&mut self, _: &Dismiss, window: &mut Window, cx: &mut Context<Self>) {
-        if self.presentation.controls_open {
+        if crate::shortcut_preferences::keycaps(cx).is_some() {
+            crate::shortcut_preferences::show_keycaps(false, cx);
+        } else if self.presentation.controls_open {
             self.toggle_presentation(window, cx);
         } else {
             self.back_one_level(window, cx);

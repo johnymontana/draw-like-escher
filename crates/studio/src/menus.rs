@@ -265,12 +265,14 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         vec![
             item("Keyboard Shortcuts", KeyboardShortcuts),
             item("Reading View", ReadingView),
+            item("Show Keycaps", ShowKeycaps),
         ],
     ));
     bar
 }
 
 /// The rows of the keymap bound to `action`, in table order.
+#[cfg(test)]
 fn bindings_for(action: &dyn Action) -> Vec<Shortcut> {
     shortcuts()
         .into_iter()
@@ -297,25 +299,37 @@ fn pick(rows: &[Shortcut], platform: Platform) -> Option<usize> {
 }
 
 /// The shortcut a menu item shows, as written in the keymap.
-pub fn shortcut_for(action: &dyn Action, platform: Platform) -> Option<&'static str> {
-    let rows = bindings_for(action);
-    pick(&rows, platform).map(|i| rows[i].keys)
+fn chosen(action: &dyn Action, platform: Platform, table: &[Shortcut]) -> Option<Shortcut> {
+    let rows: Vec<_> = table
+        .iter()
+        .filter(|row| row.binding.action().partial_eq(action))
+        .cloned()
+        .collect();
+    pick(&rows, platform).map(|i| rows[i].clone())
 }
 
-/// One keymap row per menu action: the one its item shows.
-fn display_rows(platform: Platform) -> Vec<Shortcut> {
+#[cfg(test)]
+pub fn shortcut_for(action: &dyn Action, platform: Platform) -> Option<&'static str> {
+    chosen(action, platform, &shortcuts()).map(|s| s.keys)
+}
+
+pub(crate) fn live_label(action: &dyn Action, table: &[Shortcut]) -> Option<String> {
+    let platform = Platform::current();
+    chosen(action, platform, table).map(|row| spoken(row.keys, platform))
+}
+
+fn display_rows(platform: Platform, table: &[Shortcut]) -> Vec<Shortcut> {
     let mut out = Vec::new();
     visit(&menus(platform), &mut |_, _, action| {
-        let mut rows = bindings_for(action);
-        if let Some(i) = pick(&rows, platform) {
-            out.push(rows.swap_remove(i));
+        if let Some(row) = chosen(action, platform, table) {
+            out.push(row);
         }
     });
     out
 }
 
-fn display_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
-    display_rows(platform)
+fn display_bindings(platform: Platform, table: &[Shortcut]) -> Vec<gpui::KeyBinding> {
+    display_rows(platform, table)
         .into_iter()
         .map(|s| s.binding)
         .collect()
@@ -325,8 +339,8 @@ fn display_bindings(platform: Platform) -> Vec<gpui::KeyBinding> {
 /// literal words, which the menu shows as "ENTER" and "TAB"; the return and tab glyphs show as
 /// ↩ and ⇥. This keymap only labels the menu: the studio handles Enter and Tab before AppKit
 /// looks at a menu's key equivalents.
-fn native_bindings(platform: Platform, cx: &App) -> Vec<gpui::KeyBinding> {
-    display_rows(platform)
+fn native_bindings(platform: Platform, table: &[Shortcut], cx: &App) -> Vec<gpui::KeyBinding> {
+    display_rows(platform, table)
         .into_iter()
         .map(|s| {
             let glyph = [("enter", "↩"), ("tab", "⇥")]
@@ -394,7 +408,8 @@ pub fn in_window() -> bool {
 
 /// Install the menu bar and the handlers for the window and application commands. Call after
 /// `keymap::bind`.
-pub fn install(cx: &mut App) {
+pub fn refresh(cx: &mut App) {
+    let table = configured(cx);
     let platform = Platform::current();
     let bar = || -> Vec<Menu> {
         menus(platform)
@@ -409,14 +424,17 @@ pub fn install(cx: &mut App) {
     // The native menu shows the first binding it finds for an action, so build it against a
     // keymap that holds only the binding each item should show, then restore the real one.
     let keymap = cx.key_bindings();
-    let live = keymap.replace(Keymap::new(native_bindings(platform, cx)));
+    let live = keymap.replace(Keymap::new(native_bindings(platform, &table, cx)));
     cx.set_menus(bar());
     keymap.replace(live);
     if in_window() {
         // The in-window menu shows the highest-precedence binding, which is the latest added.
-        cx.bind_keys(display_bindings(platform));
+        cx.bind_keys(display_bindings(platform, &table));
     }
+}
 
+pub fn install(cx: &mut App) {
+    refresh(cx);
     cx.on_action(|_: &CloseWindow, cx| {
         front_window(cx, |window| window.remove_window());
     });
@@ -500,17 +518,25 @@ pub fn spoken(keys: &str, platform: Platform) -> String {
 }
 
 /// Every menu item with the shortcut it shows: (menu, item, shortcut keys, action name).
-pub fn rows(platform: Platform) -> Vec<(String, &'static str, Option<&'static str>, &'static str)> {
+fn rows_from(
+    platform: Platform,
+    table: &[Shortcut],
+) -> Vec<(String, &'static str, Option<&'static str>, &'static str)> {
     let mut out = Vec::new();
     visit(&menus(platform), &mut |menu, label, action| {
         out.push((
             menu.to_string(),
             label,
-            shortcut_for(action, platform),
+            chosen(action, platform, table).map(|row| row.keys),
             action.name(),
         ));
     });
     out
+}
+
+#[cfg(test)]
+fn rows(platform: Platform) -> Vec<(String, &'static str, Option<&'static str>, &'static str)> {
+    rows_from(platform, &shortcuts())
 }
 
 /// Help > Keyboard Shortcuts: the menus and their shortcuts as a local page in the browser.
@@ -520,7 +546,7 @@ fn open_keyboard_help(cx: &mut App) -> anyhow::Result<()> {
         .prefix("drawing-studio-shortcuts-")
         .suffix(".html")
         .tempfile()?;
-    file.write_all(keyboard_help(Platform::current()).as_bytes())?;
+    file.write_all(keyboard_help(Platform::current(), &configured(cx)).as_bytes())?;
     file.flush()?;
     let (_, path) = file.keep()?;
     let url = url::Url::from_file_path(&path)
@@ -530,7 +556,7 @@ fn open_keyboard_help(cx: &mut App) -> anyhow::Result<()> {
 }
 
 /// The keyboard shortcuts page: every menu, its items and their shortcuts.
-fn keyboard_help(platform: Platform) -> String {
+fn keyboard_help(platform: Platform, table: &[Shortcut]) -> String {
     use crate::printing::{document, escape_html};
     let mut body = String::from(
         "<h1>Keyboard shortcuts</h1><p>Every studio command is in the menu bar. A letter acts in the place named by its menu: the same letter can mean one thing in the catalog and another on the desk.</p>",
@@ -539,7 +565,7 @@ fn keyboard_help(platform: Platform) -> String {
         body.push_str("<p>The menu bar is at the top of the studio window. F10 opens the first menu, and Alt with the underlined letter of a menu's name opens that menu. Up and Down move through a menu, Left and Right move to the next menu, Enter chooses the highlighted command and Escape closes the menu.</p>");
     }
     let mut current = String::new();
-    for (menu, label, keys, _) in rows(platform) {
+    for (menu, label, keys, _) in rows_from(platform, table) {
         if menu != current {
             if !current.is_empty() {
                 body.push_str("</tbody></table>");
@@ -814,12 +840,13 @@ fn popup_items(
 ) -> PopupMenu {
     let width = (window.rem_size() * crate::theme::MENU_READING_WIDTH.0)
         .min(window.viewport_size().width - px(16.));
+    let table = configured(cx);
     entries
         .into_iter()
         .fold(menu.min_w(width), |menu, entry| match entry {
             Entry::Item(label, action) => {
                 let shortcut =
-                    shortcut_for(action.as_ref(), platform).map(|key| spoken(key, platform));
+                    chosen(action.as_ref(), platform, &table).map(|row| spoken(row.keys, platform));
                 let item = PopupMenuItem::element(move |_, _| {
                     div()
                         .w_full()
@@ -1147,7 +1174,7 @@ mod tests {
     #[test]
     fn the_native_menu_sees_one_binding_per_action() {
         for platform in [Platform::Mac, Platform::Linux] {
-            let keymap = Keymap::new(display_bindings(platform));
+            let keymap = Keymap::new(display_bindings(platform, &shortcuts()));
             visit(&menus(platform), &mut |_, label, action| {
                 let shown: Vec<_> = keymap.bindings_for_action(action).collect();
                 let expected = shortcut_for(action, platform).is_some() as usize;
@@ -1191,7 +1218,7 @@ mod tests {
         // The in-window menu shows an action's highest-precedence binding: the last one added.
         for platform in [Platform::Mac, Platform::Linux] {
             let mut bindings: Vec<_> = shortcuts().into_iter().map(|s| s.binding).collect();
-            bindings.extend(display_bindings(platform));
+            bindings.extend(display_bindings(platform, &shortcuts()));
             let keymap = Keymap::new(bindings);
             visit(&menus(platform), &mut |_, label, action| {
                 let Some(keys) = shortcut_for(action, platform) else {
@@ -1209,7 +1236,7 @@ mod tests {
     #[test]
     fn help_lists_every_menu_item_and_shortcut() {
         for platform in [Platform::Mac, Platform::Linux] {
-            let page = keyboard_help(platform);
+            let page = keyboard_help(platform, &shortcuts());
             for (menu, label, keys, _) in rows(platform) {
                 let label = crate::printing::escape_html(label);
                 assert!(
@@ -1225,8 +1252,8 @@ mod tests {
                 }
             }
         }
-        assert!(keyboard_help(Platform::Linux).contains("<td>Ctrl+Q</td>"));
-        assert!(keyboard_help(Platform::Mac).contains("<td>⌘Q</td>"));
+        assert!(keyboard_help(Platform::Linux, &shortcuts()).contains("<td>Ctrl+Q</td>"));
+        assert!(keyboard_help(Platform::Mac, &shortcuts()).contains("<td>⌘Q</td>"));
     }
 
     #[test]
@@ -1281,7 +1308,7 @@ mod tests {
             .collect();
         assert_eq!(f10.len(), 1);
         assert!(f10[0].binding.action().partial_eq(&OpenMenuBar));
-        assert!(keyboard_help(Platform::Linux).contains("F10 opens the first menu"));
+        assert!(keyboard_help(Platform::Linux, &shortcuts()).contains("F10 opens the first menu"));
     }
 
     #[test]

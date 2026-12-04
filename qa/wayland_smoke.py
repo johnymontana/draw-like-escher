@@ -289,6 +289,17 @@ class Display:
         now = int(time.monotonic() * 1000)
         if name == "wait":
             return
+        if name == "hints-down":
+            self.emit(self.keyboard, "enter", self.serial, self.window, b"")
+            self.emit(self.keyboard, "key", self.serial + 1, now, 42, 1)
+            self.emit(self.keyboard, "modifiers", self.serial + 2, 1, 0, 0, 0)
+            self.emit(self.keyboard, "key", self.serial + 3, now, 53, 1)
+            return
+        if name == "hints-up":
+            self.emit(self.keyboard, "key", self.serial + 4, now, 53, 0)
+            self.emit(self.keyboard, "key", self.serial + 5, now, 42, 0)
+            self.emit(self.keyboard, "modifiers", self.serial + 6, 0, 0, 0, 0)
+            return
         if name.startswith(("press@", "move@", "release@", "click@")):
             action, coords = name.split("@")
             x, y = map(int, coords.split(","))
@@ -345,7 +356,7 @@ def main():
             continue
         if key.startswith("type=") and all(char in TYPING for char in key[5:]):
             continue
-        if key != "wait" and key not in CHORDS and key not in KEYS and not re.fullmatch(r"(?:click|press|move|release)@[0-9]+,[0-9]+", key):
+        if key not in ("wait", "hints-down", "hints-up") and key not in CHORDS and key not in KEYS and not re.fullmatch(r"(?:click|press|move|release)@[0-9]+,[0-9]+", key):
             parser.error(f"Unknown input {key}")
     if not re.fullmatch(r"[1-9][0-9]{1,3}x[1-9][0-9]{1,3}", args.size):
         parser.error("Specify --size as WIDTHxHEIGHT")

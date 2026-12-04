@@ -314,6 +314,7 @@ pub(crate) enum Settle {
 /// control focused, and so outlined, after every screen change.
 #[derive(Default)]
 pub(crate) struct MainFocus {
+    pub(super) keycaps: Option<crate::shortcut_preferences::Keycaps>,
     controls: RefCell<HashMap<ElementId, FocusHandle>>,
     /// Controls first met in this frame, which get their handle before the next.
     wanted: RefCell<Vec<ElementId>>,
@@ -371,6 +372,7 @@ impl MainFocus {
         name: impl Into<SharedString>,
     ) -> Stateful<Div> {
         let id = id.into();
+        let hint = self.keycaps.as_ref().and_then(|map| map.get(&id)).cloned();
         let known = self.controls.borrow().get(&id).cloned();
         let control = div().id(id.clone());
         let control = match known {
@@ -396,7 +398,12 @@ impl MainFocus {
                 control
             }
         };
-        control.studio_control(name)
+        control.studio_control(name).when_some(hint, |el, key| {
+            el.flex()
+                .items_center()
+                .gap(crate::theme::GAP_TIGHT)
+                .child(crate::shortcut_preferences::badge(key))
+        })
     }
 
     /// An invisible overlay that scrolls the current region to show its parent when `focus`
@@ -666,6 +673,7 @@ impl WindowKeys {
             .entry(id.clone())
             .or_insert_with(|| cx.focus_handle().tab_stop(true))
             .clone();
+        let hint = crate::shortcut_preferences::keycaps(cx).and_then(|map| map.get(&id).cloned());
         let at = Placement::default();
         div()
             .id(id)
@@ -678,6 +686,12 @@ impl WindowKeys {
             .relative()
             .child(self.follow(&focus))
             .child(placement(&at))
+            .when_some(hint, |el, key| {
+                el.flex()
+                    .items_center()
+                    .gap(crate::theme::GAP_TIGHT)
+                    .child(crate::shortcut_preferences::badge(key))
+            })
     }
 
     /// A text field labelled `label` that scrolls into view when it takes focus, and shows the
@@ -1250,6 +1264,8 @@ impl Player {
                 self.display_link("reader", "Reading view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
             )
+            .child(self.display_link("keyboard-settings", "Keyboard shortcuts")
+                .on_click(|_, window, cx| crate::shortcut_preferences::open(window, cx)))
             .when_some(self.presentation.status.clone(), |row, message| {
                 row.child(status("display-status", message))
             })

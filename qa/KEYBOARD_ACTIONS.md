@@ -35,6 +35,8 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 
 | Keys | Action | Context | What it does |
 | --- | --- | --- | --- |
+| `?` | `studio::ShowKeycaps` | `Studio && !Input` | Show the current shortcuts on controls while held |
+| `shift-/` | `studio::ShowKeycaps` | `Studio && !Input` | Show keycaps on layouts that report Shift and slash |
 | `secondary-q` | `studio::QuitStudio` | global | Quit the studio |
 | `f1` | `studio::ReadingView` | `Studio` | Open the reading view, a transcript of the screen, in the browser |
 | `f2` | `studio::DisplayControls` | `Studio` | Show or hide display controls |

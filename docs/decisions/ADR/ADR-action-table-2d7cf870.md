@@ -8,6 +8,7 @@ issue_ids:
   - I-menu-bar
   - I-menu-keyboard
   - I-rail-arrows
+  - I-shortcut-settings
 name: ADR-action-table-2d7cf870
 proposed_on: 2026-12-04
 status: accepted
@@ -65,3 +66,7 @@ Not yet verified:
 - No test guards the `ui::SelectDown` action name that `MenuBar` uses to highlight a menu's first item.
 
 Outcome (2026-12-04): accepted by the project owner as a record of what the studio already does. Since this note was written, I-rail-arrows was closed on its macOS on-screen check. Linux, Wayland, X11 and screen-reader checks stay outstanding.
+
+Shortcut preferences (2026-12-04, I-shortcut-settings). Display → Keyboard shortcuts lets a learner switch off bare letters or swap two letters across rooms. The studio stores the letter layout in `shortcuts.json` under its application data directory. At startup and after each edit, the action table supplies the active bindings, native and in-window menu labels, keyboard help and keycaps. Command availability still follows each action's room context. Holding ? reveals the live control labels and the lesson tray. Releasing it restores the drawing view.
+
+A private Wayland session swapped S and Z and reopened the studio. Z then opened Record drawing. Turning letters off suppressed B, S, Z and L, while the Lesson menu opened the comparison guides. The captured lesson shows Z on the Record drawing control. [Preference sheet and held keycaps](../../evidence/studio/letter-shortcuts.webp)
