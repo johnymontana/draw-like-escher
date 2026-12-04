@@ -80,6 +80,10 @@
       "title": "Surface texture"
     },
     {
+      "id": "edge-control",
+      "title": "Hard, soft and lost edges"
+    },
+    {
       "id": "composition",
       "title": "Composition"
     },
@@ -162,6 +166,7 @@
     "foundations/space/lesson.json",
     "maps/landmarks/lesson.json",
     "foundations/texture/lesson.json",
+    "foundations/edges/lesson.json",
     "foundations/compose/lesson.json",
     "escher/tile/lesson.json",
     "escher/pivot/lesson.json",

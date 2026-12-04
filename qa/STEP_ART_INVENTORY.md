@@ -187,6 +187,20 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 5 | `edit` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`regular`) |
 | 6 | `back-up` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
+## `edges` · Hard, soft and lost edges
+
+`content/studio/foundations/edges/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `try-first` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. |
+| 2 | `three-kinds` | example | illustrated | `kinds` · new, AI-drawn (I-edges-lesson), awaiting illustrator review. Vector strokes cannot fade as graphite does: a real graphite plate of the three edges is needed (I-graphite-plates). |
+| 3 | `feather` | drill | illustrated | `feather` · new, AI-drawn (I-edges-lesson), awaiting illustrator review |
+| 4 | `lost-and-found` | example | illustrated | `map` · new, AI-drawn (I-edges-lesson) from the strokes of the `lost-found` demonstration the step also shows, awaiting illustrator and educator review. A real graphite plate of the finished egg is needed for a true soft edge (I-graphite-plates). |
+| 5 | `outline` | error | illustrated | `wire` · new, AI-drawn (I-edges-lesson), awaiting illustrator review |
+| 6 | `soften` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`wire`, `map`) |
+| 7 | `trace` | self-check | exception | The check runs on the real egg and the learner's own page, traced with the pencil, so a picture would add nothing or give the answer away. |
+
 ## `compose` · Choose the first place the eye lands
 
 `content/studio/foundations/compose/lesson.json`
