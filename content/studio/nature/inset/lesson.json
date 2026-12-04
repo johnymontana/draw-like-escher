@@ -8,6 +8,7 @@
   "prerequisites": [
     "nature-observe"
   ],
+  "topic": "nature",
   "assets": [
     {
       "id": "views",

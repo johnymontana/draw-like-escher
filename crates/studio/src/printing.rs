@@ -11,7 +11,7 @@ use std::{
     io::{Cursor, Write},
     path::{Path, PathBuf},
 };
-use studio_curriculum::Lesson;
+use studio_curriculum::{Lesson, Pack};
 use studio_library::Attempt;
 
 #[derive(Clone)]
@@ -70,6 +70,51 @@ fn styled_document(title: &str, style: &str, body: &str) -> String {
         r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>{style}</style></head><body>{body}</body></html>"#,
         escape_html(title),
     )
+}
+
+/// `lessons` under their topic headings at `level`, in catalogue order, as the catalogue
+/// groups them; the reading view and the printed lesson list both use it. `selected` is
+/// marked as the current item.
+pub(crate) fn lessons_by_topic(
+    pack: &Pack,
+    lessons: &[usize],
+    selected: Option<usize>,
+    level: usize,
+) -> String {
+    let mut out = String::new();
+    for (n, group) in pack.group_by_topic(lessons).into_iter().enumerate() {
+        let (topic, items) = (group.topic, group.lessons);
+        if let Some(topic) = topic {
+            out.push_str(&format!(
+                "<section aria-labelledby=\"topic-{n}\"><h{level} id=\"topic-{n}\">{}</h{level}>",
+                escape_html(&topic.title)
+            ));
+        }
+        out.push_str("<ol>");
+        for index in items {
+            let title = escape_html(&pack.lessons[index].title);
+            out.push_str(&match Some(index) == selected {
+                true => {
+                    format!("<li aria-current=\"true\"><strong>{title}</strong> (selected)</li>")
+                }
+                false => format!("<li>{title}</li>"),
+            });
+        }
+        out.push_str("</ol>");
+        if topic.is_some() {
+            out.push_str("</section>");
+        }
+    }
+    out
+}
+
+/// Every lesson in the pack under its topic, as a printable list.
+pub(crate) fn lesson_list_document(pack: &Pack) -> String {
+    let body = format!(
+        "<p class=\"meta\">Drawing Studio · Lessons</p><h1>Your lessons</h1>{}",
+        lessons_by_topic(pack, &pack.catalogue_order(), None, 2)
+    );
+    document("Your lessons", &body)
 }
 
 /// A warm-up drill sheet as a standalone document, with its own actual-size stylesheet.
@@ -245,6 +290,17 @@ pub(crate) fn open_edition(studies: Vec<PrintStudy>, cx: &mut App) {
         "Print edition",
         "Sketchbook edition.html",
         move || edition_document(&studies),
+        cx,
+    );
+}
+
+/// Print the list of every lesson under its topic.
+pub(crate) fn open_lesson_list(pack: &Pack, cx: &mut App) {
+    let list = lesson_list_document(pack);
+    open_export(
+        "Print lesson list",
+        "Drawing Studio lessons.html",
+        move || Ok(list),
         cx,
     );
 }
@@ -492,6 +548,44 @@ mod tests {
             html,
             super::drill_document(&crate::drills::DrillSheet::new(4821))
         );
+    }
+    #[test]
+    fn the_printed_lesson_list_groups_every_lesson_by_topic_foundations_first() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let html = super::lesson_list_document(&pack);
+        let headings: Vec<_> = html
+            .split("<h2 id=\"topic-")
+            .skip(1)
+            .map(|rest| rest.split('>').nth(1).unwrap().split('<').next().unwrap())
+            .collect();
+        assert_eq!(
+            headings,
+            [
+                "Foundations",
+                "Escher",
+                "Maps",
+                "Nature",
+                "Sketching screens",
+                "Atlas"
+            ]
+        );
+        for lesson in &pack.lessons {
+            let item = format!("<li>{}</li>", escape_html(&lesson.title));
+            assert_eq!(html.matches(&item).count(), 1, "{}", lesson.title);
+        }
+        // The mug lesson leads Foundations; the atlas comes last.
+        let mug = html
+            .find(&escape_html(&pack.lesson("mug").unwrap().title))
+            .unwrap();
+        assert!(mug > html.find(">Foundations<").unwrap() && mug < html.find(">Escher<").unwrap());
+        // The reading view marks the selected lesson within the same grouping.
+        let marks = pack.lessons.iter().position(|l| l.id == "marks").unwrap();
+        let listed = super::lessons_by_topic(&pack, &pack.catalogue_order(), Some(marks), 2);
+        assert!(listed.contains(&format!(
+            "<li aria-current=\"true\"><strong>{}</strong> (selected)</li>",
+            escape_html(&pack.lessons[marks].title)
+        )));
     }
     #[test]
     fn empty_editions_and_overwrites_are_rejected() {

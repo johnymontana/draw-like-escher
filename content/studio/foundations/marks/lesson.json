@@ -8,6 +8,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "taper",

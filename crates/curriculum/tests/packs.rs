@@ -171,3 +171,437 @@ fn saved_work_follows_a_lesson_across_picture_and_wording_versions_but_not_a_cha
         assert!(!kept(dir.path()), "{pointer}");
     }
 }
+
+#[test]
+fn saved_work_follows_a_lesson_from_format_1_into_format_2() {
+    // The format 2 fixture is the strip lesson with a demonstration, headlines, suggested
+    // minutes and a drill step added: same lesson, exercise and check identities.
+    assert_eq!(Pack::load(fixtures("valid")).unwrap().format_version, 1);
+    assert!(kept(&fixtures("valid")));
+    let pack = Pack::load(fixtures("format-2")).unwrap();
+    assert_eq!(pack.format_version, 2);
+    assert!(kept(&fixtures("format-2")));
+    let strip = pack.lesson("strip").unwrap();
+    // The new drill step moved "draw" one place later; resume still finds it by ID.
+    assert_eq!(strip.stage_of("draw"), Some(2));
+    assert_eq!(strip.stage_of("overlap"), Some(strip.steps.len()));
+}
+
+#[test]
+fn a_format_1_pack_loads_unchanged_and_a_format_2_pack_adds_demonstrations() {
+    let pack = Pack::load(fixtures("valid")).unwrap();
+    let strip = pack.lesson("strip").unwrap();
+    assert!(strip.demos.is_empty());
+    assert!(strip.steps.iter().all(|s| s.demo.is_none()
+        && s.headline.is_none()
+        && s.minutes.is_none()
+        && s.repetitions.is_none()));
+
+    let pack = Pack::load(fixtures("format-2")).unwrap();
+    let strip = pack.lesson("strip").unwrap();
+    let demo = strip.demo("near-edge").unwrap();
+    assert!(demo.file.ends_with("strip/near-edge.demo.json"));
+    let shown = &demo.demonstration;
+    assert_eq!(shown.title, "One edge stands forward");
+    assert_eq!(shown.strokes.len(), 6);
+    assert_eq!(shown.stills.len(), 4);
+    assert_eq!(shown.stills.last().unwrap().at_ms, shown.end_ms());
+    assert_eq!(shown.strokes[5].lead, studio_curriculum::demo::Lead::Side);
+    assert_eq!(shown.gaze.len(), 2);
+    let look = &strip.steps[0];
+    assert_eq!(look.demo.as_deref(), Some("near-edge"));
+    assert_eq!(look.headline.as_deref(), Some("Find the nearer edge"));
+    let drill = &strip.steps[1];
+    assert_eq!(drill.kind, studio_curriculum::StepKind::Drill);
+    assert_eq!((drill.repetitions, drill.minutes), (Some(30), Some(2.)));
+    assert_eq!(strip.steps[3].minutes, Some(0.5));
+}
+
+fn draft_format_2() -> (TempDir, PathBuf, Value, PathBuf, Value) {
+    let dir = tempfile::tempdir().unwrap();
+    fs::create_dir(dir.path().join("strip")).unwrap();
+    for file in [
+        "pack.json",
+        "strip/lesson.json",
+        "strip/near-edge.demo.json",
+    ] {
+        fs::copy(fixtures("format-2").join(file), dir.path().join(file)).unwrap();
+    }
+    let lesson = dir.path().join("strip/lesson.json");
+    let demo = dir.path().join("strip/near-edge.demo.json");
+    let lesson_value = serde_json::from_slice(&fs::read(&lesson).unwrap()).unwrap();
+    let demo_value = serde_json::from_slice(&fs::read(&demo).unwrap()).unwrap();
+    (dir, lesson, lesson_value, demo, demo_value)
+}
+
+/// Set the value at `pointer`, adding the last key if it is absent; `null` removes it.
+fn set_at(value: &mut Value, pointer: &str, new: Value) {
+    let (parent, key) = pointer.rsplit_once('/').unwrap();
+    let parent = value.pointer_mut(parent).unwrap();
+    match (parent, new) {
+        (Value::Object(map), Value::Null) => {
+            map.remove(key);
+        }
+        (Value::Array(items), new) => items[key.parse::<usize>().unwrap()] = new,
+        (parent, new) => parent[key] = new,
+    }
+}
+
+fn load_error(dir: &Path) -> String {
+    format!("{:#}", Pack::load(dir).unwrap_err())
+}
+
+#[test]
+fn format_2_lessons_check_demo_references_drills_and_unknown_fields() {
+    let (dir, path, base, _, _) = draft_format_2();
+    for (pointer, value, expected) in [
+        (
+            "/steps/0/demo",
+            json!("taper"),
+            "step 'look' demo: unknown reference 'taper'",
+        ),
+        (
+            "/steps/1/repetitions",
+            Value::Null,
+            "is a drill and needs a repetitions target",
+        ),
+        (
+            "/steps/2/repetitions",
+            json!(10),
+            "has repetitions but is not a drill",
+        ),
+        (
+            "/steps/1/repetitions",
+            json!(0),
+            "repetitions 0 must be from 1 to 500",
+        ),
+        ("/steps/3/minutes", json!(0), "minutes 0 must be above 0"),
+        (
+            "/steps/0/headline",
+            json!("  "),
+            "headline must be one line",
+        ),
+        ("/steps/0/seconds", json!(30), "unknown field `seconds`"),
+        ("/demos/0/licence", json!("CC0"), "unknown field `licence`"),
+        (
+            "/demos/0/rights",
+            json!(""),
+            "demo 'near-edge': rights is empty",
+        ),
+        ("/demos/0/path", json!("../pack.json"), "local relative"),
+    ] {
+        let mut lesson = base.clone();
+        set_at(&mut lesson, pointer, value);
+        write(&path, &lesson);
+        let msg = load_error(dir.path());
+        assert!(
+            msg.contains("strip/lesson.json") && msg.contains(expected),
+            "{pointer}: {msg}"
+        );
+    }
+}
+
+#[test]
+fn a_missing_or_malformed_demonstration_file_is_refused_with_its_name_and_reason() {
+    let (dir, path, lesson, demo_path, base) = draft_format_2();
+    // Missing file.
+    let mut missing = lesson.clone();
+    missing["demos"][0]["path"] = json!("gone.demo.json");
+    write(&path, &missing);
+    let msg = load_error(dir.path());
+    assert!(
+        msg.contains("demo 'near-edge'") && msg.contains("gone.demo.json"),
+        "{msg}"
+    );
+    write(&path, &lesson);
+
+    // Not JSON at all.
+    fs::write(&demo_path, b"strokes: none").unwrap();
+    let msg = load_error(dir.path());
+    assert!(
+        msg.contains("near-edge.demo.json") && msg.contains("expected"),
+        "{msg}"
+    );
+
+    let many = |n: usize| {
+        let stroke = base["strokes"][0].clone();
+        let mut strokes = Vec::new();
+        for i in 0..n {
+            let mut s = stroke.clone();
+            s["start_ms"] = json!(i * 10);
+            s["duration_ms"] = json!(10);
+            strokes.push(s);
+        }
+        Value::Array(strokes)
+    };
+    for (pointer, value, expected) in [
+        (
+            "/strokes/0/points/3/2",
+            json!(1.4),
+            "strokes[0].points[3]: pressure 1.4 is outside 0 to 1",
+        ),
+        ("/strokes/0/points/3", json!([10, 20]), "invalid length 2"),
+        (
+            "/strokes/0/points/3/0",
+            json!(900),
+            "is outside the 300 by 200 plate",
+        ),
+        (
+            "/strokes/0/points",
+            json!([[1, 1, 0.5]]),
+            "strokes[0]: has 1 points; a stroke has 2 to 256",
+        ),
+        (
+            "/strokes/0/tone",
+            json!(0),
+            "strokes[0]: tone 0 must be above 0",
+        ),
+        (
+            "/strokes/0/width",
+            json!([2, 1]),
+            "strokes[0]: width [2, 1]",
+        ),
+        ("/strokes/0/colour", json!("red"), "unknown field `colour`"),
+        (
+            "/strokes/2/start_ms",
+            json!(100),
+            "list strokes in the order they are drawn",
+        ),
+        (
+            "/strokes/0/duration_ms",
+            json!(0),
+            "duration_ms must be above 0",
+        ),
+        ("/kind", json!("video"), "unknown variant `video`"),
+        (
+            "/stills",
+            json!([{"at_ms": 0, "text": "Only one."}]),
+            "declares 1 stills; a demonstration declares 4 to 8 stills",
+        ),
+        (
+            "/stills/1/at_ms",
+            json!(0),
+            "stills[1]: at_ms 0 must come after the previous still",
+        ),
+        (
+            "/stills/3/at_ms",
+            json!(99999),
+            "is after the last stroke ends",
+        ),
+        ("/stills/2/text", json!(" "), "stills[2]: text is empty"),
+        ("/gaze/1/y", json!(-4), "gaze[1]"),
+        (
+            "/strokes",
+            many(301),
+            "301 strokes is over the budget of 300 strokes per demonstration",
+        ),
+    ] {
+        let mut demo = base.clone();
+        set_at(&mut demo, pointer, value);
+        write(&demo_path, &demo);
+        let msg = load_error(dir.path());
+        assert!(
+            msg.contains("strip/lesson.json")
+                && msg.contains("demo 'near-edge'")
+                && msg.contains("near-edge.demo.json")
+                && msg.contains(expected),
+            "{pointer}: {msg}"
+        );
+    }
+    // Exactly the budget loads.
+    let mut demo = base.clone();
+    demo["strokes"] = many(300);
+    demo["stills"] = json!([
+        {"at_ms": 0, "text": "One."}, {"at_ms": 10, "text": "Two."},
+        {"at_ms": 20, "text": "Three."}, {"at_ms": 3000, "text": "Four."}
+    ]);
+    demo["gaze"] = json!([]);
+    write(&demo_path, &demo);
+    let pack = Pack::load(dir.path()).unwrap();
+    assert_eq!(pack.lessons[0].demos[0].demonstration.strokes.len(), 300);
+}
+
+#[test]
+fn a_format_1_pack_refuses_what_format_2_added() {
+    let (dir, path, base) = draft();
+    for (pointer, value, expected) in [
+        ("/demos", json!([]), "field `demos` needs format_version 2"),
+        (
+            "/steps/0/headline",
+            json!("Look"),
+            "steps[0]: field `headline` needs format_version 2",
+        ),
+        (
+            "/steps/1/minutes",
+            json!(3),
+            "steps[1]: field `minutes` needs format_version 2",
+        ),
+        (
+            "/steps/1/demo",
+            json!("x"),
+            "steps[1]: field `demo` needs format_version 2",
+        ),
+        (
+            "/steps/1/repetitions",
+            json!(3),
+            "steps[1]: field `repetitions` needs format_version 2",
+        ),
+        (
+            "/steps/1/kind",
+            json!("drill"),
+            "steps[1]: step kind `drill` needs format_version 2",
+        ),
+    ] {
+        let mut lesson = base.clone();
+        set_at(&mut lesson, pointer, value);
+        write(&path, &lesson);
+        let msg = load_error(dir.path());
+        assert!(
+            msg.contains("strip/lesson.json") && msg.contains(expected),
+            "{msg}"
+        );
+    }
+    write(&path, &base);
+    let idx = dir.path().join("pack.json");
+    let mut index: Value = serde_json::from_slice(&fs::read(&idx).unwrap()).unwrap();
+    index["format_version"] = json!(3);
+    write(&idx, &index);
+    let msg = load_error(dir.path());
+    assert!(msg.contains("unsupported format_version 3"), "{msg}");
+}
+
+#[test]
+fn the_bundled_catalogue_lists_every_lesson_once_under_its_topic_foundations_first() {
+    let pack =
+        Pack::load(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio")).unwrap();
+    let groups = pack.by_topic();
+    let titles: Vec<_> = groups
+        .iter()
+        .map(|g| g.topic.unwrap().title.as_str())
+        .collect();
+    assert_eq!(
+        titles,
+        [
+            "Foundations",
+            "Escher",
+            "Maps",
+            "Nature",
+            "Sketching screens",
+            "Atlas"
+        ]
+    );
+    let first: Vec<_> = groups[0].lessons[..3]
+        .iter()
+        .map(|&i| pack.lessons[i].id.as_str())
+        .collect();
+    assert_eq!(first, ["mug", "line-weight-warmup", "marks"]);
+    let mut order = pack.catalogue_order();
+    assert_eq!(order.len(), pack.lessons.len());
+    order.sort();
+    order.dedup();
+    assert_eq!(order.len(), pack.lessons.len(), "a lesson is listed twice");
+    for group in &groups {
+        assert!(!group.lessons.is_empty());
+        for &i in &group.lessons {
+            assert_eq!(
+                pack.lessons[i].topic.as_deref(),
+                Some(group.topic.unwrap().id.as_str())
+            );
+        }
+    }
+}
+
+#[test]
+fn a_format_1_pack_is_one_untitled_group() {
+    let pack = Pack::load(fixtures("valid")).unwrap();
+    assert!(pack.topics.is_empty());
+    let groups = pack.by_topic();
+    assert_eq!(groups.len(), 1);
+    assert!(groups[0].topic.is_none());
+    assert_eq!(groups[0].lessons, [0]);
+}
+
+#[test]
+fn format_2_topics_are_required_declared_and_used() {
+    let (dir, path, lesson, _, _) = draft_format_2();
+    let idx = dir.path().join("pack.json");
+    let index: Value = serde_json::from_slice(&fs::read(&idx).unwrap()).unwrap();
+    for (pointer, value, source, expected) in [
+        (
+            "/topic",
+            Value::Null,
+            "strip/lesson.json",
+            "lesson 'strip' has no topic; name one of the pack's topics: foundations",
+        ),
+        (
+            "/topic",
+            json!("maps"),
+            "strip/lesson.json",
+            "lesson 'strip' topic 'maps' is not one of the pack's topics: foundations",
+        ),
+    ] {
+        let mut changed = lesson.clone();
+        set_at(&mut changed, pointer, value);
+        write(&path, &changed);
+        let msg = load_error(dir.path());
+        assert!(msg.contains(source) && msg.contains(expected), "{msg}");
+    }
+    write(&path, &lesson);
+    for (pointer, value, expected) in [
+        ("/topics", Value::Null, "format 2 needs `topics`"),
+        ("/topics", json!([]), "topics must contain an entry"),
+        (
+            "/topics/0/title",
+            json!(" "),
+            "topic 'foundations' has an empty title",
+        ),
+        (
+            "/topics/0/id",
+            json!("Foundations"),
+            "topics: invalid ID 'Foundations'",
+        ),
+        (
+            "/topics",
+            json!([{"id": "foundations", "title": "Foundations"}, {"id": "maps", "title": "Maps"}]),
+            "topic 'maps' has no lessons",
+        ),
+        (
+            "/topics",
+            json!([{"id": "foundations", "title": "Foundations"}, {"id": "foundations", "title": "Again"}]),
+            "topics: duplicate ID 'foundations'",
+        ),
+        ("/topics/0/order", json!(1), "unknown field `order`"),
+    ] {
+        let mut changed = index.clone();
+        set_at(&mut changed, pointer, value);
+        write(&idx, &changed);
+        let msg = load_error(dir.path());
+        assert!(
+            msg.contains("pack.json") && msg.contains(expected),
+            "{pointer}: {msg}"
+        );
+    }
+}
+
+#[test]
+fn a_format_1_pack_refuses_topics() {
+    let (dir, path, base) = draft();
+    let mut lesson = base.clone();
+    lesson["topic"] = json!("foundations");
+    write(&path, &lesson);
+    let msg = load_error(dir.path());
+    assert!(
+        msg.contains("strip/lesson.json") && msg.contains("field `topic` needs format_version 2"),
+        "{msg}"
+    );
+    write(&path, &base);
+    let idx = dir.path().join("pack.json");
+    let mut index: Value = serde_json::from_slice(&fs::read(&idx).unwrap()).unwrap();
+    index["topics"] = json!([{"id": "foundations", "title": "Foundations"}]);
+    write(&idx, &index);
+    let msg = load_error(dir.path());
+    assert!(
+        msg.contains("pack.json") && msg.contains("field `topics` needs format_version 2"),
+        "{msg}"
+    );
+}

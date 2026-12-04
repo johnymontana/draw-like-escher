@@ -8,6 +8,7 @@
   "prerequisites": [
     "escher-edge"
   ],
+  "topic": "escher",
   "assets": [
     {
       "id": "slide",

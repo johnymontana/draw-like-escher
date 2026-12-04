@@ -1,5 +1,31 @@
 {
-  "format_version": 1,
+  "format_version": 2,
+  "topics": [
+    {
+      "id": "foundations",
+      "title": "Foundations"
+    },
+    {
+      "id": "escher",
+      "title": "Escher"
+    },
+    {
+      "id": "maps",
+      "title": "Maps"
+    },
+    {
+      "id": "nature",
+      "title": "Nature"
+    },
+    {
+      "id": "ui",
+      "title": "Sketching screens"
+    },
+    {
+      "id": "atlas",
+      "title": "Atlas"
+    }
+  ],
   "skills": [
     {
       "id": "line-weight",

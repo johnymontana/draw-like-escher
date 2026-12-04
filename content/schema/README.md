@@ -1,12 +1,12 @@
 # Author a studio lesson
 
-A pack is a directory distributed with the app. Its UTF-8 JSON index, `pack.json`, lists a shared skill vocabulary and the lesson files in display order. The [paper strip fixture](fixtures/valid/strip/lesson.json) is a complete paper-only lesson. Copy its structure to author another study. The [fixture index](fixtures/valid/pack.json) shows how to register it.
+A pack is a directory distributed with the app. Its UTF-8 JSON index, `pack.json`, lists a shared skill vocabulary and the lesson files in display order (in format 2, display order within each topic). The [paper strip fixture](fixtures/valid/strip/lesson.json) is a complete paper-only lesson. Copy its structure to author another study. The [fixture index](fixtures/valid/pack.json) shows how to register it.
 
 ## Pack format 1
 
 | Index field | Meaning |
 | --- | --- |
-| `format_version` | Integer `1`. A format change that older readers cannot interpret requires a new format version. |
+| `format_version` | Integer `1`, or `2` for the additions in [Pack format 2](#pack-format-2). A format change that older readers cannot interpret requires a new format version. |
 | `skills` | Nonempty array of objects with unique `id` and human-readable `title`. |
 | `lessons` | Nonempty array of paths to lesson JSON files, relative to the pack root. |
 
@@ -27,6 +27,73 @@ Use IDs matching `[a-z][a-z0-9]*(-[a-z0-9]+)*`. Skill and lesson IDs are unique 
 
 Keep IDs when rewording text. Increase the lesson version when changing a prompt, criterion, sequence or teaching image in a released lesson. A learner's attempt identifies the stored lesson ID, version and exercise ID, and the criterion ID, skill and prompt it was judged by. A new version can reuse an ID for the same exercise. Allocate a new exercise ID when its meaning changes.
 
+## Pack format 2
+
+Format 2 adds topics, recorded demonstrations, step headlines, suggested minutes and drill steps ([ADR-lesson-format-2](../../docs/decisions/ADR/ADR-lesson-format-2-194173ff.md)). Set `format_version` to `2` in `pack.json` to use them. Everything in format 1 means the same in format 2. The studio reads both versions. A format 1 pack keeps loading unchanged, and it still refuses the fields below as unknown, with a message naming the field and the format version it needs. The bundled pack is format 2 because it declares topics.
+
+| Index field (format 2) | Meaning |
+| --- | --- |
+| `topics` | Required, nonempty array of objects with a unique `id` and a learner-facing `title`, such as `{ "id": "foundations", "title": "Foundations" }`. Topic IDs have their own pack-wide namespace. The array order is the taught order: the catalogue, the reading view and the printed lesson list show topics in this order, Foundations first in the bundled pack. Every topic must hold at least one lesson. |
+
+Topics need format 2 because a format 1 reader refuses unknown fields: a pack that declared topics as format 1 would stop loading in an older studio instead of showing a flat list. A format 1 pack has no topics, and the studio lists its lessons without topic headings.
+
+| Lesson field (format 2) | Meaning |
+| --- | --- |
+| `topic` | Required: the ID of one of the pack's `topics`. A lesson without a topic, or with a topic the pack does not declare, fails loading with a message listing the pack's topics. Within a topic, lessons appear in the order of the index's `lessons`. Changing a lesson's topic moves it in the catalogue and does not affect saved work. |
+| `demos` | Optional array of demonstration declarations, which have the same fields as an asset: `id`, `path`, `creator`, `source`, `rights`, `attribution` and `description`. `path` names a [demonstration file](#demonstration-files) relative to the lesson file, under the same path rules as an asset. Demonstration IDs have their own lesson-local namespace. Omitting the field means no demonstrations. |
+
+| Step field (format 2) | Meaning |
+| --- | --- |
+| `demo` | Optional ID of a demonstration in this lesson's `demos`, shown with the step. |
+| `headline` | Optional single line that leads the step, verb first, such as "Pull thirty light lines". Keep it to about nine words. |
+| `minutes` | Optional suggested time for the step, a number above 0 and at most 120. `0.5` is thirty seconds. The studio clock may show it. It never advances the lesson and never records lateness. |
+| `repetitions` | Repetition target of a `drill` step: an integer from 1 to 500. Required on a drill step and refused on any other kind. |
+
+Format 2 adds the step kind `drill`: marks repeated and counted, such as thirty tapers, rather than a timed task. Give its count in `repetitions` and describe the mark in `prompt`.
+
+A demonstration shows how a mark is made: its speed, taper, direction and order. It is not a tonal target, and a lesson must stay completable from the stills and text alone. The [format 2 fixture](fixtures/format-2/strip/lesson.json) is the strip lesson with a demonstration, headlines, suggested minutes and a drill step added. Its exercise and check IDs are unchanged, so saved work stays with the lesson (see "Saved work across versions" below).
+
+## Demonstration files
+
+A demonstration file is UTF-8 JSON of at most 4 MiB. By convention its name ends in `.demo.json`, and it lives in the lesson's folder. The loader reads and checks every declared file when the pack loads. A file that is missing, is not JSON, has an unknown field or breaks a rule below stops the pack from loading. The message names the lesson file, the demonstration ID, the demonstration file and the failing entry, such as `strokes[3].points[0]`. The [fixture demonstration](fixtures/format-2/strip/near-edge.demo.json) is a complete example. All fields are required unless marked optional, and unrecognized fields are errors.
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | `"strokes"`, the only kind so far. Photographed still sequences of real hands will be specified as another kind. |
+| `title` | Short, nonblank name of the demonstration, such as "Taper and lift-off". |
+| `plate` | `{ "width": w, "height": h }`, the drawing area in plate units, each above 0 and at most 4096. The origin is the top left, x grows to the right and y grows downward. The player scales the plate uniformly to fit, so plate units are not pixels. |
+| `strokes` | Ordered array of 1 to **300 strokes** (see "Stroke budget" below). |
+| `stills` | Array of **4 to 8 stills**, each with a text step. |
+| `gaze` | Optional array of gaze entries showing where the illustrator looks. |
+
+A stroke is one pencil movement, drawn from its first point to its last.
+
+| Stroke field | Meaning |
+| --- | --- |
+| `start_ms` | When the stroke starts, in milliseconds from the start of the demonstration, an integer from 0. A stroke never starts before the stroke listed before it. Equal starts are allowed, and strokes may overlap in time. List strokes in the order they are drawn: stepping by stroke follows this order. |
+| `duration_ms` | How long the pencil takes to draw it, an integer above 0. The pencil moves along the points at a uniform pace by point index, so space the points more closely where the pencil slows. |
+| `tone` | Darkness above 0 and at most 1, where 1 is the darkest mark the player draws. Layering builds darker values, as it does on paper. |
+| `width` | `[thin, wide]`: the width at no pressure and at full pressure, in plate units, with 0 ≤ thin ≤ wide, wide above 0 and at most 64. Width varies linearly with pressure between them. |
+| `lead` | Optional: `"point"` (the default) or `"side"` for the side of the lead held nearly flat. The player tilts its pencil glyph to match. |
+| `caption` | Optional, nonblank. Shown from this stroke's start until the next stroke with a caption. |
+| `points` | 2 to 256 points, each `[x, y, pressure]`. x and y lie inside the plate. Pressure runs from 0 to 1, and 0 marks a lifted end. |
+
+| Still field | Meaning |
+| --- | --- |
+| `at_ms` | A time from 0 to the end of the last stroke, later than the previous still. The still shows the plate as drawn at that moment: strokes that have finished in full, and a stroke in progress drawn up to its point at that time. |
+| `text` | Nonblank text step that says what the still shows. Reduced motion, print and the reading view show the stills with their text instead of motion. Make the last still the finished demonstration. |
+
+| Gaze field | Meaning |
+| --- | --- |
+| `at_ms` | When the gaze dot hops to this place, later than the previous entry and no later than the end of the last stroke. The dot appears at the first entry and stays at each place until the next. |
+| `x`, `y` | The place on the plate, such as the subject drawn on one side and the page on the other. |
+
+The demonstration lasts until its last stroke ends, at most 600000 ms (ten minutes). Nothing plays until the learner asks, and nothing repeats unless the learner turns repeat on. The player offers play and pause, step by stroke, a scrubber and speeds from 0.25x to 1x.
+
+**Stroke budget.** A demonstration holds at most 300 strokes, and the player draws each stroke with at most 4 paths: a core ribbon whose width follows pressure and up to three fainter jittered ribbons, over one paper-grain image. The file holds only the centre line, so the player chooses the paths, and a demonstration needs at most 1200 paths. This is the measured budget accepted for the decision. It held a steady 60 frames a second on the measuring Mac with finished strokes kept in cached views, and slower machines are still unmeasured ([evidence](../../docs/evidence/graphite-prototype.md)). A file over the budget fails to load with a message giving its stroke count and the limit. Split it into two demonstrations or draw it with fewer strokes.
+
+**Authoring strokes.** One path never darkens where it overlaps itself, but separate strokes do, as graphite does. Author a stroke that crosses itself or turns back on its own track by more than about 150 degrees as separate strokes. Keep gentle curves and sharp corners that do not overlap as one stroke. Strokes are authored as a right-handed illustrator draws them. The left-handed setting mirrors the plate and the stroke direction, and never the text.
+
 ## Saved work across versions
 
 The version records what the learner saw. It does not decide whether saved work still belongs to the lesson. A picture-only or wording-only change keeps a learner's drawings and resume point with the lesson. Only a change to the lesson's steps or self-check criteria breaks the link.
@@ -44,3 +111,4 @@ The version records what the learner saw. It does not decide whether saved work 
 | [missing-asset](fixtures/missing-asset/) | An asset declaration refers to an absent image. |
 | [broken-reference](fixtures/broken-reference/) | A step refers to a criterion that the lesson does not define. |
 | [cycle](fixtures/cycle/) | Two lessons require each other. |
+| [format-2](fixtures/format-2/) | The strip lesson in format 2, with a demonstration file, step headlines, suggested minutes and a drill step. The loader tests derive a missing demonstration file, malformed stroke files, an over-budget demonstration and unknown fields from it. |

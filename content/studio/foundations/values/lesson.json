@@ -8,6 +8,7 @@
   "prerequisites": [
     "marks"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "scale",

@@ -820,6 +820,7 @@ pub(crate) fn stage_name(kind: &StepKind) -> &'static str {
         StepKind::Revision => "Revise",
         StepKind::SelfCheck => "Check your drawing",
         StepKind::Reflection => "Reflect",
+        StepKind::Drill => "Drill",
     }
 }
 

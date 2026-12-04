@@ -9,6 +9,7 @@
   "prerequisites": [
     "ui-alternatives"
   ],
+  "topic": "ui",
   "assets": [
     {
       "id": "hierarchy",
