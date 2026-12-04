@@ -1,6 +1,6 @@
 {
   "id": "line-weight-warmup",
-  "version": 2,
+  "version": 3,
   "title": "Line-weight warm-up",
   "skills": [
     "line-weight"
@@ -65,30 +65,35 @@
     {
       "id": "look",
       "kind": "example",
+      "headline": "Trace the tent’s two sloping edges in the air",
       "prompt": "Fold a paper strip like a tent. Trace the two sloping edges in the air. The nearer one crosses the farther one.",
       "asset": "look"
     },
     {
       "id": "draw",
       "kind": "practice",
+      "headline": "Draw the outline lightly, then darken the near edge",
       "prompt": "Draw the outline lightly. Trace only the near edge again using the same pencil.",
       "asset": "draw"
     },
     {
       "id": "reverse",
       "kind": "error",
+      "headline": "Darken the far edge and see it come forward",
       "prompt": "In a second thumbnail, darken the distant fold. Point to the edge that now looks closer.",
       "asset": "reverse"
     },
     {
       "id": "repair",
       "kind": "revision",
+      "headline": "Lift the far line and darken the near one",
       "prompt": "Lift the far line with your eraser and pass once over the near line.",
       "asset": "repair"
     },
     {
       "id": "check",
       "kind": "self_check",
+      "headline": "Check from arm’s length which edge looks nearer",
       "prompt": "Compare both thumbnails at arm’s length.",
       "asset": "check",
       "criterion": "near-edge"

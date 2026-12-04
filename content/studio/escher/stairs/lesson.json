@@ -1,6 +1,6 @@
 {
   "id": "escher-stairs",
-  "version": 2,
+  "version": 3,
   "title": "Find the impossible junction",
   "skills": [
     "spatial-continuity"
@@ -58,30 +58,35 @@
     {
       "id": "build",
       "kind": "example",
+      "headline": "Draw four equal steps in side view",
       "prompt": "Draw a side profile of four equal treads and four rises. Extend the upper and lower landings. Add shallow parallel edges in one receding direction to suggest depth.",
       "asset": "junction"
     },
     {
       "id": "bridge",
       "kind": "example",
+      "headline": "Add a level passage from top back to bottom",
       "prompt": "Copy the stair. Add a passage winding behind the flight from the top landing to the bottom. At each end join the rails as if the passage were level. Use overlaps to hide part of its route.",
       "asset": "junction"
     },
     {
       "id": "walk",
       "kind": "practice",
+      "headline": "Walk the route with your pencil, counting levels",
       "prompt": "Trace the route with your pencil and say your floor level at each tread. Assign the bottom zero and the top four. Mark the two junctions of the passage.",
       "asset": "levels"
     },
     {
       "id": "mistake",
       "kind": "error",
+      "headline": "Check each join for steps that explain the drop",
       "prompt": "If you quietly draw descending steps in the return passage, the puzzle resolves into an ordinary stair. Cover the route halfway and check each local join.",
       "asset": "steps-down"
     },
     {
       "id": "alter",
       "kind": "revision",
+      "headline": "Redraw the lower junction as a level meeting",
       "prompt": "Change just the lower junction into an apparently level meeting. Carry the width of the passage and one rail across it. Remove any riser that would explain the drop.",
       "asset": "level-join",
       "criterion": "check-stairs"
@@ -89,6 +94,7 @@
     {
       "id": "follow",
       "kind": "self_check",
+      "headline": "Trace the full loop and find the impossible join",
       "prompt": "Trace all the way back to your starting point. Count the ascent and identify the level join where the two floor labels disagree. If a ramp could explain it, strengthen the level cues.",
       "criterion": "check-stairs"
     }

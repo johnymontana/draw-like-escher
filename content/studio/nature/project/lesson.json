@@ -1,6 +1,6 @@
 {
   "id": "nature-project",
-  "version": 2,
+  "version": 3,
   "title": "Two visits, one field spread",
   "skills": [
     "field-evidence"
@@ -70,24 +70,28 @@
     {
       "id": "brief",
       "kind": "practice",
+      "headline": "Plan a two-visit spread on a folded sheet",
       "prompt": "Make a two-visit field spread on a folded sheet. Choose a plant you can revisit indoors or out, or use the dated photographs here. Leave space under each drawing for the date, viewpoint, a number and one recorded observation. Keep your rejected thumbnail.",
       "asset": "spread"
     },
     {
       "id": "evidence",
       "kind": "example",
+      "headline": "Mark the same feature in both dated drawings",
       "prompt": "On the photo pair, point to the seed coat in both views. A defensible observation is that the first view has a pale bump and the second has a long bent projection. Mark that feature in each drawing and include both source dates. The 49 days describe elapsed time.",
       "asset": "dated-seed"
     },
     {
       "id": "measure",
       "kind": "practice",
+      "headline": "Measure the same endpoints with one strip each visit",
       "prompt": "On your real specimen, measure the same endpoints on each date with one paper strip or ruler. On the photographs, use a count or measure each projection compared with the coat in its own view. Label that unit and any uncertainty. Absolute length in millimeters cannot be recovered from these images.",
       "asset": "dated-seed"
     },
     {
       "id": "cause",
       "kind": "error",
+      "headline": "Relabel the watering claim as a question",
       "prompt": "Read the claim “More water made this grow.” Show where either drawing recorded watering. If you cannot, relabel it as a question or possible explanation. Light, viewpoint and magnification can also change what appears visible.",
       "asset": "claim",
       "criterion": "find-the-evidence"
@@ -95,6 +99,7 @@
     {
       "id": "revise",
       "kind": "revision",
+      "headline": "Add leaders from each observation to its evidence",
       "prompt": "Use the same landmark on both pages and add leaders from the observation to its evidence. Test the worked rubric: two dates and matching pointers support a visible change; a caption saying only “it grew” still needs a named feature and unit. Add one separately labeled hypothesis and a way to check it.",
       "asset": "leaders",
       "criterion": "find-the-evidence"
@@ -102,6 +107,7 @@
     {
       "id": "curate",
       "kind": "self_check",
+      "headline": "Test the spread on a reader, then select it",
       "prompt": "Hand the spread to a reader or cover your captions and test yourself later. Ask for the two dates, a visible change and the evidence. Ask which sentence is a hypothesis. Select the final spread and the earlier thumbnail for your portfolio; note the page number and one change you made after the test.",
       "criterion": "find-the-evidence"
     }
