@@ -228,11 +228,11 @@ impl Player {
         )
         .on_action_in(
             ctx,
-            cx.listener(|this, _: &LessonTool, _, cx| {
+            cx.listener(|this, _: &LessonTool, window, cx| {
                 if this.terrain_lesson() {
-                    this.open_terrain(cx);
+                    this.open_terrain(window, cx);
                 } else if this.tile_lesson() {
-                    crate::tile::open(cx);
+                    this.open_tile(window, cx);
                 } else {
                     cx.propagate();
                 }

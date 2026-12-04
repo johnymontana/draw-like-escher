@@ -61,12 +61,21 @@ impl Room {
     }
 }
 
+/// A mounted workshop tool and the Bench control to return to after using it.
+struct BenchStage {
+    title: &'static str,
+    opener: &'static str,
+    view: AnyView,
+    focus: FocusHandle,
+}
+
 /// The shell's own state: the room on show and where each room was left.
 #[derive(Default)]
 pub(super) struct Rooms {
     pub(super) room: Room,
     /// The Flat file view to show on return: the sketchbook, portfolio or skill evidence.
     shelf: Option<Screen>,
+    bench: Option<BenchStage>,
     /// The Desk's and the Bench's scroll area.
     pub(super) scroll: ScrollHandle,
 }
@@ -133,6 +142,7 @@ impl Player {
     /// Close what belongs only to the room on show: the catalogue, lamp mode, the lesson's
     /// tray, the record form and a Flat file view. The lesson keeps its place.
     fn leave_room(&mut self) {
+        self.rooms.bench = None;
         self.browser = None;
         self.quiet = false;
         self.tray = false;
@@ -181,6 +191,7 @@ impl Player {
             {
                 self.open_sketchbook(cx)
             }
+            Room::Bench if self.rooms.bench.is_some() => self.close_bench_stage(cx),
             Room::Easel if self.desk.screen.is_some() => self.leave_desk(window, cx),
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
             Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
@@ -233,7 +244,10 @@ impl Player {
     pub(super) fn room_settle(&self, cx: &mut App) -> Option<Settle> {
         match self.rooms.room {
             Room::Desk => Some(Settle::Control(self.presentation.keys.handle(CONTINUE, cx))),
-            Room::Bench => Some(Settle::First),
+            Room::Bench => Some(match &self.rooms.bench {
+                Some(stage) => Settle::Control(stage.focus.clone()),
+                None => Settle::Control(self.presentation.keys.handle("bench-tile", cx)),
+            }),
             Room::Easel | Room::FlatFile => None,
         }
     }
@@ -389,7 +403,12 @@ impl Player {
     pub(super) fn breadcrumb_trail(&self) -> Vec<String> {
         let mut trail = vec![self.rooms.room.label().to_string()];
         match self.rooms.room {
-            Room::Desk | Room::Bench => {}
+            Room::Desk => {}
+            Room::Bench => {
+                if let Some(stage) = &self.rooms.bench {
+                    trail.push(stage.title.into());
+                }
+            }
             Room::FlatFile => {
                 trail.push("Sketchbook".into());
                 match self.desk.screen {
@@ -440,6 +459,9 @@ impl Player {
                     .child(label)
             };
             let item = match (n < last, n, self.rooms.room) {
+                (true, 0, Room::Bench) => link("crumb-bench", crumb)
+                    .on_click(cx.listener(|this, _, _, cx| this.close_bench_stage(cx)))
+                    .into_any_element(),
                 (true, 1, Room::Easel) => link(CRUMB_CATALOGUE, crumb)
                     .on_click(cx.listener(|this, _, _, cx| {
                         // As the All lessons key does, from the lesson or its record form.
@@ -502,6 +524,11 @@ impl Player {
 
     /// The Desk or the Bench: a title band over one scrolling sheet.
     pub(super) fn room_view(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        if self.rooms.room == Room::Bench
+            && let Some(stage) = &self.rooms.bench
+        {
+            return div().size_full().min_h_0().child(stage.view.clone());
+        }
         let (title, body) = match self.rooms.room {
             Room::Bench => ("Bench", self.bench(cx)),
             _ => ("Desk", self.desk_home(cx)),
@@ -616,53 +643,64 @@ impl Player {
             })
     }
 
-    /// The workshop tools, each opening in its own window until I-bench-tools brings them
-    /// onto the Bench.
+    fn mount_bench_stage<V: Render + Focusable>(
+        &mut self,
+        title: &'static str,
+        opener: &'static str,
+        view: Entity<V>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.show_room(Room::Bench, false, window, cx);
+        self.rooms.scroll.set_offset(point(px(0.), px(0.)));
+        self.rooms.bench = Some(BenchStage {
+            title,
+            opener,
+            focus: view.focus_handle(cx),
+            view: view.into(),
+        });
+        cx.notify();
+    }
+
+    fn close_bench_stage(&mut self, cx: &mut Context<Self>) {
+        if let Some(stage) = self.rooms.bench.take() {
+            self.rooms.scroll.set_offset(point(px(0.), px(0.)));
+            self.restore_focus = Some(self.presentation.keys.handle(stage.opener, cx));
+            cx.notify();
+        }
+    }
+
+    pub(super) fn open_tile(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let keys = super::accessibility::WindowKeys::for_bench(self.rooms.scroll.clone());
+        let view = crate::tile::stage(keys, cx);
+        self.mount_bench_stage("Tile preview", "bench-tile", view, window, cx);
+    }
+
+    pub(super) fn open_terrain(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let keys = super::accessibility::WindowKeys::for_bench(self.rooms.scroll.clone());
+        let view = crate::terrain::stage(keys, cx);
+        self.mount_bench_stage("Terrain profile", "bench-terrain", view, window, cx);
+    }
+
+    pub(super) fn open_paper_screens(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(library) = self.desk.library.clone() {
+            let keys = super::accessibility::WindowKeys::for_bench(self.rooms.scroll.clone());
+            let view = crate::paper_screens::stage(library, self.drawing_namer(), keys, window, cx);
+            self.mount_bench_stage("Paper screens", "bench-paper-screens", view, window, cx);
+        }
+    }
+
     fn bench(&self, cx: &mut Context<Self>) -> Div {
-        let library = self.desk.library.clone();
-        div()
-            .flex()
-            .flex_col()
-            .gap(crate::theme::GAP_SECTION)
-            .child(words(
-                "bench-introduction",
-                "The workshop tools for the tessellation, map and paper lessons. Each tool opens in its own window.",
-            ))
-            .child(
-                div()
-                    .flex()
-                    .flex_wrap()
-                    .gap(crate::theme::GAP_ROW)
-                    .child(
-                        self.button_face("bench-tile", "Tile preview", false)
-                            .on_click(cx.listener(|_, _, _, cx| crate::tile::open(cx))),
-                    )
-                    .child(
-                        self.button_face("bench-terrain", "Terrain profile", false)
-                            .on_click(cx.listener(|this, _, _, cx| this.open_terrain(cx))),
-                    )
-                    .when_some(library, |row, library| {
-                        let namer = self.drawing_namer();
-                        row.child(
-                            self.button_face("bench-paper-screens", "Paper screens", false)
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    if let Err(err) = crate::paper_screens::open(
-                                        library.clone(),
-                                        namer.clone(),
-                                        cx,
-                                    ) {
-                                        this.tool_error = Some(format!(
-                                            "Could not open the paper screens. {}", crate::trouble::plain(&err)
-                                        ));
-                                        cx.notify();
-                                    }
-                                })),
-                        )
-                    }),
-            )
-            .when_some(self.tool_error.clone(), |el, error| {
-                el.child(status("room-error", error))
-            })
+        div().flex().flex_col().gap(crate::theme::GAP_SECTION)
+            .child(words("bench-introduction", "Repeat a tile, measure the rise of a hill, or try a paper interface with a reader."))
+            .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW)
+                .child(self.button_face("bench-tile", "Tile preview", false)
+                    .on_click(cx.listener(|this, _, window, cx| this.open_tile(window, cx))))
+                .child(self.button_face("bench-terrain", "Terrain profile", false)
+                    .on_click(cx.listener(|this, _, window, cx| this.open_terrain(window, cx))))
+                .when(self.desk.library.is_some(), |row| row.child(
+                    self.button_face("bench-paper-screens", "Paper screens", false)
+                        .on_click(cx.listener(|this, _, window, cx| this.open_paper_screens(window, cx))))))
     }
 
     /// The reading view of the Desk or the Bench; `None` in the other rooms.
@@ -683,7 +721,7 @@ impl Player {
             }
             Room::Bench => Some((
                 "Bench".into(),
-                "<h1>Bench</h1><p>The workshop tools for the tessellation, map and paper lessons: Tile preview, Terrain profile and Paper screens. Each tool opens in its own window.</p>".into(),
+                "<h1>Bench</h1><p>The workshop tools for the tessellation, map and paper lessons: Tile preview, Terrain profile and Paper screens. Each tool opens on the Bench. Escape returns to the tool list.</p>".into(),
             )),
             Room::Easel | Room::FlatFile => None,
         }

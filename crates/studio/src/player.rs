@@ -138,15 +138,6 @@ impl Player {
             "maps-contours" | "maps-project" | "atlas-block"
         )
     }
-    fn open_terrain(&mut self, cx: &mut Context<Self>) {
-        if let Err(error) = crate::terrain::open(cx) {
-            self.tool_error = Some(format!(
-                "Could not open the terrain profile. {}",
-                crate::trouble::plain(&error)
-            ));
-            cx.notify();
-        }
-    }
     fn tile_lesson(&self) -> bool {
         matches!(
             self.lesson().id.as_str(),

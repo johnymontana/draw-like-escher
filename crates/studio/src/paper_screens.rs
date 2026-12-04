@@ -3,7 +3,7 @@ use crate::player::accessibility::{WindowKeys, heading, status};
 use crate::printing::{document, escape_html, image_data, open_export};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use gpui_component::{Root, input::InputState};
+use gpui_component::input::InputState;
 use std::{collections::HashMap, path::PathBuf, rc::Rc};
 use studio_library::{Attempt, Library, Uuid};
 
@@ -127,7 +127,7 @@ impl Frame {
     }
 }
 
-struct Screens {
+pub(crate) struct Screens {
     library: Library,
     namer: Namer,
     deck: Option<Deck>,
@@ -142,45 +142,39 @@ struct Screens {
     keys: WindowKeys,
 }
 
-pub fn open(library: Library, namer: Namer, cx: &mut App) -> anyhow::Result<()> {
-    let options = WindowOptions {
-        titlebar: Some(TitlebarOptions {
-            title: Some("Paper screens".into()),
-            ..Default::default()
-        }),
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-            None,
-            size(px(740.), px(720.)),
-            cx,
-        ))),
-        ..Default::default()
-    };
-    crate::open_window(cx, options, move |window, cx| {
-        let focus = cx.focus_handle();
-        focus.focus(window, cx);
-        let tool = cx.new(|cx| {
-            let editor = cx.new(|cx| {
-                InputState::new(window, cx).placeholder("Which action did the reader try?")
-            });
-            Screens {
-                library,
-                namer,
-                deck: None,
-                selected: vec![],
-                frame: Frame::Start,
-                notes: vec![],
-                editor,
-                busy: false,
-                note_busy: false,
-                message: "Looking up your edition…".into(),
-                focus,
-                keys: WindowKeys::default(),
-            }
-        });
-        tool.update(cx, |this, cx| this.load(cx));
-        cx.new(|cx| Root::new(tool, window, cx))
-    })?;
-    Ok(())
+impl Focusable for Screens {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
+}
+
+pub(crate) fn stage(
+    library: Library,
+    namer: Namer,
+    keys: WindowKeys,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<Screens> {
+    let tool = cx.new(|cx| {
+        let editor = cx
+            .new(|cx| InputState::new(window, cx).placeholder("Which action did the reader try?"));
+        Screens {
+            library,
+            namer,
+            deck: None,
+            selected: vec![],
+            frame: Frame::Start,
+            notes: vec![],
+            editor,
+            busy: false,
+            note_busy: false,
+            message: "Looking up your edition…".into(),
+            focus: cx.focus_handle(),
+            keys,
+        }
+    });
+    tool.update(cx, |this, cx| this.load(cx));
+    tool
 }
 
 fn button(
@@ -390,7 +384,7 @@ impl Render for Screens {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = self
             .keys
-            .frame("screens-scroll", &self.focus, None)
+            .bench_frame("screens-scroll", &self.focus, None)
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_TOOL))
@@ -399,19 +393,9 @@ impl Render for Screens {
             .flex_col()
             .gap(crate::theme::GAP_ROW)
             .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(
-                        heading("paper-title", 1, "Paper screens")
-                            .text_2xl()
-                            .font_family(crate::theme::DISPLAY_FAMILY),
-                    )
-                    .child(
-                        button(&self.keys, "back", "Back to portfolio", cx)
-                            .on_click(|_, win, _| win.remove_window()),
-                    ),
+                heading("paper-title", 1, "Paper screens")
+                    .text_2xl()
+                    .font_family(crate::theme::DISPLAY_FAMILY),
             );
         let Some(deck) = &self.deck else {
             return body.child(status("paper-message", self.message.clone()));

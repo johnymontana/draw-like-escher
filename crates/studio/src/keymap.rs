@@ -84,7 +84,7 @@ pub struct FollowPrerequisite(pub usize);
 #[action(namespace = studio, no_json)]
 pub struct Predict(pub usize);
 
-/// Move a tool cursor one step: -1, 0 or 1 on each axis, with y growing downward.
+/// Move a tool cursor in grid steps, with y growing downward.
 #[derive(Clone, Copy, PartialEq, Debug, Action)]
 #[action(namespace = studio, no_json)]
 pub struct MoveCursor(pub i8, pub i8);
@@ -384,6 +384,25 @@ pub fn shortcuts() -> Vec<Shortcut> {
         row("right", MoveCursor(1, 0), TERRAIN, "Move the cursor right"),
         row("up", MoveCursor(0, -1), TERRAIN, "Move the cursor up"),
         row("down", MoveCursor(0, 1), TERRAIN, "Move the cursor down"),
+        row(
+            "shift-left",
+            MoveCursor(-4, 0),
+            TERRAIN,
+            "Move four steps left",
+        ),
+        row(
+            "shift-right",
+            MoveCursor(4, 0),
+            TERRAIN,
+            "Move four steps right",
+        ),
+        row("shift-up", MoveCursor(0, -4), TERRAIN, "Move four steps up"),
+        row(
+            "shift-down",
+            MoveCursor(0, 4),
+            TERRAIN,
+            "Move four steps down",
+        ),
         row("space", MarkPoint, TERRAIN, "Mark the cursor position"),
         row("w", WestEast, TERRAIN, "Use the west–east example path"),
         row("n", StartAgain, TERRAIN, "Start a new path"),
@@ -409,6 +428,20 @@ pub fn shortcuts() -> Vec<Shortcut> {
             TILE,
             "Move the outlined point down",
         ),
+        row(
+            "shift-left",
+            MoveCursor(-4, 0),
+            TILE,
+            "Move four steps left",
+        ),
+        row(
+            "shift-right",
+            MoveCursor(4, 0),
+            TILE,
+            "Move four steps right",
+        ),
+        row("shift-up", MoveCursor(0, -4), TILE, "Move four steps up"),
+        row("shift-down", MoveCursor(0, 4), TILE, "Move four steps down"),
         row("enter", MarkPoint, TILE, "Add the outlined point"),
         row("space", MarkPoint, TILE, "Add the outlined point"),
         row("escape", Dismiss, CHOICES, "Close practice choices"),
@@ -744,10 +777,10 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
-| `Terrain` | The terrain profile window |
+| `Terrain` | The terrain profile on the Bench |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | The practice choices window |
-| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
+| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, comparison guides and practice choices |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
@@ -985,6 +1018,30 @@ mod tests {
     }
 
     #[test]
+    fn bench_tools_keep_the_studio_escape_and_different_cursor_steps() {
+        for tool in [TILE, TERRAIN] {
+            let stack = ["Root", "Studio Bench", tool];
+            assert_eq!(dispatched("escape", &stack)[0], "studio::Dismiss");
+            for (key, expected) in [
+                ("left", MoveCursor(-1, 0)),
+                ("shift-left", MoveCursor(-4, 0)),
+                ("down", MoveCursor(0, 1)),
+                ("shift-down", MoveCursor(0, 4)),
+            ] {
+                assert_eq!(dispatched(key, &stack)[0], "studio::MoveCursor");
+                let row = shortcuts()
+                    .into_iter()
+                    .find(|r| r.keys == key && r.context == Some(tool))
+                    .unwrap();
+                assert_eq!(
+                    row.binding.action().as_any().downcast_ref::<MoveCursor>(),
+                    Some(&expected)
+                );
+            }
+        }
+    }
+
+    #[test]
     fn every_secondary_window_closes_and_moves_focus_from_the_keyboard() {
         let close = if cfg!(target_os = "macos") {
             "cmd-w"
@@ -994,9 +1051,7 @@ mod tests {
         for stack in [
             &["Root", "SecondaryWindow"][..],
             &["Root", "SecondaryWindow", "Input"],
-            &["Root", "SecondaryWindow", "TileGrid"],
             &["Guides SecondaryWindow"],
-            &["Terrain SecondaryWindow"],
             &["Choices SecondaryWindow"],
         ] {
             assert_eq!(

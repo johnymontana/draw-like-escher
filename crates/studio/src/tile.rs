@@ -216,7 +216,7 @@ fn simple(points: &[Site]) -> bool {
     true
 }
 
-struct Tile {
+pub(crate) struct Tile {
     points: Vec<Site>,
     cursor: Site,
     keyboard: FocusHandle,
@@ -228,35 +228,22 @@ struct Tile {
     preview: SharedPaths<(Bounds<Pixels>, Vec<Site>, bool, bool)>,
 }
 
-pub(crate) fn open(cx: &mut App) {
-    let options = WindowOptions {
-        titlebar: Some(TitlebarOptions {
-            title: Some("Tile preview".into()),
-            ..Default::default()
-        }),
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-            None,
-            size(px(870.), px(680.)),
-            cx,
-        ))),
-        ..Default::default()
-    };
-    if let Err(err) = crate::open_window(cx, options, |win, cx| {
-        let keyboard = cx.focus_handle();
-        keyboard.focus(win, cx);
-        let tool = cx.new(|cx| Tile {
-            cursor: (0, 0),
-            keyboard,
-            points: EXAMPLE.to_vec(),
-            rotated: false,
-            zoom: false,
-            focus: cx.focus_handle(),
-            keys: WindowKeys::default(),
-            preview: Default::default(),
-        });
-        cx.new(|cx| gpui_component::Root::new(tool, win, cx))
-    }) {
-        eprintln!("Open tile preview: {err}")
+pub(crate) fn stage(keys: WindowKeys, cx: &mut App) -> Entity<Tile> {
+    cx.new(|cx| Tile {
+        cursor: (0, 0),
+        keyboard: cx.focus_handle().tab_stop(true),
+        points: EXAMPLE.to_vec(),
+        rotated: false,
+        zoom: false,
+        focus: cx.focus_handle(),
+        keys,
+        preview: Default::default(),
+    })
+}
+
+impl Focusable for Tile {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.keyboard.clone()
     }
 }
 
@@ -302,7 +289,7 @@ fn grid_cursor((x, y): Site) -> impl IntoElement {
 }
 
 impl Render for Tile {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let sites = self.points.clone();
         let valid = simple(&sites);
         let rotated = self.rotated;
@@ -504,10 +491,6 @@ impl Render for Tile {
                         cx.notify();
                     },
                 )),
-            )
-            .child(
-                control(&self.keys, "Return to study", "Return to study", cx)
-                    .on_click(|_, window, _| window.remove_window()),
             );
         let description = format!(
             "Your tile repeated around the center tile{}. {message}",
@@ -518,15 +501,24 @@ impl Render for Tile {
             }
         );
         let preview = picture("tile-preview", description)
-            .w(px(380.))
-            .h(px(326.))
+            .flex_1()
+            .min_w_0()
+            .h(px(
+                (f32::from(window.viewport_size().height) * 0.50).clamp(260., 680.)
+            ))
+            .bg(rgb(crate::theme::SURFACE))
             .overflow_hidden()
             .child(plot);
-        self.keys.frame("tile-tool", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TILE)).p(crate::theme::WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_BLOCK)
+        self.keys.bench_frame("tile-tool", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TILE)).p(crate::theme::WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_BLOCK)
             .child(heading("tile-title", 1, "Tile preview").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
-            .child(words("tile-intro", "Choose grid points in boundary order. Use the arrow keys to move the outlined point and Enter to add it. The shaded square sets the repeat distance. The cross marks the center pivot."))
+            .child(words("tile-intro", "Choose grid points in boundary order. Move one square with an arrow key, or four with Shift and an arrow. Press Enter to add the point. The shaded square sets the repeat distance. The cross marks the center pivot."))
             .child(controls)
-            .child(div().flex().flex_wrap().gap(crate::theme::GAP_SECTION).child(grid).child(preview))
+            .child(div().flex().items_start().gap(crate::theme::GAP_SECTION)
+                .map(|row| if f32::from(window.viewport_size().width) / f32::from(window.rem_size()) < 45. {
+                    row.flex_col().child(grid).child(preview.w_full().flex_none())
+                } else {
+                    row.child(grid.flex_none()).child(preview)
+                }))
             // Announced as the cursor moves and points are added.
             .child(status("tile-status", format!("{} {message}", grid_words(self.cursor, self.points.len()))))
     }
