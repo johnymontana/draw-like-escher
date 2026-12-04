@@ -11,6 +11,7 @@ issue_ids:
   - I-demo-player
   - I-gpui-upgrade
   - I-a11y-names
+  - I-a11y-press-targets
 name: ADR-accessibility-architecture-e60c29ea
 proposed_on: 2026-12-03
 status: accepted
@@ -60,3 +61,6 @@ Revisit if the spike shows that neither alternative is workable within the proje
 Evidence (I-a11y-spike, 2026-12-03, macOS only): [a11y-spike.md](../../evidence/a11y-spike.md). On `gpui-pre` 0.3.15, the crates.io snapshot of Zed main's AccessKit support that gpui-component 0.12 uses (it needs Rust 1.100), a prototype exposed role, name and enabled state for every control, announced step changes, and let the record form be filled, saved and read back through accessibility actions alone; egui 0.38 and a wry web view did the same, while the studio on GPUI 0.2.2 exposes only its title bar and native menus. The studio compiles against `gpui-pre` after about 43 mechanical line changes but exposes nothing until each control is annotated, and VoiceOver and Orca were not checked, so the evidence moderately favours the upgrade on macOS tree evidence alone.
 
 Outcome (2026-12-03): the project owner selected the GPUI upgrade. The studio moves to exact-pinned `gpui-pre` 0.3.15 and `gpui-component` 0.12.0 on Rust 1.100 before the one-window shell is built (`I-gpui-upgrade`), and every control is given a role and a name (`I-a11y-names`, then each view as it is touched). The owner removed VoiceOver listening and Orca testing from the spike, so the parts of the selection rule that say "without sight" and "on both platforms" were not tested. They remain conditions for claiming assistive-technology support, as stated above. The gate on the shell and the demonstration player lifts when the upgrade has landed. Revisit when an official `gpui` release carries this accessibility code, or if `gpui-pre` stops being published.
+
+
+Linux qualification (2026-12-04, I-a11y-press-targets). A private Wayland and AT-SPI session exercised an offscreen catalogue row, the suggested study, an inactive-window menu action, an offscreen Bench tool control and the outline grid. The native event listener also received the record form's invalid-photo announcement. Studio controls in tools and sheets now preserve their visible placement across frames. Demonstration buttons dispatch their named action directly, and a grid press marks the selected point. A fully covered window's tree can remain at its last drawn frame until the desktop grants activation and redraw. [Native action record](../../../qa/ACCESSIBILITY.md#native-accessible-actions-4-december-2026-linux-wayland)

@@ -55,6 +55,7 @@ pub(crate) fn picture(
     div()
         .id(id)
         .flex_shrink_0()
+        .overflow_hidden()
         .role(Role::Image)
         .aria_label(accessible_name(alternative))
 }
@@ -99,6 +100,14 @@ fn placement(at: &Placement) -> impl IntoElement {
     .size_full()
 }
 
+/// An explicit accessibility action targets this window even when another app has focus.
+pub(crate) fn activate_for_accessibility(window: &mut Window, cx: &mut App) {
+    if !window.is_window_active() {
+        cx.activate(true);
+        window.activate_window();
+    }
+}
+
 /// Presses a control for assistive technology. GPUI's own fallback clicks the mouse at the
 /// centre the control had in the last frame, which misses a control scrolled out of the window.
 /// This focuses the control instead, which scrolls it into view like any focused control, then
@@ -110,6 +119,7 @@ fn press(
     at: Placement,
 ) -> impl FnMut(Option<&gpui::accesskit::ActionData>, &mut Window, &mut App) + 'static {
     move |_, window, cx| {
+        activate_for_accessibility(window, cx);
         focus.focus(window, cx);
         // Long enough for a scroll to settle, short enough that a stale press never lands late.
         let deadline = std::time::Instant::now() + std::time::Duration::from_millis(1500);
@@ -521,6 +531,8 @@ pub(crate) fn present_sheet<V: Render>(
     first.focus(window, cx);
 }
 
+type FocusStop = (FocusHandle, Point<Pixels>);
+
 /// A room tool or sheet owns its scroll position, tab stops and focus ring.
 /// A tool with its own keys takes focus at its frame so its controls work immediately.
 /// A form gives focus to its first field. If a control disappears, its successor takes focus.
@@ -528,11 +540,12 @@ pub(crate) fn present_sheet<V: Render>(
 pub(crate) struct WindowKeys {
     scroll: ScrollHandle,
     controls: Rc<RefCell<HashMap<ElementId, FocusHandle>>>,
+    placements: Rc<RefCell<HashMap<ElementId, Placement>>>,
     /// Focus as of the last painted frame; a control scrolls into view when focus moves to it.
     shown: Rc<RefCell<Option<FocusHandle>>>,
     /// Controls and fields in the order the last frame painted them, which is the tab order,
     /// each with its top-left corner in the scrolled content.
-    stops: Rc<RefCell<Vec<(FocusHandle, Point<Pixels>)>>>,
+    stops: Rc<RefCell<Vec<FocusStop>>>,
     /// Where the focused stop was, kept for when it disappears.
     place: Rc<Cell<Option<Point<Pixels>>>>,
     /// Whether focus has settled since the window opened.
@@ -674,7 +687,12 @@ impl WindowKeys {
             .or_insert_with(|| cx.focus_handle().tab_stop(true))
             .clone();
         let hint = crate::shortcut_preferences::keycaps(cx).and_then(|map| map.get(&id).cloned());
-        let at = Placement::default();
+        let at = self
+            .placements
+            .borrow_mut()
+            .entry(id.clone())
+            .or_default()
+            .clone();
         div()
             .id(id)
             .track_focus(&focus)

@@ -785,6 +785,7 @@ impl MenuBar {
                     .on_a11y_action(gpui::AccessibleAction::Click, {
                         let bar = cx.entity().downgrade();
                         move |_, window, cx| {
+                            crate::player::accessibility::activate_for_accessibility(window, cx);
                             let _ = bar.update(cx, |this, cx| this.toggle(ix, window, cx));
                         }
                     })

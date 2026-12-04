@@ -1,0 +1,136 @@
+{
+  "platform": "Linux x86_64, private Wayland compositor and AT-SPI registry, GPUI 0.3.15",
+  "fixture": "Disposable learner libraries with a synthetic study and synthetic reader observation",
+  "catalogue_actions": [
+    [
+      "All lessons",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "An atlas of one square block",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "last lesson",
+      "An atlas of one square block",
+      "checked"
+    ]
+  ],
+  "suggested_study_actions": [
+    [
+      "Desk",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "accessible teaching reason and earlier observation",
+      "Your study “Make the first action visible, 1st attempt · Walnut sketchbook · 14 · 26 Oct 2024” records line weight. Use that skill again before “A pocket map for someone else”.",
+      "My reader pointed straight to the bolder Save boundary."
+    ],
+    [
+      "Try the short exercise",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "landed on suggested exercise",
+      "Redraw the fork with a heavier route line"
+    ]
+  ],
+  "menu_actions": [
+    [
+      "window active before menu",
+      false
+    ],
+    [
+      "File",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "Record Drawing…",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "More details: caption, skill, typed path",
+      [
+        "click"
+      ],
+      true
+    ]
+  ],
+  "offscreen_tool_actions": [
+    [
+      "Bench",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "Tile preview",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "before press",
+      [
+        131,
+        -251,
+        99,
+        41
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    ],
+    [
+      "New outline",
+      [
+        "click"
+      ],
+      true
+    ],
+    [
+      "Outline grid",
+      [
+        "click"
+      ],
+      true
+    ]
+  ],
+  "tool_status_before": [
+    "Cursor at the top-left corner of the shaded square. 10 boundary points marked. Every edge of the center tile meets its neighbor."
+  ],
+  "tool_status_after_clear": [
+    "Cursor at the top-left corner of the shaded square. 0 boundary points marked. Mark at least three points in order around a simple outline."
+  ],
+  "tool_status_after_pressing_grid": [
+    "Cursor at the top-left corner of the shaded square. 1 boundary point marked. Mark at least three points in order around a simple outline."
+  ],
+  "invalid_file_announcement": [
+    "object:announcement",
+    "That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file.",
+    "That file is not a PNG or JPEG photo. Choose a .png, .jpg or .jpeg file."
+  ]
+}
