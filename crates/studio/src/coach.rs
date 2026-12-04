@@ -1,13 +1,13 @@
 use crate::player::accessibility::{WindowKeys, heading, status, words};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use gpui_component::{Root, input::InputState};
+use gpui_component::input::InputState;
 use std::path::PathBuf;
 use studio_coach::{Cancel, Request, Review};
 use studio_curriculum::Lesson;
 use studio_library::{Attempt, Library, SavedReview, Uuid};
 
-struct SecondLook {
+pub(crate) struct SecondLook {
     criterion: String,
     lesson_label: String,
     illustration: Option<PathBuf>,
@@ -37,62 +37,65 @@ impl Drop for SecondLook {
     }
 }
 
-pub(crate) fn lesson(lesson: &Lesson, cx: &mut App) {
-    open(
-        lesson.title.clone(),
-        lesson.criteria[0].prompt.clone(),
-        lesson.asset("compare").map(|a| a.file.clone()),
-        None,
-        None,
-        cx,
-    )
+impl Focusable for SecondLook {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
 }
-/// Review a saved drawing. `title` is the drawing's title in the sketchbook.
-pub(crate) fn study(
-    attempt: Attempt,
+
+pub(crate) struct Subject {
     title: String,
-    image: Option<PathBuf>,
-    illustration: Option<PathBuf>,
-    library: Library,
-    cx: &mut App,
-) {
-    open(
-        title,
-        attempt.criterion_prompt.clone(),
-        illustration,
-        image,
-        Some((attempt, library)),
-        cx,
-    )
-}
-fn open(
-    label: String,
     criterion: String,
     illustration: Option<PathBuf>,
     image: Option<PathBuf>,
     linked: Option<(Attempt, Library)>,
-    cx: &mut App,
-) {
-    let bounds = Bounds::centered(None, size(px(760.), px(760.)), cx);
-    let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(bounds)),
-        titlebar: Some(TitlebarOptions {
-            title: Some("Review a drawing".into()),
-            ..Default::default()
-        }),
-        ..Default::default()
-    };
-    if let Err(err) = crate::open_window(cx, options, move |window, cx| {
-        let focus = cx.focus_handle();
-        focus.focus(window, cx);
+}
+
+impl Subject {
+    pub(crate) fn lesson(lesson: &Lesson) -> Self {
+        Self {
+            title: lesson.title.clone(),
+            criterion: lesson.criteria[0].prompt.clone(),
+            illustration: lesson.asset("compare").map(|asset| asset.file.clone()),
+            image: None,
+            linked: None,
+        }
+    }
+
+    pub(crate) fn saved(
+        attempt: Attempt,
+        title: String,
+        image: Option<PathBuf>,
+        illustration: Option<PathBuf>,
+        library: Library,
+    ) -> Self {
+        Self {
+            title,
+            criterion: attempt.criterion_prompt.clone(),
+            illustration,
+            image,
+            linked: Some((attempt, library)),
+        }
+    }
+
+    pub(crate) fn stage(
+        self,
+        keys: WindowKeys,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Entity<SecondLook> {
         let tool = cx.new(|cx| {
             let mut field =
                 |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
             SecondLook {
-                criterion,
-                lesson_label: label,
-                illustration,
-                drawing: field(image.map(|p| p.display().to_string()).unwrap_or_default()),
+                criterion: self.criterion,
+                lesson_label: self.title,
+                illustration: self.illustration,
+                drawing: field(
+                    self.image
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default(),
+                ),
                 reference: field(String::new()),
                 intent: field(String::new()),
                 pack: field(std::env::var("DLE_VISION_PACK").unwrap_or_default()),
@@ -106,15 +109,13 @@ fn open(
                 saving: false,
                 attached: Default::default(),
                 status: String::new(),
-                linked,
-                focus,
-                keys: WindowKeys::default(),
+                linked: self.linked,
+                focus: cx.focus_handle(),
+                keys,
             }
         });
         tool.update(cx, |tool, cx| tool.load_kept(cx));
-        cx.new(|cx| Root::new(tool, window, cx))
-    }) {
-        eprintln!("Open drawing review: {err}")
+        tool
     }
 }
 /// A later drawing offered as a revision, named by when it was drawn and its page.
@@ -376,7 +377,7 @@ impl Render for SecondLook {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div()
             .mx_auto()
-            .w(crate::player::column_width(window, 740.))
+            .w(px(crate::player::framed_room_width(window).min(740.)))
             .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
@@ -528,15 +529,14 @@ impl Render for SecondLook {
             body = body.child(card);
         }
         self.keys
-            .frame("review-scroll", &self.focus, None)
+            .embedded_frame("review-scroll", &self.focus, None)
             .size_full()
             .bg(rgb(crate::theme::SURFACE))
             .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
-                body.child(
-                    button(&self.keys, "Return to drawing", cx)
-                        .on_click(|_, window, _| window.remove_window()),
-                ),
+                body.child(button(&self.keys, "Return to drawing", cx).on_click(
+                    |_, window, cx| window.dispatch_action(Box::new(crate::keymap::Dismiss), cx),
+                )),
             )
     }
 }

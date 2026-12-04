@@ -1482,15 +1482,15 @@ impl Player {
                 )
                 // The two cards show the same buttons: each names its drawing.
                 .aria_label(format!("Review drawing: {title}"))
-                .on_click(cx.listener(move |_, _, _, cx| {
-                    crate::coach::study(
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let subject = crate::coach::Subject::saved(
                         attempt.clone(),
                         title.clone(),
                         image.clone(),
                         illustration.clone(),
                         library.clone(),
-                        cx,
-                    )
+                    );
+                    this.review_for(subject, window, cx)
                 }))
             });
         let image = saved.image.clone();
@@ -1504,14 +1504,8 @@ impl Player {
                 "Comparison guides",
             )
             .aria_label(format!("Comparison guides: {title}"))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                if let Err(err) = crate::guides::open(cx, image.clone(), title.clone()) {
-                    this.desk.message = Some(format!(
-                        "Could not open the comparison guides. {}",
-                        crate::trouble::plain(&err)
-                    ));
-                    cx.notify();
-                }
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.guides_for(image.clone(), title.clone(), window, cx)
             }));
         let alternative = format!("Photo of the page, {heading}");
         let revisit = format!("Revisit lesson: {heading}");

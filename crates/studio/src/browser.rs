@@ -222,6 +222,7 @@ pub(super) enum CatalogCommand {
 
 impl Player {
     pub(super) fn show_browser(&mut self, cx: &mut Context<Self>) {
+        self.discard_easel_tool();
         if self.browser.is_none() && self.desk.screen.is_none() {
             self.presentation.catalog_origin = self.presentation.keys.opener(&self.focus);
         }

@@ -15,11 +15,11 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
-| `Guides` | The comparison guides window |
+| `Guides` | The comparison guides on the Easel |
 | `Terrain` | The terrain profile on the Bench |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | Tonight’s study on the Desk, while one of its controls has focus |
-| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies and comparison guides |
+| `SecondaryWindow` | Every window other than the main studio window: compare two studies |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
@@ -46,7 +46,7 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `cmd-0` | `studio::DefaultText` | `Studio` | Restore 100% text |
 | `pageup` | `studio::ScrollPageUp` | `Studio` | Scroll the lesson or desk up (not the catalog) |
 | `pagedown` | `studio::ScrollPageDown` | `Studio` | Scroll the lesson or desk down (not the catalog) |
-| `escape` | `studio::Dismiss` | `Studio` | Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view, close the More tray or fold the clock's actions; from a demonstration, return focus to the step; on the lesson, open the catalog; on a room's first screen, move focus to the rail |
+| `escape` | `studio::Dismiss` | `Studio` | Back one level: close display controls or the active tool; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view, close the More tray or fold the clock's actions; from a demonstration, return focus to the step; on the lesson, open the catalog; on a room's first screen, move focus to the rail |
 | `ctrl-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `cmd-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `b` | `studio::OpenSketchbook` | `Studio && !Input` | Open the sketchbook (not in reference view) |

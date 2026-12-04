@@ -69,6 +69,16 @@ struct BenchStage {
     focus: FocusHandle,
 }
 
+/// The lesson or saved drawing stays at its current place while a tool is mounted.
+struct EaselTool {
+    title: &'static str,
+    origin: Room,
+    screen: Option<Screen>,
+    opener: Option<FocusHandle>,
+    focus: FocusHandle,
+    view: AnyView,
+}
+
 /// The shell's own state: the room on show and where each room was left.
 #[derive(Default)]
 pub(super) struct Rooms {
@@ -76,6 +86,7 @@ pub(super) struct Rooms {
     /// The Flat file view to show on return: the sketchbook, portfolio or skill evidence.
     shelf: Option<Screen>,
     bench: Option<BenchStage>,
+    easel_tool: Option<EaselTool>,
     /// The Desk's and the Bench's scroll area.
     pub(super) scroll: ScrollHandle,
 }
@@ -147,6 +158,7 @@ impl Player {
     /// tray, the record form and a Flat file view. The lesson keeps its place.
     fn leave_room(&mut self) {
         self.rooms.bench = None;
+        self.rooms.easel_tool = None;
         self.browser = None;
         self.quiet = false;
         self.tray = false;
@@ -159,6 +171,7 @@ impl Player {
     /// Called when a desk screen opens: the record form belongs to the Easel and the other
     /// screens are the Flat file.
     pub(super) fn enter_screen(&mut self, screen: Screen) {
+        self.rooms.easel_tool = None;
         if screen == Screen::Capture {
             self.rooms.room = Room::Easel;
         } else {
@@ -197,6 +210,7 @@ impl Player {
                 self.open_sketchbook(cx)
             }
             Room::Bench if self.rooms.bench.is_some() => self.close_bench_stage(cx),
+            Room::Easel if self.rooms.easel_tool.is_some() => self.close_easel_tool(cx),
             Room::Easel if self.desk.screen.is_some() => self.leave_desk(window, cx),
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
             Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
@@ -241,6 +255,7 @@ impl Player {
         match self.rooms.room {
             Room::Desk => Some("Studio Home"),
             Room::Bench => Some("Studio Bench"),
+            Room::Easel if self.rooms.easel_tool.is_some() => Some("Studio EaselTool"),
             Room::Easel | Room::FlatFile => None,
         }
     }
@@ -253,7 +268,12 @@ impl Player {
                 Some(stage) => Settle::Control(stage.focus.clone()),
                 None => Settle::Control(self.presentation.keys.handle("bench-tile", cx)),
             }),
-            Room::Easel | Room::FlatFile => None,
+            Room::Easel => self
+                .rooms
+                .easel_tool
+                .as_ref()
+                .map(|tool| Settle::Control(tool.focus.clone())),
+            Room::FlatFile => None,
         }
     }
 
@@ -269,9 +289,7 @@ impl Player {
         if !self.framed() {
             return width;
         }
-        // The rail's right edge is a 1 px hairline.
-        let rail = crate::theme::RAIL_WIDTH.0 * f32::from(window.rem_size()) + 1.;
-        (width - rail).max(0.)
+        super::framed_room_width(window)
     }
 
     /// The room's size: the window's, less the rail's width.
@@ -280,8 +298,7 @@ impl Player {
     }
 
     /// The width of a centred reading column in the room: the room's width less a margin
-    /// either side, up to `max`. A wrapping column needs a definite width (see
-    /// [`super::column_width`]).
+    /// either side, up to `max`. A definite width keeps GPUI's paragraph measurements consistent.
     pub(super) fn room_column(&self, window: &Window, max: f32) -> Pixels {
         let rem = f32::from(window.rem_size());
         let room = self.room_width(window) - 2. * crate::theme::GAP_SECTION.0 * rem;
@@ -292,6 +309,7 @@ impl Player {
     pub(super) fn page_scroll(&self) -> &ScrollHandle {
         match self.rooms.room {
             Room::Desk | Room::Bench => &self.rooms.scroll,
+            Room::Easel if self.rooms.easel_tool.is_some() => &self.rooms.scroll,
             _ if self.desk.screen.is_some() => &self.desk.scroll,
             _ => &self.scroll,
         }
@@ -423,6 +441,16 @@ impl Player {
                 }
             }
             Room::Easel => {
+                if let Some(tool) = &self.rooms.easel_tool {
+                    if tool.origin == Room::FlatFile {
+                        trail.push("Sketchbook".into());
+                    } else {
+                        trail.push("All lessons".into());
+                        trail.push(self.lesson().title.clone());
+                    }
+                    trail.push(tool.title.into());
+                    return trail;
+                }
                 trail.push("All lessons".into());
                 if self.browser.is_none() {
                     trail.push(self.lesson().title.clone());
@@ -438,6 +466,7 @@ impl Player {
     /// Whether the Easel shows the lesson or its close, which keep no title band of their own.
     fn lesson_on_show(&self) -> bool {
         self.rooms.room == Room::Easel
+            && self.rooms.easel_tool.is_none()
             && self.browser.is_none()
             && self.desk.screen.is_none()
             && !self.quiet
@@ -467,6 +496,11 @@ impl Player {
                 (true, 0, Room::Bench) => link("crumb-bench", crumb)
                     .on_click(cx.listener(|this, _, _, cx| this.close_bench_stage(cx)))
                     .into_any_element(),
+                (true, _, Room::Easel) if self.rooms.easel_tool.is_some() && n + 1 == last => {
+                    link("crumb-easel-tool-origin", crumb)
+                        .on_click(cx.listener(|this, _, _, cx| this.close_easel_tool(cx)))
+                        .into_any_element()
+                }
                 (true, 1, Room::Easel) => link(CRUMB_CATALOGUE, crumb)
                     .on_click(cx.listener(|this, _, _, cx| {
                         // As the All lessons key does, from the lesson or its record form.
@@ -529,6 +563,9 @@ impl Player {
 
     /// The Desk or the Bench: a title band over one scrolling sheet.
     pub(super) fn room_view(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        if let Some(tool) = &self.rooms.easel_tool {
+            return div().size_full().min_h_0().child(tool.view.clone());
+        }
         if self.rooms.room == Room::Bench
             && let Some(stage) = &self.rooms.bench
         {
@@ -646,6 +683,67 @@ impl Player {
             })
     }
 
+    pub(super) fn discard_easel_tool(&mut self) {
+        self.rooms.easel_tool = None;
+    }
+
+    fn mount_easel_tool<V: Render + Focusable>(
+        &mut self,
+        title: &'static str,
+        view: Entity<V>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Suspend the sketchbook instead of reopening it. Its scroll and selected drawing
+        // belong to the learner's comparison and must survive the trip to the Easel.
+        self.rooms.easel_tool = Some(EaselTool {
+            title,
+            origin: self.rooms.room,
+            screen: self.desk.screen.take(),
+            opener: window.focused(cx),
+            focus: view.focus_handle(cx),
+            view: view.into(),
+        });
+        self.rooms.room = Room::Easel;
+        self.rooms.scroll.set_offset(Default::default());
+        self.restore_focus = None;
+        self.refocus = true;
+        cx.notify();
+    }
+
+    fn close_easel_tool(&mut self, cx: &mut Context<Self>) {
+        if let Some(tool) = self.rooms.easel_tool.take() {
+            self.rooms.room = tool.origin;
+            self.desk.screen = tool.screen;
+            self.refocus = true;
+            self.restore_focus = tool.opener;
+            cx.notify();
+        }
+    }
+
+    pub(super) fn guides_for(
+        &mut self,
+        image: Option<std::path::PathBuf>,
+        title: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
+        let view = crate::guides::stage(image, title, keys, cx);
+        self.mount_easel_tool("Pencil comparison", view, window, cx);
+    }
+
+    pub(super) fn review_for(
+        &mut self,
+        subject: crate::coach::Subject,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
+        let view = subject.stage(keys, window, cx);
+        self.mount_easel_tool("Review a drawing", view, window, cx);
+    }
+
     fn mount_bench_stage<V: Render + Focusable>(
         &mut self,
         title: &'static str,
@@ -674,20 +772,20 @@ impl Player {
     }
 
     pub(super) fn open_tile(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let keys = super::accessibility::WindowKeys::for_bench(self.rooms.scroll.clone());
+        let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
         let view = crate::tile::stage(keys, cx);
         self.mount_bench_stage("Tile preview", "bench-tile", view, window, cx);
     }
 
     pub(super) fn open_terrain(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let keys = super::accessibility::WindowKeys::for_bench(self.rooms.scroll.clone());
+        let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
         let view = crate::terrain::stage(keys, cx);
         self.mount_bench_stage("Terrain profile", "bench-terrain", view, window, cx);
     }
 
     pub(super) fn open_paper_screens(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(library) = self.desk.library.clone() {
-            let keys = super::accessibility::WindowKeys::for_bench(self.rooms.scroll.clone());
+            let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
             let view = crate::paper_screens::stage(library, self.drawing_namer(), keys, window, cx);
             self.mount_bench_stage("Paper screens", "bench-paper-screens", view, window, cx);
         }

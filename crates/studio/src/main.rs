@@ -160,6 +160,8 @@ mod tests {
                     "tile.rs",
                     "terrain.rs",
                     "paper_screens.rs",
+                    "guides.rs",
+                    "coach.rs",
                     "suggestions.rs",
                     "archive.rs",
                     "printing.rs",

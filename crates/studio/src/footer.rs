@@ -144,8 +144,8 @@ impl Player {
             Overflow::Packet => {
                 crate::lesson_packet::open(self.pack.clone(), self.lesson, window, cx)
             }
-            Overflow::Guides => self.open_guides(cx),
-            Overflow::Review => crate::coach::lesson(self.lesson(), cx),
+            Overflow::Guides => self.open_guides(window, cx),
+            Overflow::Review => self.open_review(window, cx),
             Overflow::Terrain => self.open_terrain(window, cx),
             Overflow::Tile => self.open_tile(window, cx),
         }

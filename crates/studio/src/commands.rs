@@ -221,15 +221,20 @@ impl Player {
         )
         .on_action_in(
             ctx,
-            cx.listener(|this, _: &ComparisonGuides, _, cx| this.open_guides(cx)),
+            cx.listener(|this, _: &ComparisonGuides, window, cx| {
+                if this.key_context() != "Studio Lesson" {
+                    return cx.propagate();
+                }
+                this.open_guides(window, cx);
+            }),
         )
         .on_action_in(
             ctx,
-            cx.listener(|this, _: &ReviewDrawing, _, cx| {
-                if this.lesson().id != "mug" {
+            cx.listener(|this, _: &ReviewDrawing, window, cx| {
+                if this.key_context() != "Studio Lesson" || this.lesson().id != "mug" {
                     return cx.propagate();
                 }
-                crate::coach::lesson(this.lesson(), cx);
+                this.open_review(window, cx);
             }),
         )
         .on_action_in(

@@ -234,7 +234,7 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "escape",
             Dismiss,
             STUDIO,
-            "Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view, close the More tray or fold the clock's actions; from a demonstration, return focus to the step; on the lesson, open the catalog; on a room's first screen, move focus to the rail",
+            "Back one level: close display controls or the active tool; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view, close the More tray or fold the clock's actions; from a demonstration, return focus to the step; on the lesson, open the catalog; on a room's first screen, move focus to the rail",
         ),
         row("ctrl-enter", SaveDrawing, STUDIO, "Save the record form"),
         row("cmd-enter", SaveDrawing, STUDIO, "Save the record form"),
@@ -782,11 +782,11 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
-| `Guides` | The comparison guides window |
+| `Guides` | The comparison guides on the Easel |
 | `Terrain` | The terrain profile on the Bench |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | Tonight’s study on the Desk, while one of its controls has focus |
-| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies and comparison guides |
+| `SecondaryWindow` | Every window other than the main studio window: compare two studies |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
@@ -995,6 +995,18 @@ mod tests {
         );
         let full_screen = dispatched("ctrl-cmd-f", &["Root", "Studio Reference"]);
         assert_eq!(full_screen, ["studio::ToggleFullScreen"]);
+    }
+
+    #[test]
+    fn easel_tools_keep_the_lesson_in_place() {
+        let guides = &["Root", "Studio EaselTool", "Guides"];
+        assert_eq!(dispatched("right", guides)[0], "studio::MoveCursor");
+        assert_eq!(dispatched("escape", guides)[0], "studio::Dismiss");
+        assert_eq!(
+            dispatched("escape", &["Root", "Studio EaselTool", "Input"])[0],
+            "studio::Dismiss"
+        );
+        assert!(dispatched("right", &["Root", "Studio EaselTool"]).is_empty());
     }
 
     #[test]
