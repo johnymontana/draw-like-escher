@@ -41,6 +41,7 @@ class Contract(unittest.TestCase):
 
     def bind(self, attempt):
         p = dict(attempt)
+        p.setdefault("practice_only", None)
         base = f"{p['lesson_id']}/{p['version']}/"
         p["exercise_key"] = base + p["exercise_id"]
         p["criterion_key"] = base + p["criterion_id"]

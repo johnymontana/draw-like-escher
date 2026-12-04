@@ -20,6 +20,7 @@ fn drawing(version: u32, at: i64, page: &str) -> Attempt {
         criterion_prompt: PROMPT.into(),
         skill_id: "negative-space".into(),
         mode: PracticeMode::Guided,
+        practice_only: None,
         caption: "The shape inside a handle".into(),
         paper_page: Some(page.into()),
         project_id: None,

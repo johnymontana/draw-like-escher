@@ -31,6 +31,7 @@ fn recommends_a_map_prerequisite_from_a_saved_interface_page() -> anyhow::Result
             criterion_prompt: "Can a reader identify the action by its stroke?".into(),
             skill_id: "line-weight".into(),
             mode: PracticeMode::Independent,
+            practice_only: None,
             caption: "Save screen".into(),
             paper_page: Some("Book 2, page 14".into()),
             project_id: Some("ui-project".into()),
@@ -75,6 +76,7 @@ fn a_drill_drawing_is_never_practice_evidence() -> anyhow::Result<()> {
         let lib = Library::open(data.path().to_owned()).await?;
         let routes = vec![candidate("maps-project", "maps-legend")];
         let drills = vec![NotEvidence {
+            version: None,
             lesson: "ui-hierarchy".into(),
             exercise: "tapers".into(),
         }];
@@ -88,6 +90,7 @@ fn a_drill_drawing_is_never_practice_evidence() -> anyhow::Result<()> {
             criterion_prompt: "Can a reader identify the action by its stroke?".into(),
             skill_id: "line-weight".into(),
             mode: PracticeMode::Guided,
+            practice_only: None,
             caption: "Save screen".into(),
             paper_page: None,
             project_id: None,
@@ -128,6 +131,7 @@ fn a_drill_drawing_is_never_practice_evidence() -> anyhow::Result<()> {
         lib.save(demo_drawing.clone()).await?;
         let mut rehearsals = drills.clone();
         rehearsals.push(studio_library::suggestions::NotEvidence {
+            version: None,
             lesson: demo_drawing.lesson_id.clone(),
             exercise: demo_drawing.exercise_id.clone(),
         });
@@ -187,6 +191,7 @@ fn independent_returns_follow_local_days_and_can_be_skipped_without_evidence() -
             criterion_prompt: "Which edge changed?".into(),
             skill_id: "negative-space".into(),
             mode: PracticeMode::Independent,
+            practice_only: None,
             caption: "Another cup".into(),
             paper_page: Some("4".into()),
             media: None,

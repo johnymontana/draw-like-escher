@@ -16,22 +16,40 @@ pub struct PracticeMatch {
     pub earlier: Attempt,
 }
 
-/// An exercise of the installed curriculum whose drawings are never skill evidence, such as a
-/// format 2 drill step: it counts repetitions and has no check of its own.
+/// A practice-only exercise identity used to classify drawings saved before this
+/// designation was captured on each drawing.
 #[derive(Clone, Debug)]
 pub struct NotEvidence {
     pub lesson: String,
+    pub version: Option<u32>,
     pub exercise: String,
 }
 
 impl NotEvidence {
+    pub fn classifies(attempt: &Attempt, excluded: &[Self]) -> bool {
+        attempt.practice_only.unwrap_or_else(|| {
+            excluded.iter().any(|key| {
+                key.lesson == attempt.lesson_id
+                    && key.version.is_none_or(|version| version == attempt.version)
+                    && key.exercise == attempt.exercise_id
+            })
+        })
+    }
+
     pub(super) fn keys(excluded: &[Self]) -> Result<String> {
         // A curriculum slug cannot contain a space or slash.
         let mut keys = Vec::with_capacity(excluded.len());
         for e in excluded {
             validate_id(&e.lesson)?;
             validate_id(&e.exercise)?;
-            keys.push(format!("{}/{}", e.lesson, e.exercise));
+            let key = match e.version {
+                Some(version) => {
+                    anyhow::ensure!(version > 0, "Lesson version must be positive");
+                    format!("{}/{version}/{}", e.lesson, e.exercise)
+                }
+                None => format!("{}/{}", e.lesson, e.exercise),
+            };
+            keys.push(key);
         }
         Ok(keys.join(" "))
     }
@@ -43,8 +61,8 @@ impl Library {
         self.practice_matches_excluding(routes, Vec::new()).await
     }
 
-    /// As [`Library::practice_matches`], but a drawing of one of the `excluded` exercises, in
-    /// any lesson version, never counts as the earlier evidence for a route.
+    /// Exclude captured practice-only drawings and apply the supplied exercise
+    /// identities to older drawings without a captured designation.
     pub async fn practice_matches_excluding(
         &self,
         routes: Vec<PracticeRoute>,
@@ -97,7 +115,7 @@ impl Library {
     pub async fn practice_revisit(&self, before_ms: i64) -> Result<Option<Attempt>> {
         self.dispatch(move |repo| {
             let rows = repo.engine()?.query(
-                "MATCH (a:Attempt)-[:TRIED]->(:ExerciseVersion) WHERE a.captured_at_ms <= $before \
+                "MATCH (a:Attempt)-[:TRIED]->(:ExerciseVersion) WHERE a.captured_at_ms <= $before AND NOT coalesce(a.practice_only, false) \
                  RETURN a.payload AS payload ORDER BY a.captured_at_ms DESC, a.id LIMIT 1",
                 &[("before", json!(before_ms))],
             )?;

@@ -18,6 +18,7 @@ fn review_is_opt_in_pinned_and_separate_from_evidence() -> anyhow::Result<()> {
             criterion_prompt: "Find the widest opening".into(),
             skill_id: "negative-space".into(),
             mode: PracticeMode::Guided,
+            practice_only: None,
             caption: "Draft".into(),
             paper_page: Some("14".into()),
             project_id: None,
