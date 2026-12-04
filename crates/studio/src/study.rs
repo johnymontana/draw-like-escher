@@ -263,6 +263,7 @@ impl Player {
                         }
                         if returning { this.open_on_desk(); }
                         if this.rooms.room == super::shell::Room::Desk { this.refresh_home(cx); }
+                        if this.browser.is_some() { this.load_catalogue_progress(cx); }
                         if this.desk.screen == Some(Screen::Sketchbook) { this.load_history(cx); }
                         if this.desk.screen == Some(Screen::Evidence) { this.open_evidence(cx); }
                         if this.desk.screen==Some(Screen::Portfolio) {this.open_portfolio(cx);}

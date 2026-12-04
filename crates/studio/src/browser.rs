@@ -2,11 +2,118 @@ use super::Player;
 use super::accessibility::{StudioControl, group, heading, max_offset, revealed, words};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use std::{cell::Cell, rc::Rc};
+use std::{cell::Cell, collections::HashSet, rc::Rc, time::Duration};
 use studio_curriculum::StepKind;
+
+#[derive(Default)]
+struct LessonProgress {
+    finished: bool,
+    last_drawn: Option<i64>,
+    // The strongest evidence attached to this particular lesson.
+    evidence: Option<&'static str>,
+}
+
+#[derive(Default)]
+struct CatalogueProgress {
+    lessons: Vec<LessonProgress>,
+    suggested: Option<usize>,
+}
+
+impl CatalogueProgress {
+    fn from_library(
+        pack: &studio_curriculum::Pack,
+        finishes: Vec<studio_library::suggestions::ReturnPractice>,
+        drawings: Vec<studio_library::Attempt>,
+        skills: Vec<studio_library::SkillEvidence>,
+    ) -> Self {
+        let mut lessons: Vec<_> = pack
+            .lessons
+            .iter()
+            .map(|_| LessonProgress::default())
+            .collect();
+        let mut finished = HashSet::new();
+        for item in finishes {
+            if let Some((index, lesson)) = pack
+                .lessons
+                .iter()
+                .enumerate()
+                .find(|(_, l)| l.id == item.lesson && l.transfer.id == item.exercise)
+            {
+                lessons[index].finished = true;
+                finished.insert(lesson.id.as_str());
+            }
+        }
+        for a in drawings {
+            if let Some(index) = crate::saved_work::lesson_index(pack, &a) {
+                let last = &mut lessons[index].last_drawn;
+                *last = Some(last.map_or(a.captured_at_ms, |old| old.max(a.captured_at_ms)));
+            }
+        }
+        // Apply stronger levels last across all skills. The library decides which attempts qualify.
+        for (label, level) in [
+            ("Practiced", 0),
+            ("Used independently", 1),
+            ("Used across projects", 2),
+        ] {
+            for skill in &skills {
+                let attempts = match level {
+                    0 => &skill.practiced,
+                    1 => &skill.independent,
+                    _ => &skill.across_projects,
+                };
+                for a in attempts {
+                    if let Some(index) = crate::saved_work::lesson_index(pack, a) {
+                        lessons[index].evidence = Some(label);
+                    }
+                }
+            }
+        }
+        let suggested = pack.catalogue_order().into_iter().find(|&index| {
+            let lesson = &pack.lessons[index];
+            !lessons[index].finished
+                && lesson
+                    .prerequisites
+                    .iter()
+                    .all(|id| finished.contains(id.as_str()))
+        });
+        Self { lessons, suggested }
+    }
+
+    fn summary(&self, index: usize) -> String {
+        let Some(progress) = self.lessons.get(index) else {
+            return String::new();
+        };
+        let mut info = vec![];
+        if progress.finished {
+            info.push("Guided lesson finished".into());
+        }
+        if let Some(ms) = progress
+            .last_drawn
+            .and_then(chrono::DateTime::from_timestamp_millis)
+        {
+            info.push(format!(
+                "Last drawn {}",
+                ms.with_timezone(&chrono::Local).format("%-d %b %Y")
+            ));
+        }
+        if let Some(level) = progress.evidence {
+            info.push(level.into());
+        }
+        info.join(" · ")
+    }
+}
+
+fn lesson_time(lesson: &studio_curriculum::Lesson) -> Option<String> {
+    let total: Duration = (0..lesson.steps.len())
+        .filter_map(|n| super::clock::authored_time(lesson, n))
+        .sum();
+    (!total.is_zero()).then(|| format!("{} of timed practice", super::clock::duration_words(total)))
+}
 
 pub(super) struct Browser {
     pub selected: usize,
+    progress: CatalogueProgress,
+    progress_error: Option<String>,
     pub scroll: ScrollHandle,
     /// The whole catalogue, header to key hint, when it scrolls as one page at large text.
     page: ScrollHandle,
@@ -22,6 +129,8 @@ impl Browser {
     pub fn new(selected: usize, entries: Vec<usize>) -> Self {
         Self {
             selected,
+            progress: CatalogueProgress::default(),
+            progress_error: None,
             scroll: ScrollHandle::new(),
             page: ScrollHandle::new(),
             trail: Vec::new(),
@@ -43,15 +152,31 @@ fn catalog_transcript(
     listed: &[usize],
     selected: usize,
     title: &str,
+    progress: &CatalogueProgress,
 ) -> anyhow::Result<String> {
     use crate::printing::escape_html as html;
     let lesson = &pack.lessons[selected];
+    let summary = progress.summary(selected);
+    let mut details = Vec::new();
+    if let Some(time) = lesson_time(lesson) {
+        details.push(time);
+    }
+    if !summary.is_empty() {
+        details.push(summary);
+    }
+    if let Some(index) = progress.suggested {
+        details.push(format!("Suggested next: {}", pack.lessons[index].title));
+    }
+    let transcript = super::accessibility::lesson_body(lesson, 0, false, 2)?;
+    let details = details
+        .into_iter()
+        .map(|detail| format!("<p>{}</p>", html(&detail)))
+        .collect::<String>();
     Ok(format!(
-        "<h1>{}</h1><p>The selected lesson is <a href=\"#{SELECTED_LESSON}\">{}</a>. Up and Down choose a lesson, and Enter opens it.</p><nav aria-label=\"Lessons by topic\">{}</nav><article id=\"{SELECTED_LESSON}\" tabindex=\"-1\" aria-label=\"Selected lesson\">{}</article>",
+        "<h1>{}</h1><p>The selected lesson is <a href=\"#{SELECTED_LESSON}\">{}</a>. Up and Down choose a lesson, and Enter opens it.</p><nav aria-label=\"Lessons by topic\">{}</nav><article id=\"{SELECTED_LESSON}\" tabindex=\"-1\" aria-label=\"Selected lesson\">{details}{transcript}</article>",
         html(title),
         html(&lesson.title),
         crate::printing::lessons_by_topic(pack, listed, Some(selected), 2),
-        super::accessibility::lesson_body(lesson, 0, false, 2)?
     ))
 }
 
@@ -105,6 +230,48 @@ impl Player {
         self.rooms.room = super::shell::Room::Easel;
         self.browser = Some(Browser::new(self.lesson, self.pack.catalogue_order()));
         self.select_catalog(self.lesson, cx);
+        self.load_catalogue_progress(cx);
+    }
+
+    pub(super) fn load_catalogue_progress(&mut self, cx: &mut Context<Self>) {
+        let Some(library) = self.desk.library.clone() else {
+            return;
+        };
+        let Some(browser) = &self.browser else {
+            return;
+        };
+        let scope = browser.reveal.clone();
+        cx.spawn(async move |this, cx| {
+            let result = async {
+                Ok::<_, anyhow::Error>((
+                    library.guided_finishes().await?,
+                    library.portfolio().await?,
+                    library.progress().await?,
+                ))
+            }
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                let Some(browser) = &mut this.browser else {
+                    return;
+                };
+                if Rc::ptr_eq(&scope, &browser.reveal) {
+                    match result {
+                        Ok((finished, drawn, skills)) => {
+                            browser.progress =
+                                CatalogueProgress::from_library(&this.pack, finished, drawn, skills)
+                        }
+                        Err(error) => {
+                            browser.progress_error = Some(format!(
+                                "Could not read your lesson history. {}",
+                                crate::trouble::plain(&error)
+                            ))
+                        }
+                    }
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
     }
 
     fn select_catalog(&mut self, index: usize, cx: &mut Context<Self>) {
@@ -242,7 +409,13 @@ impl Player {
     pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String, String)> {
         let browser = self.browser.as_ref().unwrap();
         let title = self.catalog_title();
-        let body = catalog_transcript(&self.pack, &browser.entries, browser.selected, &title)?;
+        let body = catalog_transcript(
+            &self.pack,
+            &browser.entries,
+            browser.selected,
+            &title,
+            &browser.progress,
+        )?;
         Ok((title, body, SELECTED_LESSON.to_owned()))
     }
 
@@ -296,11 +469,24 @@ impl Player {
         let browser = self.browser.as_ref().unwrap();
         let item = &self.pack.lessons[index];
         let active = browser.selected == index;
+        let progress = browser.progress.lessons.get(index);
+        let state = if progress.is_some_and(|p| p.finished) {
+            Some("Finished")
+        } else if browser.progress.suggested == Some(index) {
+            Some("Suggested next")
+        } else if progress.is_some_and(|p| p.last_drawn.is_some()) {
+            Some("Started")
+        } else {
+            None
+        };
         // A lasting focus handle, so a press from assistive technology reaches a row
         // scrolled out of the list.
         self.presentation
             .keys
-            .control(("lesson", index), item.title.clone())
+            .control(
+                ("lesson", index),
+                state.map_or_else(|| item.title.clone(), |s| format!("{} · {s}", item.title)),
+            )
             .studio_choice(active)
             .relative()
             .cursor_pointer()
@@ -314,6 +500,14 @@ impl Player {
             })
             .on_click(cx.listener(move |this, _, _, cx| this.select_catalog(index, cx)))
             .child(item.title.clone())
+            .when_some(state, |row, state| {
+                row.child(
+                    div()
+                        .text_sm()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(state),
+                )
+            })
     }
 
     /// The list under topic headings, each topic a named group. The selected lesson scrolls
@@ -405,6 +599,11 @@ impl Player {
         // The lesson's detail is a sheet on the bench, a margin in from the list and the edges.
         let margin = crate::theme::GAP_BLOCK;
         let beside = if narrow { 0. } else { list_width };
+        let plate = lesson
+            .steps
+            .iter()
+            .find_map(|step| step.asset.as_ref().and_then(|id| lesson.asset(id)));
+        let progress = browser.progress.summary(selected);
         let details = div()
             .id("catalog-detail")
             .min_w_0()
@@ -431,11 +630,35 @@ impl Player {
                             .font_family(crate::theme::DISPLAY_FAMILY)
                             .text_size(crate::theme::CATALOG_TITLE_SIZE),
                     )
-                    .child(
-                        div()
-                            .w_full()
-                            .child(words("catalog-prompt", lesson.steps[0].prompt.clone())),
-                    )
+                    .when_some(plate, |column, art| {
+                        column.child(
+                            super::accessibility::picture("catalog-plate", art.description.clone())
+                                .w_full()
+                                .h(px((width * 0.22).clamp(120., 210.)))
+                                .relative()
+                                .bg(rgb(crate::theme::SURFACE_STAGE))
+                                .child(
+                                    img(art.file.clone())
+                                        .absolute()
+                                        .inset_0()
+                                        .size_full()
+                                        .object_fit(ObjectFit::Contain),
+                                ),
+                        )
+                    })
+                    .child(words(
+                        "catalog-prompt",
+                        super::lesson_step(lesson, 0).headline.to_string(),
+                    ))
+                    .when_some(lesson_time(lesson), |el, time| {
+                        el.child(div().text_sm().child(words("catalog-duration", time)))
+                    })
+                    .when(!progress.is_empty(), |el| {
+                        el.child(div().text_sm().child(words("catalog-progress", progress)))
+                    })
+                    .when_some(browser.progress_error.clone(), |el, error| {
+                        el.child(words("catalog-progress-error", error))
+                    })
                     .child(
                         div()
                             .flex()
@@ -488,10 +711,22 @@ impl Player {
                                 .enumerate()
                                 .filter_map(|(index, id)| {
                                     let prerequisite = self.pack.lesson(id)?;
+                                    let complete = self
+                                        .pack
+                                        .lessons
+                                        .iter()
+                                        .position(|l| &l.id == id)
+                                        .and_then(|i| browser.progress.lessons.get(i))
+                                        .is_some_and(|p| p.finished);
+                                    let label = if complete {
+                                        format!("{} · finished", prerequisite.title)
+                                    } else {
+                                        prerequisite.title.clone()
+                                    };
                                     Some(
-                                        div()
-                                            .id(("prerequisite", index))
-                                            .studio_control(prerequisite.title.clone())
+                                        self.presentation
+                                            .keys
+                                            .control(("prerequisite", index), label.clone())
                                             .studio_link()
                                             .cursor_pointer()
                                             .underline()
@@ -499,7 +734,7 @@ impl Player {
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 this.follow_prerequisite(index, cx)
                                             }))
-                                            .child(prerequisite.title.clone()),
+                                            .child(label),
                                     )
                                 }),
                         )
@@ -534,6 +769,20 @@ impl Player {
                     .flex()
                     .flex_wrap()
                     .gap(crate::theme::GAP_ROW)
+                    .when_some(
+                        browser
+                            .progress
+                            .suggested
+                            .filter(|&next| next != selected && browser.entries.contains(&next)),
+                        |row, next| {
+                            row.child(
+                                self.catalog_button("suggested-next", "Suggested next", false)
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.select_catalog(next, cx)
+                                    })),
+                            )
+                        },
+                    )
                     .child(
                         self.catalog_button("print-lessons", "Print lesson list", false)
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -587,6 +836,47 @@ mod tests {
     use studio_curriculum::Pack;
 
     #[test]
+    fn two_finished_guided_lessons_leave_the_next_ready_lesson_selected_for_suggestion() {
+        let pack = Pack::load(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio"),
+        )
+        .unwrap();
+        let mut finishes = vec![];
+        let mut before = vec![];
+        for _ in 0..2 {
+            let progress =
+                super::CatalogueProgress::from_library(&pack, finishes.clone(), vec![], vec![]);
+            let index = progress.suggested.unwrap();
+            before.push(index);
+            let lesson = &pack.lessons[index];
+            finishes.push(studio_library::suggestions::ReturnPractice {
+                lesson: lesson.id.clone(),
+                exercise: lesson.transfer.id.clone(),
+                finished_day: 5,
+            });
+        }
+        let progress = super::CatalogueProgress::from_library(&pack, finishes, vec![], vec![]);
+        let next = progress.suggested.unwrap();
+        assert!(!before.contains(&next));
+        assert!(before.iter().all(|&i| progress.lessons[i].finished));
+        assert!(
+            pack.lessons[next]
+                .prerequisites
+                .iter()
+                .all(|p| before.iter().any(|&i| pack.lessons[i].id == *p))
+        );
+        let reader = super::catalog_transcript(
+            &pack,
+            &pack.catalogue_order(),
+            before[0],
+            "Your lessons",
+            &progress,
+        )
+        .unwrap();
+        assert!(reader.contains("Guided lesson finished") && reader.contains("Suggested next"));
+    }
+
+    #[test]
     fn the_catalog_reading_view_lists_lessons_under_the_catalog_topics() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = Pack::load(root).unwrap();
@@ -596,7 +886,9 @@ mod tests {
             .iter()
             .position(|l| l.id == "escher-edge")
             .unwrap();
-        let html = super::catalog_transcript(&pack, &order, edge, "Your lessons").unwrap();
+        let html =
+            super::catalog_transcript(&pack, &order, edge, "Your lessons", &Default::default())
+                .unwrap();
         // One top-level heading, topics at level 2, the selected lesson at level 2 below them.
         assert_eq!(html.matches("<h1>").count(), 1);
         // The page opens at the selected lesson, which the catalogue shows, below the list.
@@ -604,9 +896,7 @@ mod tests {
         assert_eq!(html.matches(&anchor).count(), 1);
         let article = html.find(&anchor).unwrap();
         let edge_title = crate::printing::escape_html(&pack.lessons[edge].title);
-        assert!(html[article..].starts_with(&format!(
-            "{anchor} tabindex=\"-1\" aria-label=\"Selected lesson\"><h2>{edge_title}</h2>"
-        )));
+        assert!(html[article..].contains(&format!("<h2>{edge_title}</h2>")));
         assert!(html.contains(&format!(
             "The selected lesson is <a href=\"#{}\">{edge_title}</a>.",
             super::SELECTED_LESSON
@@ -626,7 +916,8 @@ mod tests {
             .copied()
             .filter(|&i| pack.lessons[i].topic.as_deref() == Some("maps"))
             .collect();
-        let html = super::catalog_transcript(&pack, &maps, maps[0], "From X").unwrap();
+        let html = super::catalog_transcript(&pack, &maps, maps[0], "From X", &Default::default())
+            .unwrap();
         assert!(html.contains(">Maps</h2>") && !html.contains(">Foundations</h2>"));
     }
 }
