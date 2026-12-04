@@ -721,6 +721,13 @@ impl TechniqueDemo {
         self.plate_focus.clone()
     }
 
+    /// Whether focus is on the plate, the scrubber or one of the demonstration's buttons.
+    pub(crate) fn holds_focus(&self, window: &Window) -> bool {
+        self.plate_focus.is_focused(window)
+            || self.scrub_focus.is_focused(window)
+            || self.buttons.values().any(|b| b.is_focused(window))
+    }
+
     fn end(&self) -> f32 {
         self.source.recording.as_ref().map_or(0., |r| r.end)
     }

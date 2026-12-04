@@ -464,6 +464,9 @@ pub const BREADCRUMB_PAD_X: Rems = Rems(1.25);
 pub const BREADCRUMB_PAD_Y: Rems = Rems(0.25);
 /// Widest reading column of the Desk and the Bench, in multiples of the base text size.
 pub const ROOM_MEASURE_REMS: f32 = 40.;
+/// Tallest the catalogue's lesson list may be when it stacks over the lesson's detail in a
+/// narrow room, as a share of the window height. The catalogue then scrolls as one page.
+pub const CATALOG_STACKED_LIST_SHARE: f32 = 0.4;
 
 // Lesson stage
 
