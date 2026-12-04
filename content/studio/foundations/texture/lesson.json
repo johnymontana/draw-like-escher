@@ -1,6 +1,6 @@
 {
   "id": "texture",
-  "version": 2,
+  "version": 3,
   "title": "Describe three surfaces with fewer marks",
   "skills": [
     "surface-texture"
@@ -80,8 +80,9 @@
       "id": "edit",
       "kind": "revision",
       "headline": "Redraw each surface with only two kinds of marks",
-      "prompt": "Redraw a small patch of each using only two kinds of marks per surface. Keep the same darkest value in all three. Leave a few breaks in a furrow or vein wherever you actually see them.",
-      "criterion": "surface-cues"
+      "prompt": "Redraw a small patch of each using only two kinds of marks per surface. Keep the same darkest value in all three. Leave a few breaks in a furrow or vein wherever you actually see them. For the stone, try one patch of loose scumbles and a second of separate dots. Squint and adjust their density until the two greys match.",
+      "criterion": "surface-cues",
+      "demo": "scumble-stipple"
     },
     {
       "id": "back-up",
@@ -95,5 +96,16 @@
     "id": "surface-crops",
     "prompt": "Choose a different part of the bark, leaf and stone, or turn all three objects. Draw three anonymous texture swatches in the same limited tonal range. Ask a reader, or test yourself later, which marks identify each.",
     "criterion": "surface-cues"
-  }
+  },
+  "demos": [
+    {
+      "id": "scumble-stipple",
+      "path": "demos/scumble-stipple.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original seeded placement of winding marks and discrete pencil touches recorded in the adjacent editable SVG and stroke plan, authored on 2026-12-04. Educator review pending.",
+      "rights": "Created for redistribution in Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original authored demonstration",
+      "description": "Two framed patches aim for a similar grey at arm’s length. One is made from open, overlapping turns, the other from individually placed dots."
+    }
+  ]
 }

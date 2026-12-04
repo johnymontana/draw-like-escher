@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 4,
+  "version": 5,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -67,14 +67,17 @@
       "kind": "example",
       "headline": "Wrap 2B arcs around the can, echoing the rim",
       "prompt": "Move your 2B pencil a finger-width down from the near rim. Echo its arc across the body. Repeat down the cylinder, drawing a single continuous turn each time.",
-      "asset": "wrap"
+      "asset": "wrap",
+      "demo": "rim-arcs"
     },
     {
       "id": "cross",
       "kind": "example",
       "headline": "Cross-hatch the shadow side with 2B and 4B",
       "prompt": "Find the side turning away from the light. Add a second family of 2B strokes only there and bring them closer together, with the 4B where the shadow is deepest. Tap a narrow highlight with the kneaded eraser where the lamp catches the bright side.",
-      "asset": "cross"
+      "asset": "cross",
+      "demo": "rim-arcs",
+      "demo_still": 4
     },
     {
       "id": "flat",
@@ -89,7 +92,8 @@
       "kind": "revision",
       "headline": "Bend three strokes and deepen the shadow in 4B",
       "prompt": "On a second thumbnail, change three straight strokes into arcs following the rim. Deepen the far side with crossing 4B strokes and keep a sliver of light lifted with the kneaded eraser.",
-      "criterion": "turn-without-outline"
+      "criterion": "turn-without-outline",
+      "demo": "lift"
     },
     {
       "id": "mask",
@@ -104,5 +108,25 @@
     "id": "turn-a-tube",
     "prompt": "Lay a rolled sheet on its side and move the lamp toward the opposite end. Draw its turning surface with 2B strokes, the 4B in the deepest shadow and a highlight lifted with the kneaded eraser. Cover the silhouette and check the new hatch pattern.",
     "criterion": "turn-without-outline"
-  }
+  },
+  "demos": [
+    {
+      "id": "rim-arcs",
+      "path": "demos/rim-arcs.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Editable original vector and timing plan beside the built demonstration, authored on 2026-12-04. Educator review pending.",
+      "rights": "Created for redistribution in Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original authored demonstration",
+      "description": "Seven single-pull arcs echo the cylinder rim, then a second family grows closer together across the shadow side."
+    },
+    {
+      "id": "lift",
+      "path": "hand-studies/lift/sequence.json",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated contact sheet and mirrored left-hand views for the studio on 2026-12-04. All people depicted are synthetic; no human model or model release was used. Prompts and inspection notes are in docs/evidence/generated-hand-sequences.md in the project.",
+      "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated hand study",
+      "description": "A shaped tip presses into a graphite patch and lifts cleanly. The grey stays intact around the lighter spot."
+    }
+  ]
 }

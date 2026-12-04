@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 310">
+  <title>Wrap the rim and cross only the shadow</title>
+  <path id="rim" d="M 122 56 C 122 28 183 21 244 21 C 310 21 365 31 365 56 C 365 80 309 92 244 92 C 176 92 122 81 122 56 Z" stroke="#45433c" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="left" d="M 122 56 V 226" stroke="#45433c" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="right" d="M 365 56 V 226" stroke="#45433c" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="base" d="M 122 226 C 122 248 179 263 244 263 C 310 263 365 247 365 226" stroke="#45433c" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc0" d="M 128 78 C 145 99 195 111 245 111 C 299 111 343 98 359 78" stroke="#45433c" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc1" d="M 128 100 C 145 121 195 133 245 133 C 299 133 343 120 359 100" stroke="#45433c" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc2" d="M 128 122 C 145 143 195 155 245 155 C 299 155 343 142 359 122" stroke="#45433c" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc3" d="M 128 144 C 145 165 195 177 245 177 C 299 177 343 164 359 144" stroke="#45433c" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc4" d="M 128 166 C 145 187 195 199 245 199 C 299 199 343 186 359 166" stroke="#45433c" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc5" d="M 128 188 C 145 209 195 221 245 221 C 299 221 343 208 359 188" stroke="#45433c" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc6" d="M 128 210 C 145 231 195 243 245 243 C 299 243 343 230 359 210" stroke="#45433c" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="shadow0" d="M 275 90 Q 280 146 277 184 T 272 246" stroke="#45433c" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="shadow1" d="M 297 85 Q 302 141 299 179 T 294 241" stroke="#45433c" fill="none" stroke-width="2.74" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="shadow2" d="M 315 81 Q 320 137 317 175 T 312 237" stroke="#45433c" fill="none" stroke-width="2.98" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="shadow3" d="M 330 77 Q 335 133 332 171 T 327 233" stroke="#45433c" fill="none" stroke-width="3.2199999999999998" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="shadow4" d="M 342 75 Q 347 131 344 169 T 339 231" stroke="#45433c" fill="none" stroke-width="3.46" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="shadow5" d="M 351 73 Q 356 129 353 167 T 348 229" stroke="#45433c" fill="none" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="shadow6" d="M 358 71 Q 363 127 360 165 T 355 227" stroke="#45433c" fill="none" stroke-width="3.94" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
