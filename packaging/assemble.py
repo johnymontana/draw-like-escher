@@ -14,6 +14,7 @@ import tarfile
 import tempfile
 import tomllib
 
+from notices import generate as third_party_notices
 from profiles import install_curriculum
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +108,9 @@ def assemble(args):
         shutil.copy2(ROOT / "crates/studio/assets/Liberation-OFL.txt", notices)
         # gpui-component compiles a few Lucide icons, such as the field chevron, into the studio.
         shutil.copy2(ROOT / "packaging/Lucide-LICENSE.txt", notices)
+        # Every Rust crate compiled into the executable, from the locked set for this target.
+        # Raises, and so stops the package, when a crate has no recorded licence text.
+        (notices / "THIRD-PARTY-NOTICES.txt").write_text(third_party_notices(target))
         if mac:
             with (ROOT / "crates/studio/Cargo.toml").open("rb") as f:
                 version = tomllib.load(f)["package"]["version"]
