@@ -1,0 +1,241 @@
+{
+  "svg": "art/opening-gaze.svg",
+  "title": "Look, mark, check: the opening first",
+  "speed": 120,
+  "pause_ms": 400,
+  "strokes": [
+    {
+      "shape": "#sheet",
+      "pause_ms": 0,
+      "duration_ms": 1,
+      "tone": 0.12,
+      "width": [0.3, 0.8],
+      "pace": "steady",
+      "caption": "Left, the mug; right, your page. First look through the handle and follow the edge of the patch of table with your eyes.",
+      "note": "The sheet of paper and the subject appear at once: they are what the illustrator sees, not marks being made. Each lasts 1 ms with no pause. Every entry sets its pause_ms and duration_ms, so the fixed-time gaze hops to the mug in `gaze` stay in step with the strokes. A changed pause or duration moves every later stroke: move the later gaze and still times by the same amount, then rebuild."
+    },
+    {
+      "shape": "#subject-outline",
+      "pause_ms": 0,
+      "duration_ms": 1,
+      "tone": 0.32,
+      "width": [0.5, 1.3],
+      "pace": "steady"
+    },
+    {
+      "shape": "#subject-opening",
+      "pause_ms": 0,
+      "duration_ms": 1,
+      "tone": 0.32,
+      "width": [0.5, 1.3],
+      "pace": "steady"
+    },
+    {
+      "shape": "#subject-rim",
+      "pause_ms": 0,
+      "duration_ms": 1,
+      "tone": 0.32,
+      "width": [0.5, 1.3],
+      "pace": "steady"
+    },
+    {
+      "shape": "#subject-wall",
+      "pause_ms": 0,
+      "duration_ms": 1,
+      "tone": 0.25,
+      "width": [0.4, 1.0],
+      "pace": "steady"
+    },
+    {
+      "shape": "#dot-top",
+      "pause_ms": 6495,
+      "duration_ms": 350,
+      "look": [465, 60],
+      "caption": "Dot the top of the opening on your page. Now find its lowest point on the mug.",
+      "still": "The illustrator looked at the top of the opening on the mug, then put a dot for it on the page. The eye now goes back to the mug for the lowest point.",
+      "pressure": "press",
+      "tone": 0.85,
+      "width": [2.4, 3.4],
+      "pace": "steady"
+    },
+    {
+      "shape": "#dot-bottom",
+      "pause_ms": 850,
+      "duration_ms": 350,
+      "look": [438, 149],
+      "caption": "Dot the lowest point. Now find where the opening is widest: near the top.",
+      "pressure": "press",
+      "tone": 0.85,
+      "width": [2.4, 3.4],
+      "pace": "steady"
+    },
+    {
+      "shape": "#dot-wide",
+      "pause_ms": 2050,
+      "duration_ms": 350,
+      "look": [479, 69],
+      "caption": "Dot the right end of the widest span. Then look at the short upper edge.",
+      "still": "Three dots on the page: the top, the lowest point, and the right end of the widest span, which is near the top. The eye goes back to the mug before any line is drawn.",
+      "pressure": "press",
+      "tone": 0.85,
+      "width": [2.4, 3.4],
+      "pace": "steady"
+    },
+    {
+      "shape": "#upper-edge",
+      "pause_ms": 750,
+      "duration_ms": 700,
+      "look": [436, 71],
+      "tone": 0.4,
+      "width": [0.4, 1.6],
+      "caption": "Join the top lightly along the short upper edge. Then follow the right side down on the mug."
+    },
+    {
+      "shape": "#right-side",
+      "pause_ms": 2400,
+      "duration_ms": 800,
+      "look": [479, 67],
+      "tone": 0.35,
+      "width": [0.4, 1.6],
+      "caption": "Choose one segment, the right side, and draw it lightly. How steep is it?"
+    },
+    {
+      "shape": "#plumb",
+      "pause_ms": 1200,
+      "duration_ms": 700,
+      "look": [479, 69],
+      "tone": 0.18,
+      "width": [0.3, 0.9],
+      "pace": "steady",
+      "caption": "Check its angle: drop a light vertical line from the right dot. Compare the lean on the mug and on the page."
+    },
+    {
+      "shape": "#right-side",
+      "pause_ms": 2100,
+      "duration_ms": 800,
+      "look": [479, 67],
+      "tone": 0.65,
+      "width": [0.6, 2.0],
+      "caption": "The side leans in by the same amount on both, so go over it more firmly.",
+      "still": "One segment at a time: the right side was drawn lightly, then checked against a light vertical line from the right dot. It leans in on the mug as it does on the page, so it was gone over more firmly. The eye goes back to the mug for the base.",
+      "note": "The chosen segment again: the second, firmer pass is how a pencil makes it stand out."
+    },
+    {
+      "shape": "#base",
+      "pause_ms": 700,
+      "duration_ms": 600,
+      "look": [460, 140],
+      "tone": 0.45,
+      "width": [0.4, 1.6],
+      "caption": "Close the opening with the short, nearly flat base."
+    },
+    {
+      "shape": "#left-side",
+      "pause_ms": 700,
+      "duration_ms": 650,
+      "look": [425, 141],
+      "tone": 0.45,
+      "width": [0.4, 1.6],
+      "caption": "Then up the left side to where you began. The opening is done.",
+      "still": "The opening is closed: a broad top, a right side that leans in, and a short, nearly flat base. Only the empty shape is drawn so far. Next the eye moves to the handle."
+    },
+    {
+      "shape": "#handle-top",
+      "pause_ms": 750,
+      "duration_ms": 900,
+      "look": [439, 27],
+      "caption": "Now build the handle around the empty shape.",
+      "tone": 0.5,
+      "width": [0.4, 1.7]
+    },
+    {
+      "shape": "#handle-side",
+      "pause_ms": 250,
+      "duration_ms": 900,
+      "tone": 0.5,
+      "width": [0.4, 1.7]
+    },
+    {
+      "shape": "#handle-foot",
+      "pause_ms": 250,
+      "duration_ms": 600,
+      "still": "The handle is built around the opening, which keeps its shape. The eye moves on to the rim.",
+      "tone": 0.5,
+      "width": [0.4, 1.7]
+    },
+    {
+      "shape": "#wall",
+      "pause_ms": 700,
+      "duration_ms": 800,
+      "look": [440, 40],
+      "tone": 0.35,
+      "width": [0.3, 1.2],
+      "caption": "Then the cup wall, the rim and the body. The opening never changes."
+    },
+    {
+      "shape": "#rim",
+      "pause_ms": 300,
+      "duration_ms": 1100,
+      "tone": 0.5,
+      "width": [0.4, 1.7]
+    },
+    {
+      "shape": "#far-side",
+      "pause_ms": 300,
+      "duration_ms": 800,
+      "tone": 0.5,
+      "width": [0.4, 1.7]
+    },
+    {
+      "shape": "#body",
+      "pause_ms": 300,
+      "duration_ms": 1000,
+      "still": "Finished: the cup wall, rim and body follow. Compare the opening on the page with the one on the mug: the same tilt, widest near the top.",
+      "tone": 0.5,
+      "width": [0.4, 1.7]
+    }
+  ],
+  "stills": [
+    {
+      "at_ms": 2500,
+      "text": "The mug is on the left and your page on the right. The blue ring shows where the illustrator looks: first at the patch of table seen through the handle, following its edge before drawing anything."
+    }
+  ],
+  "gaze": [
+    { "at_ms": 700, "x": 174, "y": 71 },
+    { "at_ms": 1150, "x": 196, "y": 60 },
+    { "at_ms": 1600, "x": 215, "y": 60 },
+    { "at_ms": 2050, "x": 217, "y": 69 },
+    { "at_ms": 2500, "x": 208, "y": 103 },
+    { "at_ms": 2950, "x": 198, "y": 140 },
+    { "at_ms": 3400, "x": 191, "y": 148 },
+    { "at_ms": 3850, "x": 169, "y": 149 },
+    { "at_ms": 4300, "x": 164, "y": 140 },
+    { "at_ms": 4750, "x": 169, "y": 106 },
+    { "at_ms": 5200, "x": 174, "y": 71 },
+    { "at_ms": 5700, "x": 203, "y": 60 },
+    { "at_ms": 6850, "x": 176, "y": 149 },
+    { "at_ms": 8050, "x": 175, "y": 69 },
+    { "at_ms": 8500, "x": 217, "y": 69 },
+    { "at_ms": 8900, "x": 175, "y": 69 },
+    { "at_ms": 9300, "x": 217, "y": 69 },
+    { "at_ms": 10450, "x": 196, "y": 60 },
+    { "at_ms": 11900, "x": 217, "y": 67 },
+    { "at_ms": 12300, "x": 212, "y": 86 },
+    { "at_ms": 12700, "x": 208, "y": 103 },
+    { "at_ms": 13100, "x": 203, "y": 122 },
+    { "at_ms": 13500, "x": 198, "y": 140 },
+    { "at_ms": 15100, "x": 217, "y": 69 },
+    { "at_ms": 15400, "x": 217, "y": 95 },
+    { "at_ms": 15700, "x": 217, "y": 120 },
+    { "at_ms": 16000, "x": 217, "y": 142 },
+    { "at_ms": 17000, "x": 198, "y": 140 },
+    { "at_ms": 17800, "x": 460, "y": 140 },
+    { "at_ms": 18300, "x": 198, "y": 140 },
+    { "at_ms": 19900, "x": 184, "y": 149 },
+    { "at_ms": 21200, "x": 168, "y": 106 },
+    { "at_ms": 22550, "x": 232, "y": 90 },
+    { "at_ms": 26200, "x": 94, "y": 24 },
+    { "at_ms": 31500, "x": 192, "y": 105 }
+  ]
+}

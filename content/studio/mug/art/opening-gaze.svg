@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 540 230"><title>Look, mark, check: the opening first</title><desc>Left: the mug on the table, the subject the illustrator looks at. Right: a sheet of paper where the illustrator places three dots on the handle opening, draws its sloping right side, checks that side's lean against a vertical line, closes the opening, and builds the handle and cup around it. Source for the mug lesson's demonstration; drawn by an AI agent from the lesson's own mug diagrams.</desc>
+<g id="subject" transform="translate(-48 -50)" fill="none" stroke="#6f6b63" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+<path id="subject-outline" d="M58 79 Q61 69 137 69 Q207 68 225 77 L227 88 Q228 93 238 92 L272 91 Q290 90 286 110 L267 204 Q265 215 255 216 L214 219 Q206 220 204 228 L198 254 Q193 267 143 268 Q93 268 81 258 Z"/>
+<path id="subject-opening" d="M222 121 Q224 112 244 110 L261 109 Q267 109 265 117 L246 190 Q244 198 239 198 L217 199 Q210 199 211 191 Z"/>
+<path id="subject-rim" d="M60 78 C73 68 196 65 225 77 C214 88 83 90 60 80"/>
+<path id="subject-wall" d="M226 90 Q221 150 209 212" stroke-width="1"/>
+</g>
+<rect id="sheet" x="262" y="6" width="272" height="218" fill="none" stroke="#b9b5ab" stroke-width="0.8"/>
+<g id="page" transform="translate(214 -50)" fill="none" stroke="#34332f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<path id="dot-top" d="M250.2 109.6 L251.8 110.4"/>
+<path id="dot-bottom" d="M223.2 198.6 L224.8 199.4"/>
+<path id="dot-wide" d="M264.2 118.6 L265.8 119.4"/>
+<path id="upper-edge" d="M222 121 Q224 112 244 110 L261 109 Q267 109 265 117"/>
+<path id="right-side" d="M265 117 L246 190"/>
+<path id="plumb" d="M265 119 L265 197" stroke="#9a968c" stroke-width="0.8"/>
+<path id="base" d="M246 190 Q244 198 239 198 L217 199 Q210 199 211 191"/>
+<path id="left-side" d="M211 191 L222 121"/>
+<path id="handle-top" d="M225 77 L227 88 Q228 93 238 92 L272 91 Q290 90 286 110"/>
+<path id="handle-side" d="M286 110 L267 204 Q265 215 255 216"/>
+<path id="handle-foot" d="M255 216 L214 219 Q206 220 204 228"/>
+<path id="wall" d="M226 90 Q221 150 209 212" stroke-width="1"/>
+<path id="rim" d="M60 78 C73 68 196 65 225 77 C214 88 83 90 60 80"/>
+<path id="far-side" d="M58 79 L81 258"/>
+<path id="body" d="M204 228 L198 254 Q193 267 143 268 Q93 268 81 258"/>
+</g>
+</svg>
