@@ -68,31 +68,64 @@ fn every_lesson_svg_drafts_to_a_file_that_loads_or_has_no_marks() {
     );
 }
 
+/// Every `*.strokes.json` plan under `dir`, at any depth, in path order.
+fn plans_under(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut entries: Vec<PathBuf> = entries.map(|e| e.unwrap().path()).collect();
+    entries.sort();
+    for p in entries {
+        if p.is_dir() {
+            plans_under(&p, out);
+        } else if p.to_string_lossy().ends_with(".strokes.json") {
+            out.push(p);
+        }
+    }
+}
+
+/// The worked examples and every demonstration a lesson ships with a plan beside it: each is
+/// rebuilt from its plan and SVG, loads, and matches the committed file byte for byte, so a
+/// plan edited without a rebuild, or a converter change that would alter a shipped
+/// demonstration, fails here.
 #[test]
-fn the_worked_examples_build_load_and_match_their_committed_files() {
-    let dir = repo().join("tools/svg-strokes/worked-examples");
-    let mut plans: Vec<PathBuf> = std::fs::read_dir(&dir)
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .filter(|p| p.to_string_lossy().ends_with(".strokes.json"))
-        .collect();
-    plans.sort();
-    assert!(plans.len() >= 3, "{plans:?}");
-    for p in plans {
-        let plan: Plan = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+fn every_committed_demonstration_is_rebuilt_from_its_plan_and_matches() {
+    let mut plans = Vec::new();
+    plans_under(
+        &repo().join("tools/svg-strokes/worked-examples"),
+        &mut plans,
+    );
+    let examples = plans.len();
+    assert!(examples >= 3, "{plans:?}");
+    plans_under(&repo().join("content"), &mut plans);
+    for p in &plans {
+        let plan: Plan = serde_json::from_str(&std::fs::read_to_string(p).unwrap())
+            .unwrap_or_else(|e| panic!("{}: {e}", p.display()));
+        let dir = p.parent().unwrap();
         let art = Art::read(&dir.join(&plan.svg)).unwrap();
-        let json = build(&plan, &art).unwrap().demo.to_json();
+        let json = build(&plan, &art)
+            .unwrap_or_else(|e| panic!("{}: {e:#}", p.display()))
+            .demo
+            .to_json();
         let demo =
             loader::check(json.as_bytes()).unwrap_or_else(|e| panic!("{}: {e:#}", p.display()));
         assert!((4..=8).contains(&demo.stills.len()));
-        let committed = p.to_string_lossy().replace(".strokes.json", ".demo.json");
+        let committed = match &plan.out {
+            Some(out) => dir.join(out),
+            None => PathBuf::from(p.to_string_lossy().replace(".strokes.json", ".demo.json")),
+        };
         assert_eq!(
-            std::fs::read_to_string(&committed).unwrap(),
+            std::fs::read_to_string(&committed).unwrap_or_default(),
             json,
-            "{committed} is stale: run svg-strokes build {}",
+            "{} is stale: run svg-strokes build {}",
+            committed.display(),
             p.display()
         );
     }
+    println!(
+        "rebuilt {} demonstrations from their plans ({examples} worked examples)",
+        plans.len()
+    );
 }
 
 const EIGHT: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
@@ -144,7 +177,7 @@ fn a_plan_sets_order_direction_speed_captions_and_stills() {
     let texts: Vec<&str> = demo.stills.iter().map(|(_, t)| t.as_str()).collect();
     assert_eq!(texts, ["Zero.", "One.", "Two.", "Three."]);
     assert_eq!(demo.stills[3].0, demo.end_ms());
-    assert_eq!(demo.gaze, [(last.start_ms, 100., 100.)]);
+    assert_eq!(demo.gaze, [(last.start_ms, Some((100., 100.)))]);
     loader::check(demo.to_json().as_bytes()).unwrap();
 }
 
@@ -213,4 +246,96 @@ fn ranges_draw_several_shapes_in_either_order() {
         demo.strokes.iter().all(|s| s.points[0][1] == 90.),
         "pulled upward"
     );
+}
+
+const CUP: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+  <path id="cup" d="M 20 20 L 30 80 L 70 80 L 80 20" stroke="#333" fill="none"/>
+  <path id="sheet" d="M 110 10 L 190 10 L 190 90 L 110 90 Z" stroke="#999" fill="none"/>
+  <path id="mark" d="M 130 20 L 140 80" stroke="#333" fill="none"/>
+  <path id="mark2" d="M 170 20 L 160 80" stroke="#333" fill="none"/>
+</svg>"##;
+
+#[test]
+fn a_plan_puts_shapes_on_the_plate_from_the_start_and_looks_before_a_stroke() {
+    let art = Art::parse(CUP).unwrap();
+    let p = plan(
+        r##"{ "svg": "", "title": "Look first", "speed": 100, "pause_ms": 400, "strokes": [
+            { "shape": "#cup", "backdrop": true, "tone": 0.3 },
+            { "shape": "#sheet", "backdrop": true, "tone": 0.12 },
+            { "shape": "#mark", "pause_ms": 900, "look_before": [80, 20], "look": [130, 20],
+              "caption": "Look at the cup's side, then draw it.", "still": "One." },
+            { "shape": "#mark2", "look_before": [20, 20], "look": [170, 20],
+              "highlight": { "points": [[20, 20], [30, 80]], "width": 8 }, "still": "Two." }
+        ],
+        "captions": [{ "at_ms": 0, "text": "Left, the cup; right, your page." }],
+        "gaze": [{ "at_ms": 2500 }],
+        "stills": [{ "at_ms": 0, "text": "Zero." }, { "at_ms": 2400, "text": "Three." }] }"##,
+    );
+    let demo = build(&p, &art).unwrap().demo;
+    // The cup and the sheet are on the plate, not strokes; the sheet's closed outline is cut
+    // where it turns back on itself, as a drawn line would be.
+    assert_eq!(demo.strokes.len(), 2);
+    assert!(demo.backdrop.len() >= 2);
+    assert!(demo.backdrop.iter().all(|m| m.tone <= 0.3));
+    // The first stroke starts after its own pause, with no backdrop time before it.
+    let (s0, s1) = (&demo.strokes[0], &demo.strokes[1]);
+    assert_eq!(s0.start_ms, 900);
+    // The eye goes to the subject as each pause begins, then to the page as the stroke starts.
+    let end0 = s0.start_ms + s0.duration_ms;
+    assert_eq!(
+        demo.gaze,
+        [
+            (0, Some((80., 20.))),
+            (900, Some((130., 20.))),
+            (end0, Some((20., 20.))),
+            (s1.start_ms, Some((170., 20.))),
+            (2500, None),
+        ]
+    );
+    // The highlight lights from the pause before the second stroke until it ends.
+    let light = &demo.highlights[0];
+    assert_eq!(
+        (light.from_ms, light.until_ms),
+        (end0, s1.start_ms + s1.duration_ms)
+    );
+    assert_eq!(
+        demo.captions,
+        [(0, "Left, the cup; right, your page.".to_string())]
+    );
+    let json = demo.to_json();
+    let loaded = loader::check(json.as_bytes()).unwrap_or_else(|e| panic!("{e:#}\n{json}"));
+    assert_eq!(loaded.backdrop.len(), demo.backdrop.len());
+    assert_eq!(loaded.gaze.last().unwrap().place(), None);
+    assert_eq!(loaded.highlights.len(), 1);
+    assert_eq!(loaded.captions.len(), 1);
+
+    // A backdrop entry takes nothing that needs time.
+    let err = build(
+        &plan(
+            r##"{ "svg": "", "title": "T", "speed": 100, "strokes": [
+                { "shape": "#cup", "backdrop": true, "caption": "No." },
+                { "shape": "#mark" } ] }"##,
+        ),
+        &art,
+    )
+    .err()
+    .unwrap()
+    .to_string();
+    assert!(
+        err.contains("a backdrop entry is on the plate from the start"),
+        "{err}"
+    );
+    assert!(err.contains("`caption`"), "{err}");
+}
+
+#[test]
+fn a_plan_without_the_new_fields_writes_no_new_keys() {
+    let art = Art::parse(CUP).unwrap();
+    let p = plan(
+        r##"{ "svg": "", "title": "Plain", "speed": 100, "strokes": [{ "shape": "#mark" }] }"##,
+    );
+    let json = build(&p, &art).unwrap().demo.to_json();
+    for key in ["backdrop", "highlights", "captions", "gaze"] {
+        assert!(!json.contains(&format!("\"{key}\"")), "{key}: {json}");
+    }
 }

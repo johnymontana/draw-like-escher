@@ -71,7 +71,9 @@ impl Player {
     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
-        let presentation = Presentation::load(cx);
+        let mut presentation = Presentation::load(cx);
+        // The system's reduce-motion setting turns reduced motion on as well.
+        presentation.follow_system_motion(cx);
         let mut player = Self {
             desk: StudyDesk::default(),
             rooms: shell::Rooms::new(&presentation.keys, cx),
@@ -94,6 +96,14 @@ impl Player {
             art_ratios: HashMap::new(),
             demo: None,
         };
+        // The system's reduce-motion setting can change while the studio runs: read it again
+        // whenever the window comes forward.
+        cx.observe_window_activation(window, |this, window, cx| {
+            if window.is_window_active() && this.presentation.follow_system_motion(cx) {
+                cx.notify();
+            }
+        })
+        .detach();
         player.open_library(window, cx);
         player
     }

@@ -766,6 +766,8 @@ struct Preferences {
 
 pub(super) struct Presentation {
     prefs: Preferences,
+    /// The operating system asks for reduced motion (`crate::system_motion`).
+    system_reduced_motion: bool,
     pub(super) controls_open: bool,
     /// Where focus was when lamp mode began; Esc gives it back.
     lamp_origin: Option<FocusHandle>,
@@ -801,6 +803,8 @@ impl Presentation {
         let keys = MainFocus::default();
         let presentation = Self {
             prefs,
+            // Read by `follow_system_motion` once the presentation exists.
+            system_reduced_motion: false,
             controls_open: false,
             lamp_origin: None,
             lamp_returning: false,
@@ -834,8 +838,19 @@ impl Presentation {
     pub(super) fn handle(&self, id: &'static str, cx: &mut App) -> FocusHandle {
         self.keys.handle(id, cx)
     }
+    /// Reduced motion is on: the learner turned it on, or the system asks for it.
     pub(super) fn reduced_motion(&self) -> bool {
-        self.prefs.reduced_motion
+        self.prefs.reduced_motion || self.system_reduced_motion
+    }
+    /// Read the system's reduce-motion setting again, as when the window becomes active, and
+    /// follow it. Returns whether reduced motion changed.
+    pub(super) fn follow_system_motion(&mut self, cx: &mut App) -> bool {
+        let was = self.reduced_motion();
+        if let Some(system) = crate::system_motion::reduce_motion() {
+            self.system_reduced_motion = system;
+        }
+        cx.set_reduce_motion(self.reduced_motion());
+        was != self.reduced_motion()
     }
 }
 
@@ -980,9 +995,26 @@ impl Player {
         self.save_preferences(cx);
     }
     fn motion(&mut self, cx: &mut Context<Self>) {
-        self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
-        cx.set_reduce_motion(self.presentation.prefs.reduced_motion);
-        self.save_preferences(cx);
+        self.presentation.follow_system_motion(cx);
+        let system = self.presentation.system_reduced_motion;
+        // While the computer asks for reduced motion, pressing the control explains why it
+        // stays on; it never turns the studio's own setting on unseen, which would keep
+        // reduced motion on after the computer stops asking. A setting the learner turned on
+        // earlier can still be turned off.
+        let mut saved = true;
+        if !system || self.presentation.prefs.reduced_motion {
+            self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
+            cx.set_reduce_motion(self.presentation.reduced_motion());
+            self.save_preferences(cx);
+            saved = self.presentation.status.is_none();
+        }
+        if system && saved {
+            self.presentation.status = Some(
+                "Your computer's settings ask for reduced motion, so it stays on here while they do."
+                    .into(),
+            );
+            cx.notify();
+        }
     }
     pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
         let result: Result<()> = (|| {
@@ -1113,7 +1145,9 @@ impl Player {
             .child(
                 self.display_link(
                     "reduced-motion",
-                    if self.presentation.reduced_motion() {
+                    if self.presentation.system_reduced_motion && !self.presentation.prefs.reduced_motion {
+                        "Reduced motion on, as your computer asks"
+                    } else if self.presentation.reduced_motion() {
                         "Reduced motion on"
                     } else {
                         "Reduced motion off"

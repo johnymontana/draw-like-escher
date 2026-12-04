@@ -21,7 +21,8 @@ impl StepDemo {
 
 impl Player {
     /// The current step's demonstration, made when the step is first shown and dropped when the
-    /// step changes, so every step's demonstration opens paused at its start.
+    /// step changes, so every step's demonstration opens paused at its start, or at the still
+    /// the step names.
     pub(super) fn step_demo(&mut self, cx: &mut Context<Self>) -> Option<Entity<TechniqueDemo>> {
         if let Some(shown) = &self.demo
             && (shown.lesson, shown.stage) == (self.lesson, self.stage)
@@ -34,9 +35,15 @@ impl Player {
             .get(self.stage)
             .and_then(|step| step.demo.as_deref())
             .and_then(|id| lesson.demo(id));
+        // A step that teaches a later part of a shared demonstration opens it at that still.
+        let start = lesson
+            .steps
+            .get(self.stage)
+            .and_then(|step| step.demo_still)
+            .map(|still| still.saturating_sub(1));
         let view = demo.map(|demo| {
             let source = Source::strokes(demo);
-            cx.new(|cx| TechniqueDemo::new(source, cx))
+            cx.new(|cx| TechniqueDemo::new(source, start, cx))
         });
         self.demo = view.clone().map(|view| StepDemo {
             lesson: self.lesson,

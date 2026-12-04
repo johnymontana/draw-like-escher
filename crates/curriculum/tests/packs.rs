@@ -3,7 +3,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use studio_curriculum::Pack;
+use studio_curriculum::{Demonstration, Pack};
 use tempfile::TempDir;
 
 fn fixtures(name: &str) -> PathBuf {
@@ -422,6 +422,172 @@ fn a_missing_or_malformed_demonstration_file_is_refused_with_its_name_and_reason
 }
 
 #[test]
+fn a_backdrop_highlights_and_a_gaze_off_the_plate_load_and_are_checked() {
+    let (dir, _, _, demo_path, base) = draft_format_2();
+    let mark =
+        |x: f32| json!({ "tone": 0.2, "width": [0.3, 1], "points": [[x, 20, 1], [x, 180, 1]] });
+    let mut demo = base.clone();
+    demo["backdrop"] = json!([mark(10.), mark(290.)]);
+    demo["highlights"] = json!([
+        { "from_ms": 0, "until_ms": 600, "width": 24, "points": [[150, 40], [150, 160]] }
+    ]);
+    demo["gaze"] = json!([{ "at_ms": 0, "x": 150, "y": 40 }, { "at_ms": 200 }]);
+    demo["captions"] = json!([{ "at_ms": 0, "text": "Look at the subject first." }]);
+    write(&demo_path, &demo);
+    let pack = Pack::load(dir.path()).unwrap();
+    let shown = &pack.lessons[0].demos[0].demonstration;
+    // The backdrop is not counted as strokes.
+    assert_eq!((shown.strokes.len(), shown.backdrop.len()), (6, 2));
+    assert_eq!(shown.backdrop[1].points[0], [290., 20., 1.]);
+    assert_eq!(shown.highlights[0].points.len(), 2);
+    assert_eq!(shown.gaze[0].place(), Some((150., 40.)));
+    assert_eq!(shown.gaze[1].place(), None);
+    assert_eq!(shown.captions[0].text, "Look at the subject first.");
+
+    let end = shown.end_ms();
+    let many_marks = |n: usize| Value::Array((0..n).map(|_| mark(100.)).collect());
+    for (pointer, value, expected) in [
+        (
+            "/backdrop/0/tone",
+            json!(0),
+            "backdrop[0]: tone 0 must be above 0",
+        ),
+        (
+            "/backdrop/1/points/1/1",
+            json!(999),
+            "backdrop[1].points[1]: (290, 999) is outside the 300 by 200 plate",
+        ),
+        ("/backdrop/0/start_ms", json!(0), "unknown field `start_ms`"),
+        (
+            "/backdrop",
+            many_marks(295),
+            "6 strokes and 295 backdrop marks are over the budget of 300 marks",
+        ),
+        (
+            "/highlights/0/until_ms",
+            json!(end + 1),
+            "highlights[0]: from_ms 0 to until_ms",
+        ),
+        (
+            "/highlights/0/points",
+            json!([[150, 40]]),
+            "highlights[0]: has 1 points; a highlight has 2 to 64",
+        ),
+        ("/highlights/0/width", json!(0), "highlights[0]: width 0"),
+        (
+            "/highlights/0/colour",
+            json!("red"),
+            "unknown field `colour`",
+        ),
+        (
+            "/gaze/1/x",
+            json!(10),
+            "gaze[1]: give both x and y, or neither",
+        ),
+        // Malformed files found by hand-fuzzing in review: each is refused with its entry.
+        (
+            "/backdrop/0/width",
+            json!([2, 1]),
+            "backdrop[0]: width [2, 1] must run",
+        ),
+        (
+            "/highlights/0/from_ms",
+            json!(601),
+            "highlights[0]: from_ms 601 to until_ms 600 must run forward",
+        ),
+        (
+            "/highlights",
+            Value::Array(
+                (0..33)
+                    .map(|_| json!({ "from_ms": 0, "until_ms": 1, "width": 1, "points": [[1, 1], [2, 2]] }))
+                    .collect(),
+            ),
+            "33 highlights; a demonstration has at most 32",
+        ),
+        (
+            "/captions",
+            json!([{ "at_ms": 10, "text": "a" }, { "at_ms": 10, "text": "b" }]),
+            "captions[1]: at_ms 10 must come after the previous caption",
+        ),
+        ("/captions/0/text", json!(" "), "captions[0]: text is empty"),
+        ("/captions/0/at_ms", json!(end + 1), "captions[0]: at_ms"),
+    ] {
+        let mut broken = demo.clone();
+        set_at(&mut broken, pointer, value);
+        write(&demo_path, &broken);
+        let msg = load_error(dir.path());
+        assert!(
+            msg.contains("near-edge.demo.json") && msg.contains(expected),
+            "{pointer}: {msg}"
+        );
+    }
+}
+
+#[test]
+fn a_step_opens_its_demonstration_at_a_chosen_still() {
+    let (dir, path, base, _, _) = draft_format_2();
+    let mut lesson = base.clone();
+    lesson["steps"][0]["demo_still"] = json!(3);
+    write(&path, &lesson);
+    let pack = Pack::load(dir.path()).unwrap();
+    assert_eq!(pack.lessons[0].steps[0].demo_still, Some(3));
+    assert_eq!(pack.lessons[0].steps[1].demo_still, None);
+    for (pointer, value, expected) in [
+        (
+            "/steps/0/demo_still",
+            json!(5),
+            "step 'look' demo_still 5 must be from 1 to 4, the stills of demo 'near-edge'",
+        ),
+        (
+            "/steps/0/demo_still",
+            json!(0),
+            "demo_still 0 must be from 1 to 4",
+        ),
+        (
+            "/steps/1/demo_still",
+            json!(1),
+            "demo_still needs a demo on the same step",
+        ),
+    ] {
+        let mut broken = base.clone();
+        set_at(&mut broken, pointer, value);
+        write(&path, &broken);
+        let msg = load_error(dir.path());
+        assert!(msg.contains(expected), "{pointer}: {msg}");
+    }
+}
+
+#[test]
+fn tools_check_a_demonstration_without_a_pack_and_get_the_loaders_messages() {
+    let file = fixtures("format-2").join("strip/near-edge.demo.json");
+    let loaded = Demonstration::load(&file).unwrap();
+    let bytes = fs::read(&file).unwrap();
+    let parsed = Demonstration::from_json(&bytes).unwrap();
+    assert_eq!(parsed.strokes.len(), loaded.strokes.len());
+    assert_eq!(parsed.end_ms(), loaded.end_ms());
+
+    let mut broken: Value = serde_json::from_slice(&bytes).unwrap();
+    broken["stills"] = json!([{ "at_ms": 0, "text": "Only one." }]);
+    let raw = serde_json::to_vec(&broken).unwrap();
+    let msg = format!("{:#}", Demonstration::from_json(&raw).unwrap_err());
+    assert!(
+        msg.starts_with("declares 1 stills; a demonstration declares 4 to 8 stills"),
+        "{msg}"
+    );
+    // On disk the message names the file first, as in a pack.
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("broken.demo.json");
+    fs::write(&copy, &raw).unwrap();
+    let msg = format!("{:#}", Demonstration::load(&copy).unwrap_err());
+    assert!(msg.contains("broken.demo.json: declares 1 stills"), "{msg}");
+    let msg = format!(
+        "{:#}",
+        Demonstration::load(&dir.path().join("gone.demo.json")).unwrap_err()
+    );
+    assert!(msg.contains("gone.demo.json"), "{msg}");
+}
+
+#[test]
 fn a_format_1_pack_refuses_what_format_2_added() {
     let (dir, path, base) = draft();
     for (pointer, value, expected) in [
@@ -440,6 +606,11 @@ fn a_format_1_pack_refuses_what_format_2_added() {
             "/steps/1/demo",
             json!("x"),
             "steps[1]: field `demo` needs format_version 2",
+        ),
+        (
+            "/steps/1/demo_still",
+            json!(2),
+            "steps[1]: field `demo_still` needs format_version 2",
         ),
         (
             "/steps/1/repetitions",

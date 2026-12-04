@@ -556,9 +556,11 @@ fn demo_file(path: &str, opts: &Opts) -> DemoFile {
         gaze: demo
             .gaze
             .iter()
-            .map(|g| {
-                let (x, y) = place(g.x, g.y);
-                (g.at_ms as f32 / 1000., x, y)
+            .filter_map(|g| {
+                // The prototype has no way to hide its dot; a gaze off the plate is skipped.
+                let (x, y) = g.place()?;
+                let (x, y) = place(x, y);
+                Some((g.at_ms as f32 / 1000., x, y))
             })
             .collect(),
     }
