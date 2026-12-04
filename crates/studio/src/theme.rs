@@ -715,6 +715,8 @@ pub const INDENT_WIDE: Rems = Rems(1.);
 /// Fixed row geometry lets the Flat file mount only the currently visible sheets.
 pub const FLAT_ROW_HEIGHT: Rems = Rems(13.4);
 pub const FLAT_PREVIEW_HEIGHT: Rems = Rems(6.8);
+/// Picture rail on a lesson pin-up, scaled with the learner’s type size.
+pub const PINNED_PHOTO_HEIGHT: Rems = Rems(7.5);
 pub const PAPER_PAGE_WIDTH: Rems = Rems(4.5);
 pub const PAPER_PAGE_HEIGHT: Rems = Rems(6.);
 /// Above and below an entry between rules: a portfolio entry, a check in the drawing review.
