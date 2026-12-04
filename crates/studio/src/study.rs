@@ -815,8 +815,8 @@ impl Player {
             .px(crate::theme::CONTROL_PAD_X)
             .py(crate::theme::CONTROL_PAD_Y)
             .text_sm()
-            .bg(rgb(crate::theme::SURFACE))
-            .text_color(rgb(crate::theme::ACCENT))
+            .bg(rgb(crate::theme::CONTROL_FILL))
+            .text_color(rgb(crate::theme::ON_CONTROL))
             .map(|e| match selected {
                 true => e.studio_selected(),
                 false => e.hover(|e| e.bg(rgb(crate::theme::HOVER_DESK_CONTROL))),
@@ -923,7 +923,7 @@ impl Player {
             .child(
                 div()
                     .text_sm()
-                    .text_color(rgb(crate::theme::ACCENT))
+                    .text_color(rgb(crate::theme::LEARNER))
                     .child(words("draft-title", self.attempt_title(&titled))),
             )
             .child(field("Notebook page", &draft.page))
@@ -987,13 +987,13 @@ impl Player {
                                 .cursor_pointer()
                                 .rounded(crate::theme::RADIUS_CONTROL)
                                 .border_1()
-                                .border_color(rgb(crate::theme::ACCENT))
+                                .border_color(rgb(crate::theme::PRIMARY))
                                 .px(crate::theme::CONTROL_PAD_X)
                                 .py(crate::theme::CONTROL_PAD_Y)
                                 .text_sm()
-                                .bg(rgb(crate::theme::ACCENT))
-                                .text_color(rgb(crate::theme::ON_ACCENT))
-                                .hover(|e| e.bg(rgb(crate::theme::ACCENT_HOVER)))
+                                .bg(rgb(crate::theme::PRIMARY))
+                                .text_color(rgb(crate::theme::ON_PRIMARY))
+                                .hover(|e| e.bg(rgb(crate::theme::PRIMARY_HOVER)))
                                 .child(if frozen { "Retry save" } else { "Save drawing" })
                                 .on_click(cx.listener(|this, _, _, cx| this.save_drawing(cx))),
                         )
@@ -1131,7 +1131,7 @@ impl Player {
             .child(
                 div()
                     .text_sm()
-                    .text_color(rgb(crate::theme::ACCENT))
+                    .text_color(rgb(crate::theme::LEARNER))
                     .child(side),
             );
         let Some(saved) = selected else {
@@ -1396,9 +1396,12 @@ impl Player {
         } else {
             self.sketchbook(compact, cx).into_any_element()
         };
+        // The desk is one sheet on the bench, under its header band.
         let body = div()
             .w(super::column_width(window, 960.))
             .mx_auto()
+            .my(crate::theme::GAP_SECTION)
+            .map(crate::theme::sheet)
             .px(crate::theme::DESK_PAD_X)
             .py(crate::theme::DESK_PAD_Y)
             .flex()

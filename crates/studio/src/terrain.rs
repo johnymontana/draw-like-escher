@@ -300,7 +300,7 @@ impl Terrain {
         {
             self.checked = true;
             self.message = format!(
-                "{} of {} survey marks placed. Green dots are yours. Rust diagonal crosses show the others. {}",
+                "{} of {} survey marks placed. Filled dots are yours. Diagonal crosses show the others. {}",
                 self.ticks.len(),
                 p.points.len(),
                 p.summary()
@@ -401,12 +401,12 @@ impl Terrain {
                     crate::theme::TERRAIN_ROUTE,
                     2.,
                 );
-                square(win, f.screen(p.end), 5., crate::theme::TERRAIN_END);
+                square(win, f.screen(p.end), 5., crate::theme::TERRAIN_ROUTE);
                 for (i, c) in p.points.iter().enumerate() {
                     if ticks.contains(&i) {
                         dot(win, f.screen(c.site), 4.5, crate::theme::TERRAIN_ROUTE)
                     } else if checked {
-                        diagonal_cross(win, f.screen(c.site), 3.5, crate::theme::TERRAIN_END)
+                        diagonal_cross(win, f.screen(c.site), 3.5, crate::theme::TERRAIN_CHECK)
                     }
                 }
             }
@@ -516,7 +516,7 @@ impl Render for Terrain {
             .child(words("terrain-intro", "Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps."))
             .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(button(&self.keys, "West to east", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))
-            .child(div().text_sm().child(words("terrain-key", "Green ring = start   ·   Rust square = end   ·   Arrow keys move the cursor   ·   Space marks its position")))
+            .child(div().text_sm().child(words("terrain-key", "Ring = start   ·   Square = end   ·   Arrow keys move the cursor   ·   Space marks its position")))
             // Announced after each mark, check and record.
             .child(status("terrain-message", self.message.clone()))
             .child(div().text_sm().child(words("plot-caption", "Elevation profile • vertical range 100–145 m • horizontal distance along your transect")))

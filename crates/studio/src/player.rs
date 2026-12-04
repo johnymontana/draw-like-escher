@@ -230,23 +230,23 @@ impl Player {
         }
         button
             .border_color(rgb(if primary {
-                crate::theme::ACCENT
+                crate::theme::PRIMARY
             } else {
                 crate::theme::BORDER
             }))
             .bg(rgb(if primary {
-                crate::theme::ACCENT
+                crate::theme::PRIMARY
             } else {
-                crate::theme::SURFACE
+                crate::theme::CONTROL_FILL
             }))
             .text_color(rgb(if primary {
-                crate::theme::ON_ACCENT
+                crate::theme::ON_PRIMARY
             } else {
-                crate::theme::TEXT
+                crate::theme::ON_CONTROL
             }))
             .hover(|el| {
                 el.bg(rgb(if primary {
-                    crate::theme::ACCENT_HOVER
+                    crate::theme::PRIMARY_HOVER
                 } else {
                     crate::theme::HOVER_CONTROL
                 }))
@@ -281,6 +281,8 @@ impl Player {
             .id("reference-scroll")
             .relative()
             .overflow_scroll()
+            // The plate is a sheet on the bench; the art keeps its own baked paper colour.
+            .map(crate::theme::sheet)
             .bg(rgb(crate::theme::SURFACE_STAGE))
             .child(
                 // The picture takes the image's place and size, so zoom and scrolling are as
@@ -380,8 +382,8 @@ impl Player {
             .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(crate::theme::SURFACE))
-            .text_color(rgb(crate::theme::TEXT))
+            .bg(rgb(crate::theme::BENCH))
+            .text_color(rgb(crate::theme::TEXT_ON_BENCH))
             .child(self.presentation.keys.settle(&self.focus, settle));
         let whole_page = compact && self.browser.is_none() && !self.quiet;
         // In a small window the whole page scrolls, header and footer included.
@@ -542,13 +544,22 @@ impl Player {
                 .px(crate::theme::GUTTER)
                 .py(crate::theme::STAGE_PAD_Y)
                 .child(
+                    // The instructions lie on a sheet; their text keeps a definite width
+                    // inside its hairline and margin.
                     div()
                         .id("stage-scroll")
                         .flex_none()
                         .w(px(instruction_width))
                         .overflow_y_scroll()
                         .track_scroll(&self.scroll)
-                        .child(instructions.w(px(instruction_width))),
+                        .map(crate::theme::sheet)
+                        .p(crate::theme::SHEET_PAD)
+                        .child(
+                            instructions.w(px((instruction_width
+                                - 2.
+                                - 2. * crate::theme::SHEET_PAD.0 * text)
+                                .max(text))),
+                        ),
                 )
                 .child(
                     div()
@@ -586,7 +597,9 @@ impl Player {
                 .child(
                     div()
                         .mx_auto()
+                        .my(crate::theme::GAP_SECTION)
                         .w(column)
+                        .map(crate::theme::sheet)
                         .when_else(
                             compact,
                             |el| el.px(crate::theme::GUTTER_COMPACT),
@@ -630,7 +643,7 @@ impl Player {
                 .py(crate::theme::BAND_PAD_Y)
                 .child(
                     div()
-                        .text_color(rgb(crate::theme::ACCENT))
+                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
                         .child("Drawing studio"),
                 )
                 .child(self.display_toggle(cx))
@@ -641,7 +654,7 @@ impl Player {
                         .studio_link()
                         .cursor_pointer()
                         .text_sm()
-                        .text_color(rgb(crate::theme::ACCENT))
+                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
                         .underline()
                         .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
                         .child("Sketchbook"),
@@ -653,7 +666,7 @@ impl Player {
                         .studio_link()
                         .cursor_pointer()
                         .text_sm()
-                        .text_color(rgb(crate::theme::ACCENT))
+                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
                         .underline()
                         .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx)))
                         .child("All lessons"),
@@ -715,9 +728,9 @@ fn self_check_card(
                 .when(compact, |card| card.flex_col())
                 .gap(crate::theme::GAP_SECTION)
                 .p(crate::theme::INSET_PAD)
-                .rounded(crate::theme::RADIUS_CARD)
-                .border_l_2()
-                .border_color(rgb(crate::theme::ACCENT))
+                // A sheet with a hairline edge; the blue bar sits on its label, since one
+                // element draws one border colour.
+                .map(crate::theme::sheet)
                 .bg(rgb(crate::theme::SURFACE_STAGE))
                 .child(
                     div()
@@ -725,6 +738,9 @@ fn self_check_card(
                         .w(px(label_width.max(0.)))
                         .flex()
                         .flex_col()
+                        .border_l_2()
+                        .border_color(rgb(crate::theme::ACCENT))
+                        .pl(crate::theme::INDENT_NARROW)
                         .text_sm()
                         .child(
                             div()

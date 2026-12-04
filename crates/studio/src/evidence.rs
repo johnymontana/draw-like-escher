@@ -209,7 +209,7 @@ impl Player {
                         )
                         .pl(crate::theme::INDENT_WIDE)
                         .border_l_2()
-                        .border_color(rgb(crate::theme::ACCENT))
+                        .border_color(rgb(crate::theme::LEARNER))
                         .flex()
                         .flex_col()
                         .gap(crate::theme::GAP_TIGHT)

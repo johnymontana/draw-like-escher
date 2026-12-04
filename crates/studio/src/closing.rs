@@ -303,15 +303,16 @@ impl Player {
         .child(
             div()
                 .text_sm()
-                .text_color(rgb(crate::theme::ACCENT))
+                .text_color(rgb(crate::theme::LEARNER))
                 .child(words("label", label.to_owned())),
         )
-        .child(
+        .child(crate::theme::mono(
             div()
                 .w(px(inner))
-                .font_weight(FontWeight::BOLD)
+                // The bundled mono face has no bold: Medium is its strong weight.
+                .font_weight(FontWeight::MEDIUM)
                 .child(words("when", when(a.captured_at_ms))),
-        )
+        ))
         .child(match &drawing.image {
             // Positioned absolutely, as on the lesson stage, so the photo's own aspect ratio
             // cannot override the box's height.
@@ -371,7 +372,10 @@ impl Player {
     ) -> AnyElement {
         let rem = f32::from(window.rem_size());
         let column = crate::player::column_width(window, CLOSE_MEASURE_REMS * rem);
-        let content = f32::from(column) - 4. * rem;
+        // The close is one sheet, a margin in from the stage, and its content sits inside the
+        // sheet's padding and hairline.
+        let margin = crate::theme::GAP_SECTION.0 * rem;
+        let content = f32::from(column) - 2. * margin - 2. * crate::theme::CARD_PAD.0 * rem - 2.;
         let lesson = self.lesson();
         let skills: Vec<String> = lesson.skills.iter().map(|s| self.skill_title(s)).collect();
         let skill_line = match skills.as_slice() {
@@ -495,8 +499,10 @@ impl Player {
             .child(
                 div()
                     .mx_auto()
-                    .w(column)
-                    .px(crate::theme::GUTTER)
+                    .my(crate::theme::GAP_SECTION)
+                    .w(column - px(2. * margin))
+                    .map(crate::theme::sheet)
+                    .px(crate::theme::CARD_PAD)
                     .py(crate::theme::STAGE_PAD_Y)
                     .flex()
                     .flex_col()

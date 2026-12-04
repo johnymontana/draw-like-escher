@@ -144,12 +144,12 @@ impl Player {
 
     /// A small key label beside a button's text.
     fn keycap(key: &'static str, primary: bool) -> Div {
-        div()
+        crate::theme::mono(div())
             .px(crate::theme::TAG_PAD_X)
             .rounded(crate::theme::RADIUS_KEYCAP)
             .border_1()
             .border_color(rgb(if primary {
-                crate::theme::ON_ACCENT
+                crate::theme::ON_PRIMARY
             } else {
                 crate::theme::BORDER
             }))
@@ -227,7 +227,7 @@ impl Player {
             .map(|el| match self.tray {
                 true => el.studio_selected(),
                 false => el
-                    .bg(rgb(crate::theme::SURFACE))
+                    .bg(rgb(crate::theme::CONTROL_FILL))
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL))),
             })
             .on_click(cx.listener(|this, _, window, cx| this.toggle_tray(window, cx)))
@@ -249,7 +249,7 @@ impl Player {
             .rounded(crate::theme::RADIUS_CARD)
             .border_1()
             .border_color(rgb(crate::theme::BORDER))
-            .bg(rgb(crate::theme::SURFACE))
+            .bg(rgb(crate::theme::CONTROL_FILL))
             .shadow_md()
             .children(items.into_iter().map(|item| {
                 self.presentation

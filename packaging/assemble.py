@@ -104,7 +104,9 @@ def assemble(args):
         notices = resources / "licenses"
         notices.mkdir()
         shutil.copy2(ROOT / "packaging/Relate-LICENSE.txt", notices)
-        shutil.copy2(ROOT / "crates/studio/assets/Liberation-OFL.txt", notices)
+        # Each bundled typeface's SIL Open Font License (crates/studio/assets/fonts/SOURCES.md).
+        for licence in sorted((ROOT / "crates/studio/assets/fonts").glob("*-OFL.txt")):
+            shutil.copy2(licence, notices)
         # gpui-component compiles a few Lucide icons, such as the field chevron, into the studio.
         shutil.copy2(ROOT / "packaging/Lucide-LICENSE.txt", notices)
         if mac:

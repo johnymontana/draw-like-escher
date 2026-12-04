@@ -249,13 +249,13 @@ impl Guide {
                     })
                     .collect();
                 stroke(win, &ring, crate::theme::GUIDE_HALO, 4.);
-                stroke(win, &ring, crate::theme::GUIDE_CONSTRUCTION, 2.);
+                stroke(win, &ring, crate::theme::GUIDE_MARK, 2.);
             }
             if phase == Phase::Mark {
                 // The marking cursor: a 3 px cross over a light halo, so it reads on any
                 // image (I-state-contrast).
                 let p = screen(cursor);
-                crate::canvas::cursor_cross(win, p, 6., crate::theme::GUIDE_REFERENCE);
+                crate::canvas::cursor_cross(win, p, 6., crate::theme::GUIDE_CURSOR);
             }
         });
         let mut surface = crate::canvas::image_stage(
@@ -280,7 +280,7 @@ impl Guide {
                         .top(px(pos.y as f32 - 16.))
                         .px(crate::theme::TAG_PAD_X)
                         .bg(rgb(crate::theme::SURFACE))
-                        .text_color(rgb(crate::theme::GUIDE_CONSTRUCTION))
+                        .text_color(rgb(crate::theme::GUIDE_MARK))
                         .text_xs()
                         .child(["A", "B", "C"][i]),
                 );

@@ -188,19 +188,19 @@ impl Player {
             .py(crate::theme::CONTROL_PAD_Y)
             .text_sm()
             .border_color(rgb(if primary {
-                crate::theme::ACCENT
+                crate::theme::PRIMARY
             } else {
                 crate::theme::BORDER
             }))
             .bg(rgb(if primary {
-                crate::theme::ACCENT
+                crate::theme::PRIMARY
             } else {
-                crate::theme::SURFACE
+                crate::theme::CONTROL_FILL
             }))
             .text_color(rgb(if primary {
-                crate::theme::ON_ACCENT
+                crate::theme::ON_PRIMARY
             } else {
-                crate::theme::TEXT
+                crate::theme::ON_CONTROL
             }))
             .hover(|el| el.opacity(0.8))
             .child(label)
@@ -250,10 +250,18 @@ impl Player {
                     .on_click(cx.listener(move |this, _, _, cx| this.select_catalog(index, cx)))
                     .child(item.title.clone())
             }));
+        // The lesson's detail is a sheet on the bench, a margin in from the list and the edges.
+        let margin = crate::theme::GAP_BLOCK;
         let details = div()
             .id("catalog-detail")
             .min_w_0()
-            .when_else(narrow, |el| el.w_full(), |el| el.w(px(width - list_width)))
+            .when(!narrow, |el| {
+                el.w(px(width
+                    - list_width
+                    - 2. * margin.0 * f32::from(window.rem_size())))
+            })
+            .m(margin)
+            .map(crate::theme::sheet)
             .overflow_y_scroll()
             .flex_1()
             .p(crate::theme::WINDOW_PAD)

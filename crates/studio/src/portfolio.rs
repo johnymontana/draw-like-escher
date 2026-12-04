@@ -431,7 +431,7 @@ impl Player {
             .is_some_and(|(open, _)| *open == id);
         let mut row=group(SharedString::from(format!("portfolio-{id}")), title.clone()).border_t_1().border_color(rgb(crate::theme::BORDER)).py(crate::theme::ENTRY_PAD_Y).flex().flex_col().gap(crate::theme::GAP_ROW)
             .child(heading("title", 3, title.clone()).font_family(crate::theme::DISPLAY_FAMILY).text_lg())
-            .child(div().text_sm().text_color(rgb(crate::theme::ACCENT)).child(words("meta", format!("{} · {} · {}",date(a.captured_at_ms),self.skill_title(&a.skill_id),super::closing::made_at(crate::saved_work::lesson_of(&self.pack, a),&a.exercise_id)))))
+            .child(div().text_sm().text_color(rgb(crate::theme::LEARNER)).child(words("meta", format!("{} · {} · {}",date(a.captured_at_ms),self.skill_title(&a.skill_id),super::closing::made_at(crate::saved_work::lesson_of(&self.pack, a),&a.exercise_id)))))
             .child(div().flex().items_start().flex_wrap().gap(crate::theme::GAP_ROW)
                 .child(self.link(SharedString::from(format!("portfolio-study-{id}")),format!("Open study: {title}")).on_click(cx.listener(move|this,_,_,cx|{
                     this.desk.right=Some(id);this.show_screen(Screen::Sketchbook);cx.notify();
@@ -459,7 +459,7 @@ impl Player {
                         .map(|(n, text)| {
                             div()
                                 .border_l_2()
-                                .border_color(rgb(crate::theme::ACCENT))
+                                .border_color(rgb(crate::theme::QUOTE_BAR_NOTES))
                                 .pl(crate::theme::INDENT)
                                 .child(words(("note", n), text.clone()))
                         }),

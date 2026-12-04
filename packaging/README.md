@@ -12,7 +12,7 @@ npm pack "@relate/relate-$platform@1.5.0" --pack-destination .studio-state/engin
 engine="$PWD/.studio-state/engine-packages/relate-relate-$platform-1.5.0.tgz"
 ```
 
-The compiler includes the studio typeface and a few Lucide icons from gpui-component in the executable. The assembler installs their licenses, the current lesson pack, teaching diagrams, photographs, paper briefs, and the platform’s in-process Relate engine. It checks the archive against the pinned npm SHA-512 for this platform. Supply a new output path to keep an earlier package intact.
+The compiler includes the studio typefaces and a few Lucide icons from gpui-component in the executable. The assembler installs their licenses, the current lesson pack, teaching diagrams, photographs, paper briefs, and the platform’s in-process Relate engine. It checks the archive against the pinned npm SHA-512 for this platform. Supply a new output path to keep an earlier package intact.
 
 ## Linux
 
