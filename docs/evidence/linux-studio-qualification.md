@@ -25,6 +25,16 @@ wait s wait tab "holdfile@460,500=$photo" wait dropfile wait 'expect=Page photo 
 
 The driver sends a Wayland `text/uri-list` offer, transfers the URI over the data-offer pipe and submits the drop. It sends no pointer event between Tab and the file entering. On Linux, the record form accepted the page. The populated Flat file rejected a text file with its PNG/JPEG guidance, then opened a new draft for the next PNG. Both saved attempts were present in the native library after quitting. The macOS package qualification now prompts for the same keyboard-then-Finder sequence.
 
+## Installed redesign footing and studio shell
+
+The optimized full Linux installation used for the exit checks on December 4, 2026 had SHA-256 `f51548d0c6c2aa28e1508d2034c722f69efc24aceb1693810602242e50783b0c`. Both `DLE_CURRICULUM_DIR` and `RELATE_LIB` were unset so the binary opened its packaged curriculum and engine. The checks used disposable application data, a private Wayland compositor at 980 × 720 and an isolated accessibility bus.
+
+The native keyboard walk opened each of the eight menu headings with Alt and its mnemonic. Down moved the highlight through every command. Right entered the Demonstration, Follow Prerequisite, Move Cursor and Predict submenus. Left returned from each submenu and Escape dismissed each menu. An AT-SPI observer read each highlighted menu item. All 100 command entries in the Linux menu table were reached. The registry tests also compared the generated action and menu tables with the checked-in versions. [Observed command names](studio/installed-menu-walk.json)
+
+At both 100% and 200% the mug lesson kept its heading, room labels, breadcrumb and footer within the window. Page Down at 200% exposed the next portion of the illustrated step. F2 reported 200%, S opened the record form and Escape returned to the Easel. The three theme contrast tables passed. The large across-desk view showed the current instruction by itself above the Next control, and Escape restored the saved step. [Native captures at both sizes, across the desk and in the Flat file](studio/installed-shell.webp)
+
+A clean install advanced to the mug demonstration and saved paper page 1 with S and Ctrl+Enter. After Ctrl+Q, a new process reopened on the Desk. Enter on Continue lesson resumed step 2, and Ctrl+3 opened the Flat file with the same saved page. A native read-only graph query confirmed one attempt with page number 1 and the mug caption. The keyboard also reached the Desk, Easel and Bench through Ctrl+1, Ctrl+2 and Ctrl+4. A separate keyboard run inspected the AT-SPI tree at 18 transitions. Each state had one top-level studio frame. Tile preview, Terrain profile and Paper screens each returned focus to their own Bench button on Escape. The archive and print views appeared as named dialogs, focused their file fields, and returned to the invoking surface. [Window, focus and sheet trace](studio/installed-window-actions.json) The Mac qualification now includes wrapping at 200%, across-desk exit and returning from Tile preview in the same window.
+
 ## Repeat the checks
 
 Build with the pinned toolchain. Use a fresh output directory, the official Linux x64 engine archive and a scratch learner directory. The executable tested here had SHA-256 `e0e619901c293a903e9786aa43091e96fc56a289e7790d19b381fecee5b506ff`.

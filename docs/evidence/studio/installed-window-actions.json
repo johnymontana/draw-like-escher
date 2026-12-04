@@ -1,0 +1,251 @@
+[
+  {
+    "state": "reopened returning Desk",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Desk",
+      "The shape inside a handle",
+      "Tonight’s study",
+      "The shape inside a handle",
+      "Last three pages",
+      "Elsewhere in the studio"
+    ],
+    "dialogs": [],
+    "focus": []
+  },
+  {
+    "state": "resumed lesson",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Trace the handle opening's edge in the air",
+      "Demonstration: Look, mark, check: the opening first"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Next stage"
+    ]
+  },
+  {
+    "state": "across the desk",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Trace the handle opening's edge in the air"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Next"
+    ]
+  },
+  {
+    "state": "back from across the desk",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Trace the handle opening's edge in the air",
+      "Demonstration: Look, mark, check: the opening first"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Next stage"
+    ]
+  },
+  {
+    "state": "Bench",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Bench"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Tile preview"
+    ]
+  },
+  {
+    "state": "Tile preview",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Tile preview"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Outline grid"
+    ]
+  },
+  {
+    "state": "returned from Tile preview",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Bench"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Tile preview"
+    ]
+  },
+  {
+    "state": "Terrain profile",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Terrain profile"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Drawing Studio"
+    ]
+  },
+  {
+    "state": "returned from Terrain profile",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Bench"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Terrain profile"
+    ]
+  },
+  {
+    "state": "Paper screens",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Paper screens"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Drawing Studio"
+    ]
+  },
+  {
+    "state": "returned from Paper screens",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Bench"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Paper screens"
+    ]
+  },
+  {
+    "state": "Flat file",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Flat file"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Display"
+    ]
+  },
+  {
+    "state": "archive sheet",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Flat file",
+      "Sketchbook archives"
+    ],
+    "dialogs": [
+      "Sketchbook archives"
+    ],
+    "focus": [
+      "Archive file"
+    ]
+  },
+  {
+    "state": "return from archive",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Flat file"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Backup / restore"
+    ]
+  },
+  {
+    "state": "print exercise sheet",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Trace the handle opening's edge in the air",
+      "Demonstration: Look, mark, check: the opening first",
+      "Print exercise card"
+    ],
+    "dialogs": [
+      "Print exercise card"
+    ],
+    "focus": [
+      "Save printable document as"
+    ]
+  },
+  {
+    "state": "return from print",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Trace the handle opening's edge in the air",
+      "Demonstration: Look, mark, check: the opening first"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Next stage"
+    ]
+  },
+  {
+    "state": "Technique library",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Technique library",
+      "Demonstration: Look, mark, check: the opening first"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Illustrated glossary"
+    ]
+  },
+  {
+    "state": "return from technique library",
+    "windows": [
+      "Drawing Studio"
+    ],
+    "headings": [
+      "Trace the handle opening's edge in the air",
+      "Demonstration: Look, mark, check: the opening first"
+    ],
+    "dialogs": [],
+    "focus": [
+      "Next stage"
+    ]
+  }
+]

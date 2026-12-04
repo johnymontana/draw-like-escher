@@ -1,0 +1,132 @@
+{
+  "platform": "Linux x86_64, private Wayland compositor, AT-SPI selected states",
+  "binary_sha256": "f51548d0c6c2aa28e1508d2034c722f69efc24aceb1693810602242e50783b0c",
+  "method": "Open each menu with Alt and its mnemonic. Follow the keyboard highlight on Down, Right into each submenu, Left back, and Escape. Listed commands were observed as selected in the active menu.",
+  "command_count": 100,
+  "menus": {
+    "File": [
+      "Record Drawing…",
+      "Save Drawing",
+      "Print Exercise Card…",
+      "Print Lesson Packet…",
+      "Print Warm-up Drill Sheet…",
+      "Back Up or Restore Sketchbook…",
+      "Close Window",
+      "Quit"
+    ],
+    "View": [
+      "Display Settings…",
+      "Larger Text",
+      "Smaller Text",
+      "Default Text Size",
+      "Reference View",
+      "Across the Desk",
+      "Technique Library",
+      "Scroll Up a Page",
+      "Scroll Down a Page",
+      "Full Screen"
+    ],
+    "View › Demonstration": [
+      "Go to Demonstration",
+      "Play or Pause",
+      "Previous Stroke",
+      "Next Stroke",
+      "Scrub Back",
+      "Scrub Forward",
+      "Go to Start",
+      "Go to End",
+      "Faster",
+      "Slower"
+    ],
+    "Go": [
+      "Desk",
+      "Easel",
+      "Flat File",
+      "Bench",
+      "Room Above on the Rail",
+      "Room Below on the Rail",
+      "All Lessons",
+      "Sketchbook",
+      "Portfolio",
+      "Skill Evidence",
+      "Back",
+      "Next Control",
+      "Previous Control"
+    ],
+    "Lesson": [
+      "Previous Step",
+      "Next Step",
+      "Previous Stage of Example",
+      "Next Stage of Example",
+      "Hide or Show Example",
+      "Zoom Example In",
+      "Zoom Example Out",
+      "Lessons Using This Skill",
+      "Comparison Guides…",
+      "Review Drawing…",
+      "Terrain Profile or Tile Preview…",
+      "Hide or Show Studio Clock",
+      "Pause or Resume Studio Clock",
+      "Add a Minute to Studio Clock"
+    ],
+    "Catalog": [
+      "Previous Lesson",
+      "Next Lesson",
+      "Open Lesson",
+      "Independent Prompt",
+      "Worked Example",
+      "Previous Selection"
+    ],
+    "Catalog › Follow Prerequisite": [
+      "Prerequisite 1",
+      "Prerequisite 2",
+      "Prerequisite 3",
+      "Prerequisite 4",
+      "Prerequisite 5",
+      "Prerequisite 6",
+      "Prerequisite 7",
+      "Prerequisite 8",
+      "Prerequisite 9"
+    ],
+    "Tools › Move Cursor": [
+      "Left",
+      "Right",
+      "Up",
+      "Down",
+      "Four steps left",
+      "Four steps right",
+      "Four steps up",
+      "Four steps down"
+    ],
+    "Tools": [
+      "Mark Point",
+      "Undo Mark",
+      "Check",
+      "Repeat Unaided",
+      "Change Zoom",
+      "Next Light Table View",
+      "Start Again",
+      "West–East Example Path",
+      "Copy Recorded Profiles"
+    ],
+    "Tools › Predict": [
+      "AC Is Shorter",
+      "About Equal",
+      "AC Is Longer"
+    ],
+    "Practice": [
+      "Follow-along Warm-up",
+      "Show Another Choice",
+      "Open Suggestion",
+      "Open Project",
+      "Open Earlier Study",
+      "Try a Delayed Revisit",
+      "Open Original Study"
+    ],
+    "Help": [
+      "Keyboard Shortcuts",
+      "Reading View",
+      "Show Keycaps"
+    ]
+  }
+}
