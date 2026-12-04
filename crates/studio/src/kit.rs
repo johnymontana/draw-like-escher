@@ -281,7 +281,15 @@ pub(crate) mod tests {
     const DRAWING_STEPS: &[(&str, &[&str])] = &[
         (
             "marks",
-            &["sample", "lift", "repeat", "adjust", "inspect", "new-strip"],
+            &[
+                "sample",
+                "lift",
+                "repeat",
+                "roll",
+                "adjust",
+                "inspect",
+                "new-strip",
+            ],
         ),
         (
             "hatching",

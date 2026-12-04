@@ -50,9 +50,10 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 1 | `sample` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. P5-6 plans real graphite plates for this lesson; those are for a person, not an agent. |
 | 2 | `lift` | example | illustrated | `taper` |
 | 3 | `repeat` | example | illustrated | `families` |
-| 4 | `compare` | error | illustrated | `match` |
-| 5 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
-| 6 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
+| 4 | `roll` | practice | illustrated | `families` · side-of-lead demonstration |
+| 5 | `compare` | error | illustrated | `match` |
+| 6 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
+| 7 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
 
 ## `measure` · Measure the bottle before its label
 
