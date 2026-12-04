@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 8,
+  "version": 9,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -45,6 +45,19 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Left: a page with the target band near the top and the new band lower down, and two dashed fold lines between them. Right: the page folded along those lines so the strip between them tucks behind and the new band's top edge touches the target's lower edge. A green bar marks where the two widths match; a red circle marks the point toward the right where the new band grows wider. A schematic diagram, not a graphite scan."
+    },
+    {
+      "id": "ribot-finger",
+      "path": "art/ribot-finger.jpg",
+      "creator": "Théodule Ribot",
+      "source": "The Cleveland Museum of Art, 2009.120.a. Black chalk and graphite on cream wove paper. Museum image cropped to approximately 5 × 5 cm of the original sheet. https://www.clevelandart.org/art/2009.120.a",
+      "rights": "Public-domain drawing. The Cleveland Museum of Art released the reproduction under CC0 1.0.",
+      "attribution": "Théodule Ribot, Study of Hands (recto), 1800s. The Cleveland Museum of Art, Bequest of Muriel Butkin, 2009.120.a.",
+      "description": "A bent finger hangs down from a lightly described hand. The joint turns under short curling marks. At the tip, overlapping faint searching lines bracket the darker chosen edge.",
+      "master_study": {
+        "title": "Trace a bending contour",
+        "prompt": "In a 5 cm square, place the tip and the two turns of the finger. Pull the darker outer edge in pieces of the same lengths as Ribot’s. Add the lighter searching marks, then the short curved strokes at the knuckle. Compare the blank shapes on either side of the finger."
+      }
     }
   ],
   "left_hand_text": {

@@ -19,4 +19,4 @@ In the shipped Values JPEG, 85 × 85-pixel samples across the strip averaged **2
 
 ## Physical verification
 
-I-graphite-plates requests drawings made in graphite and scanned. It remains open for a physical set with creator, tool, paper, scan and redistribution records. An educator needs to make the darkest swatch with the specified 6B and inspect the grain, stroke overlap and taper in the physical set.
+I-graphite-plates requests drawings made in graphite and scanned. A physical set with creator, tool, paper, scan and redistribution records remains a later verification task. An educator needs to make the darkest swatch with the specified 6B and inspect the grain, stroke overlap and taper in the physical set.

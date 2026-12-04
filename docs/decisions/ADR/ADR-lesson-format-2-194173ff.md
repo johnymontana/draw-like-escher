@@ -14,6 +14,7 @@ issue_ids:
   - I-hand-photos
   - I-demo-values
   - I-left-handed
+  - I-master-studies
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
 status: accepted
@@ -79,3 +80,4 @@ The Display setting controls the drawing hand across lessons and the technique l
 Reference images can contain lettering and ordered panels. Each reference therefore opts into reflection with its own `left_hand_description`. The seven mug study plates use this field. Its written notebook example retains its original orientation. The accessible reading view, exercise card and offline lesson packet use the same choices.
 
 Linux verification used a saved preference, both positions of the mug handle, and the same paused demonstration before and after the toggle. [Native studio comparison](../../evidence/studio/left-handed.webp). A left-handed learner still needs to check the marks demonstrations and layout for `I-left-handed`.
+A format 2 asset may carry a copying prompt for a five-centimetre detail of a historical drawing. The technique library reads that entry from the installed pack, so the image, rights, alternative description and activity travel together in each packaging profile. [Museum records and crop dimensions](../../evidence/master-study-crops.md)

@@ -95,9 +95,18 @@ pub struct Asset {
     pub rights: String,
     pub attribution: String,
     pub description: String,
+    /// An optional five-centimetre copying exercise in the technique library (format 2).
+    pub master_study: Option<MasterStudy>,
     /// Absolute path resolved and checked at load time.
     #[serde(skip)]
     pub file: PathBuf,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MasterStudy {
+    pub title: String,
+    pub prompt: String,
 }
 
 /// Format 2: a demonstration file, declared with the same provenance as an asset.

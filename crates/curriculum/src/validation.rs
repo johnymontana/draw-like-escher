@@ -65,14 +65,18 @@ pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
             needs(format!("field `{field}`"))?;
         }
     }
-    if lesson
+    for (n, asset) in lesson
         .get("assets")
         .and_then(|a| a.as_array())
         .into_iter()
         .flatten()
-        .any(|a| a.get("left_hand_description").is_some())
+        .enumerate()
     {
-        needs("left_hand_description".to_string())?;
+        for field in ["left_hand_description", "master_study"] {
+            if asset.get(field).is_some() {
+                needs(format!("assets[{n}]: field `{field}`"))?;
+            }
+        }
     }
     if lesson.get("left_hand_text").is_some() {
         needs("left_hand_text".to_string())?;
@@ -178,6 +182,13 @@ impl Lesson {
                 "asset '{}': empty left-hand description",
                 asset.id
             );
+            if let Some(study) = &asset.master_study {
+                ensure!(
+                    !study.title.trim().is_empty() && !study.prompt.trim().is_empty(),
+                    "asset '{}' needs a master-study title and copying prompt",
+                    asset.id
+                );
+            }
             asset.file = local_file(root, &asset.path, &format!("asset '{}'", asset.id))?;
         }
         let mut demos = HashSet::new();

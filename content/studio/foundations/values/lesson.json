@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 7,
+  "version": 8,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -54,6 +54,19 @@
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · generated reference",
       "description": "A folded sheet stands like a tent. Its broad front face is nearly white. The triangular side opening shows a darker back face above a deep cast shadow that trails right."
+    },
+    {
+      "id": "puvis-fold",
+      "path": "art/puvis-fold.jpg",
+      "creator": "Pierre Puvis de Chavannes",
+      "source": "The Cleveland Museum of Art, 1998.308. Black chalk on yellow-brown tracing paper. Museum image cropped to approximately 5 × 5 cm of the original sheet. https://www.clevelandart.org/art/1998.308",
+      "rights": "Public-domain drawing. The Cleveland Museum of Art released the reproduction under CC0 1.0.",
+      "attribution": "Pierre Puvis de Chavannes, Drapery Study, second half of the 1800s. The Cleveland Museum of Art, Bequest of Gordon K. Mott, 1998.308.",
+      "description": "Broad, grainy bands sweep up toward the right. Narrow strips of exposed tan paper separate the bands. The lower dark band breaks into small flecks toward its upper edge.",
+      "master_study": {
+        "title": "Build a fold from tone",
+        "prompt": "On a 5 cm square of toned paper, leave the two narrow light strips untouched. Copy the direction and length of the longest dark sweep first. Layer shorter side strokes into its shadow and compare where each soft edge begins."
+      }
     }
   ],
   "criteria": [

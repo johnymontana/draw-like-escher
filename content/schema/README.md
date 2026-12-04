@@ -46,6 +46,8 @@ Topics need format 2 because a format 1 reader refuses unknown fields: a pack th
 | `topic` | Required: the ID of one of the pack's `topics`. A lesson without a topic, or with a topic the pack does not declare, fails loading with a message listing the pack's topics. Within a topic, lessons appear in the order of the index's `lessons`. Changing a lesson's topic moves it in the catalogue and does not affect saved work. |
 | `demos` | Optional array of demonstration declarations, which have the same fields as an asset: `id`, `path`, `creator`, `source`, `rights`, `attribution` and `description`. `path` names a [demonstration file](#demonstration-files) relative to the lesson file, under the same path rules as an asset. Demonstration IDs have their own lesson-local namespace. Omitting the field means no demonstrations. |
 
+An optional `master_study` object on a lesson asset makes a five-centimetre crop available for copying from the technique library. Supply a nonblank `title` and `prompt`. The surrounding asset supplies the description, source record, creator, rights and credit. The crop dimensions refer to the physical sheet recorded by the collecting institution.
+
 | Step field (format 2) | Meaning |
 | --- | --- |
 | `demo` | Optional ID of a demonstration in this lesson's `demos`, shown with the step. |

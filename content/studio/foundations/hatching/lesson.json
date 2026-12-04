@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 6,
+  "version": 7,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -45,6 +45,19 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Left: a lamp at the left shines on an upright can; dashed lines show the light reaching its left side. Right: the first thumbnail in light strokes: the rim ellipse, the two sides and the base, with the hidden back of the base dashed and a small dark dot just outside the left side to mark the bright side. No hatching yet."
+    },
+    {
+      "id": "constable-foliage",
+      "path": "art/constable-foliage.jpg",
+      "creator": "John Constable",
+      "source": "The Cleveland Museum of Art, 1929.551. Graphite. Museum image cropped to approximately 5 × 5 cm of the original sheet. https://www.clevelandart.org/art/1929.551",
+      "rights": "Public-domain drawing. The Cleveland Museum of Art released the reproduction under CC0 1.0.",
+      "attribution": "John Constable, Landscape with Trees Surrounding a Pond, c. 1800–37. The Cleveland Museum of Art, Dudley P. Allen Fund, 1929.551.",
+      "description": "Dark trunks stand among patches of foliage. On the left, small separated diagonal dashes open onto clear paper. Toward the trunk, overlapping touches produce a dense, irregular shadow.",
+      "master_study": {
+        "title": "Separate foliage with broken marks",
+        "prompt": "Draw a 5 cm square. Copy a cluster of six separate leaf strokes on the left, keeping their lengths and the gaps between them. Work toward the trunk, overlapping the darker touches in the same directions. Leave the open paper between clusters."
+      }
     }
   ],
   "criteria": [
