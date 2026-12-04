@@ -50,7 +50,7 @@ It has five commands:
    }]
    ```
 
-   Then add `"demo": "taper"` to the step that shows it. Keep the plan, `taper.strokes.json`, in the lesson folder beside the demonstration, as the SVG source sits beside its PNG, so that the next author can change it. Say in `creator` and `source` who drew the art. A demonstration converted from art an AI agent drew is AI-drawn too: say so, and never describe it as a recording of a real hand.
+   Then add `"demo": "taper"` to the step that shows it. When several steps share one demonstration, add `"demo_still": 3` to a step that teaches a later part, so it opens at its third still instead of the start. Keep the plan, `taper.strokes.json`, in the lesson folder beside the demonstration, as the SVG source sits beside its PNG, so that the next author can change it. Say in `creator` and `source` who drew the art. A demonstration converted from art an AI agent drew is AI-drawn too: say so, and never describe it as a recording of a real hand.
 
 ## The stroke plan
 
@@ -88,7 +88,9 @@ A plan is a JSON file. Paths in it are relative to the plan file.
 | `out` | Optional. The demonstration file to write. Default: the plan's name with `.strokes.json` replaced by `.demo.json`. |
 | `strokes` | The entries, **in drawing order**. Entries with `"skip": true` are ignored. A shape that no entry names is not drawn. |
 | `stills` | Optional. Stills at fixed times: `{ "at_ms": 1820, "text": "…" }`. Usually you attach stills to entries instead (see `still` below). |
-| `gaze` | Optional. Gaze moves at fixed times: `{ "at_ms": 0, "x": 240, "y": 155 }` in SVG units. Usually you attach them to entries (see `look`). |
+| `gaze` | Optional. Gaze moves at fixed times: `{ "at_ms": 0, "x": 240, "y": 155 }` in SVG units. Leave out `x` and `y`, as `{ "at_ms": 9000 }`, to take the gaze dot off the plate. Usually you attach gaze moves to entries (see `look` and `look_before`). |
+| `highlights` | Optional. Highlights at fixed times: `{ "from_ms": 0, "until_ms": 1800, "points": [[120, 40], [120, 160]], "width": 14 }` in SVG units. Usually you attach one to an entry (see `highlight`). |
+| `captions` | Optional. Captions at fixed times, `{ "at_ms": 0, "text": "…" }`, for moments when no stroke starts, such as the looking before the first mark. |
 
 Each entry draws one shape, part of a shape, or a run of shapes:
 
@@ -96,6 +98,7 @@ Each entry draws one shape, part of a shape, or a run of shapes:
 | --- | --- |
 | `shape` | `"12"` for shape 12 in `list`, `"#rim"` for the shape whose `id` is `rim`, or a range `"17-40"`, which draws shapes 17 to 40 in that order with the same settings. `"40-17"` draws them in the opposite order. |
 | `skip` | `true` to leave the entry out. A draft marks paper, tints, coloured teaching marks and filled areas this way, and says why in `note`. |
+| `backdrop` | `true` to put the shape on the plate from the start instead of drawing it: the subject the illustrator looks at, or the edge of the sheet. It is not a stroke, takes no time, and stepping passes it by. A backdrop entry takes `cuts`, `part`, `reverse`, `pressure`, `width`, `tone` and `lead`, and refuses anything timed: `caption`, `still`, `look`, `look_before`, `highlight`, `speed`, `duration_ms` and `pause_ms`. Put those on the next drawn entry, or use the plan's `captions`. |
 | `cuts` | Break the shape into separate strokes at these fractions of its length, such as `[0.25, 0.5]` for three strokes. A long outline is usually drawn as several strokes. |
 | `part` | Draw only this part, counted from 1 after any `cuts`, of a shape that becomes several strokes. Use it to draw the parts of one shape in a different order, or to leave one part out. |
 | `reverse` | `true` to draw the line from its other end, and the parts of a cut shape in the opposite order. SVG paths often run in the order the drawing program saved them, not the way a hand would pull them. |
@@ -110,14 +113,17 @@ Each entry draws one shape, part of a shape, or a run of shapes:
 | `caption` | Shown from this entry's first stroke until the next caption. Write it as an instruction: "Pull the pencil and let it rise." |
 | `still` | A still taken when this entry's last stroke finishes, with this text step. |
 | `look` | `[x, y]` in SVG units: where the illustrator looks as this entry starts. The gaze dot stays there until the next `look`. |
+| `look_before` | `[x, y]` in SVG units: where the illustrator looks during the pause before this entry, such as the subject before the mark goes on the page. The gaze moves there as the pause begins, when the previous stroke ends, and moves to `look` when the stroke starts. Give the entry a `pause_ms` long enough to see the look. |
+| `highlight` | `{ "points": [[x, y], …], "width": w }` in SVG units: a faint band of construction colour lit from the start of the pause before this entry until its last stroke ends, such as across the gap the stroke halves. Say what it points out in the caption too. |
 | `note` | Free text for the next author. The tool ignores it. |
 
 ## What the converter does with each shape
 
 - **A stroked line** becomes a stroke along its path. Curves are followed closely. A line that **crosses itself** is split where it crosses, and a line that **turns back on its own track** by more than about 150 degrees is split at the turn. One path never darkens where it overlaps itself, while separate strokes build up tone as graphite does, so the decision requires such strokes to be separate. A corner or a curve that does not overlap stays one stroke.
 - **A filled long, narrow shape**, such as a drawn taper, becomes one stroke along its centre. Its width becomes pressure, and the wider end comes first, because a pencil lands firm and lifts off. Check the result. A drawn outline that swells after a round start gives a stroke that starts light. Set `pressure` by hand when the drawing and the motion you want to teach differ, as the taper example does.
-- **Paper, tints, coloured marks and filled areas** are listed and skipped in a draft. A demonstration draws graphite only, so a green arrow or a red circle cannot appear. A filled tone patch is not one mark: draw it as hatching in a separate SVG, or leave it out.
+- **Paper, tints, coloured marks and filled areas** are listed and skipped in a draft. A demonstration draws graphite only, so a green arrow or a red circle cannot appear. To point at something, use a `highlight` and say it in the caption. A filled tone patch is not one mark: draw it as hatching in a separate SVG, or leave it out.
 - **Text, images and clip paths** are not marks and are not listed. Put what a label says in a caption or a still.
+- **A zigzag** drawn as one path with narrow V turns becomes one stroke per leg, because each turn of more than about 150 degrees counts as turning back on its own track. That is right for graphite, where a retraced corner darkens. To draw a zigzag as one continuous mark, as when showing the zigzag return strokes of the hatching error, open its turns to less than about 150 degrees, or accept one stroke per leg and give the legs `pause_ms: 0`.
 - **Dashed lines** become continuous lines. A dashed construction line is usually drawn as one light line.
 - Circles and ellipses start at the top and run anticlockwise, the way a right-handed illustrator usually draws them. Use `reverse` to change it.
 
@@ -125,7 +131,7 @@ Each entry draws one shape, part of a shape, or a run of shapes:
 
 These come from the [format](README.md#demonstration-files). A build that breaks one stops with the loader's message.
 
-- At most **300 strokes**, each drawn with up to 4 paths. Split a larger drawing into two demonstrations, or draw it with fewer strokes. Doubled lines in lesson art (a line drawn twice to look like pencil) can usually be drawn once.
+- At most **300 strokes**, each drawn with up to 4 paths. Backdrop marks are drawn the same way and count toward the 300. Split a larger drawing into two demonstrations, or draw it with fewer strokes. Doubled lines in lesson art (a line drawn twice to look like pencil) can usually be drawn once.
 - **4 to 8 stills**, each with a text step, at different times, the last no later than the end. Make the last still the finished demonstration. Reduced motion, print and the reading view show only the stills and their text, so together they must teach the whole mark.
 - At most ten minutes. Most demonstrations should run well under a minute at full speed. The learner can slow them to a quarter.
 - Strokes are authored as a right-handed illustrator draws them. The left-handed setting mirrors the plate and the stroke direction, never the text.
@@ -152,7 +158,7 @@ A still is a frame the learner may see instead of the motion, so its text says w
 
 ## Worked examples
 
-Three plates from the bundled lessons are converted in `tools/svg-strokes/worked-examples`, each as a plan and the demonstration it builds. They are examples and are not shown in any lesson. The line-weight plate was drawn by an AI agent and awaits an illustrator's review ([inventory](../../qa/STEP_ART_INVENTORY.md)), so the demonstration built from it is AI-drawn too. A test rebuilds each one and fails when a committed demonstration no longer matches its plan.
+Three plates from the bundled lessons are converted in `tools/svg-strokes/worked-examples`, each as a plan and the demonstration it builds. They are examples and are not shown in any lesson. The line-weight plate was drawn by an AI agent and awaits an illustrator's review ([inventory](../../qa/STEP_ART_INVENTORY.md)), so the demonstration built from it is AI-drawn too. A test in `tools/svg-strokes` rebuilds every committed demonstration that has a plan beside it, the worked examples and every `*.strokes.json` under `content`, and fails when a committed `.demo.json` no longer matches its plan. Run `svg-strokes build` after editing a plan, and run the tool's tests (`cargo test --offline --locked --manifest-path tools/svg-strokes/Cargo.toml`) before committing.
 
 | Plan | From | Shows how to |
 | --- | --- | --- |

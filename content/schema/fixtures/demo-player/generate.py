@@ -8,6 +8,9 @@ Run from anywhere: python3 generate.py. Standard library only; the output is det
   with captions, a gaze track and five stills.
 - marks/hatching.demo.json: a hatching patch of exactly 300 strokes in three crossing layers,
   the stroke budget of ADR-lesson-format-2, for measuring the player's frame times.
+- looking/looking.demo.json: a cup drawn as a backdrop on the left and a sheet on the right,
+  with a gaze ring that hops between them, goes off the plate at the end, and highlights that
+  light the side being checked. Its lesson opens the second step at the third still.
 
 These are synthetic strokes for testing the player. They are not drawn by an illustrator and
 are not part of the shipped curriculum.
@@ -18,6 +21,7 @@ import random
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent / "marks"
+LOOKING = Path(__file__).resolve().parent / "looking"
 
 
 def r1(v):
@@ -222,11 +226,100 @@ def hatching_demo(count=300):
     }
 
 
-def write(name, demo):
-    (HERE / name).write_text(json.dumps(demo, indent=1) + "\n")
+def looking_demo():
+    def even(t):
+        return 0.0 if t in (0.0, 1.0) else 0.6
+
+    def faint(a, b, n=8, tone=0.18, bow=0.0):
+        return {"tone": tone, "width": [0.3, 1.2], "points": line(a, b, n, lambda t: 0.8, bow)}
+
+    # The cup the illustrator looks at, on the left, and the edge of the sheet, on the right:
+    # on the plate from the start, never drawn and never counted as strokes.
+    backdrop = [
+        faint((60, 60), (150, 60), 10, 0.3, -14),
+        faint((60, 60), (150, 60), 10, 0.3, 14),
+        faint((60, 60), (72, 172), 12, 0.3),
+        faint((150, 60), (138, 172), 12, 0.3),
+        faint((72, 172), (138, 172), 10, 0.3, 8),
+        faint((150, 82), (148, 142), 12, 0.3, -26),
+        faint((220, 20), (380, 20)),
+        faint((380, 20), (380, 200)),
+        faint((380, 200), (220, 200)),
+        faint((220, 200), (220, 20)),
+    ]
+
+    def dot(x, y):
+        return line((x - 1.5, y - 1.5), (x + 1.5, y + 1.5), 4, lambda t: 0.9)
+
+    strokes = []
+    gaze = []
+    t = 600
+    steps = [
+        ((60, 60), (250, 60), "Look at the top left of the rim, then dot it on your page.", dot(250, 60), 300),
+        ((72, 172), (262, 170), "Look at the bottom left corner, then dot it.", dot(262, 170), 300),
+        ((150, 60), (340, 60), "Look at the top right of the rim, then dot it.", dot(340, 60), 300),
+    ]
+    for subject, page, caption, pts, dur in steps:
+        gaze.append({"at_ms": t, "x": float(subject[0]), "y": float(subject[1])})
+        t += 700
+        gaze.append({"at_ms": t, "x": float(page[0]), "y": float(page[1])})
+        strokes.append(stroke(t, dur, 0.85, [2.0, 3.0], pts, caption))
+        t += dur + 300
+    side_start = t
+    gaze.append({"at_ms": t, "x": 150.0, "y": 60.0})
+    t += 700
+    gaze.append({"at_ms": t, "x": 340.0, "y": 60.0})
+    strokes.append(stroke(t, 800, 0.35, [0.4, 1.6], line((340, 60), (328, 170), 14, even),
+                          "Draw the right side lightly, from the top dot down."))
+    t += 800 + 500
+    check_start = t
+    strokes.append(stroke(t, 700, 0.18, [0.3, 0.9], line((340, 60), (340, 170), 12, even),
+                          "Check its lean against a light vertical line from the top dot."))
+    t += 700 + 400
+    check_end = t
+    gaze.append({"at_ms": check_end, "x": 334.0, "y": 115.0})
+    strokes.append(stroke(t, 800, 0.7, [0.6, 2.0], line((340, 60), (328, 170), 14, even),
+                          "It leans in as the cup's side does, so go over it firmly."))
+    t += 800
+    end = t
+    gaze.append({"at_ms": end, "x": None, "y": None})
+    gaze = [g if g["x"] is not None else {"at_ms": g["at_ms"]} for g in gaze]
+    highlights = [
+        {"from_ms": side_start, "until_ms": check_end, "width": 12,
+         "points": [[150, 60], [138, 172]]},
+        {"from_ms": check_start, "until_ms": check_end, "width": 12,
+         "points": [[340, 60], [328, 170]]},
+    ]
+    s = strokes
+    stills = [
+        {"at_ms": s[2]["start_ms"] + s[2]["duration_ms"], "text": "Three dots on the page: the top left of the rim, the bottom left corner and the top right of the rim, each placed after looking at the cup."},
+        {"at_ms": s[3]["start_ms"] + s[3]["duration_ms"], "text": "The right side is drawn lightly from the top dot down, after looking at the cup's right side, which is lit."},
+        {"at_ms": s[4]["start_ms"] + s[4]["duration_ms"], "text": "A light vertical line from the top dot shows the drawn side leaning in, as the lit side of the cup does."},
+        {"at_ms": end - 1, "text": "The side is gone over firmly. The eye rests on the drawn line."},
+        {"at_ms": end, "text": "Finished: three dots and one checked side. The illustrator looks away from both to see the whole page."},
+    ]
+    return {
+        "kind": "strokes",
+        "title": "Look, dot, check",
+        "plate": {"width": 400, "height": 220},
+        "strokes": strokes,
+        "stills": stills,
+        "gaze": gaze,
+        "backdrop": backdrop,
+        "highlights": highlights,
+        "captions": [
+            {"at_ms": 0, "text": "Left, a cup; right, your page. Look at the cup before each mark."},
+        ],
+    }
+
+
+def write(name, demo, folder=HERE):
+    (folder / name).write_text(json.dumps(demo, indent=1) + "\n")
 
 
 if __name__ == "__main__":
     HERE.mkdir(exist_ok=True)
     write("taper.demo.json", taper_demo())
     write("hatching.demo.json", hatching_demo())
+    LOOKING.mkdir(exist_ok=True)
+    write("looking.demo.json", looking_demo(), LOOKING)

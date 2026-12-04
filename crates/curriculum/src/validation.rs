@@ -47,7 +47,8 @@ fn referenced(ids: &HashSet<&str>, id: &str, field: &str) -> Result<()> {
 
 /// Lesson and step fields that only format 2 defines.
 const FORMAT_2_LESSON_FIELDS: [&str; 2] = ["topic", "demos"];
-const FORMAT_2_STEP_FIELDS: [&str; 4] = ["demo", "headline", "minutes", "repetitions"];
+const FORMAT_2_STEP_FIELDS: [&str; 5] =
+    ["demo", "demo_still", "headline", "minutes", "repetitions"];
 
 /// Refuse, in a format 1 lesson, anything that format 2 added.
 pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
@@ -155,6 +156,7 @@ impl Lesson {
             asset.file = local_file(root, &asset.path, &format!("asset '{}'", asset.id))?;
         }
         let mut demos = HashSet::new();
+        let mut demo_stills = HashMap::new();
         for demo in &mut self.demos {
             insert_id(&mut demos, &demo.id, "demos")?;
             for (field, text) in [
@@ -173,6 +175,7 @@ impl Lesson {
             let context = format!("demo '{}'", demo.id);
             demo.file = local_file(root, &demo.path, &context)?;
             demo.demonstration = Demonstration::load(&demo.file).context(context)?;
+            demo_stills.insert(demo.id.clone(), demo.demonstration.stills.len());
         }
         let mut criteria = HashSet::new();
         for criterion in &self.criteria {
@@ -204,6 +207,23 @@ impl Lesson {
             }
             if let Some(id) = &step.demo {
                 referenced(&demos, id, &format!("step '{}' demo", step.id))?;
+            }
+            if let Some(still) = step.demo_still {
+                let Some((id, stills)) = step
+                    .demo
+                    .as_deref()
+                    .and_then(|id| demo_stills.get(id).map(|n| (id, *n)))
+                else {
+                    bail!(
+                        "step '{}' demo_still needs a demo on the same step",
+                        step.id
+                    );
+                };
+                ensure!(
+                    (1..=stills).contains(&still),
+                    "step '{}' demo_still {still} must be from 1 to {stills}, the stills of demo '{id}'",
+                    step.id
+                );
             }
             if let Some(headline) = &step.headline {
                 ensure!(

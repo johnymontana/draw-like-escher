@@ -766,6 +766,8 @@ struct Preferences {
 
 pub(super) struct Presentation {
     prefs: Preferences,
+    /// The operating system asks for reduced motion (`crate::system_motion`).
+    system_reduced_motion: bool,
     pub(super) controls_open: bool,
     /// Where focus was when lamp mode began; Esc gives it back.
     lamp_origin: Option<FocusHandle>,
@@ -796,11 +798,14 @@ impl Presentation {
             .unwrap_or_default();
         prefs.size = prefs.size.min(FONT_SIZES.len() - 1);
         Theme::global_mut(cx).font_size = px(FONT_SIZES[prefs.size]);
-        // Demonstrations, and GPUI's own animations, read the setting from here.
-        cx.set_reduce_motion(prefs.reduced_motion);
+        // Demonstrations, and GPUI's own animations, read the setting from here. The system's
+        // reduce-motion setting turns it on as well.
+        let system_reduced_motion = crate::system_motion::reduce_motion().unwrap_or(false);
+        cx.set_reduce_motion(prefs.reduced_motion || system_reduced_motion);
         let keys = MainFocus::default();
         let presentation = Self {
             prefs,
+            system_reduced_motion,
             controls_open: false,
             lamp_origin: None,
             lamp_returning: false,
@@ -834,8 +839,19 @@ impl Presentation {
     pub(super) fn handle(&self, id: &'static str, cx: &mut App) -> FocusHandle {
         self.keys.handle(id, cx)
     }
+    /// Reduced motion is on: the learner turned it on, or the system asks for it.
     pub(super) fn reduced_motion(&self) -> bool {
-        self.prefs.reduced_motion
+        self.prefs.reduced_motion || self.system_reduced_motion
+    }
+    /// Read the system's reduce-motion setting again, as when the window becomes active, and
+    /// follow it. Returns whether reduced motion changed.
+    pub(super) fn follow_system_motion(&mut self, cx: &mut App) -> bool {
+        let was = self.reduced_motion();
+        if let Some(system) = crate::system_motion::reduce_motion() {
+            self.system_reduced_motion = system;
+        }
+        cx.set_reduce_motion(self.reduced_motion());
+        was != self.reduced_motion()
     }
 }
 
@@ -980,8 +996,9 @@ impl Player {
         self.save_preferences(cx);
     }
     fn motion(&mut self, cx: &mut Context<Self>) {
+        self.presentation.follow_system_motion(cx);
         self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
-        cx.set_reduce_motion(self.presentation.prefs.reduced_motion);
+        cx.set_reduce_motion(self.presentation.reduced_motion());
         self.save_preferences(cx);
     }
     pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
@@ -1129,6 +1146,12 @@ impl Player {
                 "motion-note",
                 "With reduced motion on, demonstrations show their stills, each with its text step, instead of moving, and the studio clock shows its time in words, without the draining arc.",
             )))
+            .when(self.presentation.system_reduced_motion, |row| {
+                row.child(div().w_full().text_sm().child(words(
+                    "motion-system",
+                    "Your computer's settings ask for reduced motion, so it stays on here while they do.",
+                )))
+            })
             .child(
                 self.display_link("reader", "Reading view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
