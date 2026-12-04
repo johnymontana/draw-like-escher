@@ -1,0 +1,633 @@
+{
+  "svg": "ghost-line.strokes.svg",
+  "title": "Ghost a sloping edge twice",
+  "speed": 370,
+  "pause_ms": 700,
+  "strokes": [
+    {
+      "shape": "#start",
+      "backdrop": true,
+      "width": [
+        7,
+        7
+      ],
+      "tone": 0.7,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#end",
+      "backdrop": true,
+      "width": [
+        7,
+        7
+      ],
+      "tone": 0.7,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#try-start",
+      "backdrop": true,
+      "width": [
+        7,
+        7
+      ],
+      "tone": 0.7,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#try-end",
+      "backdrop": true,
+      "width": [
+        7,
+        7
+      ],
+      "tone": 0.7,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#land",
+      "width": [
+        3,
+        5
+      ],
+      "tone": 0.77,
+      "duration_ms": 1550,
+      "pause_ms": 5400,
+      "caption": "Third pass: lower the tip at the left dot. Move from the shoulder and carry the line to the far dot in one breath.",
+      "still": "The two rehearsals left clean paper. A single light line now joins the upper dots.",
+      "pressure": [
+        0.5,
+        0.72,
+        0.68,
+        0.64,
+        0.48
+      ],
+      "pace": "steady"
+    },
+    {
+      "shape": "#search",
+      "width": [
+        2,
+        4
+      ],
+      "tone": 0.63,
+      "duration_ms": 1900,
+      "pause_ms": 1250,
+      "caption": "Below, the point searches for the path while touching the paper. The wrist steers back and forth.",
+      "still": "The searching line wanders on either side of the intended path and falls short.",
+      "pressure": [
+        0.7,
+        0.4,
+        0.8,
+        0.45,
+        0.55,
+        0.65
+      ]
+    },
+    {
+      "shape": "#patch",
+      "width": [
+        2,
+        4
+      ],
+      "tone": 0.7,
+      "duration_ms": 650,
+      "pause_ms": 350,
+      "caption": "Short corrections leave a doubled edge. On a fresh pair of dots, rehearse in the air twice before touching down.",
+      "still": "Compare the upper edge with the lower one. The repeated corrections below leave several edges for the eye to follow.",
+      "pressure": [
+        0.7,
+        0.75,
+        0.5
+      ]
+    }
+  ],
+  "gaze": [
+    {
+      "at_ms": 0,
+      "x": 561,
+      "y": 61
+    },
+    {
+      "at_ms": 7200
+    }
+  ],
+  "highlights": [
+    {
+      "from_ms": 300,
+      "until_ms": 419,
+      "points": [
+        [
+          75.0,
+          130.0
+        ],
+        [
+          118.0,
+          98.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 419,
+      "until_ms": 538,
+      "points": [
+        [
+          107.4,
+          125.4
+        ],
+        [
+          150.4,
+          93.4
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 538,
+      "until_ms": 656,
+      "points": [
+        [
+          139.8,
+          120.8
+        ],
+        [
+          182.8,
+          88.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 656,
+      "until_ms": 775,
+      "points": [
+        [
+          172.2,
+          116.2
+        ],
+        [
+          215.2,
+          84.2
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 775,
+      "until_ms": 894,
+      "points": [
+        [
+          204.6,
+          111.6
+        ],
+        [
+          247.6,
+          79.6
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 894,
+      "until_ms": 1012,
+      "points": [
+        [
+          237.0,
+          107.0
+        ],
+        [
+          280.0,
+          75.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1012,
+      "until_ms": 1131,
+      "points": [
+        [
+          269.4,
+          102.4
+        ],
+        [
+          312.4,
+          70.4
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1131,
+      "until_ms": 1250,
+      "points": [
+        [
+          301.8,
+          97.8
+        ],
+        [
+          344.8,
+          65.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1250,
+      "until_ms": 1369,
+      "points": [
+        [
+          334.2,
+          93.2
+        ],
+        [
+          377.2,
+          61.2
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1369,
+      "until_ms": 1488,
+      "points": [
+        [
+          366.6,
+          88.6
+        ],
+        [
+          409.6,
+          56.6
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1488,
+      "until_ms": 1606,
+      "points": [
+        [
+          399.0,
+          84.0
+        ],
+        [
+          442.0,
+          52.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1606,
+      "until_ms": 1725,
+      "points": [
+        [
+          431.4,
+          79.4
+        ],
+        [
+          474.4,
+          47.4
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1725,
+      "until_ms": 1844,
+      "points": [
+        [
+          463.8,
+          74.8
+        ],
+        [
+          506.8,
+          42.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1844,
+      "until_ms": 1962,
+      "points": [
+        [
+          496.2,
+          70.2
+        ],
+        [
+          539.2,
+          38.2
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 1962,
+      "until_ms": 2081,
+      "points": [
+        [
+          528.6,
+          65.6
+        ],
+        [
+          571.6,
+          33.6
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 2081,
+      "until_ms": 2200,
+      "points": [
+        [
+          561.0,
+          61.0
+        ],
+        [
+          604.0,
+          29.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 2700,
+      "until_ms": 2819,
+      "points": [
+        [
+          75.0,
+          130.0
+        ],
+        [
+          118.0,
+          98.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 2819,
+      "until_ms": 2938,
+      "points": [
+        [
+          107.4,
+          125.4
+        ],
+        [
+          150.4,
+          93.4
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 2938,
+      "until_ms": 3056,
+      "points": [
+        [
+          139.8,
+          120.8
+        ],
+        [
+          182.8,
+          88.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3056,
+      "until_ms": 3175,
+      "points": [
+        [
+          172.2,
+          116.2
+        ],
+        [
+          215.2,
+          84.2
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3175,
+      "until_ms": 3294,
+      "points": [
+        [
+          204.6,
+          111.6
+        ],
+        [
+          247.6,
+          79.6
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3294,
+      "until_ms": 3412,
+      "points": [
+        [
+          237.0,
+          107.0
+        ],
+        [
+          280.0,
+          75.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3412,
+      "until_ms": 3531,
+      "points": [
+        [
+          269.4,
+          102.4
+        ],
+        [
+          312.4,
+          70.4
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3531,
+      "until_ms": 3650,
+      "points": [
+        [
+          301.8,
+          97.8
+        ],
+        [
+          344.8,
+          65.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3650,
+      "until_ms": 3769,
+      "points": [
+        [
+          334.2,
+          93.2
+        ],
+        [
+          377.2,
+          61.2
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3769,
+      "until_ms": 3888,
+      "points": [
+        [
+          366.6,
+          88.6
+        ],
+        [
+          409.6,
+          56.6
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 3888,
+      "until_ms": 4006,
+      "points": [
+        [
+          399.0,
+          84.0
+        ],
+        [
+          442.0,
+          52.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 4006,
+      "until_ms": 4125,
+      "points": [
+        [
+          431.4,
+          79.4
+        ],
+        [
+          474.4,
+          47.4
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 4125,
+      "until_ms": 4244,
+      "points": [
+        [
+          463.8,
+          74.8
+        ],
+        [
+          506.8,
+          42.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 4244,
+      "until_ms": 4362,
+      "points": [
+        [
+          496.2,
+          70.2
+        ],
+        [
+          539.2,
+          38.2
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 4362,
+      "until_ms": 4481,
+      "points": [
+        [
+          528.6,
+          65.6
+        ],
+        [
+          571.6,
+          33.6
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "from_ms": 4481,
+      "until_ms": 4600,
+      "points": [
+        [
+          561.0,
+          61.0
+        ],
+        [
+          604.0,
+          29.0
+        ]
+      ],
+      "width": 14
+    }
+  ],
+  "captions": [
+    {
+      "at_ms": 0,
+      "text": "First pass in the air. Look at the far dot. The short blue sliver follows the hovering pencil; the paper stays clear."
+    },
+    {
+      "at_ms": 2400,
+      "text": "Return to the start. Rehearse the same path a second time without touching the sheet."
+    }
+  ],
+  "stills": [
+    {
+      "at_ms": 1180,
+      "text": "First rehearsal: the sliver marks the airborne tip. No graphite connects the upper dots."
+    },
+    {
+      "at_ms": 4330,
+      "text": "Second rehearsal: the tip approaches the far dot again. The gap between the dots is still clean."
+    },
+    {
+      "at_ms": 6080,
+      "text": "Third pass: the pencil has landed. A single graphite edge is growing from the left dot."
+    }
+  ]
+}

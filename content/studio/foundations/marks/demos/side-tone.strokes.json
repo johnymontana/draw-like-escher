@@ -1,0 +1,189 @@
+{
+  "svg": "side-tone.strokes.svg",
+  "title": "Roll onto the side of the lead",
+  "speed": 380,
+  "pause_ms": 700,
+  "strokes": [
+    {
+      "shape": "#paper1",
+      "backdrop": true,
+      "width": [
+        1.5,
+        1.5
+      ],
+      "tone": 0.35,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#body1",
+      "backdrop": true,
+      "width": [
+        2,
+        2
+      ],
+      "tone": 0.65,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#lead1",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.78,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#paper2",
+      "backdrop": true,
+      "width": [
+        1.5,
+        1.5
+      ],
+      "tone": 0.35,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#body2",
+      "backdrop": true,
+      "width": [
+        2,
+        2
+      ],
+      "tone": 0.65,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#lead2",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.78,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#paper3",
+      "backdrop": true,
+      "width": [
+        1.5,
+        1.5
+      ],
+      "tone": 0.35,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#body3",
+      "backdrop": true,
+      "width": [
+        2,
+        2
+      ],
+      "tone": 0.65,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#lead3",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.78,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#edge",
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.52,
+      "duration_ms": 1500,
+      "pause_ms": 500,
+      "caption": "Start on the edge of the exposed 4B lead. Keep a light touch and pull a narrow band.",
+      "still": "The top pencil is tilted up. Only the edge of the lead touches, leaving a narrow strip.",
+      "pressure": [
+        1,
+        1
+      ],
+      "lead": "side"
+    },
+    {
+      "shape": "#roll",
+      "width": [
+        4,
+        35
+      ],
+      "tone": 0.52,
+      "duration_ms": 2800,
+      "pause_ms": 1250,
+      "caption": "Lower the barrel almost parallel to the page. Roll onto the long face as you pull across. The band opens out.",
+      "still": "Middle row: more of the graphite lies on the paper. The band widens without a dark groove.",
+      "pressure": [
+        0.05,
+        0.28,
+        0.59,
+        0.85,
+        1,
+        1
+      ],
+      "lead": "side"
+    },
+    {
+      "shape": "#dig",
+      "width": [
+        3,
+        5
+      ],
+      "tone": 0.98,
+      "duration_ms": 1750,
+      "pause_ms": 1500,
+      "caption": "Try the common error underneath: keep the point steep and push harder. It leaves a dark wire. Lower the pencil to gain width.",
+      "still": "The steep pencil below made a narrow dark groove. Compare it with the broad middle band.",
+      "pressure": [
+        0.6,
+        0.85,
+        1,
+        1,
+        1
+      ],
+      "lead": "point"
+    }
+  ],
+  "stills": [
+    {
+      "at_ms": 4570,
+      "text": "Partway along the middle pass, the broad face begins touching the sheet. Compare its growing width with the first strip."
+    }
+  ]
+}

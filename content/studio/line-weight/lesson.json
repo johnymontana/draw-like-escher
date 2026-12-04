@@ -1,6 +1,6 @@
 {
   "id": "line-weight-warmup",
-  "version": 4,
+  "version": 5,
   "title": "Line-weight warm-up",
   "skills": [
     "line-weight"
@@ -67,7 +67,8 @@
       "kind": "example",
       "headline": "Trace the tent’s two sloping edges in the air",
       "prompt": "Fold a paper strip like a tent. Trace the two sloping edges in the air. The nearer one crosses the farther one.",
-      "asset": "look"
+      "asset": "look",
+      "demo": "ghost-line"
     },
     {
       "id": "draw",
@@ -124,6 +125,15 @@
       "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
       "attribution": "Drawing Studio · generated hand study",
       "description": "A shaped tip presses into a graphite patch and lifts cleanly. The grey stays intact around the lighter spot."
+    },
+    {
+      "id": "ghost-line",
+      "path": "demos/ghost-line.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original vector study and timing plan in demos/ghost-line.strokes.svg and demos/ghost-line.strokes.json, built with svg-strokes on 2026-12-04. Educator review pending.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original AI-authored demonstration",
+      "description": "The pencil hovers twice between target dots, then draws one sloping edge. A second attempt illustrates steering and patching the mark."
     }
   ]
 }

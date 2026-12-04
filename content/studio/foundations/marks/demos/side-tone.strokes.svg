@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <title>Side-of-lead tone: pencil inclination and the width of its mark</title>
+  <path id="paper1" d="M 18 76 H 156" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="body1" d="M 45.0 74.0 L 68.2 66.7 L 127.8 36.6 L 124.2 29.4 L 64.6 59.6 Z" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="lead1" d="M 45.0 74.0 L 55.7 68.6" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="paper2" d="M 18 169 H 156" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="body2" d="M 45.0 167.0 L 69.3 167.9 L 146.5 158.0 L 145.5 150.0 L 68.3 160.0 Z" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="lead2" d="M 45.0 167.0 L 56.9 165.5" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="paper3" d="M 18 269 H 156" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="body3" d="M 45.0 267.0 L 64.7 252.7 L 98.9 217.8 L 93.1 212.2 L 58.9 247.1 Z" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="lead3" d="M 45.0 267.0 L 53.4 258.4" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="edge" d="M 190 74 Q 365 69 585 74" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="roll" d="M 190 166 Q 370 159 585 166" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="dig" d="M 190 267 Q 385 258 585 267" fill="none" stroke="#424039" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -33,7 +33,8 @@ On 2026-12-03 the project owner decided to "assume a full spectrum kit of pencil
 | --- | --- | --- |
 | Four marks across the pencil range | sample | 2H |
 | Four marks across the pencil range | lift | HB |
-| Four marks across the pencil range | repeat | HB, 4B |
+| Four marks across the pencil range | repeat | HB |
+| Four marks across the pencil range | roll | 4B |
 | Four marks across the pencil range | adjust | 4B |
 | Four marks across the pencil range | inspect | HB |
 | Four marks across the pencil range | new-strip | 2H, 4B |

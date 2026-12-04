@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 5,
+  "version": 6,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -83,6 +83,15 @@
       "rights": "Original generated teaching references for redistribution with Drawing Studio and its printable exercises.",
       "attribution": "Drawing Studio · generated hand study",
       "description": "A writing grip brings the point to the paper. Taking the pencil farther back and lowering it brings a broader side of the lead into contact."
+    },
+    {
+      "id": "side-tone",
+      "path": "demos/side-tone.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original vector study and timing plan in demos/side-tone.strokes.svg and demos/side-tone.strokes.json, built with svg-strokes on 2026-12-04. Educator review pending.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original AI-authored demonstration",
+      "description": "Three pencil side views show the steep edge, the nearly flat broad face, and the dark groove left by pushing the point."
     }
   ],
   "criteria": [
@@ -111,10 +120,18 @@
     {
       "id": "repeat",
       "kind": "example",
-      "headline": "Hatch box three, then glide the 4B's side",
-      "prompt": "Fill box three with parallel HB strokes. Place two guide strokes, then divide the interval by eye. For the fourth box, bare a long lead on your 4B with the craft knife and sandpaper block. Lower the pencil and glide the long side of the graphite across the paper. Rotate the pencil until the band broadens.",
+      "headline": "Space the HB hatching across box three",
+      "prompt": "Fill box three with parallel HB strokes. Place two guide strokes, then divide the interval by eye.",
       "asset": "families",
       "demo": "hatching"
+    },
+    {
+      "id": "roll",
+      "kind": "practice",
+      "headline": "Roll the 4B onto its side in box four",
+      "prompt": "In the fourth box pull a band with a 4B. Keep your touch light. Lower the pencil until its side grazes the paper, then roll the lead to widen the band. Draw one steep, dark line beneath it to compare contact width.",
+      "asset": "families",
+      "demo": "side-tone"
     },
     {
       "id": "compare",
