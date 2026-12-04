@@ -278,6 +278,99 @@ impl Player {
             }))
     }
 
+    /// One tab stop for the lesson's steps. The active segment is taller as well as darker.
+    fn step_strip(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let count = self.lesson().steps.len() + 1;
+        let current = self.stage;
+        let focus = self.presentation.keys.handle("lesson-step-strip", cx);
+        let increment = cx.entity().downgrade();
+        let decrement = increment.clone();
+        let label = format!("Step {} of {count}", current + 1);
+        div()
+            .id("lesson-step-strip")
+            .role(Role::Slider)
+            .aria_label("Lesson steps")
+            .aria_value(label.clone())
+            .aria_numeric_value((current + 1) as f64)
+            .aria_min_numeric_value(1.)
+            .aria_max_numeric_value(count as f64)
+            .aria_numeric_value_step(1.)
+            .track_focus(&focus)
+            .on_a11y_action(AccessibleAction::Increment, move |_, _, cx| {
+                let _ = increment.update(cx, |this, cx| this.select_strip_step(current + 1, cx));
+            })
+            .on_a11y_action(AccessibleAction::Decrement, move |_, _, cx| {
+                let _ = decrement.update(cx, |this, cx| {
+                    this.select_strip_step(current.saturating_sub(1), cx)
+                });
+            })
+            .on_action(cx.listener(|this, _: &crate::keymap::NextStage, _, cx| {
+                this.select_strip_step(this.stage + 1, cx);
+                cx.stop_propagation();
+            }))
+            .on_action(
+                cx.listener(|this, _: &crate::keymap::PreviousStage, _, cx| {
+                    this.select_strip_step(this.stage.saturating_sub(1), cx);
+                    cx.stop_propagation();
+                }),
+            )
+            .w_full()
+            .flex()
+            .items_center()
+            .gap(crate::theme::GAP_ROW)
+            .px(crate::theme::TAG_PAD_X)
+            .border_2()
+            .border_color(transparent_black())
+            .rounded(crate::theme::RADIUS_CONTROL)
+            .focus(|style| style.border_color(rgb(crate::theme::FOCUS_RING)))
+            .child(div().text_sm().whitespace_nowrap().child(label))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .items_center()
+                    .children((0..count).map(|step| {
+                        let focus = focus.clone();
+                        div()
+                            .id(("step-segment", step))
+                            .flex_1()
+                            .h(crate::theme::STEP_STRIP_HIT)
+                            .flex()
+                            .items_center()
+                            .px(crate::theme::STEP_DIVIDER_INSET)
+                            .cursor_pointer()
+                            .on_mouse_down(
+                                MouseButton::Left,
+                                cx.listener(move |this, _, window, cx| {
+                                    focus.focus(window, cx);
+                                    this.select_strip_step(step, cx);
+                                }),
+                            )
+                            .child(
+                                div()
+                                    .w_full()
+                                    .h(if step == current { px(10.) } else { px(4.) })
+                                    .rounded(crate::theme::RADIUS_KEYCAP)
+                                    .border_1()
+                                    .border_color(rgb(crate::theme::BORDER))
+                                    .when(step <= current, |mark| {
+                                        mark.bg(rgb(crate::theme::TEXT_ON_BENCH))
+                                    }),
+                            )
+                    })),
+            )
+    }
+
+    fn select_strip_step(&mut self, target: usize, cx: &mut Context<Self>) {
+        let target = target.min(self.lesson().steps.len());
+        if target != self.stage {
+            self.go_to(target);
+            self.checkpoint(cx);
+            cx.notify();
+        }
+    }
+
     /// The lesson footer: the tray toggle on the left, Back and the step's one primary action on
     /// the right. It never wraps.
     pub(super) fn lesson_footer(&self, cx: &mut Context<Self>) -> Div {
@@ -289,23 +382,28 @@ impl Player {
         } else {
             ("Next", Command::Next, None)
         };
-        div()
+        let navigation = div()
             .relative()
-            .flex_none()
             .flex()
             .items_center()
             .gap(crate::theme::GAP_ROW)
-            .border_t_1()
-            .border_color(rgb(crate::theme::BORDER))
-            .px(crate::theme::GUTTER)
-            .py(crate::theme::BAND_PAD_Y)
             .child(self.tray_toggle(cx))
             .when(self.tray, |row| row.child(self.tray(cx)))
             .child(div().flex_1())
             .when(self.stage > 0, |row| {
                 row.child(self.key_button("step-back", "Back", Some("←"), Command::Back, false, cx))
             })
-            .child(self.primary_button(label, keycap, command, cx))
+            .child(self.primary_button(label, keycap, command, cx));
+        div()
+            .flex_none()
+            .flex()
+            .flex_col()
+            .border_t_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .px(crate::theme::GUTTER)
+            .py(crate::theme::BAND_PAD_Y)
+            .child(self.step_strip(cx))
+            .child(navigation)
     }
 }
 

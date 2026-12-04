@@ -55,6 +55,7 @@ pub struct Player {
     /// The lesson footer's overflow tray is open.
     tray: bool,
     kit_open: bool,
+    show_step_details: bool,
     zoom: usize,
     /// The studio clock on a timed step, kept in memory only.
     clock: clock::StudioClock,
@@ -96,6 +97,7 @@ impl Player {
             quiet: false,
             tray: false,
             kit_open: false,
+            show_step_details: false,
             zoom: 0,
             clock: Default::default(),
             focus,
@@ -180,6 +182,7 @@ impl Player {
     }
 
     fn go_to(&mut self, stage: usize) {
+        self.show_step_details = false;
         self.stage = stage.min(self.lesson().steps.len());
         self.leave_close();
         self.tool_error = None;
@@ -332,7 +335,11 @@ impl Player {
                     .h(relative(scale))
                     .child(
                         img(asset.file.clone())
+                            .absolute()
+                            .inset_0()
                             .size_full()
+                            .min_h_0()
+                            .min_w_0()
                             .object_fit(ObjectFit::Contain)
                             .with_fallback(move || {
                                 div()
@@ -441,8 +448,11 @@ impl Player {
             .text_color(rgb(crate::theme::TEXT_ON_BENCH))
             .child(self.presentation.keys.settle(&self.focus, settle));
         // The Desk and the Bench keep their title band and scroll their sheet below it.
-        let whole_page =
-            compact && self.browser.is_none() && !self.quiet && self.room_key_context().is_none();
+        let whole_page = compact
+            && self.browser.is_none()
+            && !self.quiet
+            && self.room_key_context().is_none()
+            && (self.desk.screen.is_some() || self.closing() || f32::from(size.height) < 310.);
         // In a small window the whole page scrolls, header and footer included.
         let page = whole_page.then(|| {
             if self.desk.screen.is_some() {
@@ -512,27 +522,41 @@ impl Player {
         // the step's own instruction is the largest text on screen.
         let opening = self.stage == 0;
         let step_words = lesson_step(lesson, self.stage);
-        let mut position = format!(
-            "{phase}    ·    Step {} of {}",
-            self.stage + 1,
-            lesson.steps.len() + 1
-        );
-        for part in step_words.line_parts() {
-            position.push_str("    ·    ");
-            position.push_str(part);
-        }
-        let instructions = div()
+        let position = std::iter::once(phase.to_string())
+            .chain(
+                step_words
+                    .line_parts()
+                    .map(|part| part.replace(' ', "\u{a0}")),
+            )
+            .collect::<Vec<_>>()
+            .join("   ·   ");
+        let heading_block = div()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_TIGHT)
+            .child(
+                status("step-position", position)
+                    .text_sm()
+                    .text_color(rgb(crate::theme::ACCENT)),
+            )
+            .child(
+                heading("step-headline", 1, step_words.headline.to_string())
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_size(crate::theme::STEP_HEADLINE_SIZE)
+                    .line_height(relative(crate::theme::STEP_HEADLINE_LEADING)),
+            );
+        let body = step_words.body;
+        let summary_end = first_sentence_end(body);
+        let expandable = summary_end < body.len();
+        let shown = if self.show_step_details {
+            body
+        } else {
+            &body[..summary_end]
+        };
+        let details = div()
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_BLOCK)
-            .child(heading("lesson-title", 1, lesson.title.clone()).when_else(
-                opening,
-                |el| {
-                    el.font_family(crate::theme::DISPLAY_FAMILY)
-                        .text_size(crate::theme::LESSON_TITLE_SIZE)
-                },
-                |el| el.text_sm(),
-            ))
             .when(opening && lesson.id == "mug", |el| {
                 let label = if self.kit_open {
                     "Hide drawing kit"
@@ -550,35 +574,32 @@ impl Player {
                 )
                 .when(self.kit_open, |column| column.child(kit_list()))
             })
-            // Announced on every step change, so the learner hears where they are.
-            .child(
-                status("step-position", position)
-                    .text_sm()
-                    .text_color(rgb(crate::theme::ACCENT)),
-            )
             .children(clock)
-            .child(
-                heading("step-headline", 2, step_words.headline.to_string())
-                    .font_weight(FontWeight::BOLD)
-                    .text_size(crate::theme::STEP_HEADLINE_SIZE)
-                    .line_height(relative(crate::theme::STEP_HEADLINE_LEADING)),
-            )
             .when(!step_words.body.is_empty(), |el| {
+                el.child(div().text_lg().child(words("step-body", shown.to_string())))
+            })
+            .when(expandable, |el| {
+                let label = if self.show_step_details {
+                    "Show short instruction"
+                } else {
+                    "Read full instruction"
+                };
                 el.child(
-                    div()
-                        .text_xl()
-                        .child(words("step-body", step_words.body.to_string())),
+                    self.button_face("step-details", label, false)
+                        .self_start()
+                        .aria_expanded(self.show_step_details)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.show_step_details = !this.show_step_details;
+                            cx.notify();
+                        })),
                 )
             });
-        let check_card = criterion.and_then(|id| lesson.criterion(id)).map(|c| {
-            self_check_card(
-                self.skill_title(&c.skill),
-                c.prompt.clone(),
-                f32::from(size.width),
-                text,
-                compact,
-            )
-        });
+
+        let details = details.children(
+            criterion
+                .and_then(|id| lesson.criterion(id))
+                .map(|c| self_check_card(self.skill_title(&c.skill), c.prompt.clone())),
+        );
         let caption = active_reference.then(|| {
             div()
                 .text_sm()
@@ -644,10 +665,16 @@ impl Player {
                         .map(crate::theme::sheet)
                         .p(crate::theme::SHEET_PAD)
                         .child(
-                            instructions.w(px((instruction_width
-                                - 2.
-                                - 2. * crate::theme::SHEET_PAD.0 * text)
-                                .max(text))),
+                            div()
+                                .flex()
+                                .flex_col()
+                                .gap(crate::theme::GAP_BLOCK)
+                                .child(heading_block)
+                                .child(details)
+                                .w(px((instruction_width
+                                    - 2.
+                                    - 2. * crate::theme::SHEET_PAD.0 * text)
+                                    .max(text))),
                         ),
                 )
                 .child(
@@ -708,27 +735,27 @@ impl Player {
                         .flex()
                         .flex_col()
                         .gap(crate::theme::GAP_BLOCK)
-                        .child(instructions)
+                        .child(heading_block)
                         .children(demo)
                         .when(active_reference, |el| {
                             el.child(self.reference(div().w_full().h(px(art_height.max(0.)))))
                         })
                         .children(caption)
-                        .children(example_controls),
+                        .children(example_controls)
+                        .child(details),
                 )
         };
         // After the last step the lesson close takes the place of the stage and its footer.
-        let (stage, footer, check_card) = if self.closing() {
+        let (stage, footer) = if self.closing() {
             self.presentation.keys.region(Some(&self.scroll));
             let close = self.lesson_close(whole_page, window, cx);
             self.presentation.keys.region(page.as_ref());
-            (close, self.close_footer(cx), None)
+            (close, self.close_footer(cx))
         } else {
             self.presentation.keys.region(page.as_ref());
             (
                 stage.into_any_element(),
                 self.lesson_footer(cx).into_any_element(),
-                check_card,
             )
         };
         // The lesson keeps no band of its own: the rail reaches the sketchbook, the breadcrumb
@@ -743,81 +770,26 @@ impl Player {
                 )
             })
             .child(stage)
-            .children(check_card)
             .child(footer)
     }
 }
 
-/// The gutters either side of the self-check card, in multiples of the base text size.
-const CHECK_MARGINS_REMS: f32 = 2. * crate::theme::GUTTER.0;
-/// Width of the card's label column, in multiples of the base text size.
-const CHECK_LABEL_REMS: f32 = 8.;
-/// The card's padding on both sides, left border and the gap after its label, together, in
-/// multiples of the base text size, with a little to spare for the border.
-const CHECK_INSET_REMS: f32 = 2. * crate::theme::INSET_PAD.0 + crate::theme::GAP_SECTION.0 + 0.25;
-
-/// The lesson's self-check as one card, pinned between the stage and the footer on every step
-/// that uses it. It keeps the same place and width whether the step shows art or only text, so
-/// it reads as a card that stays put from step to step, and it never takes the art's place.
-///
-/// The question gets a definite width so it wraps once, at the width it is painted: with only a
-/// maximum, this GPUI version can wrap a closing "?" onto a line of its own.
-fn self_check_card(
-    skill: String,
-    prompt: String,
-    window_width: f32,
-    rem: f32,
-    compact: bool,
-) -> Div {
-    let width = (window_width - CHECK_MARGINS_REMS * rem).max(rem);
-    // A narrow window stacks the label over the question, so no gap sits beside the label.
-    let (label_width, question) = if compact {
-        let inner = width - (CHECK_INSET_REMS - 1.) * rem;
-        (inner, inner)
-    } else {
-        let label = CHECK_LABEL_REMS * rem;
-        (label, width - label - CHECK_INSET_REMS * rem)
-    };
-    let name = format!("Self-check · {skill}");
-    div()
-        .flex_none()
-        .px(crate::theme::GUTTER)
-        .pb(crate::theme::BAND_PAD_Y)
+/// The check stays with the instruction when the stage reflows or the type grows.
+fn self_check_card(skill: String, prompt: String) -> Stateful<Div> {
+    group("self-check", format!("Self-check · {skill}"))
+        .w_full()
+        .flex()
+        .flex_col()
+        .gap(crate::theme::GAP_TIGHT)
+        .border_l_2()
+        .border_color(rgb(crate::theme::ACCENT))
+        .pl(crate::theme::INDENT_NARROW)
         .child(
-            group("self-check", name)
-                .w(px(width))
-                .flex()
-                .when(compact, |card| card.flex_col())
-                .gap(crate::theme::GAP_SECTION)
-                .p(crate::theme::INSET_PAD)
-                // A sheet with a hairline edge; the blue bar sits on its label, since one
-                // element draws one border colour.
-                .map(crate::theme::sheet)
-                .bg(rgb(crate::theme::SURFACE_STAGE))
-                .child(
-                    div()
-                        .flex_none()
-                        .w(px(label_width.max(0.)))
-                        .flex()
-                        .flex_col()
-                        .border_l_2()
-                        .border_color(rgb(crate::theme::ACCENT))
-                        .pl(crate::theme::INDENT_NARROW)
-                        .text_sm()
-                        .child(
-                            div()
-                                .font_weight(FontWeight::BOLD)
-                                .text_color(rgb(crate::theme::ACCENT))
-                                .child("Self-check"),
-                        )
-                        .child(skill),
-                )
-                .child(
-                    div()
-                        .w(px(question.max(rem)))
-                        .child(words("self-check-question", prompt)),
-                ),
+            heading("self-check-title", 2, format!("Self-check · {skill}"))
+                .font_weight(FontWeight::BOLD)
+                .text_sm(),
         )
+        .child(words("self-check-question", prompt))
 }
 
 /// The drawing kit from [`crate::kit`], one line per kind of supply, under the first lesson's

@@ -769,7 +769,10 @@ pub const CATALOG_STACKED_LIST_SHARE: f32 = 0.4;
 
 /// Share of the lesson stage's width that the art plate takes when the instructions sit
 /// beside it. The plate runs the full height of the stage and the art scales to fit inside it.
-pub const STAGE_PLATE_SHARE: f32 = 0.6;
+pub const STAGE_PLATE_SHARE: f32 = 0.64;
+/// Vertical pointer target for each segment of the lesson navigator.
+pub const STEP_STRIP_HIT: Rems = Rems(1.5);
+pub const STEP_DIVIDER_INSET: Pixels = px(1.);
 /// Widest instruction column beside the art plate, in multiples of the base text size
 /// (about 46 characters of step text).
 pub const INSTRUCTION_MEASURE_REMS: f32 = 30.;
