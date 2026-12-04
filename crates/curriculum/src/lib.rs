@@ -174,4 +174,30 @@ impl Lesson {
     pub fn criterion(&self, id: &str) -> Option<&Criterion> {
         self.criteria.iter().find(|criterion| criterion.id == id)
     }
+
+    /// The stage showing exercise `id`: a step's index, or one past the last step
+    /// for the independent exercise.
+    pub fn stage_of(&self, id: &str) -> Option<usize> {
+        if id == self.transfer.id {
+            return Some(self.steps.len());
+        }
+        self.steps.iter().position(|step| step.id == id)
+    }
+
+    /// Whether a drawing saved at exercise `exercise_id` and judged by criterion
+    /// `criterion_id`, asking `prompt` about `skill`, still belongs to this lesson,
+    /// whatever version it was saved under. New pictures and reworded steps keep it.
+    /// A removed exercise ID, or a check whose ID, skill or prompt changed, does not.
+    pub fn keeps_saved_work(
+        &self,
+        exercise_id: &str,
+        criterion_id: &str,
+        skill: &str,
+        prompt: &str,
+    ) -> bool {
+        self.stage_of(exercise_id).is_some()
+            && self
+                .criterion(criterion_id)
+                .is_some_and(|c| c.skill == skill && c.prompt == prompt)
+    }
 }

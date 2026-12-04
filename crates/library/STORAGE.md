@@ -11,7 +11,7 @@ One storage worker serializes learner writes in a platform data directory. Its g
 | Judgment | Attempt UUID, one judgment per saved drawing | Source (self-review, reader-test, geometric-check), outcome (observed, uncertain, unreviewed), and learner observation. A quick save records an unreviewed self-review with the learner's note; a later review may answer it once |
 | Media | Lowercase SHA-256 of the imported bytes | Library-relative path shared by attempts using the same file |
 
-Slugs follow the [lesson contract](../../content/schema/README.md). The slash delimiter is outside the slug alphabet. A new drawing always gets a new attempt UUID. An uncertain check is preserved. Skill evidence follows the attempt's HAS_EVIDENCE edge through a dated judgment and the versioned criterion to the assessed skill. Caption and page are free text and may be used with or without an image.
+Slugs follow the [lesson contract](../../content/schema/README.md). The slash delimiter is outside the slug alphabet. A drawing and a resume point keep the lesson version they were saved under. No migration rewrites it. Saved work is matched to a later lesson version by lesson, exercise and check identity, as the lesson contract's [saved work rule](../../content/schema/README.md#saved-work-across-versions) states. In the graph, two CriterionVersion nodes are the same check when their lesson, criterion ID, skill and prompt are equal. The lesson comes from the ExerciseVersion each drawing TRIED. A new drawing always gets a new attempt UUID. An uncertain check is preserved. Skill evidence follows the attempt's HAS_EVIDENCE edge through a dated judgment and the versioned criterion to the assessed skill. Caption and page are free text and may be used with or without an image.
 
 ## Worker commands
 
@@ -21,6 +21,7 @@ Slugs follow the [lesson contract](../../content/schema/README.md). The slash de
 - **RegisterProjectSkill.** Use `project_skill` for the authored brief, even before the learner has attempted it. A drawing's project membership and the brief's required skills are independent.
 - **PriorStudies.** Follow the project, skill, criterion and judgment graph with `prior_studies`. It returns the page, criterion, and source for an observed study outside the selected project. Reserve uncertain and unreviewed entries for the learner's full history.
 - **History.** Read attempts with their pinned exercise version, judgment, optional project, and optional image reference. Historical reads require no installed lesson or original photo.
+- **KeepReview and LinkReviewRevision.** A kept review is ABOUT the CriterionVersion that its drawing was judged against. A later drawing answers it with FOLLOWED_BY when it was judged by the same check, under that version or a later one. A reworded check, or a check from another lesson with the same ID, does not answer it.
 
 ## Derived thumbnails
 
@@ -37,7 +38,7 @@ The files under [queries](queries/) contain parameterized openCypher. The worker
 
 The Rust worker opens the native Relate engine in-process over its version 2 ABI. A Linux bundle places `librelate_ffi.so` beside the executable. A macOS bundle places `librelate_ffi.dylib` under `Contents/Frameworks`. In a development checkout, set `RELATE_LIB` to the absolute path of the matching official library. The `@relate/relate-linux-x64` and `@relate/relate-darwin-arm64` platform packages ship it, as do the other platform variants. The Rust process loads the binary directly. See the [Relate ABI](https://relatedb.ai/docs/reference/api/c/).
 
-Run `cargo test -p studio-library --test embedded -- --ignored` to verify two concurrent submissions, restart, duplicate/conflicting retries, a failed transaction, page numbering and a later review of an unreviewed judgment against the packaged engine. This test uses a disposable library and the Relate CLI to independently inspect the graph after the worker releases its writer.
+Run `cargo test -p studio-library --test embedded -- --ignored` to verify two concurrent submissions, restart, duplicate/conflicting retries, a failed transaction, page numbering and a later review of an unreviewed judgment against the packaged engine. This test uses a disposable library and the Relate CLI to independently inspect the graph after the worker releases its writer. `cargo test -p studio-library --test lesson_versions -- --ignored` saves a drawing and a resume point under version 1 of a lesson, reopens the library and adds version 2 work. It checks that both read back unchanged and stay pinned, that a kept review follows the same check across versions, and that a reworded check does not.
 
 For a Linux x86-64 development host, these commands download the official prebuilt engine once and run the embedded tests. The installed CLI is a separate executable. The test uses it only for independent inspection. Run from the project root.
 

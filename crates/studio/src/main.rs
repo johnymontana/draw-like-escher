@@ -8,6 +8,7 @@ mod paper_screens;
 mod player;
 mod printing;
 mod revision;
+mod saved_work;
 mod terrain;
 mod theme;
 mod tile;

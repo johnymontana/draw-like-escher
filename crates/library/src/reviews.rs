@@ -71,12 +71,19 @@ impl Library {
             super::decode_attempts(rows)
         }).await
     }
+    /// A later study answers a kept review when it was judged by the same check: the same
+    /// lesson, criterion ID, skill and prompt, even when a later lesson version only changed
+    /// pictures or step wording and so pinned it to another CriterionVersion.
     pub async fn link_review_revision(&self, review: Uuid, revision: Uuid) -> Result<()> {
         self.dispatch(move |repo| {
             let rows = repo.engine()?.query(
                 "MATCH (a:Attempt)-[:KEPT_REVIEW]->(r:CoachReview {id:$review})-[:ABOUT]->(c:CriterionVersion),
-                       (v:Attempt {id:$revision})-[:HAS_EVIDENCE]->(:Judgment)-[:AGAINST]->(c)
+                       (a)-[:TRIED]->(ae:ExerciseVersion),
+                       (v:Attempt {id:$revision})-[:HAS_EVIDENCE]->(:Judgment)-[:AGAINST]->(d:CriterionVersion),
+                       (v)-[:TRIED]->(ve:ExerciseVersion)
                  WHERE a.id <> v.id AND a.captured_at_ms <= v.captured_at_ms
+                   AND ve.lesson_id = ae.lesson_id AND d.criterion_id = c.criterion_id
+                   AND d.skill_id = c.skill_id AND d.prompt = c.prompt
                  MERGE (r)-[:FOLLOWED_BY]->(v) RETURN v.id",
                 &[("review", json!(review)), ("revision", json!(revision))],
             )?;

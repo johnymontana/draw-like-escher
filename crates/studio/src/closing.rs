@@ -275,10 +275,7 @@ impl Player {
     fn drawing_panel(&self, label: &str, drawing: &SessionDrawing, width: f32, rem: f32) -> Div {
         let a = &drawing.attempt;
         let inner = width - 2. * rem;
-        let lesson = self
-            .pack
-            .lesson(&a.lesson_id)
-            .filter(|lesson| lesson.version == a.version);
+        let lesson = crate::saved_work::lesson_of(&self.pack, a);
         let page = a
             .paper_page
             .as_deref()
