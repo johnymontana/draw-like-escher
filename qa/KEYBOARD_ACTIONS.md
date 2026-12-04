@@ -16,10 +16,10 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
-| `Terrain` | The terrain profile window |
+| `Terrain` | The terrain profile on the Bench |
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | The practice choices window |
-| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
+| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, comparison guides and practice choices |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
@@ -103,6 +103,10 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `right` | `studio::MoveCursor` | `Terrain` | Move the cursor right |
 | `up` | `studio::MoveCursor` | `Terrain` | Move the cursor up |
 | `down` | `studio::MoveCursor` | `Terrain` | Move the cursor down |
+| `shift-left` | `studio::MoveCursor` | `Terrain` | Move four steps left |
+| `shift-right` | `studio::MoveCursor` | `Terrain` | Move four steps right |
+| `shift-up` | `studio::MoveCursor` | `Terrain` | Move four steps up |
+| `shift-down` | `studio::MoveCursor` | `Terrain` | Move four steps down |
 | `space` | `studio::MarkPoint` | `Terrain` | Mark the cursor position |
 | `w` | `studio::WestEast` | `Terrain` | Use the west–east example path |
 | `n` | `studio::StartAgain` | `Terrain` | Start a new path |
@@ -113,6 +117,10 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `right` | `studio::MoveCursor` | `TileGrid` | Move the outlined point right |
 | `up` | `studio::MoveCursor` | `TileGrid` | Move the outlined point up |
 | `down` | `studio::MoveCursor` | `TileGrid` | Move the outlined point down |
+| `shift-left` | `studio::MoveCursor` | `TileGrid` | Move four steps left |
+| `shift-right` | `studio::MoveCursor` | `TileGrid` | Move four steps right |
+| `shift-up` | `studio::MoveCursor` | `TileGrid` | Move four steps up |
+| `shift-down` | `studio::MoveCursor` | `TileGrid` | Move four steps down |
 | `enter` | `studio::MarkPoint` | `TileGrid` | Add the outlined point |
 | `space` | `studio::MarkPoint` | `TileGrid` | Add the outlined point |
 | `escape` | `studio::Dismiss` | `Choices` | Close practice choices |

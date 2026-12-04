@@ -522,21 +522,12 @@ impl Player {
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_BLOCK)
-            .when_some(self.desk.library.clone(), |panel, library| {
-                let namer = self.drawing_namer();
+            .when(self.desk.library.is_some(), |panel| {
                 panel.child(
                     self.link("paper-screens", "Paper screen prototype")
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if let Err(err) =
-                                crate::paper_screens::open(library.clone(), namer.clone(), cx)
-                            {
-                                this.desk.message = Some(format!(
-                                    "Could not open the paper prototype. {}",
-                                    crate::trouble::plain(&err)
-                                ));
-                                cx.notify();
-                            }
-                        })),
+                        .on_click(
+                            cx.listener(|this, _, window, cx| this.open_paper_screens(window, cx)),
+                        ),
                 )
             })
             .child(self.edition_view(cx))

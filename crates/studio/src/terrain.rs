@@ -263,47 +263,36 @@ fn cross(window: &mut Window, p: Point<Pixels>, size: f32, color: crate::theme::
 struct TerrainRecords(Vec<Profile>);
 impl Global for TerrainRecords {}
 
-pub fn open(cx: &mut App) -> anyhow::Result<()> {
+pub(crate) fn stage(keys: WindowKeys, cx: &mut App) -> Entity<Terrain> {
     if !cx.has_global::<TerrainRecords>() {
         cx.set_global(TerrainRecords::default())
     }
-    let options = WindowOptions {
-        titlebar: Some(TitlebarOptions {
-            title: Some("Terrain profile".into()),
-            ..Default::default()
-        }),
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-            None,
-            size(px(850.), px(790.)),
-            cx,
-        ))),
-        ..Default::default()
-    };
-    crate::open_window(cx, options, |window, cx| {
-        cx.new(|cx| {
-            let focus = cx.focus_handle();
-            focus.focus(window, cx);
-            let mut terrain = Terrain {
-                focus,
-                keys: WindowKeys::default(),
-                plan: CachedBounds::default(),
-                contours: Default::default(),
-                cursor: Site(100., 218.),
-                start: None,
-                profile: None,
-                ticks: vec![],
-                checked: false,
-                message: String::new(),
-                saved: cx.global::<TerrainRecords>().0.clone(),
-            };
-            terrain.example();
-            terrain
-        })
-    })?;
-    Ok(())
+    cx.new(|cx| {
+        let mut terrain = Terrain {
+            focus: cx.focus_handle(),
+            keys,
+            plan: CachedBounds::default(),
+            contours: Default::default(),
+            cursor: Site(100., 218.),
+            start: None,
+            profile: None,
+            ticks: vec![],
+            checked: false,
+            message: String::new(),
+            saved: cx.global::<TerrainRecords>().0.clone(),
+        };
+        terrain.example();
+        terrain
+    })
 }
 
-struct Terrain {
+impl Focusable for Terrain {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
+}
+
+pub(crate) struct Terrain {
     focus: FocusHandle,
     keys: WindowKeys,
     plan: CachedBounds,
@@ -565,7 +554,7 @@ impl Terrain {
             },
         )
         .w_full()
-        .h(px(110.))
+        .h(px(230.))
         .flex_shrink_0()
     }
 }
@@ -583,8 +572,8 @@ fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
 }
 
 impl Render for Terrain {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.keys.frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TOOL)).flex().flex_col().gap(crate::theme::GAP_ROW)
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.keys.bench_frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TOOL)).flex().flex_col().gap(crate::theme::GAP_ROW)
             .on_action(cx.listener(|this,_:&StartAgain,_,cx|{this.new_path();cx.notify()}))
             .on_action(cx.listener(|this,_:&WestEast,_,cx|{this.example();cx.notify()}))
             .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.check();cx.notify()}))
@@ -592,23 +581,23 @@ impl Render for Terrain {
             .on_action(cx.listener(|this,_:&CopyProfiles,_,cx|{this.copy(cx);cx.notify()}))
             .on_action(cx.listener(|this,_:&MarkPoint,_,cx|{this.mark(this.cursor);cx.notify()}))
             .on_action(cx.listener(|this,step:&MoveCursor,_,cx|{
-                match step.0{-1=>this.cursor.0=(this.cursor.0-5.).max(30.),1=>this.cursor.0=(this.cursor.0+5.).min(750.),_=>{}}
-                match step.1{-1=>this.cursor.1=(this.cursor.1-5.).max(65.),1=>this.cursor.1=(this.cursor.1+5.).min(372.),_=>{}}
+                this.cursor.0 = (this.cursor.0 + 5. * f64::from(step.0)).clamp(30., 750.);
+                this.cursor.1 = (this.cursor.1 + 5. * f64::from(step.1)).clamp(65., 372.);
                 cx.notify()
             }))
-            .child(div().flex().justify_between().child(heading("terrain-title", 1, "Terrain profile").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(heading("terrain-title", 1, "Terrain profile").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
             .child(words("terrain-intro", "Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps."))
             .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(button(&self.keys, "West to east", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
-            .child(self.plan(cx))
-            .child(div().text_sm().child(words("terrain-key", "Ring = start   ·   Square = end   ·   Arrow keys move the cursor   ·   Space marks its position")))
-            // Announced after each mark, check and record.
+            .child(div().flex().gap(crate::theme::GAP_BLOCK)
+                .map(|row| if f32::from(window.viewport_size().width) / f32::from(window.rem_size()) < 48. { row.flex_col() } else { row })
+                .child(div().flex_1().min_w_0().child(self.plan(cx))
+                    .child(words("terrain-key", "The ring marks the start and the square marks the end. Move with arrows, travel four steps with Shift and an arrow, and mark with Space.")))
+                .child(div().flex_1().min_w_0().child(div().id("terrain-plot").role(Role::Image).aria_label(match (&self.profile, self.checked) {
+                    (Some(profile), true) => format!("Elevation profile: {}", profile.reading()),
+                    (Some(_), false) => "Elevation profile of your path, before the check.".to_owned(),
+                    (None, _) => "Elevation profile, empty until you mark a path.".to_owned(),
+                }).child(self.plot())).child(words("plot-caption", "Elevation profile • vertical range 100–145 m • horizontal distance along your transect"))))
             .child(status("terrain-message", self.message.clone()))
-            .child(div().text_sm().child(words("plot-caption", "Elevation profile • vertical range 100–145 m • horizontal distance along your transect")))
-            .child(div().id("terrain-plot").flex_shrink_0().role(Role::Image).aria_label(match (&self.profile, self.checked) {
-                (Some(profile), true) => format!("Elevation profile: {}", profile.reading()),
-                (Some(_), false) => "Elevation profile of your path, before the check.".to_owned(),
-                (None, _) => "Elevation profile, empty until you mark a path.".to_owned(),
-            }).child(self.plot()))
             .when(self.checked,|el|el.child(div().text_sm().child(words("reading", self.profile.as_ref().map(|p|p.reading()).unwrap_or_default()))))
             .child(div().text_sm().child(words("plot-note", "Compare the plotted turn with the profile on your paper strip. Straight segments connect the measured points.")))
             .when(!self.saved.is_empty(),|el|el.child(button(&self.keys, "Copy recorded profiles", cx).on_click(cx.listener(|this,_,_,cx|{this.copy(cx);cx.notify()}))).children(self.saved.iter().enumerate().map(|(i,p)|div().text_sm().child(words(("saved", i), format!("Path {}. {}",i+1,p.report()))))))

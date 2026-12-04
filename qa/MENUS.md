@@ -86,6 +86,10 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Tools › Move Cursor | Right | → | `right` | `studio::MoveCursor` |
 | Tools › Move Cursor | Up | ↑ | `up` | `studio::MoveCursor` |
 | Tools › Move Cursor | Down | ↓ | `down` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps left | ⇧← | `shift-left` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps right | ⇧→ | `shift-right` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps up | ⇧↑ | `shift-up` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps down | ⇧↓ | `shift-down` | `studio::MoveCursor` |
 | Tools | Mark Point | Space | `space` | `studio::MarkPoint` |
 | Tools | Undo Mark | ⌫ | `backspace` | `studio::UndoMark` |
 | Tools | Check | ↩ | `enter` | `studio::CheckWork` |
@@ -182,6 +186,10 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Tools › Move Cursor | Right | Right | `right` | `studio::MoveCursor` |
 | Tools › Move Cursor | Up | Up | `up` | `studio::MoveCursor` |
 | Tools › Move Cursor | Down | Down | `down` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps left | Shift+Left | `shift-left` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps right | Shift+Right | `shift-right` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps up | Shift+Up | `shift-up` | `studio::MoveCursor` |
+| Tools › Move Cursor | Four steps down | Shift+Down | `shift-down` | `studio::MoveCursor` |
 | Tools | Mark Point | Space | `space` | `studio::MarkPoint` |
 | Tools | Undo Mark | Backspace | `backspace` | `studio::UndoMark` |
 | Tools | Check | Enter | `enter` | `studio::CheckWork` |

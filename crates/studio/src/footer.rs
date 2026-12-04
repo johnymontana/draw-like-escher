@@ -138,8 +138,8 @@ impl Player {
             Overflow::Print => crate::printing::open_lesson(self.lesson(), self.stage, cx),
             Overflow::Guides => self.open_guides(cx),
             Overflow::Review => crate::coach::lesson(self.lesson(), cx),
-            Overflow::Terrain => self.open_terrain(cx),
-            Overflow::Tile => crate::tile::open(cx),
+            Overflow::Terrain => self.open_terrain(window, cx),
+            Overflow::Tile => self.open_tile(window, cx),
         }
     }
 
