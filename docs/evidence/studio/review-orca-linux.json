@@ -226,5 +226,34 @@
         "text": "Self-check · Rotational repeat button"
       }
     ]
+  },
+  "corner_position": {
+    "source_commit": "07a2157",
+    "tested_executable_sha256": "af1db13458471df4f11a37c24ef1c912af8cbf98de3b5d3c5758e92c6e7d9142",
+    "text_sizes_percent": [
+      100,
+      200
+    ],
+    "matching_observations": [
+      [
+        "Move right button followed by keyboard Enter",
+        "Top right corner. 90.3% from the left, 9.2% from the top.",
+        "Top right corner. 91.3% from the left, 9.2% from the top."
+      ],
+      [
+        "Small leftward nudge by button followed by keyboard Space",
+        "Top right corner. 91.1% from the left, 9.2% from the top.",
+        "Top right corner. 90.9% from the left, 9.2% from the top."
+      ],
+      [
+        "Clamp and no-move",
+        "Top right corner. 100% from the left, 9.2% from the top. Reached the right edge.",
+        "Top right corner. 100% from the left, 9.2% from the top. Already at the right edge."
+      ],
+      [
+        "Repeated boundary nudge and two pointer repaints",
+        "zero extra live announcements"
+      ]
+    ]
   }
 }
