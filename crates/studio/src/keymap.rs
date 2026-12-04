@@ -411,10 +411,9 @@ pub fn shortcuts() -> Vec<Shortcut> {
         ),
         row("enter", MarkPoint, TILE, "Add the outlined point"),
         row("space", MarkPoint, TILE, "Add the outlined point"),
-        row("escape", Dismiss, CHOICES, "Close practice choices"),
         row("down", NextChoice, CHOICES, "Show another choice"),
         row(
-            "enter",
+            "t",
             OpenSuggested,
             CHOICES,
             "Try the short exercise, or open the foundation",
@@ -746,8 +745,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Guides` | The comparison guides window |
 | `Terrain` | The terrain profile window |
 | `TileGrid` | The tile preview's outline grid |
-| `Choices` | The practice choices window |
-| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
+| `Choices` | Tonight’s study on the Desk, while one of its controls has focus |
+| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile and tile preview |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 

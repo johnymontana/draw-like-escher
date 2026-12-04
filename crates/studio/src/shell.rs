@@ -111,6 +111,10 @@ impl Player {
                 },
                 _ => self.rooms.room = room,
             }
+            if room == Room::Desk {
+                self.rooms.scroll.set_offset(Default::default());
+                self.refresh_home(cx);
+            }
             if room == Room::Easel && self.closing() {
                 // A drawing saved meanwhile appears on the lesson close.
                 self.load_close(cx);
@@ -162,6 +166,7 @@ impl Player {
             && !self.quiet
         {
             self.rooms.room = Room::Desk;
+            self.refocus = true;
         }
     }
 
@@ -502,13 +507,13 @@ impl Player {
 
     /// The Desk or the Bench: a title band over one scrolling sheet.
     pub(super) fn room_view(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        self.presentation.keys.region(Some(&self.rooms.scroll));
         let (title, body) = match self.rooms.room {
             Room::Bench => ("Bench", self.bench(cx)),
             _ => ("Desk", self.desk_home(cx)),
         };
         let rem = f32::from(window.rem_size());
         let column = self.room_column(window, crate::theme::ROOM_MEASURE_REMS * rem);
-        self.presentation.keys.region(Some(&self.rooms.scroll));
         let sheet = div()
             .w(column)
             .mx_auto()
@@ -537,8 +542,7 @@ impl Player {
             )
     }
 
-    /// Where the learner stopped and the one button that goes back to it, then the way to the
-    /// catalogue, the sketchbook and practice suggestions. I-desk-home builds the full Desk.
+    /// The current lesson, a practice grounded in earlier work, and the latest saved pages.
     fn desk_home(&self, cx: &mut Context<Self>) -> Div {
         let lesson = self.lesson();
         let steps = lesson.steps.len() + 1;
@@ -599,10 +603,6 @@ impl Player {
                     .child(
                         self.button_face("desk-sketchbook", "Sketchbook", false)
                             .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx))),
-                    )
-                    .child(
-                        self.button_face("desk-suggestions", "Practice suggestions", false)
-                            .on_click(cx.listener(|this, _, _, cx| this.open_practice_choices(cx))),
                     ),
             );
         div()
@@ -610,6 +610,8 @@ impl Player {
             .flex_col()
             .gap(crate::theme::GAP_SECTION)
             .child(resume)
+            .child(self.home_practice(cx))
+            .child(self.recent_pages(cx))
             .child(elsewhere)
             .when_some(self.tool_error.clone(), |el, error| {
                 el.child(status("room-error", error))
@@ -674,10 +676,11 @@ impl Player {
                 Some((
                     "Desk".into(),
                     format!(
-                        "<h1>Desk</h1><h2>Continue where you stopped</h2><p>{}, step {} of {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue, Sketchbook opens the Flat file, and Practice suggestions opens a window of choices.</p>",
+                        "<h1>Desk</h1><h2>Continue where you stopped</h2><p>{}, step {} of {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue. Sketchbook opens the Flat file.</p>{}",
                         html(&lesson.title),
                         (self.stage + 1).min(lesson.steps.len() + 1),
-                        lesson.steps.len() + 1
+                        lesson.steps.len() + 1,
+                        self.home_transcript()
                     ),
                 ))
             }

@@ -141,7 +141,6 @@ mod tests {
     fn every_window_opens_through_the_app_id_helper() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
         let mut direct = Vec::new();
-        let mut helper = 0;
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
             let source = std::fs::read_to_string(&path).unwrap();
@@ -151,8 +150,11 @@ mod tests {
                 if line.contains(".open_window(") {
                     direct.push(format!("{}: {}", path.display(), line.trim()));
                 }
-                if line.contains("crate::open_window(") {
-                    helper += 1;
+                if path.ends_with("suggestions.rs") {
+                    assert!(
+                        !line.contains("open_window(") && !line.contains("remove_window("),
+                        "Practice suggestions belong on the Desk"
+                    );
                 }
             }
         }
@@ -162,6 +164,5 @@ mod tests {
                 .map(|line| format!("{dir}/main.rs: {line}")),
             "open windows with crate::open_window so that each carries the app id"
         );
-        assert_eq!(helper, 9, "secondary windows opened through the helper");
     }
 }

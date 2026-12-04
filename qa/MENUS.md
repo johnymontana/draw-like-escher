@@ -98,7 +98,7 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Tools | West–East Example Path | W | `w` | `studio::WestEast` |
 | Tools | Copy Recorded Profiles | C | `c` | `studio::CopyProfiles` |
 | Practice | Show Another Choice | ↓ | `down` | `studio::NextChoice` |
-| Practice | Open Suggestion | ↩ | `enter` | `studio::OpenSuggested` |
+| Practice | Open Suggestion | T | `t` | `studio::OpenSuggested` |
 | Practice | Open Project | P | `p` | `studio::OpenProject` |
 | Practice | Open Earlier Study | E | `e` | `studio::OpenEarlierStudy` |
 | Practice | Try a Delayed Revisit | D | `d` | `studio::DelayedRevisit` |
@@ -194,7 +194,7 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Tools | West–East Example Path | W | `w` | `studio::WestEast` |
 | Tools | Copy Recorded Profiles | C | `c` | `studio::CopyProfiles` |
 | Practice | Show Another Choice | Down | `down` | `studio::NextChoice` |
-| Practice | Open Suggestion | Enter | `enter` | `studio::OpenSuggested` |
+| Practice | Open Suggestion | T | `t` | `studio::OpenSuggested` |
 | Practice | Open Project | P | `p` | `studio::OpenProject` |
 | Practice | Open Earlier Study | E | `e` | `studio::OpenEarlierStudy` |
 | Practice | Try a Delayed Revisit | D | `d` | `studio::DelayedRevisit` |

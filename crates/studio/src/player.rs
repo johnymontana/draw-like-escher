@@ -380,6 +380,23 @@ const REFERENCE_VIEW: &str = "reference-view";
 
 impl Render for Player {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Resolve the library before showing a lesson so a returning learner never briefly
+        // lands on the first mug step, or sends a key to the wrong room.
+        if self.finding_starting_place() {
+            return div()
+                .id("opening-studio")
+                .track_focus(&self.focus)
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(crate::theme::SURFACE))
+                .text_color(rgb(crate::theme::TEXT))
+                .child(accessibility::status(
+                    "finding-place",
+                    "Finding your place…",
+                ));
+        }
         let studio = self.studio(window, cx);
         let studio = self.frame(studio, cx);
         // A control met for the first time gets its lasting focus handle, and the window draws

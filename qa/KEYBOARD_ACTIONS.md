@@ -18,8 +18,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Guides` | The comparison guides window |
 | `Terrain` | The terrain profile window |
 | `TileGrid` | The tile preview's outline grid |
-| `Choices` | The practice choices window |
-| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
+| `Choices` | Tonight’s study on the Desk, while one of its controls has focus |
+| `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile and tile preview |
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
@@ -115,9 +115,8 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `down` | `studio::MoveCursor` | `TileGrid` | Move the outlined point down |
 | `enter` | `studio::MarkPoint` | `TileGrid` | Add the outlined point |
 | `space` | `studio::MarkPoint` | `TileGrid` | Add the outlined point |
-| `escape` | `studio::Dismiss` | `Choices` | Close practice choices |
 | `down` | `studio::NextChoice` | `Choices` | Show another choice |
-| `enter` | `studio::OpenSuggested` | `Choices` | Try the short exercise, or open the foundation |
+| `t` | `studio::OpenSuggested` | `Choices` | Try the short exercise, or open the foundation |
 | `p` | `studio::OpenProject` | `Choices` | Open the project |
 | `e` | `studio::OpenEarlierStudy` | `Choices` | Open the earlier study |
 | `d` | `studio::DelayedRevisit` | `Choices` | Try a delayed revisit |
