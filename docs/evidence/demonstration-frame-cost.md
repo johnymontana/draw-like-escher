@@ -44,3 +44,16 @@ On this Mac the lesson view does not need its other columns cached while a demon
 ## Reproduce
 
 Raw frame logs, front-state samples, captures and the scripts (`tools/frames.sh`, `tools/keyed.py`) are kept on the measuring Mac under `.studio-state/evidence/I-demo-format-gaps/verify-wave-13/`, which is not versioned. To measure on another machine, build with `cargo build --release --locked --offline -p drawing-studio`. Run the studio with `DLE_DEMO_FRAMES=/absolute/path.json` and a disposable `DLE_STUDIO_DATA_DIR`. Keep its window key, play one demonstration to the end, and summarise the `dt` and `cpu` fields of the written file.
+
+## Linux demonstration exit, December 4, 2026
+
+The integrated Linux release at `14427d4` was built with Cargo's locked release profile, assembled as the core package, then opened in a private Wayland session with an isolated sketchbook. Its original lesson declarations offered captioned stills. The display controls switched Marks to left-handed drawing and reduced motion. The next still and smudge guidance both changed direction, and the disposable presentation file retained both preferences. The format 1 strip fixture also loaded through the studio's pack loader with its original five steps.
+
+For the playback trial, a disposable copy of that same installed curriculum restored the authored motion setting on the Marks pressure ramp and Mug handle-opening recording. The installed binary, images and recordings were identical in the two runs. In each lesson the operator focused the demonstration, returned to the start, played and paused it, stepped a stroke, scrubbed a twentieth of the recording, then lowered and restored speed.
+
+| Native Wayland software playback | Samples | Played interval | Median / p95 interval | Maximum interval | Median / p95 CPU preparation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Marks pressure ramp, 3 strokes | 152 | 4.60 s | 29.73 / 41.80 ms | 69.12 ms | 1.17 / 1.70 ms |
+| Mug opening gaze, 16 strokes | 49 | 4.52 s | 96.41 / 123.11 ms | 147.42 ms | 1.60 / 3.26 ms |
+
+The process used Chromium’s SwiftShader Vulkan ICD, a 1140 × 960 scale-one surface and the test compositor's 16.67 ms nominal interval. Other work was running on the host. The log came from `DLE_DEMO_FRAMES`. Percentiles use the nearest-rank sample. Software pacing missed the 16.7 ms target in both recordings. The installed Linux profiles keep the captioned-storyboard default. The M4 Max measurements above remain the hardware baseline. Intel and AMD GPU runs and a slower Mac remain qualification work before any change to that default.
