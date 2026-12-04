@@ -71,7 +71,9 @@ impl Player {
     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
-        let presentation = Presentation::load(cx);
+        let mut presentation = Presentation::load(cx);
+        // The system's reduce-motion setting turns reduced motion on as well.
+        presentation.follow_system_motion(cx);
         let mut player = Self {
             desk: StudyDesk::default(),
             rooms: shell::Rooms::new(&presentation.keys, cx),

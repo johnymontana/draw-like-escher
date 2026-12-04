@@ -798,14 +798,13 @@ impl Presentation {
             .unwrap_or_default();
         prefs.size = prefs.size.min(FONT_SIZES.len() - 1);
         Theme::global_mut(cx).font_size = px(FONT_SIZES[prefs.size]);
-        // Demonstrations, and GPUI's own animations, read the setting from here. The system's
-        // reduce-motion setting turns it on as well.
-        let system_reduced_motion = crate::system_motion::reduce_motion().unwrap_or(false);
-        cx.set_reduce_motion(prefs.reduced_motion || system_reduced_motion);
+        // Demonstrations, and GPUI's own animations, read the setting from here.
+        cx.set_reduce_motion(prefs.reduced_motion);
         let keys = MainFocus::default();
         let presentation = Self {
             prefs,
-            system_reduced_motion,
+            // Read by `follow_system_motion` once the presentation exists.
+            system_reduced_motion: false,
             controls_open: false,
             lamp_origin: None,
             lamp_returning: false,
@@ -1000,6 +999,12 @@ impl Player {
         self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
         cx.set_reduce_motion(self.presentation.reduced_motion());
         self.save_preferences(cx);
+        if self.presentation.system_reduced_motion && self.presentation.status.is_none() {
+            self.presentation.status = Some(
+                "Your computer's settings ask for reduced motion, so it stays on here while they do."
+                    .into(),
+            );
+        }
     }
     pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
         let result: Result<()> = (|| {
@@ -1130,7 +1135,9 @@ impl Player {
             .child(
                 self.display_link(
                     "reduced-motion",
-                    if self.presentation.reduced_motion() {
+                    if self.presentation.system_reduced_motion && !self.presentation.prefs.reduced_motion {
+                        "Reduced motion on, as your computer asks"
+                    } else if self.presentation.reduced_motion() {
                         "Reduced motion on"
                     } else {
                         "Reduced motion off"
@@ -1146,12 +1153,7 @@ impl Player {
                 "motion-note",
                 "With reduced motion on, demonstrations show their stills, each with its text step, instead of moving, and the studio clock shows its time in words, without the draining arc.",
             )))
-            .when(self.presentation.system_reduced_motion, |row| {
-                row.child(div().w_full().text_sm().child(words(
-                    "motion-system",
-                    "Your computer's settings ask for reduced motion, so it stays on here while they do.",
-                )))
-            })
+
             .child(
                 self.display_link("reader", "Reading view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),

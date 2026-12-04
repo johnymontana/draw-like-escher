@@ -50,7 +50,7 @@ It has five commands:
    }]
    ```
 
-   Then add `"demo": "taper"` to the step that shows it. When several steps share one demonstration, add `"demo_still": 3` to a step that teaches a later part, so it opens at its third still instead of the start. Keep the plan, `taper.strokes.json`, in the lesson folder beside the demonstration, as the SVG source sits beside its PNG, so that the next author can change it. Say in `creator` and `source` who drew the art. A demonstration converted from art an AI agent drew is AI-drawn too: say so, and never describe it as a recording of a real hand.
+   Then add `"demo": "taper"` to the step that shows it. Keep the plan, `taper.strokes.json`, in the lesson folder beside the demonstration, as the SVG source sits beside its PNG, so that the next author can change it. Say in `creator` and `source` who drew the art. A demonstration converted from art an AI agent drew is AI-drawn too: say so, and never describe it as a recording of a real hand.
 
 ## The stroke plan
 
@@ -140,6 +140,10 @@ These come from the [format](README.md#demonstration-files). A build that breaks
 
 A still is a frame the learner may see instead of the motion, so its text says what is on the plate and what to notice: "The pencil lands firmly at the left: the mark starts dark and wide." A caption is an instruction during motion: "Land firm, pull, and let the pencil rise." Use the craft words of the lesson. Do not mention keys, file names or units. Put a still at each change of idea: after the light layout, partway through the mark being taught, and at the finish.
 
+## Open a step at a later part
+
+When several steps share one demonstration, each teaching a later part of it, add `"demo_still": 3` to a step in the lesson, beside its `"demo"`. That step opens the demonstration at its third still: under motion the plate is drawn up to that still's time and play continues from there, and under reduced motion the third still shows first. Put a still at the start of each part a step teaches.
+
 ## Try it: a three-stroke demonstration from nothing
 
 1. Make `three.svg` in any editor, or type it:
@@ -158,10 +162,12 @@ A still is a frame the learner may see instead of the motion, so its text says w
 
 ## Worked examples
 
-Three plates from the bundled lessons are converted in `tools/svg-strokes/worked-examples`, each as a plan and the demonstration it builds. They are examples and are not shown in any lesson. The line-weight plate was drawn by an AI agent and awaits an illustrator's review ([inventory](../../qa/STEP_ART_INVENTORY.md)), so the demonstration built from it is AI-drawn too. A test in `tools/svg-strokes` rebuilds every committed demonstration that has a plan beside it, the worked examples and every `*.strokes.json` under `content`, and fails when a committed `.demo.json` no longer matches its plan. Run `svg-strokes build` after editing a plan, and run the tool's tests (`cargo test --offline --locked --manifest-path tools/svg-strokes/Cargo.toml`) before committing.
+Three plates from the bundled lessons are converted in `tools/svg-strokes/worked-examples`, each as a plan and the demonstration it builds. They are examples and are not shown in any lesson. The line-weight plate was drawn by an AI agent and awaits an illustrator's review ([inventory](../../qa/STEP_ART_INVENTORY.md)), so the demonstration built from it is AI-drawn too. A test rebuilds each one and fails when a committed demonstration no longer matches its plan.
 
 | Plan | From | Shows how to |
 | --- | --- | --- |
 | `taper.strokes.json` | The marks lesson's taper | Set pressure by hand on a converted filled shape, and add stills partway through a stroke. |
 | `near-edge.strokes.json` | The line-weight lesson's second plate | Crop to one panel, reorder and reverse edges, skip doubled lines, and build tone with two separate passes. |
 | `mug-rebuild.strokes.json` | The mug lesson's "build around the opening" | Cut one closed outline into parts drawn at different times, leave out the part that would retrace the rim, and move the gaze. |
+
+The same test rebuilds every committed demonstration that has a plan beside it, the worked examples and every `*.strokes.json` under `content`, and fails when a committed `.demo.json` no longer matches its plan. Run `svg-strokes build` after editing a plan, and run the tool's tests (`cargo test --offline --locked --manifest-path tools/svg-strokes/Cargo.toml`) before committing.
