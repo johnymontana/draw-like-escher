@@ -2,7 +2,7 @@
 
 Drawing Studio teaches pencil drawing on paper. Gather the drawing kit the studio lists before the first lesson, with pencils from 2H to 6B, then start with a mug. Save a notebook page or a photograph, and compare your next attempt with the first. The native Rust app uses GPUI for the interface and embedded Relate for the sketchbook. Lessons, progress, printing, and backups work offline.
 
-The full catalog has 30 units, including eight foundations and four workshops. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
+The full catalog has 32 units, including ten foundations and four workshops. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
 
 ## Build and launch
 

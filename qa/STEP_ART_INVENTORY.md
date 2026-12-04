@@ -8,7 +8,7 @@ Statuses:
 - **exception**: the step deliberately has no picture, for the reason given.
 - **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
 
-Totals: 200 steps; 139 illustrated, 61 exceptions, 0 pending. Every lesson has at least one illustrated step.
+Totals: 207 steps; 143 illustrated, 64 exceptions, 0 pending. Every lesson has at least one illustrated step.
 
 Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide, or 4000 pixels wide for the mug, marks and line-weight lessons, whose art is checked on a full-screen stage (I-art-resolution; `tools/render-art`). They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
 
