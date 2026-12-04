@@ -1,6 +1,6 @@
 {
   "id": "edges",
-  "version": 1,
+  "version": 2,
   "title": "Hard, soft and lost edges",
   "skills": [
     "edge-control"
@@ -18,7 +18,17 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/kinds.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Three panels of pencil strokes on pale paper. Hard: the strokes all stop on one firm line, so the tone ends sharply. Soft: three layers of strokes, each shorter than the last, land firm at the left and lift off at staggered places, so the tone thins out over a short distance. Lost: a dark dome stands on a dark band, both hatched with the same strokes; the dome has a firm outline where it stands against bare paper and none where it meets the band. A schematic diagram, not a graphite scan: real graphite fades more smoothly than these separate strokes."
+      "description": "Three panels of pencil strokes on pale paper. Hard: the strokes all stop on one firm line, so the tone ends sharply. Soft: three layers of strokes, each shorter than the last, land firm at the left and lift off at staggered places, so the tone thins out over a short distance. Lost: a dark dome stands on a dark band, both hatched with the same strokes; the dome has a firm outline where it stands against bare paper and none where it meets the band. A schematic diagram, not a graphite scan: real graphite fades more smoothly than these separate strokes.",
+      "glossary": [
+        {
+          "term": "Lost edge",
+          "definition": "A lost edge is a boundary that disappears where neighbouring values meet.",
+          "observation": "Track the visible boundary until its contrast falls away and your eye has to continue it.",
+          "aliases": [
+            "lost edges"
+          ]
+        }
+      ]
     },
     {
       "id": "feather",
@@ -27,7 +37,17 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/feather.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Top: twenty short strokes, one under another. Each starts thin at a different place on the left and grows wide as it travels right, ending on a dashed upright guide line. Their light, staggered starts make a soft edge on the left; their firm ends make a hard edge on the right. Below: one stroke enlarged, thin where the pencil starts in the air and wide where it lands firm, with an arrow showing it is pulled from left to right. A schematic diagram, not a graphite scan."
+      "description": "Top: twenty short strokes, one under another. Each starts thin at a different place on the left and grows wide as it travels right, ending on a dashed upright guide line. Their light, staggered starts make a soft edge on the left; their firm ends make a hard edge on the right. Below: one stroke enlarged, thin where the pencil starts in the air and wide where it lands firm, with an arrow showing it is pulled from left to right. A schematic diagram, not a graphite scan.",
+      "glossary": [
+        {
+          "term": "Soft edge",
+          "definition": "A soft edge changes value gradually across a band.",
+          "observation": "Follow the shaded transition and find where the lighter side becomes indistinguishable from the paper.",
+          "aliases": [
+            "soft edges"
+          ]
+        }
+      ]
     },
     {
       "id": "map",

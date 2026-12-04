@@ -1,6 +1,6 @@
 {
   "id": "space",
-  "version": 3,
+  "version": 4,
   "title": "A box and a cup at eye level",
   "skills": [
     "perspective"
@@ -54,7 +54,17 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/eye-level.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Left, seen from the side: an eye at the left with a green dashed eye-level line running across, and a small box on a table well below that line; a dashed sight line runs down to the box's near top corner. Right: the first line of the drawing, the box's nearest vertical edge, placed below the eye-level line, with question marks beside its top corner where the two receding edges will start."
+      "description": "Left, seen from the side: an eye at the left with a green dashed eye-level line running across, and a small box on a table well below that line; a dashed sight line runs down to the box's near top corner. Right: the first line of the drawing, the box's nearest vertical edge, placed below the eye-level line, with question marks beside its top corner where the two receding edges will start.",
+      "glossary": [
+        {
+          "term": "Eye level",
+          "definition": "Eye level marks the height of the observer’s eyes and lines up with the horizon of a level view.",
+          "observation": "Compare what you can see of the box above and below that height.",
+          "aliases": [
+            "eye-level"
+          ]
+        }
+      ]
     }
   ],
   "criteria": [

@@ -14,6 +14,7 @@ issue_ids:
   - I-hand-photos
   - I-demo-values
   - I-left-handed
+  - I-glossary
   - I-master-studies
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
@@ -81,3 +82,5 @@ Reference images can contain lettering and ordered panels. Each reference theref
 
 Linux verification used a saved preference, both positions of the mug handle, and the same paused demonstration before and after the toggle. [Native studio comparison](../../evidence/studio/left-handed.webp). A left-handed learner still needs to check the marks demonstrations and layout for `I-left-handed`.
 A format 2 asset may carry a copying prompt for a five-centimetre detail of a historical drawing. The technique library reads that entry from the installed pack, so the image, rights, alternative description and activity travel together in each packaging profile. [Museum records and crop dimensions](../../evidence/master-study-crops.md)
+
+Glossary entries belong to illustrated assets in format 2. Each entry adds a definition, an observation and optional aliases. This keeps the image, its alternative description and its credit together in the profiles containing that lesson. The build checks the glossary while loading the pack.

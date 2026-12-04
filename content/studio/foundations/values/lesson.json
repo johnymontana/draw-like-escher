@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 8,
+  "version": 9,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -17,7 +17,17 @@
       "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · AI-generated graphite illustration",
-      "description": "Five touching squares run horizontally from paper at the left through pale, middle and deep greys to dark graphite at the right. Grain remains visible in the darkest square."
+      "description": "Five touching squares run horizontally from paper at the left through pale, middle and deep greys to dark graphite at the right. Grain remains visible in the darkest square.",
+      "glossary": [
+        {
+          "term": "Value",
+          "definition": "Value is the relative lightness or darkness of an area.",
+          "observation": "Look along the row from bare paper to the darkest patch and compare two neighbours.",
+          "aliases": [
+            "values"
+          ]
+        }
+      ]
     },
     {
       "id": "planes",
@@ -26,7 +36,17 @@
       "source": "Original teaching diagram. Editable drawing: art/planes.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "A leaning folded sheet has a white face, one medium-gray turning face and a dark shadow cast on the table to its right."
+      "description": "A leaning folded sheet has a white face, one medium-gray turning face and a dark shadow cast on the table to its right.",
+      "glossary": [
+        {
+          "term": "Plane",
+          "definition": "A plane is a surface facing in one direction.",
+          "observation": "Compare the bright face of the folded paper with its darker turning face.",
+          "aliases": [
+            "planes"
+          ]
+        }
+      ]
     },
     {
       "id": "masses",
@@ -35,7 +55,17 @@
       "source": "Original teaching diagram. Editable drawing: art/masses.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "Small patches break the turning face on the left. On the right the same face reads as one middle-value mass beside the dark cast shadow."
+      "description": "Small patches break the turning face on the left. On the right the same face reads as one middle-value mass beside the dark cast shadow.",
+      "glossary": [
+        {
+          "term": "Value mass",
+          "definition": "A value mass is a connected shape of similar lightness or darkness.",
+          "observation": "Squint at the folded sheet to see the scattered patches join into one shape.",
+          "aliases": [
+            "value masses"
+          ]
+        }
+      ]
     },
     {
       "id": "lamp-plan",
@@ -53,7 +83,17 @@
       "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · generated reference",
-      "description": "A folded sheet stands like a tent. Its broad front face is nearly white. The triangular side opening shows a darker back face above a deep cast shadow that trails right."
+      "description": "A folded sheet stands like a tent. Its broad front face is nearly white. The triangular side opening shows a darker back face above a deep cast shadow that trails right.",
+      "glossary": [
+        {
+          "term": "Cast shadow",
+          "definition": "A cast shadow forms where an object blocks the light from a different surface.",
+          "observation": "Follow the dark patch across the table to the right of the folded paper.",
+          "aliases": [
+            "cast shadows"
+          ]
+        }
+      ]
     },
     {
       "id": "puvis-fold",

@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 9,
+  "version": 10,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -17,7 +17,18 @@
       "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · AI-generated graphite illustration",
-      "description": "A very faint straight mark crosses the upper half. Beneath it a darker, wider stroke with visible paper grain gradually narrows to a hairline at the right."
+      "description": "A very faint straight mark crosses the upper half. Beneath it a darker, wider stroke with visible paper grain gradually narrows to a hairline at the right.",
+      "glossary": [
+        {
+          "term": "Taper",
+          "definition": "A taper is a mark that narrows as it ends.",
+          "observation": "Follow the lower stroke to the right and gradually lift your pencil as its width falls.",
+          "aliases": [
+            "tapers",
+            "tapered"
+          ]
+        }
+      ]
     },
     {
       "id": "families",
@@ -26,7 +37,19 @@
       "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · AI-generated graphite illustration",
-      "description": "The spaced diagonal strokes at left leave paper between them. At right overlapping broad strokes make a single grey patch with a feathered edge and pale flecks of paper throughout."
+      "description": "The spaced diagonal strokes at left leave paper between them. At right overlapping broad strokes make a single grey patch with a feathered edge and pale flecks of paper throughout.",
+      "glossary": [
+        {
+          "term": "Hatching",
+          "definition": "Hatching builds tone from a family of separate strokes that travel in much the same direction.",
+          "observation": "Compare a stroke with the paper gap beside it before adding the next one.",
+          "aliases": [
+            "hatch",
+            "hatches",
+            "hatched"
+          ]
+        }
+      ]
     },
     {
       "id": "match",

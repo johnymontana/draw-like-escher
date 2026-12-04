@@ -1,6 +1,6 @@
 {
   "id": "materials",
-  "version": 1,
+  "version": 2,
   "title": "Meet your graphite kit",
   "skills": [
     "mark-control"
@@ -26,7 +26,37 @@
       "source": "Generated macro study made with OpenAI image generation on 2026-12-04. See docs/evidence/generated-hand-sequences.md for the prompt and inspection.",
       "rights": "Original generated image for redistribution with the studio and its printed exercises.",
       "attribution": "Drawing Studio · generated teaching photograph",
-      "description": "One broad graphite band crosses two papers. Its left half is even and silvery. White specks break through the right half where the paper has deeper hollows."
+      "description": "One broad graphite band crosses two papers. Its left half is even and silvery. White specks break through the right half where the paper has deeper hollows.",
+      "glossary": [
+        {
+          "term": "Tooth",
+          "definition": "Tooth is the fine relief that catches graphite on the paper.",
+          "observation": "Look for the pinholes of exposed paper in the rougher half of the same stroke.",
+          "aliases": [
+            "paper tooth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "burnished",
+      "path": "art/burnished.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "Generated from a written brief showing matte layered graphite beside a pressed, reflective swatch in raking light on 2026-12-04.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · AI-generated graphite reference",
+      "description": "A grainy grey graphite patch sits beside a smoother patch on the same paper. Light reflects as a bright silvery sheen from the polished surface.",
+      "glossary": [
+        {
+          "term": "Burnish",
+          "definition": "To burnish is to press graphite into the paper until its surface becomes smooth and shiny.",
+          "observation": "Tilt the sheet toward a light and compare the bright reflection with the matte patch.",
+          "aliases": [
+            "burnished",
+            "burnishing"
+          ]
+        }
+      ]
     }
   ],
   "demos": [
@@ -87,7 +117,7 @@
       "id": "repair",
       "kind": "revision",
       "headline": "Replace a dented dark with softer graphite",
-      "prompt": "Tilt the five swatches toward the light. If a hard pencil left a shiny groove, make a fresh box beside it with a 4B. Build two light layers. Circle the swatch that stayed matte and still lifts cleanly."
+      "prompt": "Tilt the swatches toward the light and look for burnished graphite. If a hard pencil left a shiny groove, make a fresh box beside it with a 4B. Build two light layers. Circle the swatch that stayed matte and still lifts cleanly."
     },
     {
       "id": "check",

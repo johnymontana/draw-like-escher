@@ -1,6 +1,6 @@
 {
   "id": "sphere-light",
-  "version": 1,
+  "version": 2,
   "title": "Turn light around a sphere",
   "skills": [
     "value-grouping"
@@ -17,7 +17,22 @@
       "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · generated reference",
-      "description": "A pale sphere catches light high on the left. The grey deepens around its right side and base. Its darkest shadow lies on the table just below it and extends right."
+      "description": "A pale sphere catches light high on the left. The grey deepens around its right side and base. Its darkest shadow lies on the table just below it and extends right.",
+      "glossary": [
+        {
+          "term": "Reflected light",
+          "definition": "Reflected light bounces from a nearby surface into the shadow side of an object.",
+          "observation": "Find the small lighter band low on the sphere and compare it with the much brighter lit face."
+        },
+        {
+          "term": "Contact shadow",
+          "definition": "A contact shadow is the narrow dark area where two surfaces meet and little light can reach.",
+          "observation": "Find the darkest sliver directly beneath the sphere.",
+          "aliases": [
+            "contact shadows"
+          ]
+        }
+      ]
     },
     {
       "id": "graphite-sphere",
@@ -26,7 +41,17 @@
       "source": "Original generated illustration of a graphite study made for Drawing Studio on 2026-12-04. See docs/evidence/generated-drawing-references.md for the generation brief and inspection.",
       "rights": "Created for redistribution with Drawing Studio and its printed exercises.",
       "attribution": "Drawing Studio · generated graphite illustration",
-      "description": "One drawn sphere in upper-left light. Hatching bends around the turning form. A dark core separates the light from a quieter grey along the lower right. The deepest accent touches the sphere and table. The cast shadow extends to the right."
+      "description": "One drawn sphere in upper-left light. Hatching bends around the turning form. A dark core separates the light from a quieter grey along the lower right. The deepest accent touches the sphere and table. The cast shadow extends to the right.",
+      "glossary": [
+        {
+          "term": "Core shadow",
+          "definition": "A core shadow is a darker band on a turning form where the direct light has fallen away.",
+          "observation": "On the drawn sphere, follow that band between the lit side and the lighter reflected shadow.",
+          "aliases": [
+            "core shadows"
+          ]
+        }
+      ]
     }
   ],
   "criteria": [

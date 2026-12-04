@@ -1,6 +1,6 @@
 {
   "id": "measure",
-  "version": 5,
+  "version": 6,
   "title": "Measure the bottle before its label",
   "skills": [
     "sight-measurement"
@@ -17,7 +17,17 @@
       "source": "Original teaching diagram. Editable drawing: art/sight.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "The rectangular bottle is approximately two body widths tall. Green ticks mark the full height and widest body width."
+      "description": "The rectangular bottle is approximately two body widths tall. Green ticks mark the full height and widest body width.",
+      "glossary": [
+        {
+          "term": "Sighting",
+          "definition": "Sighting compares a subject with a pencil held at a fixed distance from one eye.",
+          "observation": "Use a bottle width as a unit and count it along the height.",
+          "aliases": [
+            "sight-measurement"
+          ]
+        }
+      ]
     },
     {
       "id": "envelope",
@@ -26,7 +36,17 @@
       "source": "Original teaching diagram. Editable drawing: art/envelope.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "The empty green rectangle at left is as wide as the bottle body and twice as tall. At right the neck, shoulder and sides sit inside the same rectangle."
+      "description": "The empty green rectangle at left is as wide as the bottle body and twice as tall. At right the neck, shoulder and sides sit inside the same rectangle.",
+      "glossary": [
+        {
+          "term": "Envelope",
+          "definition": "An envelope is a simple outer shape that sets the height, width and main turns of a subject.",
+          "observation": "Place the bottle within its box before dividing the neck from the shoulders.",
+          "aliases": [
+            "envelopes"
+          ]
+        }
+      ]
     },
     {
       "id": "broad",
@@ -35,7 +55,17 @@
       "source": "Original teaching diagram. Editable drawing: art/broad.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "The reference bottle and right retry fit a 2-to-1 height-to-width rectangle. The middle copy extends too far beyond its right guide while keeping the same height."
+      "description": "The reference bottle and right retry fit a 2-to-1 height-to-width rectangle. The middle copy extends too far beyond its right guide while keeping the same height.",
+      "glossary": [
+        {
+          "term": "Proportion",
+          "definition": "A proportion is the relationship between two measurements of the same subject.",
+          "observation": "Compare each bottle’s width with its height and find the one that grows too broad.",
+          "aliases": [
+            "proportions"
+          ]
+        }
+      ]
     }
   ],
   "criteria": [

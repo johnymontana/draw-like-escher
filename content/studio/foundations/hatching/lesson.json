@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 7,
+  "version": 8,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -17,7 +17,17 @@
       "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · AI-generated graphite illustration",
-      "description": "A lightly outlined upright cylinder has an elliptical top. Spaced strokes across its face bow down in the middle and climb at both ends, repeating the curve of the near rim."
+      "description": "A lightly outlined upright cylinder has an elliptical top. Spaced strokes across its face bow down in the middle and climb at both ends, repeating the curve of the near rim.",
+      "glossary": [
+        {
+          "term": "Cross-contour",
+          "definition": "A cross-contour is a line that travels across a surface and shows how the form turns.",
+          "observation": "Follow the dip of a bowed stroke across the body of the cylinder.",
+          "aliases": [
+            "cross-contours"
+          ]
+        }
+      ]
     },
     {
       "id": "cross",
@@ -26,7 +36,18 @@
       "source": "Generated graphite illustration made from a written brief on 2026-12-04. No physical pencil drawing or scan was used. See docs/evidence/generated-graphite-plates.md.",
       "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
       "attribution": "Drawing Studio · AI-generated graphite illustration",
-      "description": "Two versions of a cylinder sit side by side. On the left the rim and sides surround bowed contours. Fine diagonal crossing strokes cluster on its right edge. On the right only the curved contours and the crossing strokes remain."
+      "description": "Two versions of a cylinder sit side by side. On the left the rim and sides surround bowed contours. Fine diagonal crossing strokes cluster on its right edge. On the right only the curved contours and the crossing strokes remain.",
+      "glossary": [
+        {
+          "term": "Cross-hatching",
+          "definition": "Cross-hatching layers a second family of marks across the first to make a darker passage.",
+          "observation": "Trace one curve on the can and find the shorter strokes crossing it on the shadow side.",
+          "aliases": [
+            "cross-hatch",
+            "cross-hatched"
+          ]
+        }
+      ]
     },
     {
       "id": "flat",

@@ -1,4 +1,6 @@
 //! Browse the pack's demonstrations without changing the learner's place on the Easel.
+#[path = "illustrated_glossary.rs"]
+mod glossary;
 use crate::demo_player::{Source, TechniqueDemo};
 use crate::player::accessibility::{WindowKeys, heading, picture, words};
 use crate::theme::{self, rgb};
@@ -46,6 +48,7 @@ pub(crate) struct Techniques {
     demo: Option<Entity<TechniqueDemo>>,
     listing: bool,
     master_study: Option<usize>,
+    glossary: Option<glossary::Page>,
     warmup: bool,
     focus: FocusHandle,
     keys: WindowKeys,
@@ -94,6 +97,7 @@ impl Techniques {
             demo: None,
             listing: false,
             master_study: None,
+            glossary: None,
             warmup,
             focus: cx.focus_handle(),
             keys: WindowKeys::for_room(scroll.clone()),
@@ -139,7 +143,9 @@ impl Render for Techniques {
                 heading(
                     "technique-title",
                     1,
-                    if self.warmup {
+                    if self.glossary.is_some() {
+                        "Illustrated glossary"
+                    } else if self.warmup {
                         "One-minute warm-up"
                     } else {
                         "Technique library"
@@ -148,6 +154,21 @@ impl Render for Techniques {
                 .font_family(theme::DISPLAY_FAMILY)
                 .text_2xl(),
             );
+        if let Some(page) = self.glossary {
+            return self.glossary_page(body, page, window, cx);
+        }
+        if !self.warmup && self.master_study.is_none() && self.pack.glossary().len() > 0 {
+            body = body.child(
+                self.keys
+                    .control("open-glossary", "Illustrated glossary", cx)
+                    .map(button)
+                    .self_start()
+                    .child("Illustrated glossary")
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.change_page(Some(glossary::Page::Index), window, cx);
+                    })),
+            );
+        }
         let studies: Vec<_> = self
             .pack
             .lessons
@@ -193,6 +214,7 @@ impl Render for Techniques {
                             control
                                 .bg(rgb(theme::PRIMARY))
                                 .text_color(rgb(theme::ON_PRIMARY))
+                                .hover(|el| el.bg(rgb(theme::PRIMARY_HOVER)))
                         })
                         .child(item.title.clone())
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -346,8 +368,6 @@ fn button(el: Stateful<Div>) -> Stateful<Div> {
         .border_1()
         .border_color(rgb(theme::BORDER))
         .rounded(theme::RADIUS_CONTROL)
-        .hover(|el| {
-            el.bg(rgb(theme::PRIMARY_HOVER))
-                .text_color(rgb(theme::ON_PRIMARY))
-        })
+        .text_color(rgb(theme::ON_CONTROL))
+        .hover(|el| el.bg(rgb(theme::HOVER_CONTROL)))
 }
