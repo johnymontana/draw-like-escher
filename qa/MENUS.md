@@ -31,6 +31,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | View | Smaller Text | ⌘- | `cmd--` | `studio::SmallerText` |
 | View | Default Text Size | ⌘0 | `cmd-0` | `studio::DefaultText` |
 | View | Reference View | R | `r` | `studio::ReferenceView` |
+| View | Across the Desk | F8 | `f8` | `studio::AcrossDesk` |
 | View | Scroll Up a Page | Page Up | `pageup` | `studio::ScrollPageUp` |
 | View | Scroll Down a Page | Page Down | `pagedown` | `studio::ScrollPageDown` |
 | View › Demonstration | Go to Demonstration | D | `d` | `studio::FocusDemonstration` |
@@ -131,6 +132,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | View | Smaller Text | Ctrl+- | `ctrl--` | `studio::SmallerText` |
 | View | Default Text Size | Ctrl+0 | `ctrl-0` | `studio::DefaultText` |
 | View | Reference View | R | `r` | `studio::ReferenceView` |
+| View | Across the Desk | F8 | `f8` | `studio::AcrossDesk` |
 | View | Scroll Up a Page | Page Up | `pageup` | `studio::ScrollPageUp` |
 | View | Scroll Down a Page | Page Down | `pagedown` | `studio::ScrollPageDown` |
 | View › Demonstration | Go to Demonstration | D | `d` | `studio::FocusDemonstration` |

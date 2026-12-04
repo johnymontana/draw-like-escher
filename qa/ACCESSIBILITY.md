@@ -148,3 +148,9 @@ Build `issue/shell` (I-shell-frame) on macOS 26.7.3 (arm64), in a 980 by 720 win
 - **200% text.** Every room, the lesson, the catalog, the sketchbook and the record form were captured at 200% in 980 by 720. The rail labels and the breadcrumb wrap inside the window. The lesson scrolls as one page under the fixed rail and breadcrumb. The catalog is cramped: its header buttons and key hint wrap, and its lesson sheet shows only the skill line above the fold. Up, Down, Enter and I work, and the sheet scrolls with the wheel. Before the rail, the same window showed the lesson title too (`shots/b1-baseline-200-catalog.png`).
 
 The nine tool windows still open as their own windows: the Bench and the Desk link to the tile preview, terrain profile, paper screens and practice suggestions. Not yet checked: Linux under Wayland and X11 (rail, Control–1 to Control–4, Escape levels and focus order with no pointer), VoiceOver listening, and Orca over AT-SPI.
+
+## Across-the-desk reading
+
+On the Easel, press F8 or choose **View → Across the Desk**. The current instruction uses 48 logical pixels at the default text size and 96 at 200%. Enter activates the single Next control. F8 or Escape returns to the regular lesson at the step now on screen.
+
+On December 4, 2026, the Linux Wayland keyboard pass opened the mug lesson at step one, advanced to the handle instruction, returned to that same step and repeated the check at 200%. A physical one-metre reading check on a 13-inch laptop remains open. [Default size](../docs/evidence/studio/across-desk.webp) · [200%](../docs/evidence/studio/across-desk-200.webp)

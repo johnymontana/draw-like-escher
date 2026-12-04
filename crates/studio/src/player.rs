@@ -52,6 +52,7 @@ pub struct Player {
     stage: usize,
     hidden: bool,
     quiet: bool,
+    across_desk: bool,
     /// The lesson footer's overflow tray is open.
     tray: bool,
     kit_open: bool,
@@ -95,6 +96,7 @@ impl Player {
             stage: 0,
             hidden: false,
             quiet: false,
+            across_desk: false,
             tray: false,
             kit_open: false,
             show_step_details: false,
@@ -216,7 +218,10 @@ impl Player {
             // After the last step, Next opens the lesson close; Back leaves it for that step.
             Command::Back if self.closing() => self.leave_close(),
             Command::Next if self.closing() => {}
-            Command::Next if !self.quiet && self.at_finish() => self.open_close(cx),
+            Command::Next if !self.quiet && self.at_finish() => {
+                self.across_desk = false;
+                self.open_close(cx);
+            }
             Command::Back if !self.quiet => self.go_to(self.stage.saturating_sub(1)),
             Command::Next if !self.quiet => self.go_to(self.stage + 1),
             Command::Reveal if !self.quiet && self.asset().is_some() => self.hidden = !self.hidden,
@@ -422,6 +427,14 @@ impl Render for Player {
 }
 
 impl Player {
+    fn toggle_across_desk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.across_desk = !self.across_desk;
+        self.tray = false;
+        self.scroll.set_offset(Default::default());
+        self.focus.focus(window, cx);
+        cx.notify();
+    }
+
     fn studio(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
         if std::mem::take(&mut self.refocus) {
             self.focus.focus(window, cx);
@@ -461,7 +474,8 @@ impl Player {
             .text_color(rgb(crate::theme::TEXT_ON_BENCH))
             .child(self.presentation.keys.settle(&self.focus, settle));
         // The Desk and the Bench keep their title band and scroll their sheet below it.
-        let whole_page = compact
+        let whole_page = !self.across_desk
+            && compact
             && self.browser.is_none()
             && !self.quiet
             && self.room_key_context().is_none()
@@ -495,6 +509,43 @@ impl Player {
         }
         if self.browser.is_some() {
             return base.child(self.catalog(window, cx));
+        }
+        if self.across_desk {
+            self.presentation.keys.region(Some(&self.scroll));
+            let instruction = lesson_step(self.lesson(), self.stage);
+            let next = if self.at_finish() {
+                "Finish lesson"
+            } else {
+                "Next"
+            };
+            return base
+                .bg(rgb(crate::theme::SHEET))
+                .text_color(rgb(crate::theme::TEXT))
+                .p(crate::theme::SHEET_PAD)
+                .gap(crate::theme::GAP_SECTION)
+                .child(status(
+                    "across-position",
+                    format!("{}   ·   F8 to return", self.stage_position()),
+                ))
+                .child(
+                    div()
+                        .id("across-instruction")
+                        .flex_1()
+                        .min_h_0()
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                        .child(
+                            heading("across-headline", 1, instruction.headline.to_string())
+                                .font_family(crate::theme::DISPLAY_FAMILY)
+                                .text_size(crate::theme::ACROSS_DESK_SIZE)
+                                .line_height(relative(crate::theme::STEP_HEADLINE_LEADING)),
+                        ),
+                )
+                .child(
+                    self.button(footer::PRIMARY, next, Command::Next, true, cx)
+                        .self_start()
+                        .text_xl(),
+                );
         }
         if self.quiet {
             // Lamp mode stays inside the window: the chrome goes, the bench dims and only the

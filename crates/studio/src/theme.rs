@@ -605,6 +605,8 @@ pub fn mono<E: Styled>(el: E) -> E {
 pub const LESSON_TITLE_SIZE: Rems = Rems(1.5);
 /// Step headline on the lesson screen: the instruction, and the largest text on every step.
 pub const STEP_HEADLINE_SIZE: Rems = Rems(1.875);
+/// At least 48 logical pixels at the smallest supported type size.
+pub const ACROSS_DESK_SIZE: Rems = Rems(3.0);
 /// Line height of the step headline, as a multiple of its size.
 pub const STEP_HEADLINE_LEADING: f32 = 1.2;
 /// Lesson title in the catalogue detail.

@@ -227,6 +227,7 @@ impl Player {
             self.presentation.catalog_origin = self.presentation.keys.opener(&self.focus);
         }
         self.quiet = false;
+        self.across_desk = false;
         self.refocus = true;
         self.rooms.room = super::shell::Room::Easel;
         self.browser = Some(Browser::new(self.lesson, self.pack.catalogue_order()));

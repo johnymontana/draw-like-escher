@@ -47,6 +47,8 @@ impl Player {
             "Studio Desk"
         } else if self.browser.is_some() {
             "Studio Catalog"
+        } else if self.across_desk {
+            "Studio AcrossDesk"
         } else if self.quiet {
             "Studio Reference"
         } else {
@@ -71,6 +73,14 @@ impl Player {
             }
         }));
         el.on_action_in(
+            ctx,
+            cx.listener(|this, _: &crate::keymap::AcrossDesk, window, cx| {
+                if !this.closing() {
+                    this.toggle_across_desk(window, cx);
+                }
+            }),
+        )
+        .on_action_in(
             ctx,
             cx.listener(|this, _: &ReadingView, _, cx| this.open_reader(cx)),
         )
