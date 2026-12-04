@@ -518,7 +518,7 @@ mod tests {
         ] {
             assert!(note.contains(words), "{words} in {note}");
         }
-        let reading = super::super::accessibility::lesson_body(mug, 0, false, 1).unwrap();
+        let reading = super::super::accessibility::lesson_body(mug, 0, false, 1, false).unwrap();
         assert!(reading.contains(&note));
         let untimed = pack
             .lessons

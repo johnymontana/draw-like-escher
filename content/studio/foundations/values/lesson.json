@@ -115,6 +115,9 @@
     "prompt": "Reverse the tent so the other face catches the light. Without the example, block this arrangement in three tones: bare paper or a touch of HB for the light face, 2B for the turning face and 4B for the cast shadow. Use your five-step strip and the squint test to check the new value groups.",
     "criterion": "three-masses"
   },
+  "left_hand_text": {
+    "Move one square left. Leave a single light layer of HB here and reserve the first square as bare paper.": "Move one square right. Leave a single light layer of HB here and reserve the first square as bare paper."
+  },
   "demos": [
     {
       "id": "middle-out",

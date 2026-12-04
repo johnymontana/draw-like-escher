@@ -13,6 +13,7 @@ issue_ids:
   - I-linux-demo-gate
   - I-hand-photos
   - I-demo-values
+  - I-left-handed
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
 status: accepted
@@ -69,3 +70,12 @@ Outcome (2026-12-03): accepted by the project owner on the macOS evidence above,
 Implementation (2026-12-04, I-linux-demo-gate). Linux packages retain the authored, manually stepped storyboards. The assembler marks each installed demonstration as stills-only across all profiles. The source pack stays available for frame-time measurements. [Release rule and qualification](../../../packaging/README.md#linux-demonstration-playback)
 
 Implementation for I-demo-values on 2026-12-04 adds a local photographic dissolve to the demonstration timeline. The Values squint exercise pairs a generated photograph with its aligned, low-pass, three-value derivative. Learner-controlled playback interpolates the two opacities. Reduced motion, Linux storyboard packaging and the reading and print routes use authored stills. The native player uses two ordinary image layers and its existing clock and controls. [Squint comparison](../../evidence/generated-drawing-references.md#squint-comparison)
+
+
+### Drawing hand and directional instructions
+
+The Display setting controls the drawing hand across lessons and the technique library. The stroke player reflects the plate coordinates around its center, including the pencil, gaze ring and construction marks. Paired photographs supply the selected hand. Text stays in normal reading order. An author can provide alternate wording for a directional caption or prompt using the optional format 2 field `left_hand_text`. The loader checks that each alternate still has a matching original sentence.
+
+Reference images can contain lettering and ordered panels. Each reference therefore opts into reflection with its own `left_hand_description`. The seven mug study plates use this field. Its written notebook example retains its original orientation. The accessible reading view, exercise card and offline lesson packet use the same choices.
+
+Linux verification used a saved preference, both positions of the mug handle, and the same paused demonstration before and after the toggle. [Native studio comparison](../../evidence/studio/left-handed.webp). A left-handed learner still needs to check the marks demonstrations and layout for `I-left-handed`.

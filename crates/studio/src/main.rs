@@ -4,6 +4,7 @@ mod coach;
 mod demo_player;
 mod drills;
 mod guides;
+mod handedness;
 mod icons;
 mod keymap;
 mod kit;

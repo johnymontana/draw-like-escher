@@ -1626,7 +1626,14 @@ impl Player {
             )
             .aria_label(format!("Comparison guides: {title}"))
             .on_click(cx.listener(move |this, _, window, cx| {
-                this.guides_for(image.clone(), title.clone(), reference.clone(), window, cx)
+                this.guides_for(
+                    image.clone(),
+                    false,
+                    title.clone(),
+                    reference.clone(),
+                    window,
+                    cx,
+                )
             }));
         let alternative = format!("Photo of the page, {heading}");
         let revisit = format!("Revisit lesson: {heading}");

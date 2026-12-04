@@ -107,6 +107,10 @@
     "prompt": "Overlap two envelopes. Draw the overlap using a single change of line weight.",
     "criterion": "near-edge"
   },
+  "left_hand_text": {
+    "Third pass: lower the tip at the left dot. Move from the shoulder and carry the line to the far dot in one breath.": "Third pass: lower the tip at the right dot. Move from the shoulder and carry the line to the far dot in one breath.",
+    "Third pass: the pencil has landed. A single graphite edge is growing from the left dot.": "Third pass: the pencil has landed. A single graphite edge is growing from the right dot."
+  },
   "demos": [
     {
       "id": "sharpen",

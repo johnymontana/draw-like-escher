@@ -41,8 +41,13 @@ impl StepWords<'_> {
 
 /// The words of step `stage` of `lesson`, or of its independent drawing after the last step.
 pub(crate) fn lesson_step(lesson: &Lesson, stage: usize) -> StepWords<'_> {
+    lesson_step_for(lesson, stage, false)
+}
+
+pub(crate) fn lesson_step_for(lesson: &Lesson, stage: usize, left: bool) -> StepWords<'_> {
     let step = lesson.steps.get(stage);
     let prompt = step.map_or(lesson.transfer.prompt.as_str(), |s| s.prompt.as_str());
+    let prompt = lesson.oriented_text(prompt, left);
     let derived = step_text(prompt);
     let authored_minutes = step
         .and_then(|s| s.minutes)
@@ -50,6 +55,7 @@ pub(crate) fn lesson_step(lesson: &Lesson, stage: usize) -> StepWords<'_> {
         .map(|m| duration_words(Duration::from_secs_f32(m * 60.)));
     let authored_headline = step
         .and_then(|s| s.headline.as_deref())
+        .map(|s| lesson.oriented_text(s, left))
         .map(str::trim)
         .filter(|h| !h.is_empty());
     let (headline, body) = match authored_headline {

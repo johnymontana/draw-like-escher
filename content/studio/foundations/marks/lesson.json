@@ -47,6 +47,12 @@
       "description": "Left: a page with the target band near the top and the new band lower down, and two dashed fold lines between them. Right: the page folded along those lines so the strip between them tucks behind and the new band's top edge touches the target's lower edge. A green bar marks where the two widths match; a red circle marks the point toward the right where the new band grows wider. A schematic diagram, not a graphite scan."
     }
   ],
+  "left_hand_text": {
+    "The pressure grew evenly all the way, so the line grows smoothly from faint and thin at the left to firm and wide at the right.": "The pressure grew evenly all the way, so the line grows smoothly from faint and thin at the right to firm and wide at the left.",
+    "With the HB, pull the first guide stroke at the left edge of the box, from the top down toward you.": "With the HB, pull the first guide stroke at the right edge of the box, from the top down toward you.",
+    "Pull the second guide stroke at the right edge, in the same direction.": "Pull the second guide stroke at the left edge, in the same direction.",
+    "Finished. Left: parallel strokes with even gaps. Right: the zigzag, with dark points at each turn and gaps that grow and shrink.": "Finished. Right: parallel strokes with even gaps. Left: the zigzag, with dark points at each turn and gaps that grow and shrink."
+  },
   "demos": [
     {
       "id": "ramp",

@@ -65,6 +65,18 @@ pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
             needs(format!("field `{field}`"))?;
         }
     }
+    if lesson
+        .get("assets")
+        .and_then(|a| a.as_array())
+        .into_iter()
+        .flatten()
+        .any(|a| a.get("left_hand_description").is_some())
+    {
+        needs("left_hand_description".to_string())?;
+    }
+    if lesson.get("left_hand_text").is_some() {
+        needs("left_hand_text".to_string())?;
+    }
     let steps = lesson.get("steps").and_then(|s| s.as_array());
     for (n, step) in steps.into_iter().flatten().enumerate() {
         for field in FORMAT_2_STEP_FIELDS {
@@ -158,6 +170,14 @@ impl Lesson {
                     asset.id
                 );
             }
+            ensure!(
+                asset
+                    .left_hand_description
+                    .as_ref()
+                    .is_none_or(|s| !s.trim().is_empty()),
+                "asset '{}': empty left-hand description",
+                asset.id
+            );
             asset.file = local_file(root, &asset.path, &format!("asset '{}'", asset.id))?;
         }
         let mut demos = HashSet::new();
@@ -259,6 +279,33 @@ impl Lesson {
                     step.id
                 ),
                 (false, None) => {}
+            }
+        }
+        // An edit to the original instruction must also update its directional counterpart.
+        if !self.left_hand_text.is_empty() {
+            let mut originals: HashSet<&str> = self
+                .steps
+                .iter()
+                .flat_map(|s| {
+                    [Some(s.prompt.as_str()), s.headline.as_deref()]
+                        .into_iter()
+                        .flatten()
+                })
+                .collect();
+            originals.insert(&self.transfer.prompt);
+            for demo in &self.demos {
+                let file = &demo.demonstration;
+                originals.insert(&demo.description);
+                originals.extend(file.stills.iter().map(|s| s.text.as_str()));
+                originals.extend(file.captions.iter().map(|s| s.text.as_str()));
+                originals.extend(file.photographs.iter().map(|s| s.text.as_str()));
+                originals.extend(file.strokes.iter().filter_map(|s| s.caption.as_deref()));
+            }
+            for (original, alternate) in &self.left_hand_text {
+                ensure!(
+                    originals.contains(original.as_str()) && !alternate.trim().is_empty(),
+                    "invalid left-hand text for '{original}'"
+                );
             }
         }
         insert_id(&mut exercises, &self.transfer.id, "transfer")?;
