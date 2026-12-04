@@ -1,0 +1,17 @@
+# Drawing from a single side light
+
+The full pack offers **Study five forms in one light** in Foundations. Open any of its plates in Reference view to zoom, or print the current exercise card. **Group light and shadow** includes the folded sheet directly, including in the core package.
+
+The six plates are crops of one original contact sheet generated with the built-in OpenAI image generation tool on 2026-12-04 for Drawing Studio. Each cropped image has its own description, credit and redistribution statement in the [lesson manifest](../../content/studio/foundations/side-light/lesson.json). No source photograph or person was supplied.
+
+## Prompt
+
+> Photorealistic natural instructional photographic contact sheet, exactly THREE columns by TWO rows, six equal rectangular pictures tiled edge to edge, separated only by crop boundaries. Landscape overall 3:2. Each cell is a separate photograph, with the subject fully inside its cell and centered with clear margins. A single broad lamp from upper LEFT in every frame, distinct long dark cast shadow falling to lower right, midgray matte ground and backdrop, same three-quarter viewing angle. Monochrome photographic tonal studies for a beginner drawing from observation. Top left: plain white plaster sphere. Top middle: plain white plaster cube showing three planes. Top right: upright solid white plaster cylinder with flat elliptical top. Bottom left: free standing folded white sheet shaped like an inverted V paper tent, showing two planes. Bottom middle: one short stout pale unpeeled forked twig, partly raised off the table on its fork, with pale lit bark, a grey turning plane, and a distinct dark cast shadow. Bottom right: a grouped study with the sphere, cube, and cylinder in the same light. Professional art instruction photography with very clear broad light/middle/dark masses, tangible surface, generous margins, identical neutral grey studio setting. No words, numerals, lines, dividers, decorative elements, logos, framing, or watermarks.
+
+## Tonal check
+
+Each crop is a 506 × 506 greyscale JPEG. The review blurred each plate with a 12-pixel Gaussian sigma and displayed all six at 230 pixels wide. In the blurred sphere and cylinder the pale light rounds into grey before reaching the dark table shadow. The cube and tent retain discrete lit and turned planes. The twig keeps a narrow lit ridge, grey underside and a forked shadow with visible space between them. In the group, the sphere, cube and cylinder share the same light direction. These are observations of the generated plates. An instructor can repeat the comparison with the following command from the repository root.
+
+```sh
+magick montage content/studio/foundations/side-light/art/*.jpg -blur 0x12 -colorspace gray -thumbnail 230x -tile 3x2 -geometry +3+3 /tmp/side-light-blur.jpg
+```

@@ -1,0 +1,25 @@
+---
+type: ADR
+name: ADR-generated-teaching-photographs-729cd8bf
+title: Use generated photographic references for offline drawing instruction
+status: accepted
+proposed_on: "2026-12-04"
+decided_on: "2026-12-04"
+decided_by: Project owner
+decision_ref: "Owner instruction to the implementation coordinator on 2026-12-04 to generate images where photographs are needed. The reference pack and hand sequences are tracked in I-reference-packs and I-hand-photos."
+issue_ids: ["I-reference-packs", "I-hand-photos"]
+REFINES:
+  - "[[ADR/ADR-lesson-format-2-194173ff]]"
+---
+
+## Context
+
+The side-light study needs consistent lighting on forms a learner can copy without a lamp. Grip, measuring and lifting need close views of fingers and contact points. The demonstration decision specifies still sequences so learners can stop on any gesture.
+
+## Decision
+
+The owner authorized image generation for photographic teaching material. A curriculum author can generate a reference or a sequence, inspect it against the learning task, and bundle the selected stills. Every asset or sequence carries its origin and redistribution terms. For generated hands, the provenance records that the subject is synthetic and no human model was used. For photographed people, the author still needs the appropriate release.
+
+## Consequences
+
+An author can keep the lighting, framing and materials consistent across the reference study. A generator can also draw an impossible grip, misalign a sight line or change the size of a prop. Review the images at lesson size and in greyscale, checking that each caption describes what the viewer can actually observe. A human educator or participant check stays outstanding wherever the issue calls for one. The original decision's learner-controlled stepping and offline reading and print paths apply to these stills. [Side-light plates and inspection](../../evidence/generated-drawing-references.md)

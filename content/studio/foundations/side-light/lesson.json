@@ -1,0 +1,123 @@
+{
+  "id": "side-light",
+  "version": 1,
+  "title": "Study five forms in one light",
+  "skills": [
+    "value-grouping"
+  ],
+  "prerequisites": [],
+  "topic": "foundations",
+  "assets": [
+    {
+      "id": "sphere",
+      "path": "art/sphere.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A pale sphere catches light high on the left. The grey deepens around its right side and base. Its darkest shadow lies on the table just below it and extends right."
+    },
+    {
+      "id": "cube",
+      "path": "art/cube.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "The cube has a pale top, a middle-grey front face and a dark right face. A still darker quadrilateral runs from its base toward the right edge."
+    },
+    {
+      "id": "cylinder",
+      "path": "art/cylinder.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A flat, pale ellipse caps the cylinder. The wall turns smoothly from pale on the left through grey to dark on the right. A low cast shadow continues to its right."
+    },
+    {
+      "id": "fold",
+      "path": "art/fold.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A folded sheet stands like a tent. Its broad front face is nearly white. The triangular side opening shows a darker back face above a deep cast shadow that trails right."
+    },
+    {
+      "id": "twig",
+      "path": "art/twig.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A pale twig runs diagonally from its cut end at lower left and forks near the middle. Its lit upper bark turns grey underneath. The cast shadow touches the cut end, then separates into a dark fork on the right."
+    },
+    {
+      "id": "group",
+      "path": "art/group.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A sphere in front of a cube and cylinder shares their light from the upper left. Broad pale faces and grey turning sides stand above a band of dark shadows cast to the right."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "three-groups",
+      "skill": "value-grouping",
+      "prompt": "When you squint, can you find the same connected light, turning tone and cast shadow on the subject and on your drawing?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "observe-sphere",
+      "kind": "practice",
+      "headline": "Follow the light around a sphere",
+      "prompt": "Reserve the light patch high on the left. Join the turning greys around the lower half. Place the darkest accent where the sphere rests on the table.",
+      "asset": "sphere"
+    },
+    {
+      "id": "observe-cube",
+      "kind": "practice",
+      "headline": "Separate the cube’s planes",
+      "prompt": "Draw three connected shapes for the visible faces. Give each a single tone. Trace the edge where the darkest face meets the shadow on the table.",
+      "asset": "cube"
+    },
+    {
+      "id": "observe-cylinder",
+      "kind": "practice",
+      "headline": "Wrap the middle tone around a cylinder",
+      "prompt": "Mark the top ellipse lightly. On the curved wall, merge small changes of tone into one turning band. Keep the shadow on the table a separate shape.",
+      "asset": "cylinder"
+    },
+    {
+      "id": "observe-fold",
+      "kind": "practice",
+      "headline": "Compare both faces of a folded sheet",
+      "prompt": "Copy the bright face, the face turned away and the shadow behind the fold. Place them edge to edge, with a different value in each.",
+      "asset": "fold"
+    },
+    {
+      "id": "observe-twig",
+      "kind": "practice",
+      "headline": "Find the shadow beneath the fork",
+      "prompt": "Trace only the big fork and its cast shadow at first. Look for the gap between the raised wood and its shadow before adding the bark.",
+      "asset": "twig"
+    },
+    {
+      "id": "observe-group",
+      "kind": "self_check",
+      "headline": "Group the forms under one light",
+      "prompt": "Choose three values for the whole arrangement. Squint, then point to a lit area, a turning plane and a cast shadow. Check that the three still read from a step away.",
+      "asset": "group",
+      "criterion": "three-groups"
+    }
+  ],
+  "transfer": {
+    "id": "new-arrangement",
+    "prompt": "Choose two pale objects. Set them beside a window or use different objects from the reference plates. Draw a new pairing using three values. Compare the direction and shape of each shadow with its source.",
+    "criterion": "three-groups"
+  }
+}

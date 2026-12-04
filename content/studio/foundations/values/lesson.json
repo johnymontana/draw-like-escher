@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 4,
+  "version": 5,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -45,6 +45,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Seen from above: a folded paper tent stands on a table with its ridge running left to right. A lamp at the upper left shines on one face; the other face is turned away, and a dashed outline shows where the cast shadow falls on the table. A green arrow shows the tent being turned, and an eye at the bottom marks the viewpoint that stays still. No tones are drawn: find them on the real tent."
+    },
+    {
+      "id": "fold",
+      "path": "art/fold.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A folded sheet stands like a tent. Its broad front face is nearly white. The triangular side opening shows a darker back face above a deep cast shadow that trails right."
     }
   ],
   "criteria": [
@@ -59,7 +68,7 @@
       "id": "set-light",
       "kind": "practice",
       "headline": "Light a paper tent from one side",
-      "prompt": "Fold a white sheet into a tent. Put a lamp or window at one side. Turn the paper until the two faces and its cast shadow have distinct tones. Keep your viewpoint still.",
+      "prompt": "Fold a white sheet into a tent. Put a lamp or window at one side. Turn the paper until the two faces and its cast shadow have distinct tones. Keep your viewpoint still. If you have no side light, use the folded sheet pictured on the third step.",
       "asset": "lamp-plan"
     },
     {
@@ -74,7 +83,7 @@
       "kind": "example",
       "headline": "Map light, middle and dark shapes with the HB",
       "prompt": "Draw the edges between the largest light, middle and dark shapes lightly with the HB. Assign one swatch to each. Lay 2B across the whole turning face before attending to a wrinkle or scuff.",
-      "asset": "planes"
+      "asset": "fold"
     },
     {
       "id": "spotty",
