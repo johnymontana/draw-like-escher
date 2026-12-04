@@ -26,15 +26,27 @@ SHA512 = {
     "darwin-x64": "YIn5WmsGZ1kMV5W0O8mS4dvTr5rr4x4ISTZNheCTKNAKU9AF7qQnvY82uV+yMCT+t/mA+Lz+YG6AW0fRpGBBFQ==",
     "darwin-arm64": "wgnzgz8N3h1J4HdPLjIDByMS9Y2kvbZ37j/KyVi1WtxbbcGjr9rVaevBUrE1+E4x6jc/hxaPPDnh3caBi9mekw==",
 }
-DESKTOP = """[Desktop Entry]
+APP_ID = "org.drawlikeescher.DrawingStudio"
+# The window sets the same app_id (Wayland) and WM_CLASS (X11), so a running studio
+# shows this entry's icon.
+DESKTOP = f"""[Desktop Entry]
 Type=Application
 Name=Drawing Studio
 Comment=Practice pencil drawing in a paper sketchbook
 Exec=drawing-studio
-Icon=applications-graphics
+Icon={APP_ID}
+StartupWMClass={APP_ID}
 Terminal=false
 Categories=Education;Art;
 """
+ICON = ROOT / "crates/studio/assets/icon"
+# iconutil names in an .iconset -> rendered PNG size (crates/studio/assets/icon/PROVENANCE.md).
+ICONSET = {
+    "icon_16x16.png": 16, "icon_16x16@2x.png": 32, "icon_32x32.png": 32, "icon_32x32@2x.png": 64,
+    "icon_128x128.png": 128, "icon_128x128@2x.png": 256, "icon_256x256.png": 256,
+    "icon_256x256@2x.png": 512, "icon_512x512.png": 512, "icon_512x512@2x.png": 1024,
+}
+LINUX_ICON_SIZES = (16, 32, 48, 64, 128, 256, 512)
 
 
 def host_target():
@@ -56,6 +68,55 @@ def release_binary():
         if event.get("reason") == "compiler-artifact" and event.get("executable") and event["target"]["name"] == "drawing-studio":
             return Path(event["executable"])
     raise ValueError("Cargo did not report the studio executable")
+
+
+def icon_png(size):
+    return ICON / f"png/drawing-studio-{size}.png"
+
+
+def install_mac_icon(resources, work):
+    """AppIcon.icns for macOS 11 to 15, and Assets.car for macOS 26. Returns the Info.plist keys."""
+    iconset = Path(work) / "AppIcon.iconset"
+    iconset.mkdir()
+    for name, size in ICONSET.items():
+        shutil.copy2(icon_png(size), iconset / name)
+    subprocess.run(["iconutil", "--convert", "icns", "--output", str(resources / "AppIcon.icns"), str(iconset)],
+                   check=True)
+    keys = {"CFBundleIconFile": "AppIcon"}
+    # macOS 26 puts an icon that brings its own shape on a grey platter. Xcode's asset compiler
+    # turns the full-bleed Icon Composer document into Assets.car, which macOS 26 shapes itself.
+    compiled = Path(work) / "icon-catalog"
+    compiled.mkdir()
+    result = subprocess.run(
+        ["xcrun", "actool", "--errors", "--platform", "macosx", "--minimum-deployment-target", "11.0",
+         "--target-device", "mac", "--app-icon", "AppIcon", "--output-partial-info-plist",
+         str(compiled / "partial.plist"), "--compile", str(compiled), str(ICON / "AppIcon.icon")],
+        text=True, capture_output=True)
+    if result.returncode == 0 and (compiled / "Assets.car").is_file():
+        shutil.copy2(compiled / "Assets.car", resources / "Assets.car")
+        keys["CFBundleIconName"] = "AppIcon"
+    else:
+        print("warning: Xcode's actool could not compile AppIcon.icon, so macOS 26 will show the icon "
+              "on a grey platter. Install Xcode 26 or later for the native icon.\n"
+              + result.stdout + result.stderr)
+    return keys
+
+
+def install_linux_icons(share):
+    for size in LINUX_ICON_SIZES:
+        folder = share / f"icons/hicolor/{size}x{size}/apps"
+        folder.mkdir(parents=True)
+        shutil.copy2(icon_png(size), folder / f"{APP_ID}.png")
+    folder = share / "icons/hicolor/scalable/apps"
+    folder.mkdir(parents=True)
+    shutil.copy2(ICON / "drawing-studio.svg", folder / f"{APP_ID}.svg")
+
+
+def minimum_macos(binary):
+    """The deployment target the executable was linked for (LC_BUILD_VERSION minos)."""
+    load = subprocess.run(["otool", "-l", str(binary)], text=True, stdout=subprocess.PIPE, check=True).stdout
+    after = load.split("LC_BUILD_VERSION", 1)[1]
+    return next(line.split()[1] for line in after.splitlines() if line.strip().startswith("minos"))
 
 
 def install_engine(archive, target, dest):
@@ -114,24 +175,34 @@ def assemble(args):
         if mac:
             with (ROOT / "crates/studio/Cargo.toml").open("rb") as f:
                 version = tomllib.load(f)["package"]["version"]
+            icon_keys = install_mac_icon(resources, work)
             with (contents / "Info.plist").open("wb") as f:
                 plistlib.dump({
-                    "CFBundleIdentifier": "org.drawlikeescher.DrawingStudio",
-                    "CFBundleName": "Drawing Studio",
+                    "CFBundleDevelopmentRegion": "en",
+                    "CFBundleDisplayName": "Drawing Studio",
                     "CFBundleExecutable": "drawing-studio",
+                    **icon_keys,
+                    "CFBundleIdentifier": APP_ID,
+                    "CFBundleInfoDictionaryVersion": "6.0",
+                    "CFBundleName": "Drawing Studio",
                     "CFBundlePackageType": "APPL",
-                    "CFBundleVersion": version,
                     "CFBundleShortVersionString": version,
+                    "CFBundleVersion": version,
+                    "LSApplicationCategoryType": "public.app-category.education",
+                    "LSMinimumSystemVersion": minimum_macos(binaries / "drawing-studio"),
                     "NSHighResolutionCapable": True,
                     "NSHumanReadableCopyright": "Drawing Studio contributors",
+                    "NSPrincipalClass": "NSApplication",
+                    "NSSupportsAutomaticGraphicsSwitching": True,
                 }, f)
             for item in (native, bundle):
                 subprocess.run(["codesign", "--force", "--sign", "-", str(item)], check=True)
             subprocess.run(["codesign", "--verify", "--strict", str(bundle)], check=True)
         else:
-            entry = bundle / "share/applications/org.drawlikeescher.DrawingStudio.desktop"
+            entry = bundle / f"share/applications/{APP_ID}.desktop"
             entry.parent.mkdir()
             entry.write_text(DESKTOP)
+            install_linux_icons(bundle / "share")
         bundle.rename(output)
     print(f"{target}: {output}")
 

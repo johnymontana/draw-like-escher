@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Drawing Studio app icon, full-bleed artwork for macOS 26 (AppIcon.icon). The picture of
+       drawing-studio.svg, scaled 1.16 about the centre, with the bench filling the whole
+       canvas and no tile or shadow: macOS 26 applies its own icon shape, edge and shadow, and
+       boxes an icon that brings its own shape on a grey platter. Keep the picture in step with
+       drawing-studio.svg. Agent-drawn; flagged for an illustrator's review: see PROVENANCE.md. -->
+  <defs>
+    <filter id="sheet-shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <linearGradient id="bench" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D2CFC7"/>
+      <stop offset="1" stop-color="#C0BDB5"/>
+    </linearGradient>
+    <clipPath id="sheet-clip">
+      <rect x="252" y="176" width="520" height="660"/>
+    </clipPath>
+  </defs>
+
+  <!-- The bench -->
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#bench)"/>
+  <g transform="translate(512 512) scale(1.16) translate(-512 -512)">
+
+  <!-- The sheet, turned a little on the bench -->
+  <g transform="rotate(-5 512 506)">
+    <rect x="262" y="190" width="520" height="660" fill="#3B3A38" opacity="0.28" filter="url(#sheet-shadow)"/>
+    <rect x="252" y="176" width="520" height="660" fill="#FBF8F1" stroke="#5F5E5A" stroke-width="5"/>
+
+    <g clip-path="url(#sheet-clip)">
+      <!-- Construction blue: the horizon, the plumb line through the near edge, and lines from
+           vanishing points at -200,240 and 1224,240, off the sheet, to just past each near corner -->
+      <g stroke="#1F6FA8" stroke-width="7" stroke-linecap="round" fill="none">
+        <line x1="240" y1="240" x2="790" y2="240"/>
+        <line x1="512" y1="214" x2="512" y2="800"/>
+        <line x1="240" y1="369.8" x2="540" y2="458.3"/>
+        <line x1="240" y1="493.4" x2="540" y2="666.1"/>
+        <line x1="484" y1="458.3" x2="790" y2="368.0"/>
+        <line x1="484" y1="666.1" x2="790" y2="489.9"/>
+      </g>
+
+      <!-- Graphite: the cube. Near edge 512,450 to 512,650; far edges at x 362 and 662. -->
+      <!-- shadow side, hatched -->
+      <g stroke="#3B3A38" stroke-width="7" stroke-linecap="round">
+        <line x1="530" y1="453.7" x2="530" y2="630.6"/>
+        <line x1="556" y1="446.0" x2="556" y2="615.7"/>
+        <line x1="582" y1="438.4" x2="582" y2="600.7"/>
+        <line x1="608" y1="430.7" x2="608" y2="585.7"/>
+        <line x1="634" y1="423.0" x2="634" y2="570.7"/>
+        <line x1="652" y1="417.7" x2="652" y2="560.4"/>
+      </g>
+      <g stroke="#1E1E1D" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <!-- top face -->
+        <path d="M512 450 L362 405.8 L512 376.9 L662 405.8 Z"/>
+        <!-- sides -->
+        <path d="M362 405.8 L362 563.6 L512 650 L662 563.6 L662 405.8"/>
+        <line x1="512" y1="450" x2="512" y2="650"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Sanguine: the learner's pencil, lying across the sheet with its point at the cube -->
+  <g transform="translate(608 597) rotate(38)">
+    <!-- shadow on the sheet -->
+    <path d="M0 14 L44 2 L118 -18 L372 -18 L372 54 L118 54 L44 26 Z" fill="#3B3A38" opacity="0.22" filter="url(#sheet-shadow)"/>
+    <!-- graphite point -->
+    <path d="M0 0 L44 -12 L44 12 Z" fill="#1E1E1D"/>
+    <!-- shaved wood -->
+    <path d="M44 -12 L118 -36 L118 36 L44 12 Z" fill="#E6DFCF" stroke="#5F5E5A" stroke-width="4" stroke-linejoin="round"/>
+    <!-- the painted body, three facets -->
+    <rect x="118" y="-36" width="254" height="72" fill="#B5432A"/>
+    <rect x="118" y="-36" width="254" height="22" fill="#FFFFFF" opacity="0.22"/>
+    <rect x="118" y="14" width="254" height="22" fill="#000000" opacity="0.22"/>
+    <!-- the flat end -->
+    <rect x="372" y="-36" width="14" height="72" fill="#3B3A38"/>
+  </g>
+</g>
+</svg>

@@ -55,6 +55,8 @@ fn main() -> anyhow::Result<()> {
                     title: Some("Drawing Studio".into()),
                     ..Default::default()
                 }),
+                // Wayland app_id and X11 WM_CLASS: matches the Linux desktop entry and icon.
+                app_id: Some("org.drawlikeescher.DrawingStudio".into()),
                 ..Default::default()
             },
             move |window, cx| {

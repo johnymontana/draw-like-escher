@@ -23,12 +23,16 @@ tar -C dist -czf "dist/drawing-studio-$platform.tar.gz" drawing-studio
 
 Extract the archive into a directory of your choice. Run `drawing-studio/bin/drawing-studio` from any working directory. Keep the adjacent `librelate_ffi.so` and the `share` directory in the extracted tree.
 
-To add the application to a Linux user’s desktop menu, put the package’s `bin` directory on the desktop session’s PATH and install its application entry:
+To add the application to a Linux user’s desktop menu, put the package’s `bin` directory on the desktop session’s PATH. Then install its application entry and its icon in the user’s hicolor theme:
 
 ```sh
 desktop-file-install --dir="$HOME/.local/share/applications" \
   dist/drawing-studio/share/applications/org.drawlikeescher.DrawingStudio.desktop
+mkdir -p "$HOME/.local/share/icons"
+cp -R dist/drawing-studio/share/icons/hicolor "$HOME/.local/share/icons/"
 ```
+
+The studio window sets the Wayland app ID and the X11 window class `org.drawlikeescher.DrawingStudio`, so the running app shows the same icon. The icon source and its provenance are in `crates/studio/assets/icon`.
 
 The app selects Wayland or X11 from the session and requires a Vulkan driver with presentation support. To check either presentation backend, start the desktop entry on that session, draw two paper studies or import a photo, quit, and reopen the sketchbook. On each session, also drag a PNG and a JPEG from the file manager onto the record form and save each, and drop a text file to see the refusal message. Select each saved study for comparison. For an automated Wayland run, use the repository’s `qa/wayland_smoke.py` on the **installed** executable.
 
@@ -39,7 +43,7 @@ python3 packaging/assemble.py --engine "$engine" --output "$PWD/dist/Drawing Stu
 open "dist/Drawing Studio.app"
 ```
 
-Move the complete bundle to the desired location. The executable resolves the curriculum under `Contents/Resources/curriculum` and the engine under `Contents/Frameworks`. The assembler ad-hoc signs the bundled library and application and verifies the local signature. Public distribution with Developer ID and notarization requires the distributor’s credentials.
+The bundle carries its icon twice. `Contents/Resources/AppIcon.icns`, built with `iconutil` from the rendered sizes in `crates/studio/assets/icon`, serves macOS 11 to 15. `Assets.car`, compiled from `AppIcon.icon` by Xcode’s `actool`, serves macOS 26. Without `actool`, macOS 26 shows the icon on a grey platter. Move the complete bundle to the desired location. The executable resolves the curriculum under `Contents/Resources/curriculum` and the engine under `Contents/Frameworks`. The assembler ad-hoc signs the bundled library and application and verifies the local signature. Public distribution with Developer ID and notarization requires the distributor’s credentials.
 
 ## Qualify a package
 
