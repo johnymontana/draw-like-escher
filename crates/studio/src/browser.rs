@@ -183,11 +183,28 @@ fn catalog_transcript(
 /// An invisible overlay that scrolls `scroll` to show its parent, which must be `relative`,
 /// once after `reveal` is set: arrow keys move the selection, not focus, so focus does not
 /// scroll the list.
-fn reveal_when(reveal: Rc<Cell<bool>>, scroll: ScrollHandle) -> impl IntoElement {
+fn reveal_when(
+    reveal: Rc<Cell<bool>>,
+    scroll: ScrollHandle,
+    page: Option<ScrollHandle>,
+) -> impl IntoElement {
     canvas(
         move |bounds, window, _| {
             if !reveal.take() {
                 return;
+            }
+            // In the stacked layout the selected row and the list containing it
+            // have independent scroll positions. Reveal the list on the page too.
+            if let Some(page) = &page
+                && let Some(offset) = revealed(
+                    page.bounds(),
+                    scroll.bounds(),
+                    page.offset(),
+                    max_offset(page),
+                )
+            {
+                page.set_offset(offset);
+                window.on_next_frame(|window, _| window.refresh());
             }
             if let Some(offset) = revealed(
                 scroll.bounds(),
@@ -514,10 +531,11 @@ impl Player {
 
     /// The list under topic headings, each topic a named group. The selected lesson scrolls
     /// into view, with its topic heading when it is the topic's first lesson.
-    fn catalog_topics(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn catalog_topics(&self, stacked: bool, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let browser = self.browser.as_ref().unwrap();
         let (selected, scroll) = (browser.selected, browser.scroll.clone());
         let reveal = browser.reveal.clone();
+        let outer = stacked.then(|| browser.page.clone());
         // A row that takes focus, as a press from assistive technology gives it, scrolls into
         // view inside the list, so a row below the fold can be pressed.
         self.presentation.keys.region(Some(&scroll));
@@ -534,7 +552,7 @@ impl Player {
             for index in lessons {
                 let row = self.catalog_row(index, cx);
                 rows.push(match index == selected && !leads {
-                    true => row.child(reveal_when(reveal.clone(), scroll.clone())),
+                    true => row.child(reveal_when(reveal.clone(), scroll.clone(), outer.clone())),
                     false => row,
                 });
             }
@@ -555,7 +573,7 @@ impl Player {
                     )
                     .children(rows)
                     .when(leads, |el| {
-                        el.child(reveal_when(reveal.clone(), scroll.clone()))
+                        el.child(reveal_when(reveal.clone(), scroll.clone(), outer.clone()))
                     })
                     .into_any_element(),
                 None => div().children(rows).into_any_element(),
@@ -563,6 +581,20 @@ impl Player {
         }
         self.presentation.keys.region(None);
         groups
+    }
+
+    fn stacked_catalog(&self, window: &Window) -> bool {
+        self.room_width(window) / f32::from(window.rem_size()) < 41.
+    }
+
+    pub(super) fn catalogue_scroll(&self, window: &Window) -> Option<&ScrollHandle> {
+        self.browser.as_ref().map(|browser| {
+            if self.stacked_catalog(window) {
+                &browser.page
+            } else {
+                &browser.scroll
+            }
+        })
     }
 
     pub(super) fn catalog(&self, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -580,7 +612,7 @@ impl Player {
         let rem = f32::from(window.rem_size());
         // In a narrow room, as at large text, the list stacks over the lesson's detail and the
         // whole catalogue scrolls as one page, so the header wraps and no part is clipped.
-        let narrow = width / rem < 41.;
+        let narrow = self.stacked_catalog(window);
         let list_width = (width * 0.36).min(390.);
         let list_height =
             f32::from(window.viewport_size().height) * crate::theme::CATALOG_STACKED_LIST_SHARE;
@@ -593,7 +625,7 @@ impl Player {
                 |el| el.flex_none().max_h(px(list_height)).w_full(),
                 |el| el.h_full().flex_shrink_0().w(px(list_width)),
             )
-            .children(self.catalog_topics(cx));
+            .children(self.catalog_topics(narrow, cx));
         // Controls built from here on sit in the page when the catalogue scrolls as one.
         self.presentation
             .keys
@@ -806,7 +838,26 @@ impl Player {
             .px(crate::theme::DESK_BAND_PAD_X)
             .py(crate::theme::HINT_BAND_PAD_Y)
             .text_sm()
-            .child("↑ ↓  Choose lesson      Enter  Open lesson      I  Independent prompt");
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_BLOCK)
+            .children(
+                [
+                    ("↑ ↓", "Choose lesson"),
+                    ("Enter", "Open lesson"),
+                    ("I", "Independent prompt"),
+                ]
+                .map(|(key, action)| {
+                    div()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .gap(crate::theme::GAP_TIGHT)
+                        .child(crate::theme::mono(div().child(key)))
+                        .child(action)
+                }),
+            );
         if narrow {
             return div().size_full().flex().flex_col().child(
                 div()

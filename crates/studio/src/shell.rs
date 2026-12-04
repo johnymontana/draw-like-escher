@@ -61,6 +61,43 @@ impl Room {
     }
 }
 
+#[derive(Default)]
+struct LessonLayers {
+    across_desk: bool,
+    reference: bool,
+    tray: bool,
+    clock: bool,
+    demo_focused: bool,
+}
+
+#[derive(Debug, PartialEq)]
+enum LessonBack {
+    AcrossDesk,
+    Reference,
+    Tray,
+    Clock,
+    Demo,
+    Catalogue,
+}
+
+impl LessonLayers {
+    fn back(&self) -> LessonBack {
+        if self.across_desk {
+            LessonBack::AcrossDesk
+        } else if self.reference {
+            LessonBack::Reference
+        } else if self.tray {
+            LessonBack::Tray
+        } else if self.clock {
+            LessonBack::Clock
+        } else if self.demo_focused {
+            LessonBack::Demo
+        } else {
+            LessonBack::Catalogue
+        }
+    }
+}
+
 /// A mounted workshop tool and the Bench control to return to after using it.
 struct BenchStage {
     title: &'static str,
@@ -218,16 +255,26 @@ impl Player {
             Room::Easel if self.rooms.easel_tool.is_some() => self.close_easel_tool(cx),
             Room::Easel if self.desk.screen.is_some() => self.leave_desk(window, cx),
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
-            Room::Easel if self.across_desk => self.toggle_across_desk(window, cx),
-            Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
-            Room::Easel if self.tray => self.close_tray(window, cx),
-            Room::Easel if self.clock_options_shown() => self.fold_clock_options(window, cx),
-            Room::Easel if in_demo => {
-                // The step settles focus on its primary action, as when it opened.
-                self.refocus = true;
-                cx.notify();
+            Room::Easel => {
+                let layers = LessonLayers {
+                    across_desk: self.across_desk,
+                    reference: self.quiet,
+                    tray: self.tray,
+                    clock: self.clock_options_shown(),
+                    demo_focused: in_demo,
+                };
+                match layers.back() {
+                    LessonBack::AcrossDesk => self.toggle_across_desk(window, cx),
+                    LessonBack::Reference => self.apply(Command::Return, window, cx),
+                    LessonBack::Tray => self.close_tray(window, cx),
+                    LessonBack::Clock => self.fold_clock_options(window, cx),
+                    LessonBack::Demo => {
+                        self.refocus = true;
+                        cx.notify();
+                    }
+                    LessonBack::Catalogue => self.show_browser(cx),
+                }
             }
-            Room::Easel => self.show_browser(cx),
             Room::Desk | Room::Bench | Room::FlatFile => self.focus_rail(window, cx),
         }
     }
@@ -864,6 +911,29 @@ impl Player {
 mod tests {
     use super::Room;
     use gpui::{KeyContext, Keymap, Keystroke};
+
+    #[test]
+    fn escape_leaves_the_focused_demonstration_before_opening_the_catalogue() {
+        use super::{LessonBack, LessonLayers};
+        let mut layers = LessonLayers {
+            across_desk: true,
+            reference: true,
+            tray: true,
+            clock: true,
+            demo_focused: true,
+        };
+        assert_eq!(layers.back(), LessonBack::AcrossDesk);
+        layers.across_desk = false;
+        assert_eq!(layers.back(), LessonBack::Reference);
+        layers.reference = false;
+        assert_eq!(layers.back(), LessonBack::Tray);
+        layers.tray = false;
+        assert_eq!(layers.back(), LessonBack::Clock);
+        layers.clock = false;
+        assert_eq!(layers.back(), LessonBack::Demo);
+        layers.demo_focused = false;
+        assert_eq!(layers.back(), LessonBack::Catalogue);
+    }
 
     /// Actions a keystroke dispatches in a context stack, highest precedence first, with the
     /// keymap as `crate::keymap::bind` registers it.

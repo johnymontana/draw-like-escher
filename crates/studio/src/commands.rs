@@ -354,9 +354,6 @@ impl Player {
     }
 
     fn scroll_page(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
-        if self.browser.is_some() {
-            return cx.propagate();
-        }
         self.page(down, window, cx);
     }
 }

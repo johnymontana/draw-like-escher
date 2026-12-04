@@ -276,6 +276,7 @@ impl Player {
                         if let Some(pending) = pending {
                             this.desk.draft = Some(Draft::recover(pending, window, cx));
                             this.show_screen(Screen::Capture);
+                            this.restore_focus = Some(this.presentation.keys.handle("save-drawing",cx));
                             this.desk.message = Some("An earlier save was interrupted. Retry this drawing or edit the draft.".into());
                             this.browser = None;
                             this.quiet = false;

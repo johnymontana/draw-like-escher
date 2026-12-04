@@ -11,6 +11,8 @@ On December 4, 2026, the redesigned studio saved two paper studies and reopened 
 
 In a third record form on Wayland, the tester expanded More details and typed the absolute path of a PNG that had yet to arrive. Save displayed the retry message. The test sent SIGKILL to that studio process. The native library contained two attempts and one pending drawing. The tester then copied the synthetic mug PNG to the chosen path, restarted, and pressed **Retry save** in the restored form. The final library held three attempts and zero pending drawings. The third attempt had the original pending ID, page 3 and one PNG whose SHA-256 matched the input, `23031ffc723712c5a62f75ecc92e567a562d40f0e6f0f7674ffd3989f67a6369`. [Recovered page and comparison](studio/wayland-retried.webp)
 
+The shell-polish verification repeated both keyboard paths on Wayland. From a relaunch to the Desk with three saved pages, S followed by Ctrl+Enter saved page 4. A second check restored the same native pending photo draft into two scratch libraries. Before the focus fix, Ctrl+Enter left the draft pending. With focus on Retry save, Ctrl+Enter produced one attempt and cleared the pending drawing. At 200% type, the stacked catalogue kept each shortcut with its instruction. Four Page Downs reached lesson details and the next Down brought the selected list row back into view.
+
 ## Repeat the checks
 
 Build with the pinned toolchain. Use a fresh output directory, the official Linux x64 engine archive and a scratch learner directory. The executable tested here had SHA-256 `e0e619901c293a903e9786aa43091e96fc56a289e7790d19b381fecee5b506ff`.

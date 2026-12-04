@@ -1123,7 +1123,10 @@ impl Player {
     }
     pub(super) fn page(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
         let drawer_scroll = self.drawer_scroll();
-        let scroll = drawer_scroll.as_ref().unwrap_or_else(|| self.page_scroll());
+        let scroll = self
+            .catalogue_scroll(window)
+            .or(drawer_scroll.as_ref())
+            .unwrap_or_else(|| self.page_scroll());
         let mut offset = scroll.offset();
         let delta = window.viewport_size().height * 0.68;
         offset.y = if down {
