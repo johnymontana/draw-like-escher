@@ -157,6 +157,7 @@
     "line-weight/lesson.json",
     "foundations/materials/lesson.json",
     "foundations/marks/lesson.json",
+    "foundations/gesture/lesson.json",
     "foundations/measure/lesson.json",
     "escher/edge/lesson.json",
     "ui/alternatives/lesson.json",

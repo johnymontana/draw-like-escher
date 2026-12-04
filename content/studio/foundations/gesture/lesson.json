@@ -1,0 +1,114 @@
+{
+  "id": "gesture",
+  "version": 1,
+  "title": "Capture the movement before the detail",
+  "skills": [
+    "close-observation",
+    "mark-control"
+  ],
+  "prerequisites": [
+    "marks"
+  ],
+  "topic": "foundations",
+  "assets": [
+    {
+      "id": "fold",
+      "path": "art/fold.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A folded sheet stands like a tent. Its broad front face is nearly white. The triangular side opening shows a darker back face above a deep cast shadow that trails right."
+    },
+    {
+      "id": "twig",
+      "path": "art/twig.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A pale twig runs diagonally from its cut end at lower left and forks near the middle. Its lit upper bark turns grey underneath. The cast shadow touches the cut end, then separates into a dark fork on the right."
+    },
+    {
+      "id": "group",
+      "path": "art/group.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A sphere in front of a cube and cylinder shares their light from the upper left. Broad pale faces and grey turning sides stand above a band of dark shadows cast to the right."
+    }
+  ],
+  "demos": [
+    {
+      "id": "twig-gesture",
+      "path": "demos/twig-gesture.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original thirty-second vector study made on 2026-12-04 from the studio reference pack. The single path in demos/twig-gesture.strokes.svg is timed by demos/twig-gesture.strokes.json and built with svg-strokes. Drawing educator review is pending.",
+      "rights": "Created for redistribution in Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · authored stroke demonstration",
+      "description": "One continuous line climbs an angled twig, rounds the high fork, sweeps over the shorter side branch and returns along the trunk in thirty seconds."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "whole-movement",
+      "skill": "close-observation",
+      "prompt": "At an arm’s length, can you find the same main slant and change of direction in the sketch and the subject before you look for details?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "half-minute",
+      "kind": "practice",
+      "headline": "Capture the whole fork in one sweep",
+      "prompt": "Give the twig thirty seconds. Start at its cut base and sweep up toward the higher tip. Turn through the fork and reach the side branch before returning to the base. Let the pencil move without lifting. Leave the bark alone.",
+      "minutes": 0.5,
+      "asset": "twig"
+    },
+    {
+      "id": "watch",
+      "kind": "example",
+      "headline": "Follow one continuous line around both branches",
+      "prompt": "Watch one complete gesture at drawing speed or step through its five stills. Air-trace the movement as the pencil changes direction. Compare the high fork and wide wedge with your first mark.",
+      "demo": "twig-gesture"
+    },
+    {
+      "id": "minute",
+      "kind": "practice",
+      "headline": "Place the bend before thickening the trunk",
+      "prompt": "Use one minute for another twig. Mark the trunk’s main slant, fork and outer tips first. Swing a second line down the underside to show thickness. Stop before the bark pattern and point to the empty wedge between tips.",
+      "minutes": 1,
+      "asset": "twig"
+    },
+    {
+      "id": "two-minutes",
+      "kind": "practice",
+      "headline": "Catch the folded sheet in three sweeping lines",
+      "prompt": "Give the fold two minutes. Sweep along the ridge, lean each plane away from it, then place the crease and its cast shadow. Compare the direction of each stroke with the whole before darkening one overlap.",
+      "minutes": 2,
+      "asset": "fold"
+    },
+    {
+      "id": "five-minutes",
+      "kind": "drill",
+      "headline": "Tie three forms together in one gesture",
+      "prompt": "Give the group five minutes. Make one broad gesture per form, three in all. Compare their heights and overlaps, then join their cast shadows. Leave every surface plain until the group fits on the page. The clock marks your time; move on when you choose.",
+      "minutes": 5,
+      "repetitions": 3,
+      "asset": "group"
+    },
+    {
+      "id": "read",
+      "kind": "self_check",
+      "headline": "Read the gesture from an arm’s length",
+      "prompt": "Choose your quickest sketch. Cover the drawing and point to the main slant and its change of direction on the subject. Uncover the page and find both again. Circle the stroke that carries most of the movement.",
+      "criterion": "whole-movement"
+    }
+  ],
+  "transfer": {
+    "id": "new-gesture",
+    "prompt": "Choose a shoe, houseplant or crumpled towel. Turn it until you see one strong movement. Draw that movement and its main change of direction on a fresh page, then compare your sketch with the object.",
+    "criterion": "whole-movement"
+  }
+}
