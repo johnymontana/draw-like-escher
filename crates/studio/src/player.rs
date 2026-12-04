@@ -134,7 +134,7 @@ impl Player {
             .asset()
             .filter(|_| !self.hidden)
             .map(|asset| asset.file.clone());
-        self.guides_for(image, self.lesson().title.clone(), window, cx);
+        self.guides_for(image, self.lesson().title.clone(), None, window, cx);
     }
 
     fn open_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {

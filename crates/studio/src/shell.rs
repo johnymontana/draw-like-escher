@@ -784,11 +784,12 @@ impl Player {
         &mut self,
         image: Option<std::path::PathBuf>,
         title: String,
+        reference: Option<(std::path::PathBuf, String)>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
-        let view = crate::guides::stage(image, title, keys, cx);
+        let view = crate::guides::stage(image, title, reference, keys, cx);
         self.mount_easel_tool("Pencil comparison", view, window, cx);
     }
 

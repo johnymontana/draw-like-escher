@@ -1560,6 +1560,21 @@ impl Player {
         let own_caption =
             labels::own_caption(a, self.lesson_title(&a.lesson_id)).map(str::to_owned);
         let heading = title.clone();
+        let reference = crate::saved_work::lesson_of(&self.pack, a)
+            .and_then(|lesson| {
+                lesson
+                    .asset("study")
+                    .or_else(|| {
+                        lesson
+                            .steps
+                            .iter()
+                            .find(|step| step.id == a.exercise_id)
+                            .and_then(|step| step.asset.as_deref())
+                            .and_then(|id| lesson.asset(id))
+                    })
+                    .or_else(|| lesson.assets.first())
+            })
+            .map(|asset| (asset.file.clone(), asset.description.clone()));
         let guides = self
             .link(
                 SharedString::from(format!("guides-{side}")),
@@ -1567,7 +1582,7 @@ impl Player {
             )
             .aria_label(format!("Comparison guides: {title}"))
             .on_click(cx.listener(move |this, _, window, cx| {
-                this.guides_for(image.clone(), title.clone(), window, cx)
+                this.guides_for(image.clone(), title.clone(), reference.clone(), window, cx)
             }));
         let alternative = format!("Photo of the page, {heading}");
         let revisit = format!("Revisit lesson: {heading}");
