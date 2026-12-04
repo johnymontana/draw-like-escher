@@ -64,7 +64,7 @@
       "source": "Stroke demonstration authored by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03: the strokes were drawn as vector lines in demos/taper.strokes.svg and timed, ordered and pressured by hand in the stroke plan demos/taper.strokes.json, then built with svg-strokes. It is not a recording of a real hand. It awaits review by a drawing educator.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
-      "description": "A light 2H guide line, then an HB taper at full speed and the same taper at a quarter of the speed: firm at the start, rising off the paper over the last third. Below, the common mistake: a line that stops at full pressure and is flicked off into a hook."
+      "description": "A light 2H guide line, then an HB taper at drawing speed and the same taper four times slower: firm at the start, rising off the paper over the last third. Below, the common mistake: a line that stops at full pressure and is flicked off into a hook."
     },
     {
       "id": "hatching",

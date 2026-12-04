@@ -29,8 +29,8 @@
       "pause_ms": 1100,
       "tone": 0.75,
       "width": [0.3, 9],
-      "caption": "Now the HB at full speed: land firmly, pull, and let the pencil rise as it travels.",
-      "still": "At full speed the whole HB taper takes less than half a second. It starts dark and wide and ends in a fine point.",
+      "caption": "Now the HB at drawing speed: land firmly, pull, and let the pencil rise as it travels.",
+      "still": "At drawing speed the whole HB taper takes less than half a second. It starts dark and wide and ends in a fine point.",
       "note": "Real time. Steady pace on purpose: a taper keeps moving as it lifts, it does not slow to a stop. Full pressure for the first two thirds, then rising off the paper over the last third, as the lesson step says."
     },
     {
@@ -41,7 +41,7 @@
       "pause_ms": 1400,
       "tone": 0.75,
       "width": [0.3, 9],
-      "caption": "The same taper at a quarter of the speed. The pencil starts to rise in the last third and is still moving when it leaves the paper.",
+      "caption": "The same taper four times slower. The pencil starts to rise in the last third and is still moving when it leaves the paper.",
       "still": "Finished slow taper: the same shape as the fast one. Speed does not change the mark, only how easy it is to watch.",
       "note": "Exactly four times the duration of the fast taper, same pressure profile."
     },

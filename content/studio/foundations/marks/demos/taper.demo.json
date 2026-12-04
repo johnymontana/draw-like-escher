@@ -205,7 +205,7 @@
       "duration_ms": 420,
       "tone": 0.75,
       "width": [0.3, 9],
-      "caption": "Now the HB at full speed: land firmly, pull, and let the pencil rise as it travels.",
+      "caption": "Now the HB at drawing speed: land firmly, pull, and let the pencil rise as it travels.",
       "points": [
         [80, 134, 0.85],
         [83, 133.86, 0.86],
@@ -388,7 +388,7 @@
       "duration_ms": 1680,
       "tone": 0.75,
       "width": [0.3, 9],
-      "caption": "The same taper at a quarter of the speed. The pencil starts to rise in the last third and is still moving when it leaves the paper.",
+      "caption": "The same taper four times slower. The pencil starts to rise in the last third and is still moving when it leaves the paper.",
       "points": [
         [80, 204, 0.85],
         [83, 203.86, 0.86],
@@ -742,7 +742,7 @@
   ],
   "stills": [
     { "at_ms": 1100, "text": "A light 2H guide line runs across the top of the page." },
-    { "at_ms": 2620, "text": "At full speed the whole HB taper takes less than half a second. It starts dark and wide and ends in a fine point." },
+    { "at_ms": 2620, "text": "At drawing speed the whole HB taper takes less than half a second. It starts dark and wide and ends in a fine point." },
     { "at_ms": 5028, "text": "Slowed down, two thirds of the way along: the line is still dark and wide, and the pencil is about to start rising." },
     { "at_ms": 5532, "text": "Near the end the pencil is almost off the paper but still moving, so the line thins to a point instead of stopping." },
     { "at_ms": 5700, "text": "Finished slow taper: the same shape as the fast one. Speed does not change the mark, only how easy it is to watch." },
