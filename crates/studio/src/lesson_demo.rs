@@ -53,6 +53,20 @@ impl Player {
         view
     }
 
+    /// When focus comes into the demonstration, by D or Tab, scroll the plate column back to its
+    /// top, where the demonstration sits, so the focused plate or control is in view after the
+    /// learner has scrolled down to the reference art.
+    pub(super) fn reveal_focused_demo(&mut self, window: &Window, cx: &App) {
+        let focused = self
+            .demo
+            .as_ref()
+            .is_some_and(|d| d.holds_focus(window, cx));
+        if focused && !self.demo_focused {
+            self.plate_scroll.set_offset(Point::default());
+        }
+        self.demo_focused = focused;
+    }
+
     /// D moves focus to the step's demonstration, wherever focus is in the lesson.
     pub(super) fn demo_actions(&self, el: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
         if !crate::keymap::applies(FocusDemonstration::name_for_type(), self.key_context()) {
