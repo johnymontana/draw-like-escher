@@ -114,6 +114,63 @@ mod tests {
         assert!(!same_lesson(&pack, &other, &later));
     }
 
+    #[test]
+    fn the_shared_edge_study_keeps_its_two_skills_through_the_format_two_conversion() {
+        let pack = pack();
+        let mut drawing = mug(&pack, 2);
+        drawing.lesson_id = "escher-edge".into();
+        drawing.exercise_id = "rectangle".into();
+        drawing.criterion_id = "check-edge".into();
+        drawing.skill_id = "figure-ground".into();
+        // The published version 2 wording, before the format 2 lesson conversion.
+        drawing.criterion_prompt = "Cover both eye marks. Can a reader point to a distinct profile on either side using only the shared boundary?".into();
+        let lesson = lesson_of(&pack, &drawing).unwrap();
+        assert!(lesson.version > drawing.version);
+        assert_eq!(
+            lesson
+                .criteria
+                .iter()
+                .map(|c| c.skill.as_str())
+                .collect::<Vec<_>>(),
+            ["figure-ground", "negative-space"]
+        );
+        drawing.criterion_prompt.push_str(" A different check.");
+        assert!(lesson_of(&pack, &drawing).is_none());
+    }
+
+    /// Saved drawings resolve through this module. Comparing versions elsewhere would
+    /// silently detach exercises when a lesson gains a photograph.
+    #[test]
+    fn studio_views_never_compare_versions_to_resolve_drawings() {
+        let source_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        for entry in std::fs::read_dir(&source_dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("rs")
+                || path.ends_with("saved_work.rs")
+            {
+                continue;
+            }
+            let file = std::fs::read_to_string(&path).unwrap();
+            let implementation = file.split("#[cfg(test)]").next().unwrap();
+            let compact: String = implementation
+                .chars()
+                .filter(|c| !c.is_whitespace())
+                .collect();
+            for comparison in [
+                ".version==",
+                ".version!=",
+                "==draft.attempt.version",
+                "!=draft.attempt.version",
+            ] {
+                assert!(
+                    !compact.contains(comparison),
+                    "{} compares saved versions; use saved_work::lesson_of",
+                    path.display()
+                );
+            }
+        }
+    }
+
     /// The marks lesson gained demonstrations in version 4 (I-demo-marks). Drawings saved at
     /// any of its version 3 exercises, judged by its version 3 check, still belong to it.
     #[test]

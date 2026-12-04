@@ -311,6 +311,14 @@ impl Player {
         self.enter_screen(screen);
     }
 
+    pub(super) fn capture_subject(&self) -> Option<&str> {
+        let draft = self.desk.draft.as_ref()?;
+        Some(
+            self.lesson_title(&draft.attempt.lesson_id)
+                .unwrap_or(&draft.attempt.caption),
+        )
+    }
+
     fn lesson_title(&self, lesson_id: &str) -> Option<&str> {
         self.pack
             .lesson(lesson_id)

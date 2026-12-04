@@ -230,10 +230,7 @@ impl Player {
                 outcome_name(&draft.attempt.judgment.outcome)
             ));
         }
-        let lesson = self
-            .pack
-            .lesson(&draft.attempt.lesson_id)
-            .filter(|l| l.version == draft.attempt.version);
+        let lesson = crate::saved_work::lesson_of(&self.pack, &draft.attempt);
         let mut panel = div().flex().flex_col().gap(crate::theme::GAP_ROW);
         if let Some(lesson) = lesson
             && lesson.criteria.len() > 1

@@ -459,9 +459,15 @@ impl Player {
                 }
                 trail.push("All lessons".into());
                 if self.browser.is_none() {
-                    trail.push(self.lesson().title.clone());
                     if self.desk.screen == Some(Screen::Capture) {
+                        trail.push(
+                            self.capture_subject()
+                                .unwrap_or(&self.lesson().title)
+                                .to_owned(),
+                        );
                         trail.push("Record your drawing".into());
+                    } else {
+                        trail.push(self.lesson().title.clone());
                     }
                 }
             }
