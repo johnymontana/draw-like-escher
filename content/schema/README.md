@@ -31,6 +31,8 @@ Keep IDs when rewording text. Increase the lesson version when changing a prompt
 
 Format 2 adds topics, recorded demonstrations, step headlines, suggested minutes and drill steps ([ADR-lesson-format-2](../../docs/decisions/ADR/ADR-lesson-format-2-194173ff.md)). Set `format_version` to `2` in `pack.json` to use them. Everything in format 1 means the same in format 2. The studio reads both versions. A format 1 pack keeps loading unchanged, and it still refuses the fields below as unknown, with a message naming the field and the format version it needs. The bundled pack is format 2 because it declares topics.
 
+The demonstration fields `backdrop`, `highlights` and `captions`, gaze entries without `x` and `y`, and the step field `demo_still` were added to format 2 before any studio that reads format 2 was released, so no released reader refuses them and the version stays 2. After the first release of a format 2 studio, an addition like these needs a new format version.
+
 | Index field (format 2) | Meaning |
 | --- | --- |
 | `topics` | Required, nonempty array of objects with a unique `id` and a learner-facing `title`, such as `{ "id": "foundations", "title": "Foundations" }`. Topic IDs have their own pack-wide namespace. The array order is the taught order: the catalogue, the reading view and the printed lesson list show topics in this order, Foundations first in the bundled pack. Every topic must hold at least one lesson. |
