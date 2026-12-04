@@ -32,6 +32,7 @@ actions!(
         ZoomOut,
         UseThisSkill,
         PrintExercise,
+        PrintLessonPacket,
         ComparisonGuides,
         ReviewDrawing,
         LessonTool,
@@ -298,6 +299,12 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "Show lessons that use this skill",
         ),
         row("k", PrintExercise, LESSON, "Print the exercise card"),
+        row(
+            "shift-k",
+            PrintLessonPacket,
+            LESSON,
+            "Print the whole lesson with its captioned storyboards",
+        ),
         row("v", ComparisonGuides, LESSON, "Open the comparison guides"),
         row(
             "c",

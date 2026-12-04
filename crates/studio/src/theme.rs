@@ -865,6 +865,35 @@ pub const READING_BODY_SIZE: &str = "1.15rem/1.55";
 
 // Print and export stylesheets
 
+/// Large-print packet pages flow on either Letter or A4. Keep each photograph or
+/// stroke plate together with the words that explain it, including at page breaks.
+pub fn packet_sheet() -> &'static str {
+    static STYLE: LazyLock<String> = LazyLock::new(|| {
+        format!(
+            r#"@page {{ margin: 14mm; }}
+        * {{box-sizing:border-box}}
+        body {{margin:8mm auto;max-width:186mm;font:16pt/1.32 {PRINT_BODY_FACE};color:{PRINT_INK};background:{PRINT_PAPER};overflow-wrap:anywhere}}
+        h1,h2,h3,h4 {{font-family:{PRINT_DISPLAY_FACE};line-height:1.13;break-after:avoid;margin:3mm 0}}
+        h1 {{font-size:28pt}} h2 {{font-size:22pt}} h3,h4 {{font-size:18pt}}
+        p,li {{margin:2mm 0 3mm;widows:2;orphans:2}}
+        header,.step {{border-bottom:1px solid {PRINT_RULE};padding-bottom:3mm}}
+        .step,.independent {{padding-top:3mm}}
+        .folio {{font-weight:bold;break-after:avoid}}
+        figure, .stills > li {{margin:3mm 0;break-inside:avoid}}
+        img,svg {{display:block;height:auto;max-width:100%;max-height:62mm;filter:grayscale(1)}}
+        .plate img {{margin:1mm 0}}
+        figcaption {{font-size:16pt}}
+        small {{display:block;font:12pt/1.3 {PRINT_BODY_FACE}}}
+        .stills {{padding:0;list-style:none}}
+        .stills li {{border-top:1px solid {PRINT_RULE};padding-top:2mm}}
+        .stills img,.stills svg {{max-width:100%;max-height:48mm}}
+        a {{color:inherit}}
+        @media print {{body {{margin:0;max-width:none}} .independent {{break-before:page}}}}"#
+        )
+    });
+    &STYLE
+}
+
 /// Stylesheet for printed exercises, review sheets and paper screens.
 pub fn print_sheet() -> &'static str {
     static SHEET: LazyLock<String> = LazyLock::new(|| {

@@ -81,7 +81,7 @@ pub(crate) fn document(title: &str, body: &str) -> String {
     styled_document(title, crate::theme::print_sheet(), body)
 }
 
-fn styled_document(title: &str, style: &str, body: &str) -> String {
+pub(crate) fn styled_document(title: &str, style: &str, body: &str) -> String {
     format!(
         r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>{style}</style></head><body>{body}</body></html>"#,
         escape_html(title),
@@ -309,7 +309,7 @@ pub(crate) fn open_lesson(lesson: &Lesson, stage: usize, window: &mut Window, cx
 }
 
 /// `title` made safe to use as a file name.
-fn file_title(title: &str) -> String {
+pub(crate) fn file_title(title: &str) -> String {
     title
         .chars()
         .map(|c| {

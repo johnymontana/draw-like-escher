@@ -215,6 +215,12 @@ impl Player {
         )
         .on_action_in(
             ctx,
+            cx.listener(|this, _: &crate::keymap::PrintLessonPacket, window, cx| {
+                crate::lesson_packet::open(this.pack.clone(), this.lesson, window, cx)
+            }),
+        )
+        .on_action_in(
+            ctx,
             cx.listener(|this, _: &ComparisonGuides, _, cx| this.open_guides(cx)),
         )
         .on_action_in(

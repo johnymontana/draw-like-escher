@@ -91,6 +91,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         item("Save Drawing", SaveDrawing),
         Separator,
         item("Print Exercise Card…", PrintExercise),
+        item("Print Lesson Packet…", PrintLessonPacket),
         item("Print Warm-up Drill Sheet…", PrintDrillSheet),
         item("Back Up or Restore Sketchbook…", SketchbookArchives),
         Separator,

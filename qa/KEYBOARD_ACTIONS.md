@@ -65,6 +65,7 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `-` | `studio::ZoomOut` | `Lesson || Reference` | Zoom the example out |
 | `g` | `studio::UseThisSkill` | `Lesson || Catalog` | Show lessons that use this skill |
 | `k` | `studio::PrintExercise` | `Lesson` | Print the exercise card |
+| `shift-k` | `studio::PrintLessonPacket` | `Lesson` | Print the whole lesson with its captioned storyboards |
 | `v` | `studio::ComparisonGuides` | `Lesson` | Open the comparison guides |
 | `c` | `studio::ReviewDrawing` | `Lesson` | Review the drawing (mug lesson) |
 | `t` | `studio::LessonTool` | `Lesson` | Open the terrain profile or tile preview (map and tessellation lessons) |
