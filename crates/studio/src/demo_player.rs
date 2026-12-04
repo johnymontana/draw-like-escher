@@ -137,6 +137,7 @@ pub(crate) struct Recording {
     backdrop: Vec<Mark>,
     lights: Vec<Light>,
     /// Distinct times at which a stroke ends, ascending: where stepping by stroke stops.
+    dissolve: Option<studio_curriculum::demo::Dissolve>,
     stops: Vec<f32>,
     end: f32,
     /// From when, and where the illustrator looks; `None` while the dot is off the plate.
@@ -200,6 +201,15 @@ impl Recording {
             })
             .collect();
         let mut stops: Vec<f32> = marks.iter().map(|m| m.end).collect();
+        if demo.dissolve.is_some() {
+            stops.extend(
+                demo.stills
+                    .iter()
+                    .map(|s| s.at_ms as f32)
+                    .filter(|&t| t > 0.),
+            );
+            stops.push(demo.end_ms() as f32);
+        }
         stops.sort_by(f32::total_cmp);
         stops.dedup();
         let end = stops.last().copied().unwrap_or(0.);
@@ -224,6 +234,7 @@ impl Recording {
             marks,
             backdrop,
             lights,
+            dissolve: demo.dissolve.clone(),
             stops,
             end,
             gaze,
@@ -980,6 +991,9 @@ impl TechniqueDemo {
         let Some(recording) = &self.source.recording else {
             return String::new();
         };
+        if recording.dissolve.is_some() {
+            return format!("Tonal study at {:.1} seconds.", self.playhead / 1000.);
+        }
         format!(
             "Stroke {} of {}.",
             recording.finished(self.playhead),
@@ -1644,8 +1658,27 @@ impl Render for TechniqueDemo {
         let source = self.source.clone();
         let (layers, paths) = match (&source.recording, t) {
             (Some(recording), Some(t)) => {
-                self.want_grain(size, window, cx);
-                self.stroke_plate(recording, t, moving, size, window, cx)
+                if let Some(d) = &recording.dissolve {
+                    let layer = |file: PathBuf, opacity| {
+                        img(file)
+                            .absolute()
+                            .inset_0()
+                            .size_full()
+                            .object_fit(ObjectFit::Contain)
+                            .opacity(opacity)
+                            .into_any_element()
+                    };
+                    (
+                        vec![
+                            layer(d.sharp_file.clone(), 1.),
+                            layer(d.grouped_file.clone(), d.mix_at(t)),
+                        ],
+                        0,
+                    )
+                } else {
+                    self.want_grain(size, window, cx);
+                    self.stroke_plate(recording, t, moving, size, window, cx)
+                }
             }
             _ => (Vec::new(), 0),
         };
@@ -1738,19 +1771,22 @@ impl Render for TechniqueDemo {
             .gap(crate::theme::GAP_ROW)
             .w(px(self.width));
         if moving {
+            let tonal = recording.is_some_and(|r| r.dissolve.is_some());
+            let previous = if tonal {
+                "Previous view"
+            } else {
+                "Previous stroke"
+            };
+            let next = if tonal { "Next view" } else { "Next stroke" };
             let play = if self.playing { "Pause" } else { "Play" };
             controls = controls
                 .child(self.button("demo-play", play, cx, |this, window, cx| {
                     this.toggle_play(window, cx)
                 }))
-                .child(
-                    self.button("demo-previous", "Previous stroke", cx, |this, w, cx| {
-                        this.step(false, w, cx)
-                    }),
-                )
-                .child(self.button("demo-next", "Next stroke", cx, |this, w, cx| {
-                    this.step(true, w, cx)
+                .child(self.button("demo-previous", previous, cx, |this, w, cx| {
+                    this.step(false, w, cx)
                 }))
+                .child(self.button("demo-next", next, cx, |this, w, cx| this.step(true, w, cx)))
                 .child(self.button("demo-slower", "Slower", cx, |this, _, cx| {
                     this.change_speed(false, cx)
                 }))
@@ -1924,6 +1960,19 @@ impl Render for TechniqueDemo {
 /// the gaze ring where the illustrator looks, so a printed card keeps the looking.
 fn still_svg(recording: &Recording, t: f32, label: &str) -> String {
     let (w, h) = recording.plate;
+    if let Some(d) = &recording.dissolve {
+        let (Ok(sharp), Ok(grouped)) = (
+            crate::printing::photo_data_url(&d.sharp_file),
+            crate::printing::photo_data_url(&d.grouped_file),
+        ) else {
+            return format!("<p>{}</p>", html(label));
+        };
+        return format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"{}\" viewBox=\"0 0 {w} {h}\" style=\"width:100%;max-width:36em;height:auto\"><image width=\"{w}\" height=\"{h}\" href=\"{sharp}\"/><image width=\"{w}\" height=\"{h}\" href=\"{grouped}\" opacity=\"{:.3}\"/></svg>",
+            html(label),
+            d.mix_at(t)
+        );
+    }
     let mut lights = String::new();
     for light in recording.lights.iter().filter(|l| l.shown(t)) {
         let triangles = ribbon_triangles(&light.line, light.width, light.width);

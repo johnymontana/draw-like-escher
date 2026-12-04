@@ -810,3 +810,37 @@ fn hand_sequences_validate_both_hand_paths_and_every_caption() {
         assert!(error.contains(reason), "{field}: {error}");
     }
 }
+
+#[test]
+fn tonal_studies_resolve_local_images_and_interpolate_their_timeline() {
+    use studio_curriculum::demo::Demonstration;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../content/studio/foundations/values/demos/squint/squint.demo.json");
+    let demo = Demonstration::load(&path).unwrap();
+    assert_eq!(demo.end_ms(), 12_100);
+    let tone = demo.dissolve.unwrap();
+    assert!(tone.sharp_file.is_file() && tone.grouped_file.is_file());
+    for (time, mix) in [
+        (0., 0.),
+        (3700., 0.5),
+        (7000., 1.),
+        (9000., 0.5),
+        (12100., 0.),
+    ] {
+        assert_eq!(tone.mix_at(time), mix);
+    }
+    let original: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    for (field, value) in [
+        ("/dissolve/sharp", json!("../outside.jpg")),
+        ("/dissolve/keyframes/0/at_ms", json!(1)),
+        ("/dissolve/keyframes/1/at_ms", json!(0)),
+        ("/dissolve/keyframes/2/mix", json!(1.5)),
+    ] {
+        let mut invalid = original.clone();
+        *invalid.pointer_mut(field).unwrap() = value;
+        assert!(
+            Demonstration::from_json(&serde_json::to_vec(&invalid).unwrap()).is_err(),
+            "{field}"
+        );
+    }
+}

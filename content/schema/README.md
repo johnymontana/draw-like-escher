@@ -74,12 +74,14 @@ A demonstration file is UTF-8 JSON of at most 4 MiB. By convention its name ends
 | `kind` | `"strokes"`, the only kind so far. Photographed still sequences of real hands will be specified as another kind. |
 | `title` | Short, nonblank name of the demonstration, such as "Taper and lift-off". |
 | `plate` | `{ "width": w, "height": h }`, the drawing area in plate units, each above 0 and at most 4096. The origin is the top left, x grows to the right and y grows downward. The player scales the plate uniformly to fit, so plate units are not pixels. |
-| `strokes` | Ordered array of 1 to **300 strokes** (see "Stroke budget" below). |
+| `strokes` | Ordered array of 1 to **300 strokes** (empty for a photographic dissolve) (see "Stroke budget" below). |
 | `stills` | Array of **4 to 8 stills**, each with a text step. |
 | `gaze` | Optional array of gaze entries showing where the illustrator looks. |
 | `backdrop` | Optional array of marks on the plate from the start, such as the subject the illustrator looks at or the edge of the sheet (see "Backdrop" below). |
 | `highlights` | Optional array of at most 32 highlights that light part of the plate for a while. |
 | `captions` | Optional array of captions at fixed times, for moments when no stroke starts. |
+
+A photographic dissolve uses the same plate, captions, duration limit and 4–8 authored stills. Give `strokes` an empty array and add `dissolve` with `sharp` and `grouped` local JPEG or PNG paths relative to the demonstration file. Register both views at the same dimensions and crop. Supply 2–32 `keyframes`, each with `at_ms` and `mix`. Times start at zero and increase strictly. A mix of zero displays the sharp photograph and one displays its grouped counterpart. The player interpolates between adjacent mixes and holds a view between two equal mixes. A dissolve uses its last keyframe as its duration. It takes no pencil strokes, backdrop, highlights or gaze. For reduced motion, place stills on the fully focused or fully grouped views so learners can switch between them instantly. Reading views and printable cards embed the corresponding images locally.
 
 A stroke is one pencil movement, drawn from its first point to its last.
 

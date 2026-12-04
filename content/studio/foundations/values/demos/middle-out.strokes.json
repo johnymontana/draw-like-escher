@@ -1,0 +1,1652 @@
+{
+  "svg": "middle-out.strokes.svg",
+  "title": "Layer a five-step scale from its middle",
+  "speed": 360,
+  "pause_ms": 100,
+  "strokes": [
+    {
+      "shape": "#box0",
+      "backdrop": true,
+      "tone": 0.3,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "shape": "#box1",
+      "backdrop": true,
+      "tone": 0.3,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "shape": "#box2",
+      "backdrop": true,
+      "tone": 0.3,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "shape": "#box3",
+      "backdrop": true,
+      "tone": 0.3,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "shape": "#box4",
+      "backdrop": true,
+      "tone": 0.3,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "shape": "#middle-first-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Begin in the middle square. Glide the side of the 2B sideways with an even touch."
+    },
+    {
+      "shape": "#middle-first-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-first-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-first-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-first-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-first-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-first-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-first-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.26,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady",
+      "still": "The middle square starts with one even side-to-side pass. Bare paper remains on both sides."
+    },
+    {
+      "shape": "#middle-cross-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Change direction for the second layer. Cross the first set of strokes on a slant to join the gaps."
+    },
+    {
+      "shape": "#middle-cross-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-8",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-9",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-10",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-11",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#middle-cross-12",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.24,
+      "lead": "side",
+      "width": [
+        8,
+        8
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady",
+      "still": "Two directions join into a middle grey. The first pass still shows through."
+    },
+    {
+      "shape": "#pale-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Move one square left. Leave a single light layer of HB here and reserve the first square as bare paper."
+    },
+    {
+      "shape": "#pale-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-8",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#pale-9",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.19,
+      "lead": "side",
+      "width": [
+        6,
+        6
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady",
+      "still": "Read paper, pale grey and middle grey as three separate steps."
+    },
+    {
+      "shape": "#dark-base-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Carry a base layer into the fourth square using a 4B. Keep the touch loose."
+    },
+    {
+      "shape": "#dark-base-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-base-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-base-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-base-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-base-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-base-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-base-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-base-8",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.44,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Cross the fourth square on the other diagonal. Stop when it reads darker than the middle square."
+    },
+    {
+      "shape": "#dark-cross-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-8",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-9",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-10",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-11",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-12",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#dark-cross-13",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.47,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady",
+      "still": "The fourth square separates from the middle grey after a denser crossing layer."
+    },
+    {
+      "shape": "#deep-base-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Start the fifth box with the side of the 6B. Keep the same boundary and cover it with another direction."
+    },
+    {
+      "shape": "#deep-base-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-base-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-base-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-base-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-base-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-base-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-base-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-base-8",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.56,
+      "lead": "side",
+      "width": [
+        11,
+        11
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Cross the base coat diagonally. Keep the pencil moving across the tooth."
+    },
+    {
+      "shape": "#deep-cross-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-8",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-9",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-10",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-11",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-12",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-13",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-cross-14",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.68,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-0",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 580,
+      "pace": "steady",
+      "caption": "Add a final upright layer. Squint: the five squares should step from paper to deep graphite without a jump straight to black."
+    },
+    {
+      "shape": "#deep-finish-1",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-2",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-3",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-4",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-5",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-6",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-7",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady"
+    },
+    {
+      "shape": "#deep-finish-8",
+      "pressure": [
+        0.68,
+        0.8,
+        0.83,
+        0.74
+      ],
+      "tone": 0.7,
+      "lead": "side",
+      "width": [
+        10,
+        10
+      ],
+      "duration_ms": 215,
+      "pause_ms": 60,
+      "pace": "steady",
+      "still": "The last square has a third direction of graphite. Read the five distinct values from bare paper across to the deep accent."
+    }
+  ]
+}

@@ -19,3 +19,15 @@ magick montage content/studio/foundations/side-light/art/*.jpg -blur 0x12 -color
 ## Sphere worked example
 
 The sphere lesson pairs the original side-light photograph with a generated illustration of a graphite drawing. Drawing Studio generated the example with OpenAI image generation on December 4, 2026 for inclusion in the app and its print exercises. Its brief requested a single white plaster sphere lit from the upper left, hatched on warm off-white paper, a curved dark core and a softer band of reflected light held inside the shadow family. It also called for the darkest contact directly beneath the sphere and a cast shadow that softens toward its far-right end. The selected illustration shows each relationship. It is credited as a generated graphite illustration. It is independent of the physical scan collection requested by I-graphite-plates.
+
+## Squint comparison
+
+The Values lesson uses the generated photograph of the folded sheet as its sharp frame. The grouped frame uses the very same pixels and camera position, which keeps all the boundaries aligned during the dissolve. Rebuild it from the repository root with the following command.
+
+```sh
+magick content/studio/foundations/values/demos/squint/fold.jpg -colorspace Gray -blur 0x12 -fx 'u<0.27?0.15:u<0.63?0.49:0.86' -strip -define png:color-type=0 content/studio/foundations/values/demos/squint/fold-grouped.png
+```
+
+The low-pass filter removes surface detail before the three-value grouping. The registered pair keeps the pale face, middle grey field and dark shadow at the same locations. The four authored stills use endpoint images for instant comparison.
+
+Native Wayland playback went from the original photo to grouped values and back. A second session with the system reduced-motion setting enabled switched straight to the grouped view on one keypress. The installed core storyboard showed the five touching swatches, and the offline reading export rendered its four squint views to PDF.
