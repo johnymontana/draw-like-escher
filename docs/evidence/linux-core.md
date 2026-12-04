@@ -20,3 +20,15 @@ The Wayland lesson walker used a 980 × 720 viewport. The X11 server used a 1280
 The installed native engine restored the checked-in Linux 1.5 archive. The release fixture test checked the two portfolio versions, paper page, caption, judgment, edition order, reader note and photo byte digest. Two current archives then made independent export-and-restore round trips. One contained the paper page saved during the X11 session. The other held the three synthetic mug attempts used by the Desk, including two photo references. Every saved attempt matched its restored record. A Mac-authored release fixture and reciprocal Mac restore remain in `I-verify-mac-install`.
 
 The core profile contains fifteen foundation units, sixteen workshop exercises and four independent projects. The curriculum inventory lists the project briefs and sources. [Core curriculum](core-curriculum.md) · [Linux interaction evidence](linux-studio-qualification.md) · [External qualification decision](../decisions/ADR/ADR-deferred-verification-78c14e6a.md)
+
+## Integrated release artifacts
+
+The local release handoff includes the 38-unit studio at `dist/drawing-studio/bin/drawing-studio` and the portable 35-unit core at `dist/drawing-studio-core-linux-x64.tar.gz`. Extract the archive and run `drawing-studio-core/bin/drawing-studio` from the extracted tree. The engine, curriculum, photographs, teaching diagrams, fonts and notices are bundled with it. Both distributions use the same executable. On the final executable, a second disconnected Wayland walkthrough visited all 229 guided steps and reached the correct named completion screen in all 35 lessons. The desktop entry on X11 reopened the two new mug pages, numbered 1 and 2. The full studio opened the technique library, and its opt-in recall returned the three expected saved captions. All 412 archived files matched the installed bytes and executable flags. [Final per-lesson screen readings](studio/core-completion.json)
+
+| Final Linux x86-64 artifact | SHA-256 |
+| --- | --- |
+| Core distribution, tar.gz | `6a95210b5b6465174bc50e9fef39f8c401a70a10402c689dfc9f9ec37629e419` |
+| Drawing Studio executable | `497885e6bb4cf4193b183d62e92612af26f3acac511c694c8b0f06a169850148` |
+| Bundled Relate engine | `dc5948c7adee9509ac210639a547764b105b022e9511c5a5a79e963c2ae18256` |
+
+The package is assembled for Linux x86-64 and was exercised with SwiftShader. macOS build and signing instructions and the core qualification runner are available. The remaining Mac installation, archive exchange, assistive-technology, hardware and physical checks have independent issues in the tracker. [Packaging and Mac runner](../../packaging/README.md) · [Optional coaching decisions](../../research/vision/README.md)
