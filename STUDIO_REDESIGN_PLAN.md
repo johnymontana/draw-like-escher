@@ -1,6 +1,6 @@
 # Drawing Studio: design and UX improvement plan
 
-December 3, 2026 · A review and proposal. The work is tracked in the Relate issue graph under milestones `M-footing`, `M-player-repair`, `M-studio-shell`, `M-demonstrations`, `M-work-reward` and `M-hand-curriculum`, and its four architectural choices are proposed under [docs/decisions/ADR](docs/decisions/ADR/). See [Tracking this work](#tracking-this-work).
+December 3, 2026 · A review and proposal. The work is tracked in the Relate issue graph under milestones `M-footing`, `M-player-repair`, `M-studio-shell`, `M-demonstrations`, `M-work-reward` and `M-hand-curriculum`, and its four architectural choices were proposed under [docs/decisions/ADR](docs/decisions/ADR/); all four have since been accepted, the visual system for the daylight look only. See [Tracking this work](#tracking-this-work).
 
 ## Verdict
 
