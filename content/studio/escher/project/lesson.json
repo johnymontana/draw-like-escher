@@ -11,6 +11,7 @@
     "escher-pivot",
     "escher-stairs"
   ],
+  "topic": "escher",
   "assets": [
     {
       "id": "strip",

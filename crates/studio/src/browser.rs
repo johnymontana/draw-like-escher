@@ -1,6 +1,7 @@
-use super::accessibility::{StudioControl, heading, words};
+use super::accessibility::{StudioControl, group, heading, max_offset, revealed, words};
 use super::{GREEN, INK, PAPER, Player, RULE};
 use gpui::{prelude::*, *};
+use std::{cell::Cell, rc::Rc};
 use studio_curriculum::StepKind;
 
 pub(super) struct Browser {
@@ -8,19 +9,69 @@ pub(super) struct Browser {
     pub scroll: ScrollHandle,
     trail: Vec<(usize, Option<usize>)>,
     source: Option<usize>,
+    /// The lessons listed, in catalogue order: by topic, then in the pack's order.
     entries: Vec<usize>,
+    /// Set when the selection changes, so the next frame scrolls it into view.
+    reveal: Rc<Cell<bool>>,
 }
 
 impl Browser {
-    pub fn new(selected: usize, total: usize) -> Self {
+    pub fn new(selected: usize, entries: Vec<usize>) -> Self {
         Self {
             selected,
             scroll: ScrollHandle::new(),
             trail: Vec::new(),
             source: None,
-            entries: (0..total).collect(),
+            entries,
+            reveal: Rc::default(),
         }
     }
+}
+
+/// The catalog as the reading view shows it: `title`, the `listed` lessons under their topic
+/// headings with `selected` marked, then the selected lesson's transcript.
+fn catalog_transcript(
+    pack: &studio_curriculum::Pack,
+    listed: &[usize],
+    selected: usize,
+    title: &str,
+) -> anyhow::Result<String> {
+    use crate::printing::escape_html as html;
+    let lesson = &pack.lessons[selected];
+    Ok(format!(
+        "<h1>{}</h1><p>The selected lesson is {}. Up and Down choose a lesson, and Enter opens it.</p><nav aria-label=\"Lessons by topic\">{}</nav><article aria-label=\"Selected lesson\">{}</article>",
+        html(title),
+        html(&lesson.title),
+        crate::printing::lessons_by_topic(pack, listed, Some(selected), 2),
+        super::accessibility::lesson_body(lesson, 0, false, 2)?
+    ))
+}
+
+/// An invisible overlay that scrolls `scroll` to show its parent, which must be `relative`,
+/// once after `reveal` is set: arrow keys move the selection, not focus, so focus does not
+/// scroll the list.
+fn reveal_when(reveal: Rc<Cell<bool>>, scroll: ScrollHandle) -> impl IntoElement {
+    canvas(
+        move |bounds, window, _| {
+            if !reveal.take() {
+                return;
+            }
+            if let Some(offset) = revealed(
+                scroll.bounds(),
+                bounds,
+                scroll.offset(),
+                max_offset(&scroll),
+            ) {
+                scroll.set_offset(offset);
+                window.on_next_frame(|window, _| window.refresh());
+            }
+        },
+        |_, _, _, _| {},
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
 }
 
 /// Catalog commands reached through the actions in `crate::keymap` and the catalog buttons.
@@ -43,16 +94,14 @@ impl Player {
         }
         self.quiet = false;
         self.refocus = true;
-        self.browser = Some(Browser::new(self.lesson, self.pack.lessons.len()));
+        self.browser = Some(Browser::new(self.lesson, self.pack.catalogue_order()));
         self.select_catalog(self.lesson, cx);
     }
 
     fn select_catalog(&mut self, index: usize, cx: &mut Context<Self>) {
         if let Some(browser) = &mut self.browser {
             browser.selected = index;
-            if let Some(row) = browser.entries.iter().position(|&item| item == index) {
-                browser.scroll.scroll_to_item(row);
-            }
+            browser.reveal.set(true);
         }
         cx.notify();
     }
@@ -88,10 +137,11 @@ impl Player {
         source: Option<usize>,
         cx: &mut Context<Self>,
     ) {
-        let entries = match source {
-            Some(index) => self.next_lessons(index),
-            None => (0..self.pack.lessons.len()).collect(),
-        };
+        let mut entries = self.pack.catalogue_order();
+        if let Some(index) = source {
+            let next = self.next_lessons(index);
+            entries.retain(|lesson| next.contains(lesson));
+        }
         if let Some(browser) = &mut self.browser {
             browser.entries = entries;
             browser.source = source;
@@ -106,7 +156,13 @@ impl Player {
         let browser = self.browser.as_ref().unwrap();
         let origin = browser.selected;
         let previous = (origin, browser.source);
-        if let Some(first) = self.next_lessons(origin).first().copied() {
+        let next = self.next_lessons(origin);
+        let first = self
+            .pack
+            .catalogue_order()
+            .into_iter()
+            .find(|i| next.contains(i));
+        if let Some(first) = first {
             self.browser.as_mut().unwrap().trail.push(previous);
             self.change_catalog_scope(first, Some(origin), cx);
         }
@@ -172,6 +228,23 @@ impl Player {
         }
     }
 
+    /// The catalog's reading view: the list under its topic headings, then the selected lesson.
+    pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String)> {
+        let browser = self.browser.as_ref().unwrap();
+        let title = self.catalog_title();
+        let body = catalog_transcript(&self.pack, &browser.entries, browser.selected, &title)?;
+        Ok((title, body))
+    }
+
+    /// "Your lessons", or the lesson whose next lessons are listed.
+    fn catalog_title(&self) -> String {
+        self.browser
+            .as_ref()
+            .and_then(|b| b.source)
+            .map(|source| format!("From {}", self.pack.lessons[source].title))
+            .unwrap_or_else(|| "Your lessons".into())
+    }
+
     fn catalog_button(
         &self,
         id: &'static str,
@@ -198,6 +271,83 @@ impl Player {
             .child(label)
     }
 
+    /// One lesson in the list: a radio button that selects it.
+    fn catalog_row(&self, index: usize, cx: &mut Context<Self>) -> Stateful<Div> {
+        let browser = self.browser.as_ref().unwrap();
+        let item = &self.pack.lessons[index];
+        let active = browser.selected == index;
+        // A lasting focus handle, so a press from assistive technology reaches a row
+        // scrolled out of the list.
+        self.presentation
+            .keys
+            .control(("lesson", index), item.title.clone())
+            .studio_choice(active)
+            .relative()
+            .cursor_pointer()
+            .px_4()
+            .py_3()
+            .border_b_1()
+            .border_color(rgb(RULE))
+            .map(|el| match active {
+                true => el.studio_selected(),
+                false => el.hover(|el| el.bg(rgb(crate::theme::HOVER_ROW))),
+            })
+            .on_click(cx.listener(move |this, _, _, cx| this.select_catalog(index, cx)))
+            .child(item.title.clone())
+    }
+
+    /// The list under topic headings, each topic a named group. The selected lesson scrolls
+    /// into view, with its topic heading when it is the topic's first lesson.
+    fn catalog_topics(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let browser = self.browser.as_ref().unwrap();
+        let (selected, scroll) = (browser.selected, browser.scroll.clone());
+        let reveal = browser.reveal.clone();
+        // A row that takes focus, as a press from assistive technology gives it, scrolls into
+        // view inside the list, so a row below the fold can be pressed.
+        self.presentation.keys.region(Some(&scroll));
+        let mut groups = Vec::new();
+        for (n, group_of) in self
+            .pack
+            .group_by_topic(&browser.entries)
+            .into_iter()
+            .enumerate()
+        {
+            let (topic, lessons) = (group_of.topic, group_of.lessons);
+            let leads = topic.is_some() && lessons.first() == Some(&selected);
+            let mut rows = Vec::new();
+            for index in lessons {
+                let row = self.catalog_row(index, cx);
+                rows.push(match index == selected && !leads {
+                    true => row.child(reveal_when(reveal.clone(), scroll.clone())),
+                    false => row,
+                });
+            }
+            groups.push(match topic {
+                Some(topic) => group(("topic", n), topic.title.clone())
+                    .relative()
+                    .child(
+                        heading(("topic-heading", n), 2, topic.title.clone())
+                            .px_4()
+                            .pt_4()
+                            .pb_2()
+                            .text_sm()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(GREEN))
+                            .border_b_1()
+                            .border_color(rgb(RULE)),
+                    )
+                    .children(rows)
+                    .when(leads, |el| {
+                        el.child(reveal_when(reveal.clone(), scroll.clone()))
+                    })
+                    .into_any_element(),
+                None => div().children(rows).into_any_element(),
+            });
+        }
+        self.presentation.keys.region(None);
+        groups
+    }
+
     pub(super) fn catalog(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let browser = self.browser.as_ref().unwrap();
         let selected = browser.selected;
@@ -221,27 +371,7 @@ impl Player {
                 |el| el.max_h(px(210.)).w_full(),
                 |el| el.h_full().flex_shrink_0().w(px(list_width)),
             )
-            .children(browser.entries.iter().copied().map(|index| {
-                let item = &self.pack.lessons[index];
-                let active = selected == index;
-                // A lasting focus handle, so a press from assistive technology reaches a row
-                // scrolled out of the list.
-                self.presentation
-                    .keys
-                    .control(("lesson", index), item.title.clone())
-                    .studio_choice(active)
-                    .cursor_pointer()
-                    .px_4()
-                    .py_3()
-                    .border_b_1()
-                    .border_color(rgb(RULE))
-                    .map(|el| match active {
-                        true => el.studio_selected(),
-                        false => el.hover(|el| el.bg(rgb(crate::theme::HOVER_ROW))),
-                    })
-                    .on_click(cx.listener(move |this, _, _, cx| this.select_catalog(index, cx)))
-                    .child(item.title.clone())
-            }));
+            .children(self.catalog_topics(cx));
         let details = div()
             .id("catalog-detail")
             .min_w_0()
@@ -348,22 +478,27 @@ impl Player {
                     .items_center()
                     .justify_between()
                     .child(
-                        heading(
-                            "catalog-title",
-                            1,
-                            browser
-                                .source
-                                .map(|source| format!("From {}", self.pack.lessons[source].title))
-                                .unwrap_or_else(|| "Your lessons".into()),
-                        )
-                        .font_family(crate::theme::DISPLAY_FAMILY)
-                        .text_2xl(),
+                        heading("catalog-title", 1, self.catalog_title())
+                            .font_family(crate::theme::DISPLAY_FAMILY)
+                            .text_2xl(),
                     )
                     .child(
-                        self.catalog_button("resume", "Return to drawing", false)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.catalog_command(CatalogCommand::Close, cx)
-                            })),
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(
+                                self.catalog_button("print-lessons", "Print lesson list", false)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        crate::printing::open_lesson_list(&this.pack, cx)
+                                    })),
+                            )
+                            .child(
+                                self.catalog_button("resume", "Return to drawing", false)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.catalog_command(CatalogCommand::Close, cx)
+                                    })),
+                            ),
                     ),
             )
             .child(
@@ -384,5 +519,38 @@ impl Player {
                     .text_sm()
                     .child("↑ ↓  Choose lesson      Enter  Open lesson      I  Independent prompt"),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use studio_curriculum::Pack;
+
+    #[test]
+    fn the_catalog_reading_view_lists_lessons_under_the_catalog_topics() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let order = pack.catalogue_order();
+        let edge = pack
+            .lessons
+            .iter()
+            .position(|l| l.id == "escher-edge")
+            .unwrap();
+        let html = super::catalog_transcript(&pack, &order, edge, "Your lessons").unwrap();
+        // One top-level heading, topics at level 2, the selected lesson at level 2 below them.
+        assert_eq!(html.matches("<h1>").count(), 1);
+        let foundations = html.find(">Foundations</h2>").unwrap();
+        let escher = html.find(">Escher</h2>").unwrap();
+        let selected = html.find("aria-current=\"true\"").unwrap();
+        assert!(foundations < escher && escher < selected);
+        assert!(html.contains("<h3 id=\"stage-0\""));
+        // A narrowed list, such as the lessons that use a skill, keeps only their topics.
+        let maps: Vec<usize> = order
+            .iter()
+            .copied()
+            .filter(|&i| pack.lessons[i].topic.as_deref() == Some("maps"))
+            .collect();
+        let html = super::catalog_transcript(&pack, &maps, maps[0], "From X").unwrap();
+        assert!(html.contains(">Maps</h2>") && !html.contains(">Foundations</h2>"));
     }
 }

@@ -8,6 +8,7 @@
   "prerequisites": [
     "maps-landmarks"
   ],
+  "topic": "maps",
   "assets": [
     {
       "id": "measured",

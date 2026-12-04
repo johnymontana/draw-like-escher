@@ -11,6 +11,7 @@
     "ui-flow",
     "ui-reader"
   ],
+  "topic": "ui",
   "assets": [
     {
       "id": "cards",

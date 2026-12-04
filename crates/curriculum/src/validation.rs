@@ -1,4 +1,4 @@
-use crate::{Demonstration, Lesson, StepKind};
+use crate::{Demonstration, Lesson, StepKind, Topic};
 use anyhow::{Context, Result, bail, ensure};
 use std::{
     collections::{HashMap, HashSet},
@@ -46,7 +46,7 @@ fn referenced(ids: &HashSet<&str>, id: &str, field: &str) -> Result<()> {
 }
 
 /// Lesson and step fields that only format 2 defines.
-const FORMAT_2_LESSON_FIELDS: [&str; 1] = ["demos"];
+const FORMAT_2_LESSON_FIELDS: [&str; 2] = ["topic", "demos"];
 const FORMAT_2_STEP_FIELDS: [&str; 4] = ["demo", "headline", "minutes", "repetitions"];
 
 /// Refuse, in a format 1 lesson, anything that format 2 added.
@@ -71,6 +71,47 @@ pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// The pack's topics: refused in format 1, required and checked in format 2.
+pub(crate) fn topics(format_version: u32, topics: Option<Vec<Topic>>) -> Result<Vec<Topic>> {
+    let topics = match (format_version, topics) {
+        (1, None) => return Ok(Vec::new()),
+        (1, Some(_)) => {
+            bail!("field `topics` needs format_version 2 in pack.json; this pack is format 1")
+        }
+        (_, None) => bail!(
+            "format 2 needs `topics`: the headings lessons are grouped under, in taught order"
+        ),
+        (_, Some(topics)) => topics,
+    };
+    ensure!(!topics.is_empty(), "topics must contain an entry");
+    let mut ids = HashSet::new();
+    for topic in &topics {
+        insert_id(&mut ids, &topic.id, "topics")?;
+        ensure!(
+            !topic.title.trim().is_empty(),
+            "topic '{}' has an empty title",
+            topic.id
+        );
+    }
+    Ok(topics)
+}
+
+/// A format 2 lesson names one of the pack's topics.
+pub(crate) fn lesson_topic(lesson: &Lesson, topics: &[&str]) -> Result<()> {
+    let known = topics.join(", ");
+    match &lesson.topic {
+        None => bail!(
+            "lesson '{}' has no topic; name one of the pack's topics: {known}",
+            lesson.id
+        ),
+        Some(topic) if !topics.contains(&topic.as_str()) => bail!(
+            "lesson '{}' topic '{topic}' is not one of the pack's topics: {known}",
+            lesson.id
+        ),
+        Some(_) => Ok(()),
+    }
 }
 
 /// Largest repetition target and suggested time a step may carry.

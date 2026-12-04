@@ -85,14 +85,19 @@ pub(crate) fn status(
 /// Where a control was last laid out in the window, kept so assistive technology can press it.
 type Placement = Rc<Cell<Option<Bounds<Pixels>>>>;
 
-/// Records the bounds of its parent, which must be `relative`, at each layout.
+/// Records the part of its parent, which must be `relative`, that the clip in force leaves
+/// visible at each paint. A control scrolled out of a list is clipped even where it lies inside
+/// the window, so a press waits for it to scroll into view rather than clicking what covers it.
 fn placement(at: &Placement) -> impl IntoElement {
     let at = at.clone();
-    canvas(move |bounds, _, _| at.set(Some(bounds)), |_, _, _, _| {})
-        .absolute()
-        .top_0()
-        .left_0()
-        .size_full()
+    canvas(
+        |_, _, _| {},
+        move |bounds, _, window, _| at.set(Some(bounds.intersect(&window.content_mask().bounds))),
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
 }
 
 /// Presses a control for assistive technology. GPUI's own fallback clicks the mouse at the
@@ -318,6 +323,9 @@ pub(crate) struct MainFocus {
     shown: Rc<RefCell<Option<FocusHandle>>>,
     /// A control that `settle` focused, rather than the learner; it does not scroll into view.
     placed: Rc<RefCell<Option<FocusHandle>>>,
+    /// Where each control was last painted, kept across frames so a press can wait for its
+    /// control to scroll into view.
+    placements: RefCell<HashMap<ElementId, Placement>>,
 }
 
 impl MainFocus {
@@ -367,7 +375,12 @@ impl MainFocus {
         let control = div().id(id.clone());
         let control = match known {
             Some(focus) => {
-                let at = Placement::default();
+                let at = self
+                    .placements
+                    .borrow_mut()
+                    .entry(id.clone())
+                    .or_default()
+                    .clone();
                 control
                     .track_focus(&focus)
                     .on_a11y_action(
@@ -715,14 +728,14 @@ fn successor(stops: &[Point<Pixels>], gone: Point<Pixels>) -> Option<usize> {
 }
 
 /// How far the content can scroll on each axis. GPUI gives the amounts as a point.
-fn max_offset(scroll: &ScrollHandle) -> Size<Pixels> {
+pub(crate) fn max_offset(scroll: &ScrollHandle) -> Size<Pixels> {
     let max = scroll.max_offset();
     size(max.x, max.y)
 }
 
 /// The scroll offset that brings `item` fully into `view` with a small margin, or `None`
 /// when it is already visible. Offsets grow more negative as the content scrolls down.
-fn revealed(
+pub(crate) fn revealed(
     view: Bounds<Pixels>,
     item: Bounds<Pixels>,
     offset: Point<Pixels>,
@@ -833,10 +846,17 @@ pub(super) fn reading_image(path: &Path, description: &str) -> Result<String> {
     ))
 }
 
-fn lesson_body(lesson: &Lesson, index: usize, hidden: bool) -> Result<String> {
+/// A lesson's transcript with its title at heading `level` and its steps one level below.
+pub(super) fn lesson_body(
+    lesson: &Lesson,
+    index: usize,
+    hidden: bool,
+    level: usize,
+) -> Result<String> {
     let len = lesson.steps.len() + 1;
+    let step_level = level + 1;
     let mut body = format!(
-        "<h1>{}</h1><p>You are on step {} of {len}.</p><nav aria-label=\"Lesson steps\"><ol>",
+        "<h{level}>{}</h{level}><p>You are on step {} of {len}.</p><nav aria-label=\"Lesson steps\"><ol>",
         html(&lesson.title),
         index + 1
     );
@@ -866,7 +886,7 @@ fn lesson_body(lesson: &Lesson, index: usize, hidden: bool) -> Result<String> {
                 lesson.transfer.prompt.as_str(),
                 Some(&lesson.transfer.criterion),
             ));
-        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h2 id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h2><p>{}</p>",n+1,html(prompt)));
+        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h{step_level}><p>{}</p>",n+1,html(prompt)));
         if let Some(c) = criterion.and_then(|id| lesson.criterion(id)) {
             body.push_str(&format!(
                 "<p><strong>Check your drawing.</strong> {}</p>",
@@ -954,21 +974,15 @@ impl Player {
             let (title, body, fragment) = if self.desk.screen.is_some() {
                 let (title, body) = self.desk_reading_view()?;
                 (title, body, String::new())
+            } else if self.browser.is_some() {
+                let (title, body) = self.catalog_reading_view()?;
+                (title, body, String::new())
             } else {
-                let lesson = self
-                    .browser
-                    .as_ref()
-                    .map(|b| &self.pack.lessons[b.selected])
-                    .unwrap_or_else(|| self.lesson());
-                let stage = if self.browser.is_some() {
-                    0
-                } else {
-                    self.stage
-                };
+                let lesson = self.lesson();
                 (
                     lesson.title.clone(),
-                    lesson_body(lesson, stage, self.hidden)?,
-                    format!("stage-{stage}"),
+                    lesson_body(lesson, self.stage, self.hidden, 1)?,
+                    format!("stage-{}", self.stage),
                 )
             };
             let mut file = tempfile::Builder::new()
@@ -1192,7 +1206,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = studio_curriculum::Pack::load(root).unwrap();
         let lesson = pack.lesson("mug").unwrap();
-        let body = super::lesson_body(lesson, 1, false).unwrap();
+        let body = super::lesson_body(lesson, 1, false, 1).unwrap();
         assert!(body.contains("You are on step 2 of"));
         assert!(body.contains("Step 1 · Practice"));
         assert!(

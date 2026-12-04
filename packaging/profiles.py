@@ -28,6 +28,7 @@ def install_curriculum(source: Path, destination: Path, profile: str) -> None:
             raise ValueError(f"Duplicate lesson {data['id']} in source pack")
         catalog[data["id"]] = (Path(entry), data)
     selected_skills = set()
+    selected_topics = set()
     selected_files = []
     destination.mkdir(parents=True)
     for lesson_id in lessons:
@@ -38,6 +39,7 @@ def install_curriculum(source: Path, destination: Path, profile: str) -> None:
         if missing:
             raise ValueError(f"{lesson_id} has unbundled prerequisites {sorted(missing)}")
         selected_skills.update(data["skills"])
+        selected_topics.add(data.get("topic"))
         selected_files.append(str(entry.as_posix()))
         # Printable briefs and editable source diagrams live alongside the lesson.
         target = destination / entry.parent
@@ -47,5 +49,8 @@ def install_curriculum(source: Path, destination: Path, profile: str) -> None:
     if selected_skills - known:
         raise ValueError(f"Unknown skills in {profile} candidate")
     pack["skills"] = [skill for skill in pack["skills"] if skill["id"] in selected_skills]
+    if "topics" in pack:
+        # Format 2: keep the topic order, without topics this selection has no lessons for.
+        pack["topics"] = [topic for topic in pack["topics"] if topic["id"] in selected_topics]
     pack["lessons"] = selected_files
     (destination / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n")

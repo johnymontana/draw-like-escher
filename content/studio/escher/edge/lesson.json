@@ -9,6 +9,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "escher",
   "assets": [
     {
       "id": "silhouettes",

@@ -9,6 +9,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "ui",
   "assets": [
     {
       "id": "eight",

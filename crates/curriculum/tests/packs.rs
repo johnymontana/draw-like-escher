@@ -469,3 +469,139 @@ fn a_format_1_pack_refuses_what_format_2_added() {
     let msg = load_error(dir.path());
     assert!(msg.contains("unsupported format_version 3"), "{msg}");
 }
+
+#[test]
+fn the_bundled_catalogue_lists_every_lesson_once_under_its_topic_foundations_first() {
+    let pack =
+        Pack::load(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio")).unwrap();
+    let groups = pack.by_topic();
+    let titles: Vec<_> = groups
+        .iter()
+        .map(|g| g.topic.unwrap().title.as_str())
+        .collect();
+    assert_eq!(
+        titles,
+        [
+            "Foundations",
+            "Escher",
+            "Maps",
+            "Nature",
+            "Sketching screens",
+            "Atlas"
+        ]
+    );
+    let first: Vec<_> = groups[0].lessons[..3]
+        .iter()
+        .map(|&i| pack.lessons[i].id.as_str())
+        .collect();
+    assert_eq!(first, ["mug", "line-weight-warmup", "marks"]);
+    let mut order = pack.catalogue_order();
+    assert_eq!(order.len(), pack.lessons.len());
+    order.sort();
+    order.dedup();
+    assert_eq!(order.len(), pack.lessons.len(), "a lesson is listed twice");
+    for group in &groups {
+        assert!(!group.lessons.is_empty());
+        for &i in &group.lessons {
+            assert_eq!(
+                pack.lessons[i].topic.as_deref(),
+                Some(group.topic.unwrap().id.as_str())
+            );
+        }
+    }
+}
+
+#[test]
+fn a_format_1_pack_is_one_untitled_group() {
+    let pack = Pack::load(fixtures("valid")).unwrap();
+    assert!(pack.topics.is_empty());
+    let groups = pack.by_topic();
+    assert_eq!(groups.len(), 1);
+    assert!(groups[0].topic.is_none());
+    assert_eq!(groups[0].lessons, [0]);
+}
+
+#[test]
+fn format_2_topics_are_required_declared_and_used() {
+    let (dir, path, lesson, _, _) = draft_format_2();
+    let idx = dir.path().join("pack.json");
+    let index: Value = serde_json::from_slice(&fs::read(&idx).unwrap()).unwrap();
+    for (pointer, value, source, expected) in [
+        (
+            "/topic",
+            Value::Null,
+            "strip/lesson.json",
+            "lesson 'strip' has no topic; name one of the pack's topics: foundations",
+        ),
+        (
+            "/topic",
+            json!("maps"),
+            "strip/lesson.json",
+            "lesson 'strip' topic 'maps' is not one of the pack's topics: foundations",
+        ),
+    ] {
+        let mut changed = lesson.clone();
+        set_at(&mut changed, pointer, value);
+        write(&path, &changed);
+        let msg = load_error(dir.path());
+        assert!(msg.contains(source) && msg.contains(expected), "{msg}");
+    }
+    write(&path, &lesson);
+    for (pointer, value, expected) in [
+        ("/topics", Value::Null, "format 2 needs `topics`"),
+        ("/topics", json!([]), "topics must contain an entry"),
+        (
+            "/topics/0/title",
+            json!(" "),
+            "topic 'foundations' has an empty title",
+        ),
+        (
+            "/topics/0/id",
+            json!("Foundations"),
+            "topics: invalid ID 'Foundations'",
+        ),
+        (
+            "/topics",
+            json!([{"id": "foundations", "title": "Foundations"}, {"id": "maps", "title": "Maps"}]),
+            "topic 'maps' has no lessons",
+        ),
+        (
+            "/topics",
+            json!([{"id": "foundations", "title": "Foundations"}, {"id": "foundations", "title": "Again"}]),
+            "topics: duplicate ID 'foundations'",
+        ),
+        ("/topics/0/order", json!(1), "unknown field `order`"),
+    ] {
+        let mut changed = index.clone();
+        set_at(&mut changed, pointer, value);
+        write(&idx, &changed);
+        let msg = load_error(dir.path());
+        assert!(
+            msg.contains("pack.json") && msg.contains(expected),
+            "{pointer}: {msg}"
+        );
+    }
+}
+
+#[test]
+fn a_format_1_pack_refuses_topics() {
+    let (dir, path, base) = draft();
+    let mut lesson = base.clone();
+    lesson["topic"] = json!("foundations");
+    write(&path, &lesson);
+    let msg = load_error(dir.path());
+    assert!(
+        msg.contains("strip/lesson.json") && msg.contains("field `topic` needs format_version 2"),
+        "{msg}"
+    );
+    write(&path, &base);
+    let idx = dir.path().join("pack.json");
+    let mut index: Value = serde_json::from_slice(&fs::read(&idx).unwrap()).unwrap();
+    index["topics"] = json!([{"id": "foundations", "title": "Foundations"}]);
+    write(&idx, &index);
+    let msg = load_error(dir.path());
+    assert!(
+        msg.contains("pack.json") && msg.contains("field `topics` needs format_version 2"),
+        "{msg}"
+    );
+}

@@ -1,6 +1,6 @@
 # Author a studio lesson
 
-A pack is a directory distributed with the app. Its UTF-8 JSON index, `pack.json`, lists a shared skill vocabulary and the lesson files in display order. The [paper strip fixture](fixtures/valid/strip/lesson.json) is a complete paper-only lesson. Copy its structure to author another study. The [fixture index](fixtures/valid/pack.json) shows how to register it.
+A pack is a directory distributed with the app. Its UTF-8 JSON index, `pack.json`, lists a shared skill vocabulary and the lesson files in display order (in format 2, display order within each topic). The [paper strip fixture](fixtures/valid/strip/lesson.json) is a complete paper-only lesson. Copy its structure to author another study. The [fixture index](fixtures/valid/pack.json) shows how to register it.
 
 ## Pack format 1
 
@@ -29,10 +29,17 @@ Keep IDs when rewording text. Increase the lesson version when changing a prompt
 
 ## Pack format 2
 
-Format 2 adds recorded demonstrations, step headlines, suggested minutes and drill steps ([ADR-lesson-format-2](../../docs/decisions/ADR/ADR-lesson-format-2-194173ff.md)). Set `format_version` to `2` in `pack.json` to use them. Everything in format 1 means the same in format 2. The studio reads both versions. A format 1 pack keeps loading unchanged, and it still refuses the fields below as unknown, with a message naming the field and the format version it needs.
+Format 2 adds topics, recorded demonstrations, step headlines, suggested minutes and drill steps ([ADR-lesson-format-2](../../docs/decisions/ADR/ADR-lesson-format-2-194173ff.md)). Set `format_version` to `2` in `pack.json` to use them. Everything in format 1 means the same in format 2. The studio reads both versions. A format 1 pack keeps loading unchanged, and it still refuses the fields below as unknown, with a message naming the field and the format version it needs. The bundled pack is format 2 because it declares topics.
+
+| Index field (format 2) | Meaning |
+| --- | --- |
+| `topics` | Required, nonempty array of objects with a unique `id` and a learner-facing `title`, such as `{ "id": "foundations", "title": "Foundations" }`. Topic IDs have their own pack-wide namespace. The array order is the taught order: the catalogue, the reading view and the printed lesson list show topics in this order, Foundations first in the bundled pack. Every topic must hold at least one lesson. |
+
+Topics need format 2 because a format 1 reader refuses unknown fields: a pack that declared topics as format 1 would stop loading in an older studio instead of showing a flat list. A format 1 pack has no topics, and the studio lists its lessons without topic headings.
 
 | Lesson field (format 2) | Meaning |
 | --- | --- |
+| `topic` | Required: the ID of one of the pack's `topics`. A lesson without a topic, or with a topic the pack does not declare, fails loading with a message listing the pack's topics. Within a topic, lessons appear in the order of the index's `lessons`. Changing a lesson's topic moves it in the catalogue and does not affect saved work. |
 | `demos` | Optional array of demonstration declarations, which have the same fields as an asset: `id`, `path`, `creator`, `source`, `rights`, `attribution` and `description`. `path` names a [demonstration file](#demonstration-files) relative to the lesson file, under the same path rules as an asset. Demonstration IDs have their own lesson-local namespace. Omitting the field means no demonstrations. |
 
 | Step field (format 2) | Meaning |

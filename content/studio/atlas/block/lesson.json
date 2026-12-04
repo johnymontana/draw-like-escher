@@ -15,6 +15,7 @@
     "escher-project",
     "ui-project"
   ],
+  "topic": "atlas",
   "assets": [
     {
       "id": "walk",

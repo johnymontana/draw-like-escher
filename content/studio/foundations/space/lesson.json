@@ -8,6 +8,7 @@
   "prerequisites": [
     "measure"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "box",

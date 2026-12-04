@@ -8,6 +8,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "maps",
   "assets": [
     {
       "id": "survey",

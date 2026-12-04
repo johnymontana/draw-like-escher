@@ -15,14 +15,16 @@ pub use demo::Demonstration;
 pub use resources::studio_resources;
 use validation::{local_file, validate_graph};
 
-/// Pack format versions this loader reads. Format 2 adds demonstrations, step headlines,
-/// suggested minutes and drill steps; format 1 packs load as they always have.
+/// Pack format versions this loader reads. Format 2 adds topics, demonstrations, step
+/// headlines, suggested minutes and drill steps; format 1 packs load as they always have.
 pub const FORMAT_VERSIONS: [u32; 2] = [1, 2];
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Index {
     format_version: u32,
+    /// Format 2, required there.
+    topics: Option<Vec<Topic>>,
     skills: Vec<Skill>,
     lessons: Vec<String>,
 }
@@ -30,8 +32,26 @@ struct Index {
 #[derive(Debug)]
 pub struct Pack {
     pub format_version: u32,
+    /// Format 2: the headings lessons are grouped under, in taught order. Empty in format 1.
+    pub topics: Vec<Topic>,
     pub skills: Vec<Skill>,
     pub lessons: Vec<Lesson>,
+}
+
+/// Format 2: a larger unit of the curriculum, such as Foundations or Maps.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Topic {
+    pub id: String,
+    pub title: String,
+}
+
+/// The lessons of one topic, as positions in [`Pack::lessons`] in the pack's lesson order.
+/// A format 1 pack has a single group with no topic.
+#[derive(Debug)]
+pub struct TopicGroup<'a> {
+    pub topic: Option<&'a Topic>,
+    pub lessons: Vec<usize>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -47,6 +67,8 @@ pub struct Lesson {
     pub id: String,
     pub version: u32,
     pub title: String,
+    /// Format 2, required there: the ID of one of the pack's topics.
+    pub topic: Option<String>,
     pub skills: Vec<String>,
     pub prerequisites: Vec<String>,
     pub assets: Vec<Asset>,
@@ -185,6 +207,9 @@ impl Pack {
                 skill.id
             );
         }
+        let topics = validation::topics(index.format_version, index.topics)
+            .with_context(|| index_file.display().to_string())?;
+        let topic_ids: Vec<&str> = topics.iter().map(|t| t.id.as_str()).collect();
         let mut lessons = Vec::new();
         let mut locations = Vec::new();
         let mut seen_lessons = HashSet::new();
@@ -200,15 +225,72 @@ impl Pack {
                     path.parent().expect("absolute lesson path has parent"),
                 )
                 .with_context(|| path.display().to_string())?;
+            if index.format_version >= 2 {
+                validation::lesson_topic(&lesson, &topic_ids)
+                    .with_context(|| path.display().to_string())?;
+            }
             lessons.push(lesson);
             locations.push(path);
         }
         validate_graph(&lessons, &locations)?;
+        for topic in &topics {
+            ensure!(
+                lessons
+                    .iter()
+                    .any(|l| l.topic.as_deref() == Some(&topic.id)),
+                "{}: topic '{}' has no lessons; give it a lesson or remove it",
+                index_file.display(),
+                topic.id
+            );
+        }
         Ok(Self {
             format_version: index.format_version,
+            topics,
             skills: index.skills,
             lessons,
         })
+    }
+
+    /// The catalogue: every lesson under its topic, topics in the pack's order and lessons
+    /// in the pack's lesson order within each. A format 1 pack is one group with no topic.
+    pub fn by_topic(&self) -> Vec<TopicGroup<'_>> {
+        self.group_by_topic(&(0..self.lessons.len()).collect::<Vec<_>>())
+    }
+
+    /// Some of the pack's lessons, given as positions in [`Pack::lessons`], grouped and
+    /// ordered as [`Pack::by_topic`] does, leaving out topics that hold none of them.
+    pub fn group_by_topic(&self, lessons: &[usize]) -> Vec<TopicGroup<'_>> {
+        let among = |filter: &dyn Fn(&Lesson) -> bool| -> Vec<usize> {
+            (0..self.lessons.len())
+                .filter(|i| lessons.contains(i) && filter(&self.lessons[*i]))
+                .collect()
+        };
+        if self.topics.is_empty() {
+            return vec![TopicGroup {
+                topic: None,
+                lessons: among(&|_| true),
+            }];
+        }
+        self.topics
+            .iter()
+            .map(|topic| TopicGroup {
+                topic: Some(topic),
+                lessons: among(&|l| l.topic.as_deref() == Some(&topic.id)),
+            })
+            .filter(|group| !group.lessons.is_empty())
+            .collect()
+    }
+
+    /// Every lesson position in catalogue order: [`Pack::by_topic`] read straight through.
+    pub fn catalogue_order(&self) -> Vec<usize> {
+        self.by_topic()
+            .into_iter()
+            .flat_map(|group| group.lessons)
+            .collect()
+    }
+
+    pub fn topic(&self, id: &str) -> Option<&Topic> {
+        self.topics.iter().find(|topic| topic.id == id)
     }
 
     pub fn lesson(&self, id: &str) -> Option<&Lesson> {

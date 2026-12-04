@@ -1,5 +1,11 @@
 {
   "format_version": 2,
+  "topics": [
+    {
+      "id": "foundations",
+      "title": "Foundations"
+    }
+  ],
   "skills": [
     {
       "id": "line-weight",
