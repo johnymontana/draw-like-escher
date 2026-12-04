@@ -1,5 +1,5 @@
 //! Portable print documents keep the authored text and printable grayscale drawings in one file.
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use anyhow::{Context as _, Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{prelude::*, *};
@@ -355,7 +355,7 @@ impl Render for Export {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let keys = self.keys.clone();
         let button = |id: &'static str, label: &'static str, cx: &mut App| {
-            keys.control(id, cx)
+            keys.control(id, label, cx)
                 .cursor_pointer()
                 .border_1()
                 .rounded_md()
@@ -373,17 +373,17 @@ impl Render for Export {
             .flex_col()
             .gap_3()
             .child(
-                div()
+                heading("print-title", 1, self.title.clone())
                     .font_family(crate::theme::DISPLAY_FAMILY)
-                    .text_2xl()
-                    .child(self.title.clone()),
+                    .text_2xl(),
             )
-            .child("Save printable document as")
+            .child(words("save-as", "Save printable document as"))
             .child(
                 div()
                     .relative()
                     .child(
                         Input::new(&self.path)
+                            .aria_label("Save printable document as")
                             .disabled(self.writing)
                             .px(px(crate::theme::INPUT_INSET)),
                     )
@@ -434,7 +434,12 @@ impl Render for Export {
                         )
                     }),
             )
-            .child(div().text_sm().child(self.status.clone()))
+            // Announced when the page is saved or cannot be.
+            .child(
+                div()
+                    .text_sm()
+                    .child(status("print-status", self.status.clone())),
+            )
     }
 }
 

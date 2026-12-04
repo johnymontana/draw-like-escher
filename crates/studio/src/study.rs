@@ -10,7 +10,7 @@ mod labels;
 mod portfolio;
 #[path = "suggestions.rs"]
 mod suggestions;
-use super::accessibility::StudioControl;
+use super::accessibility::{StudioControl, group, heading, picture, status, words};
 use super::{GREEN, PAPER, Player, RULE};
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
@@ -760,12 +760,24 @@ impl Player {
         cx.notify();
     }
 
+    /// A desk button.
     fn link(&self, id: impl Into<ElementId>, label: impl Into<SharedString>) -> Stateful<Div> {
-        self.choice(id, label, false)
+        self.desk_button(id, label, false)
     }
 
-    /// A desk control that shows whether it is the chosen one of its group.
+    /// A desk control that shows whether it is the chosen one of its group, and says so as a
+    /// radio button.
     fn choice(
+        &self,
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        selected: bool,
+    ) -> Stateful<Div> {
+        self.desk_button(id, label, selected)
+            .studio_choice(selected)
+    }
+
+    fn desk_button(
         &self,
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,
@@ -774,7 +786,7 @@ impl Player {
         let label: SharedString = label.into();
         self.presentation
             .keys
-            .control(id)
+            .control(id, label.clone())
             .cursor_pointer()
             .rounded_md()
             .border_1()
@@ -832,6 +844,7 @@ impl Player {
                         SharedString::from(format!("self-check-{key}")),
                         format!("Self-check · {}", self.skill_title(skill)),
                     )
+                    .aria_expanded(open)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         let checks = &mut this.desk.open_checks;
                         match checks.iter().position(|&k| k == key) {
@@ -849,12 +862,15 @@ impl Player {
                         .border_l_2()
                         .border_color(rgb(GREEN))
                         .pl_3()
-                        .child(prompt.to_owned()),
+                        .child(words(
+                            SharedString::from(format!("check-question-{key}")),
+                            prompt.to_owned(),
+                        )),
                 )
             })
     }
 
-    fn capture_form(&self, cx: &mut Context<Self>) -> Div {
+    fn capture_form(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         let draft = self.desk.draft.as_ref().unwrap();
         let frozen = draft.pending.is_some();
         // A recovered save shows everything it will retry; a new one shows two fields.
@@ -867,6 +883,7 @@ impl Player {
                 .child(div().text_sm().child(label))
                 .child(
                     Input::new(input)
+                        .aria_label(label)
                         .disabled(frozen)
                         .px(px(crate::theme::INPUT_INSET)),
                 )
@@ -876,6 +893,9 @@ impl Player {
         let page = draft.page.read(cx).value().trim().to_owned();
         titled.paper_page = (!page.is_empty()).then_some(page);
         div()
+            .id("record-form")
+            .role(Role::Form)
+            .aria_label("Record your drawing")
             .flex()
             .flex_col()
             .gap_3()
@@ -883,7 +903,7 @@ impl Player {
                 div()
                     .text_sm()
                     .text_color(rgb(GREEN))
-                    .child(self.attempt_title(&titled)),
+                    .child(words("draft-title", self.attempt_title(&titled))),
             )
             .child(field("Notebook page", &draft.page))
             .child(self.check_disclosure(
@@ -908,6 +928,7 @@ impl Player {
                                 "More details: caption, skill, typed path"
                             },
                         )
+                        .aria_expanded(details)
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.desk.details = !this.desk.details;
                             cx.notify();
@@ -923,11 +944,10 @@ impl Player {
                         &draft.photo,
                     ))
             })
-            .child(
-                div()
-                    .text_sm()
-                    .child("Answer the check later, from the drawing in your sketchbook."),
-            )
+            .child(div().text_sm().child(words(
+                "check-later",
+                "Answer the check later, from the drawing in your sketchbook.",
+            )))
             .child(
                 div()
                     .flex()
@@ -939,7 +959,10 @@ impl Player {
                             // The form's one primary action.
                             self.presentation
                                 .keys
-                                .control("save-drawing")
+                                .control(
+                                    "save-drawing",
+                                    if frozen { "Retry save" } else { "Save drawing" },
+                                )
                                 .cursor_pointer()
                                 .rounded_md()
                                 .border_1()
@@ -954,7 +977,9 @@ impl Player {
                                 .on_click(cx.listener(|this, _, _, cx| this.save_drawing(cx))),
                         )
                     })
-                    .when(self.desk.saving, |row| row.child("Saving drawing…"))
+                    .when(self.desk.saving, |row| {
+                        row.child(words("saving", "Saving drawing…"))
+                    })
                     .when(frozen && !self.desk.saving, |row| {
                         row.child(
                             self.link("edit-draft", "Edit draft")
@@ -981,15 +1006,15 @@ impl Player {
             self.link("choose-photo", label)
                 .on_click(cx.listener(|this, _, win, cx| this.choose_photo(win, cx)))
         };
-        let row = div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(div().text_sm().child("Page photo (optional)"));
+        let row = div().flex().flex_col().gap_2().child(
+            div()
+                .text_sm()
+                .child(words("photo-label", "Page photo (optional)")),
+        );
         // A half-typed fallback path is not a photo yet: keep offering the picker.
         if accept_photo(&[PathBuf::from(&value)]).is_err() {
             if frozen {
-                return row.child(div().text_sm().child("No photo"));
+                return row.child(div().text_sm().child(words("no-photo", "No photo")));
             }
             return row.child(
                 div()
@@ -1009,7 +1034,10 @@ impl Player {
                             .border_color(rgb(crate::theme::FOCUS_RING))
                     })
                     .child(choose("Choose photo…"))
-                    .child("or drop a PNG or JPEG of your page here"),
+                    .child(words(
+                        "drop-hint",
+                        "or drop a PNG or JPEG of your page here",
+                    )),
             );
         }
         let path = PathBuf::from(&value);
@@ -1021,17 +1049,28 @@ impl Player {
                 .gap_3()
                 .when(path.is_file(), |el| {
                     el.child(
-                        img(path.clone())
+                        picture("draft-photo", "Photo of your page")
+                            .relative()
                             .w(px(160.))
                             .h(px(120.))
-                            .object_fit(ObjectFit::Contain),
+                            .child(
+                                img(path.clone())
+                                    .absolute()
+                                    .top_0()
+                                    .left_0()
+                                    .size_full()
+                                    .object_fit(ObjectFit::Contain),
+                            ),
                     )
                 })
-                .child(div().child(if path.is_file() {
-                    "Page photo added"
-                } else {
-                    "The photo is not there yet. Choose it again or drop it here."
-                }))
+                .child(div().child(words(
+                    "photo-state",
+                    if path.is_file() {
+                        "Page photo added"
+                    } else {
+                        "The photo is not there yet. Choose it again or drop it here."
+                    },
+                )))
                 .when(!frozen, |el| {
                     el.child(choose("Choose another…")).child(
                         self.link("remove-photo", "Remove photo")
@@ -1048,13 +1087,18 @@ impl Player {
         )
     }
 
-    fn drawing_card(&self, side: &'static str, id: Option<Uuid>, cx: &mut Context<Self>) -> Div {
+    fn drawing_card(
+        &self,
+        side: &'static str,
+        id: Option<Uuid>,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
         let selected = self
             .desk
             .history
             .iter()
             .find(|drawing| Some(drawing.attempt.id) == id);
-        let card = div()
+        let card = group(SharedString::from(format!("card-{side}")), side)
             .flex_1()
             .min_w_0()
             .flex()
@@ -1065,11 +1109,14 @@ impl Player {
             .border_color(rgb(RULE))
             .child(div().text_sm().text_color(rgb(GREEN)).child(side));
         let Some(saved) = selected else {
-            return card.child(if self.desk.history.len() < 2 {
-                "Record another drawing of this lesson to compare it here."
-            } else {
-                "Choose a drawing from the list below."
-            });
+            return card.child(words(
+                "empty",
+                if self.desk.history.len() < 2 {
+                    "Record another drawing of this lesson to compare it here."
+                } else {
+                    "Choose a drawing from the list below."
+                },
+            ));
         };
         let a = &saved.attempt;
         let point = ResumePoint {
@@ -1097,6 +1144,8 @@ impl Player {
                     SharedString::from(format!("review-{side}")),
                     "Review drawing",
                 )
+                // The two cards show the same buttons: each names its drawing.
+                .aria_label(format!("Review drawing: {title}"))
                 .on_click(cx.listener(move |_, _, _, cx| {
                     crate::coach::study(
                         attempt.clone(),
@@ -1118,6 +1167,7 @@ impl Player {
                 SharedString::from(format!("guides-{side}")),
                 "Comparison guides",
             )
+            .aria_label(format!("Comparison guides: {title}"))
             .on_click(cx.listener(move |this, _, _, cx| {
                 if let Err(err) = crate::guides::open(cx, image.clone(), title.clone()) {
                     this.desk.message =
@@ -1125,14 +1175,16 @@ impl Player {
                     cx.notify();
                 }
             }));
-        card.child(guides).when_some(review,|el,button|el.child(button)).child(div().font_family(crate::theme::DISPLAY_FAMILY).text_xl().child(heading))
-            .when_some(own_caption,|el,caption|el.child(div().text_sm().child(caption)))
-            .when_some(saved.image.as_ref(),|el,image|el.child(img(image.clone()).w_full().h(px(190.)).object_fit(ObjectFit::Contain)))
-            .when_some(saved.image_error.as_ref(),|el,error|el.child(format!("Photo unavailable. {error}")))
-            .when(!a.judgment.observation.is_empty(),|el|el.child(a.judgment.observation.clone()))
+        let alternative = format!("Photo of the page, {heading}");
+        let revisit = format!("Revisit lesson: {heading}");
+        card.child(guides).when_some(review,|el,button|el.child(button)).child(super::accessibility::heading("title", 3, heading).font_family(crate::theme::DISPLAY_FAMILY).text_xl())
+            .when_some(own_caption,|el,caption|el.child(div().text_sm().child(words("caption", caption))))
+            .when_some(saved.image.as_ref(),|el,image|el.child(picture("photo", alternative).relative().w_full().h(px(190.)).child(img(image.clone()).absolute().top_0().left_0().size_full().object_fit(ObjectFit::Contain))))
+            .when_some(saved.image_error.as_ref(),|el,error|el.child(words("photo-error", format!("Photo unavailable. {error}"))))
+            .when(!a.judgment.observation.is_empty(),|el|el.child(words("observation", a.judgment.observation.clone())))
             .child(self.check_disclosure(side, &a.skill_id, &a.criterion_prompt, cx))
             .child(self.check_status(saved, side, cx))
-            .child(self.link(SharedString::from(format!("open-study-{side}")),"Revisit lesson").on_click(cx.listener(move|this,_,win,cx|{
+            .child(self.link(SharedString::from(format!("open-study-{side}")),"Revisit lesson").aria_label(revisit).on_click(cx.listener(move|this,_,win,cx|{
                 if this.restore_position(&point){this.leave_desk(win,cx);this.checkpoint(cx);}
                 else{this.desk.message=Some("The saved lesson version is unavailable. The original drawing and criterion are preserved here.".into());cx.notify();}
             })))
@@ -1144,12 +1196,13 @@ impl Player {
             return div();
         };
         if left.attempt.id == right.attempt.id {
-            return div()
-                .text_sm()
-                .child("Choose two different drawings to review a revision.");
+            return div().text_sm().child(words(
+                "revision-hint",
+                "Choose two different drawings to review a revision.",
+            ));
         }
         if left.attempt.skill_id != right.attempt.skill_id {
-            return div().text_sm().child(format!("These drawings practise {} and {}. Choose two studies of the same skill for a revision review.",self.skill_title(&left.attempt.skill_id),self.skill_title(&right.attempt.skill_id)));
+            return div().text_sm().child(words("revision-hint", format!("These drawings practise {} and {}. Choose two studies of the same skill for a revision review.",self.skill_title(&left.attempt.skill_id),self.skill_title(&right.attempt.skill_id))));
         }
         let Some(library) = self.desk.library.clone() else {
             return div();
@@ -1182,16 +1235,23 @@ impl Player {
                         )
                     })),
             )
-            .child(div().text_sm().child(format!("Both practise {shared}")))
+            .child(
+                div()
+                    .text_sm()
+                    .child(words("revision-skill", format!("Both practise {shared}"))),
+            )
     }
 
     fn sketchbook(&self, compact: bool, cx: &mut Context<Self>) -> Div {
         let panel = div().flex().flex_col().gap_3();
         if self.desk.loading_history {
-            return panel.child("Opening your drawings…");
+            return panel.child(words("loading", "Opening your drawings…"));
         }
         if self.desk.history.is_empty() {
-            return panel.child("Record a drawing from a lesson to begin your sketchbook.");
+            return panel.child(words(
+                "empty-sketchbook",
+                "Record a drawing from a lesson to begin your sketchbook.",
+            ));
         }
         panel
             .child(self.revision_control(cx))
@@ -1205,16 +1265,20 @@ impl Player {
             )
             .children(self.desk.history.iter().map(|drawing| {
                 let id = drawing.attempt.id;
-                div()
+                let title = self.attempt_title(&drawing.attempt);
+                group(SharedString::from(format!("row-{id}")), title.clone())
                     .flex()
                     .items_center()
                     .gap_2()
                     .border_t_1()
                     .border_color(rgb(RULE))
                     .py_2()
-                    .child(div().flex_1().child(self.attempt_title(&drawing.attempt)))
+                    .child(div().flex_1().child(words("title", title.clone())))
                     .child(
                         self.link(SharedString::from(format!("left-{id}")), "Show left")
+                            // Each row's buttons say which drawing they show.
+                            .aria_label(format!("Show left: {title}"))
+                            .studio_pressed(self.desk.left == Some(id))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.desk.left = Some(id);
                                 cx.notify();
@@ -1222,6 +1286,8 @@ impl Player {
                     )
                     .child(
                         self.link(SharedString::from(format!("right-{id}")), "Show right")
+                            .aria_label(format!("Show right: {title}"))
+                            .studio_pressed(self.desk.right == Some(id))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.desk.right = Some(id);
                                 cx.notify();
@@ -1249,10 +1315,9 @@ impl Player {
                 .border_b_1()
                 .border_color(rgb(RULE))
                 .child(
-                    div()
+                    heading("desk-title", 1, title)
                         .font_family(crate::theme::DISPLAY_FAMILY)
-                        .text_2xl()
-                        .child(title),
+                        .text_2xl(),
                 )
                 .child(self.display_toggle(cx))
                 .when(
@@ -1298,15 +1363,15 @@ impl Player {
         // The header stays put unless the whole page scrolls; the body always scrolls.
         self.presentation.keys.region(Some(&self.desk.scroll));
         let content = if self.desk.screen == Some(Screen::Portfolio) {
-            self.portfolio_view(cx)
+            self.portfolio_view(cx).into_any_element()
         } else if self.desk.screen == Some(Screen::Evidence) {
-            self.evidence_view(cx)
+            self.evidence_view(cx).into_any_element()
         } else if capture && self.desk.draft.is_none() {
-            div()
+            div().into_any_element()
         } else if capture {
-            self.capture_form(cx)
+            self.capture_form(cx).into_any_element()
         } else {
-            self.sketchbook(compact, cx)
+            self.sketchbook(compact, cx).into_any_element()
         };
         let body = div()
             .w(super::column_width(window, 960.))
@@ -1316,7 +1381,9 @@ impl Player {
             .flex()
             .flex_col()
             .gap_3()
-            .when(self.desk.opening, |el| el.child("Opening local library…"))
+            .when(self.desk.opening, |el| {
+                el.child(words("opening", "Opening local library…"))
+            })
             .when_some(self.desk.opening_error.as_ref(), |el, error| {
                 let retry = self
                     .link("retry-library", "Retry local library")
@@ -1329,28 +1396,37 @@ impl Player {
                         .border_l_2()
                         .border_color(rgb(GREEN))
                         .pl_3()
-                        .child("The local library is unavailable. You can keep drawing on paper.")
-                        .child(div().text_sm().child(error.clone()))
+                        .child(words(
+                            "library-unavailable",
+                            "The local library is unavailable. You can keep drawing on paper.",
+                        ))
+                        .child(div().text_sm().child(words("library-error", error.clone())))
                         .child(retry),
                 )
             })
-            .when_some(self.desk.message.as_ref(), |el, message| {
-                el.child(message.clone())
+            // Saves, errors and other news on the desk, announced as they change.
+            .when_some(self.desk.message.clone(), |el, message| {
+                el.child(status("desk-message", message))
             })
             .child(content);
         let desk = div().on_drop(cx.listener(Self::drop_photo));
         if compact {
             return desk.child(header).child(body);
         }
-        desk.size_full().flex().flex_col().child(header).child(
-            div()
-                .id("study-scroll")
-                .track_scroll(&self.desk.scroll)
-                .overflow_y_scroll()
-                .flex_1()
-                .min_h_0()
-                .child(body),
-        )
+        desk.size_full()
+            .min_h_0()
+            .flex()
+            .flex_col()
+            .child(header)
+            .child(
+                div()
+                    .id("study-scroll")
+                    .track_scroll(&self.desk.scroll)
+                    .overflow_y_scroll()
+                    .flex_1()
+                    .min_h_0()
+                    .child(body),
+            )
     }
 }
 

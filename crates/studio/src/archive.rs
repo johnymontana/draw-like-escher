@@ -1,6 +1,6 @@
 //! Local sketchbook backup, restore and startup selection.
 use super::super::Player;
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use anyhow::{Result, ensure};
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
@@ -71,7 +71,7 @@ impl Player {
 }
 
 fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
-    keys.control(label, cx)
+    keys.control(label, label, cx)
         .px_3()
         .py_1()
         .border_1()
@@ -235,21 +235,21 @@ impl Render for Archives {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.keys.frame("archives", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p_6()
             .flex().flex_col().gap_3()
-            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Sketchbook archives"))
-            .child("A backup includes your studies, page photos, reader notes, and editions.")
-            .child("Archive file")
-            .child(self.keys.field(&self.zip, cx))
+            .child(heading("archives-title", 1, "Sketchbook archives").font_family(crate::theme::DISPLAY_FAMILY).text_3xl())
+            .child(words("archives-intro", "A backup includes your studies, page photos, reader notes, and editions."))
+            .child(words("archive-file", "Archive file"))
+            .child(self.keys.field(&self.zip, "Archive file", cx))
             .child(div().flex().flex_wrap().gap_2()
                 .child(button(&self.keys, "Choose new ZIP", cx).on_click(cx.listener(|this,_,win,cx| this.pick_new(win,cx))))
                 .child(button(&self.keys, "Choose existing ZIP", cx).on_click(cx.listener(|this,_,win,cx|this.pick(false,win,cx))))
                 .when(self.source.is_some(), |row|row.child(button(&self.keys, "Export backup", cx).on_click(cx.listener(|this,_,_,cx|this.process(true,cx))))))
-            .child("Restore destination")
-            .child(self.keys.field(&self.directory, cx))
+            .child(words("restore-destination", "Restore destination"))
+            .child(self.keys.field(&self.directory, "Restore destination", cx))
             .child(div().flex().flex_wrap().gap_2()
                 .child(button(&self.keys, "Choose folder", cx).on_click(cx.listener(|this,_,win,cx|this.pick(true,win,cx))))
                 .child(button(&self.keys, "Restore backup", cx).on_click(cx.listener(|this,_,_,cx|this.process(false,cx))))
                 .when(self.restored.is_some(), |row|row.child(button(&self.keys, "Open restored library", cx).on_click(cx.listener(|this,_,_,cx|this.activate(cx))))))
-            .child(div().text_sm().child(self.status.clone()))
+            .child(div().text_sm().child(status("archive-status", self.status.clone())))
             .child(div().flex_1())
             .child(div().child(button(&self.keys, "Use original library on next launch", cx).on_click(cx.listener(|this,_,_,cx| {
                 if this.busy {return}

@@ -211,7 +211,9 @@ impl Player {
     fn tray_toggle(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         self.presentation
             .keys
-            .control(MORE)
+            .control(MORE, "More")
+            .studio_pressed(self.tray)
+            .aria_expanded(self.tray)
             .cursor_pointer()
             .px_3()
             .py_2()
@@ -252,7 +254,7 @@ impl Player {
             .children(items.into_iter().map(|item| {
                 self.presentation
                     .keys
-                    .control(item.id())
+                    .control(item.id(), item.label())
                     .cursor_pointer()
                     .px_3()
                     .py_2()

@@ -1,5 +1,6 @@
 //! The lesson close: after a lesson's last step, the learner's own drawings from the session,
 //! the skill practised, and next steps that each open a lesson.
+use crate::player::accessibility::{group, heading, picture, status, words};
 use crate::player::{GREEN, PAPER, Player, RULE};
 use chrono::{Local, NaiveDate, TimeZone};
 use gpui::{prelude::*, *};
@@ -272,7 +273,13 @@ impl Player {
         cx.notify();
     }
 
-    fn drawing_panel(&self, label: &str, drawing: &SessionDrawing, width: f32, rem: f32) -> Div {
+    fn drawing_panel(
+        &self,
+        label: &str,
+        drawing: &SessionDrawing,
+        width: f32,
+        rem: f32,
+    ) -> Stateful<Div> {
         let a = &drawing.attempt;
         let inner = width - 2. * rem;
         let lesson = self
@@ -283,75 +290,78 @@ impl Player {
             .paper_page
             .as_deref()
             .map(|page| format!("Notebook page {page}"));
-        div()
-            .w(px(width))
-            .flex()
-            .flex_col()
-            .gap_2()
-            .p_4()
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(RULE))
-            .child(
+        let made = made_at(lesson, &a.exercise_id);
+        group(
+            SharedString::from(format!("close-{label}")),
+            format!("{label}, {made}"),
+        )
+        .w(px(width))
+        .flex()
+        .flex_col()
+        .gap_2()
+        .p_4()
+        .rounded_md()
+        .border_1()
+        .border_color(rgb(RULE))
+        .child(
+            div()
+                .text_sm()
+                .text_color(rgb(GREEN))
+                .child(words("label", label.to_owned())),
+        )
+        .child(
+            div()
+                .w(px(inner))
+                .font_weight(FontWeight::BOLD)
+                .child(words("when", when(a.captured_at_ms))),
+        )
+        .child(match &drawing.image {
+            // Positioned absolutely, as on the lesson stage, so the photo's own aspect ratio
+            // cannot override the box's height.
+            Some(image) => picture("photo", format!("Photo of the page, {label}"))
+                .w(px(inner))
+                .h_48()
+                .relative()
+                .overflow_hidden()
+                .bg(rgb(crate::theme::SURFACE_STAGE))
+                .child(
+                    img(image.clone())
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .size_full()
+                        .object_fit(ObjectFit::Contain),
+                ),
+            // A drawing kept only on paper shows where to find it.
+            None => div()
+                .id("on-paper")
+                .w(px(inner))
+                .h_48()
+                .flex()
+                .flex_col()
+                .justify_center()
+                .items_center()
+                .gap_1()
+                .border_1()
+                .border_dashed()
+                .border_color(rgb(RULE))
+                .child(words("on-paper-label", "On paper"))
+                .child(div().text_xl().child(words(
+                    "on-paper-page",
+                    page.clone().unwrap_or("No page noted".into()),
+                ))),
+        })
+        .child(div().w(px(inner)).text_sm().child(words("made-at", made)))
+        .when_some(page.filter(|_| drawing.image.is_some()), |el, page| {
+            el.child(div().w(px(inner)).text_sm().child(words("page", page)))
+        })
+        .when(!a.judgment.observation.is_empty(), |el| {
+            el.child(
                 div()
-                    .text_sm()
-                    .text_color(rgb(GREEN))
-                    .child(label.to_owned()),
+                    .w(px(inner))
+                    .child(words("observation", a.judgment.observation.clone())),
             )
-            .child(
-                div()
-                    .w(px(inner))
-                    .font_weight(FontWeight::BOLD)
-                    .child(when(a.captured_at_ms)),
-            )
-            .child(match &drawing.image {
-                // Positioned absolutely, as on the lesson stage, so the photo's own aspect ratio
-                // cannot override the box's height.
-                Some(image) => div()
-                    .w(px(inner))
-                    .h_48()
-                    .relative()
-                    .overflow_hidden()
-                    .bg(rgb(crate::theme::SURFACE_STAGE))
-                    .child(
-                        img(image.clone())
-                            .absolute()
-                            .top_0()
-                            .left_0()
-                            .size_full()
-                            .object_fit(ObjectFit::Contain),
-                    ),
-                // A drawing kept only on paper shows where to find it.
-                None => div()
-                    .w(px(inner))
-                    .h_48()
-                    .flex()
-                    .flex_col()
-                    .justify_center()
-                    .items_center()
-                    .gap_1()
-                    .border_1()
-                    .border_dashed()
-                    .border_color(rgb(RULE))
-                    .child("On paper")
-                    .child(
-                        div()
-                            .text_xl()
-                            .child(page.clone().unwrap_or("No page noted".into())),
-                    ),
-            })
-            .child(
-                div()
-                    .w(px(inner))
-                    .text_sm()
-                    .child(made_at(lesson, &a.exercise_id)),
-            )
-            .when_some(page.filter(|_| drawing.image.is_some()), |el, page| {
-                el.child(div().w(px(inner)).text_sm().child(page))
-            })
-            .when(!a.judgment.observation.is_empty(), |el| {
-                el.child(div().w(px(inner)).child(a.judgment.observation.clone()))
-            })
+        })
     }
 
     /// The close that replaces the lesson stage after the last step. It scrolls on its own
@@ -403,15 +413,16 @@ impl Player {
             .border_l_2()
             .border_color(rgb(GREEN))
             .bg(rgb(crate::theme::SURFACE_STAGE))
-            .child(div().w(px(content - 2. * rem)).text_xl().child(
+            .child(div().w(px(content - 2. * rem)).text_xl().child(words(
+                "keep-page",
                 "Keep today’s page. Write the date and page number on it, then record it so it \
                  waits here for you next time.",
-            ))
+            )))
             .child(
                 div().flex().child(
                     self.presentation
                         .keys
-                        .control("close-record")
+                        .control("close-record", "Record drawing")
                         .cursor_pointer()
                         .px_3()
                         .py_2()
@@ -437,9 +448,11 @@ impl Player {
             self.next_steps().into_iter().enumerate().map(|(n, step)| {
                 let inner = card_width - 2. * rem - 2.;
                 let opens = step.lesson;
+                let name = format!("{}: {}", step.eyebrow, step.title);
                 self.presentation
                     .keys
-                    .control(("next-step", n))
+                    .control(("next-step", n), name)
+                    .when_some(step.body.clone(), |el, body| el.aria_description(body))
                     .cursor_pointer()
                     .w(px(card_width))
                     .flex()
@@ -488,22 +501,30 @@ impl Player {
                     .flex()
                     .flex_col()
                     .gap_4()
+                    // Announced when the close opens, so the learner hears that the lesson ended.
                     .child(
-                        div()
+                        status("lesson-complete", "Lesson complete")
                             .text_sm()
-                            .text_color(rgb(GREEN))
-                            .child("Lesson complete"),
+                            .text_color(rgb(GREEN)),
+                    )
+                    .child(
+                        heading("close-title", 1, lesson.title.clone())
+                            .w(px(content))
+                            .font_family(crate::theme::DISPLAY_FAMILY)
+                            .text_size(crate::theme::LESSON_TITLE_SIZE),
                     )
                     .child(
                         div()
                             .w(px(content))
-                            .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_size(crate::theme::LESSON_TITLE_SIZE)
-                            .child(lesson.title.clone()),
+                            .text_xl()
+                            .child(words("skill-line", skill_line)),
                     )
-                    .child(div().w(px(content)).text_xl().child(skill_line))
-                    .when(close.loading, |el| el.child("Finding today’s drawings…"))
-                    .when_some(close.error.clone(), |el, error| el.child(error))
+                    .when(close.loading, |el| {
+                        el.child(status("close-status", "Finding today’s drawings…"))
+                    })
+                    .when_some(close.error.clone(), |el, error| {
+                        el.child(status("close-status", error))
+                    })
                     .when(!close.loading && !close.drawings.is_empty(), |el| {
                         el.child(drawings)
                     })
@@ -511,11 +532,10 @@ impl Player {
                         el.child(keep_page)
                     })
                     .child(
-                        div()
+                        heading("next-heading", 2, "Choose what to draw next")
                             .pt_2()
                             .font_weight(FontWeight::BOLD)
-                            .text_size(crate::theme::STEP_HEADLINE_SIZE)
-                            .child("Choose what to draw next"),
+                            .text_size(crate::theme::STEP_HEADLINE_SIZE),
                     )
                     .child(cards),
             )
@@ -536,7 +556,7 @@ impl Player {
             .child(
                 self.presentation
                     .keys
-                    .control("record-drawing")
+                    .control("record-drawing", "Record drawing")
                     .px_3()
                     .py_2()
                     .border_1()

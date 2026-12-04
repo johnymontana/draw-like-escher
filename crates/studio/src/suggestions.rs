@@ -4,7 +4,7 @@ use crate::keymap::{
     AllLessons, DelayedRevisit, NextChoice, OpenEarlierStudy, OpenOriginalStudy, OpenProject,
     OpenSuggested,
 };
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status};
 use gpui::{prelude::*, *};
 use std::{
     collections::{HashMap, HashSet},
@@ -329,7 +329,7 @@ fn control(
     label: SharedString,
     cx: &mut App,
 ) -> Stateful<Div> {
-    keys.control(id, cx)
+    keys.control(id, label.clone(), cx)
         .border_1()
         .border_color(rgb(crate::theme::BORDER_SUGGESTIONS_CONTROL))
         .rounded_md()
@@ -358,10 +358,9 @@ impl Render for Choices {
                     .flex()
                     .justify_between()
                     .child(
-                        div()
+                        heading("practice-title", 1, "Choose a practice")
                             .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_3xl()
-                            .child("Choose a practice"),
+                            .text_3xl(),
                     )
                     .child(
                         control(&self.keys, "return", "Return".into(), cx)
@@ -387,7 +386,7 @@ impl Render for Choices {
                 .child(self.action("old-page","Open the original study",Destination::Earlier(older.id),cx)));
         }
         if !self.message.is_empty() {
-            content = content.child(self.message.clone());
+            content = content.child(status("practice-message", self.message.clone()));
         }
         content.child(self.action("all-lessons", "Choose any lesson", Destination::Catalog, cx))
     }

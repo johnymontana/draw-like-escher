@@ -1,4 +1,4 @@
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
@@ -140,7 +140,7 @@ fn button_with_id(
     name: &'static str,
     cx: &mut App,
 ) -> Stateful<Div> {
-    keys.control(id, cx)
+    keys.control(id, name, cx)
         .px_3()
         .py_2()
         .border_1()
@@ -190,7 +190,7 @@ impl SecondLook {
                 .flex()
                 .items_center()
                 .gap_2()
-                .child(div().flex_1().child(self.keys.field(&field, cx)))
+                .child(div().flex_1().child(self.keys.field(&field, label, cx)))
                 .child(button(&self.keys, picker, cx).on_click(
                     cx.listener(move |this, _, win, cx| this.choose(field.clone(), win, cx)),
                 )),
@@ -377,16 +377,19 @@ impl Render for SecondLook {
             .flex_col()
             .gap_3()
             .child(
-                div()
+                heading("review-title", 1, "Review a drawing")
                     .font_family(crate::theme::DISPLAY_FAMILY)
-                    .text_3xl()
-                    .child("Review a drawing"),
+                    .text_3xl(),
             )
-            .child(self.lesson_label.clone())
-            .child(
+            .child(words("drawing-title", self.lesson_label.clone()))
+            .child(words(
+                "pilot-note",
                 "This local model is a pilot. Check any suggestion against the marks on your page.",
-            )
-            .child("Look at your page first. Name an edge or mark you want to investigate.")
+            ))
+            .child(words(
+                "look-first",
+                "Look at your page first. Name an edge or mark you want to investigate.",
+            ))
             .child(self.file_row("Drawing or saved crop", "Choose drawing", &self.drawing, cx))
             .child(self.file_row(
                 "Matching reference from the same viewpoint (optional)",
@@ -397,7 +400,10 @@ impl Render for SecondLook {
             .child(
                 div()
                     .child("What were you trying to show?")
-                    .child(self.keys.field(&self.intent, cx)),
+                    .child(
+                        self.keys
+                            .field(&self.intent, "What were you trying to show?", cx),
+                    ),
             )
             .child(self.file_row(
                 "Local coach model (optional)",
@@ -420,7 +426,7 @@ impl Render for SecondLook {
                     .on_click(cx.listener(|this, _, _, cx| this.start(cx)))
             });
         if !self.status.is_empty() {
-            body = body.child(self.status.clone())
+            body = body.child(status("review-status", self.status.clone()))
         }
         match &self.result {
             Some(Review::Feedback { advice, .. }) => {
@@ -503,7 +509,11 @@ impl Render for SecondLook {
                 let action = format!("Attach revision: {caption}");
                 card = card.child(
                     self.keys
-                        .control(SharedString::from(format!("{rid}-{aid}")), cx)
+                        .control(
+                            SharedString::from(format!("{rid}-{aid}")),
+                            action.clone(),
+                            cx,
+                        )
                         .cursor_pointer()
                         .text_color(rgb(crate::theme::ACCENT_REVIEW_LINK))
                         .child(action)

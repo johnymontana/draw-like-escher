@@ -20,15 +20,194 @@ use studio_curriculum::Lesson;
 use tempfile::NamedTempFile;
 use url::Url;
 
+/// The accessible name of a control, which every control helper requires: assistive technology
+/// announces it, and voice control users say it to press the control. A blank name panics, so a
+/// control cannot be added without one.
+pub(crate) fn accessible_name(name: impl Into<SharedString>) -> SharedString {
+    let name = name.into();
+    assert!(
+        !name.trim().is_empty(),
+        "every studio control needs an accessible name"
+    );
+    name
+}
+
+/// A heading at `level` (1 for a screen's title), exposed with its text as its name.
+pub(crate) fn heading(
+    id: impl Into<ElementId>,
+    level: usize,
+    text: impl Into<SharedString>,
+) -> Stateful<Div> {
+    let text = accessible_name(text);
+    div()
+        .id(id)
+        .role(Role::Heading)
+        .aria_level(level)
+        .aria_label(text.clone())
+        .child(text)
+}
+
+/// A picture with its authored text alternative as its accessible name. Put the image inside.
+pub(crate) fn picture(
+    id: impl Into<ElementId>,
+    alternative: impl Into<SharedString>,
+) -> Stateful<Div> {
+    // It stands in for the image it wraps, which never shrinks below its own size in a column.
+    div()
+        .id(id)
+        .flex_shrink_0()
+        .role(Role::Image)
+        .aria_label(accessible_name(alternative))
+}
+
+/// A group of controls or text, such as a card or a form, with a name.
+pub(crate) fn group(id: impl Into<ElementId>, name: impl Into<SharedString>) -> Stateful<Div> {
+    div()
+        .id(id)
+        .role(Role::Group)
+        .aria_label(accessible_name(name))
+}
+
+/// Text that assistive technology reads as a paragraph. `id` must be unique on the screen.
+pub(crate) fn words(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Text {
+    Text::new(id.into(), text.into())
+}
+
+/// Status text, such as the step position, a save or an error, that assistive technology
+/// announces whenever it changes. Keep `id` stable so a change is announced as a change.
+pub(crate) fn status(
+    id: impl Into<ElementId>,
+    text: impl Into<SharedString>,
+) -> gpui_component::live_region::LiveRegion {
+    gpui_component::live_region::LiveRegion::new(id, text)
+}
+
+/// Where a control was last laid out in the window, kept so assistive technology can press it.
+type Placement = Rc<Cell<Option<Bounds<Pixels>>>>;
+
+/// Records the bounds of its parent, which must be `relative`, at each layout.
+fn placement(at: &Placement) -> impl IntoElement {
+    let at = at.clone();
+    canvas(move |bounds, _, _| at.set(Some(bounds)), |_, _, _, _| {})
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+}
+
+/// Presses a control for assistive technology. GPUI's own fallback clicks the mouse at the
+/// centre the control had in the last frame, which misses a control scrolled out of the window.
+/// This focuses the control instead, which scrolls it into view like any focused control, then
+/// clicks the part of it inside the window once frames show it focused and no longer moving. `shown` is focus
+/// as of the last painted frame.
+fn press(
+    focus: FocusHandle,
+    shown: Rc<RefCell<Option<FocusHandle>>>,
+    at: Placement,
+) -> impl FnMut(Option<&gpui::accesskit::ActionData>, &mut Window, &mut App) + 'static {
+    move |_, window, cx| {
+        focus.focus(window, cx);
+        // Long enough for a scroll to settle, short enough that a stale press never lands late.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_millis(1500);
+        click_when_shown(
+            focus.clone(),
+            shown.clone(),
+            at.clone(),
+            None,
+            deadline,
+            window,
+            cx,
+        );
+    }
+}
+
+fn click_when_shown(
+    focus: FocusHandle,
+    shown: Rc<RefCell<Option<FocusHandle>>>,
+    at: Placement,
+    before: Option<Bounds<Pixels>>,
+    deadline: std::time::Instant,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let last = std::time::Instant::now() >= deadline;
+    if !focus.is_focused(window) {
+        // Something else took focus meanwhile; the press is abandoned.
+        return;
+    }
+    let window_bounds = Bounds::new(Point::default(), window.viewport_size());
+    let now = at.get();
+    // Focus may scroll the control: wait until two frames agree on where it is.
+    let settled = now.is_some() && now == before;
+    let ready = settled && shown.borrow().as_ref() == Some(&focus);
+    // Wait for the whole control to be in the window; at the deadline, settle for the part of it
+    // that is.
+    let Some(position) = now
+        .filter(|bounds| {
+            last || window_bounds.contains(&bounds.origin)
+                && bounds.bottom() <= window_bounds.bottom()
+        })
+        .map(|bounds| bounds.intersect(&window_bounds))
+        .filter(|visible| ready && visible.size.width > px(1.) && visible.size.height > px(1.))
+        .map(|visible| visible.center())
+    else {
+        if !last {
+            window.refresh();
+            window.on_next_frame(move |window, cx| {
+                click_when_shown(focus, shown, at, now, deadline, window, cx)
+            });
+        }
+        return;
+    };
+    window.dispatch_event(
+        PlatformInput::MouseDown(MouseDownEvent {
+            button: MouseButton::Left,
+            position,
+            modifiers: Modifiers::default(),
+            click_count: 1,
+            first_mouse: false,
+        }),
+        cx,
+    );
+    window.dispatch_event(
+        PlatformInput::MouseUp(MouseUpEvent {
+            button: MouseButton::Left,
+            position,
+            modifiers: Modifiers::default(),
+            click_count: 1,
+        }),
+        cx,
+    );
+}
+
 pub(crate) trait StudioControl {
-    fn studio_control(self) -> Self;
+    /// A button: a tab stop with the studio focus style and the accessible `name`.
+    fn studio_control(self, name: impl Into<SharedString>) -> Self;
     /// A selected row, chip or prediction: the accent fill with light text, so the choice
     /// stands 6.75:1 from the ground rather than as a faint tint. Give a selected item no hover
     /// fill, which would sit under its light text.
     fn studio_selected(self) -> Self;
+    /// One choice of a set, such as a skill or a prediction: a radio button, checked or not.
+    fn studio_choice(self, chosen: bool) -> Self;
+    /// A button that stays pressed while its state is on, such as the More tray toggle.
+    fn studio_pressed(self, pressed: bool) -> Self;
+    /// A control that leads to another screen or window and reads as a link.
+    fn studio_link(self) -> Self;
 }
 impl StudioControl for Stateful<Div> {
-    fn studio_control(self) -> Self {
+    fn studio_choice(self, chosen: bool) -> Self {
+        self.role(Role::RadioButton).aria_toggled(chosen.into())
+    }
+
+    fn studio_pressed(self, pressed: bool) -> Self {
+        self.aria_toggled(pressed.into())
+    }
+
+    fn studio_link(self) -> Self {
+        self.role(Role::Link)
+    }
+
+    fn studio_control(self, name: impl Into<SharedString>) -> Self {
         // The focus ring is drawn outside the control, so focus never changes the control's
         // border, size or label position (a wider focused border moved the label).
         //
@@ -39,7 +218,9 @@ impl StudioControl for Stateful<Div> {
         // minimum size from letting a focused control shrink in a crowded row. The focus style
         // sets no text property: in this GPUI a focus text style replaces the control's own,
         // which resized `text_sm` labels.
-        self.tab_index(0)
+        self.role(Role::Button)
+            .aria_label(accessible_name(name))
+            .tab_index(0)
             .focus(|style| style.overflow_hidden().flex_shrink_0())
             .child(focus_ring())
     }
@@ -174,23 +355,35 @@ impl MainFocus {
         self.shown.borrow().clone().filter(|focus| focus != root)
     }
 
-    /// A button: a tab stop with the studio focus style and a lasting focus handle, which
-    /// scrolls into view when the learner moves focus to it.
-    pub(crate) fn control(&self, id: impl Into<ElementId>) -> Stateful<Div> {
+    /// A button named `name`: a tab stop with the studio focus style and a lasting focus handle,
+    /// which scrolls into view when the learner moves focus to it.
+    pub(crate) fn control(
+        &self,
+        id: impl Into<ElementId>,
+        name: impl Into<SharedString>,
+    ) -> Stateful<Div> {
         let id = id.into();
         let known = self.controls.borrow().get(&id).cloned();
         let control = div().id(id.clone());
         let control = match known {
-            Some(focus) => control
-                .track_focus(&focus)
-                .relative()
-                .child(self.follow(&focus)),
+            Some(focus) => {
+                let at = Placement::default();
+                control
+                    .track_focus(&focus)
+                    .on_a11y_action(
+                        AccessibleAction::Click,
+                        press(focus.clone(), self.shown.clone(), at.clone()),
+                    )
+                    .relative()
+                    .child(self.follow(&focus))
+                    .child(placement(&at))
+            }
             None => {
                 self.wanted.borrow_mut().push(id);
                 control
             }
         };
-        control.studio_control()
+        control.studio_control(name)
     }
 
     /// An invisible overlay that scrolls the current region to show its parent when `focus`
@@ -358,7 +551,8 @@ impl WindowKeys {
             canvas(
                 move |_, _, _| clear.borrow_mut().clear(),
                 move |_, _, window, cx| {
-                    *shown.borrow_mut() = window.focused(cx);
+                    let painted = window.focused(cx);
+                    *shown.borrow_mut() = painted.clone();
                     let (root, stops, place, settled) = (
                         root_focus.clone(),
                         stops.clone(),
@@ -367,8 +561,14 @@ impl WindowKeys {
                     );
                     // Once this frame is the rendered one, focus queries see what it shows.
                     window.on_next_frame(move |window, cx| {
-                        let stops = stops.borrow().clone();
                         let focused = window.focused(cx);
+                        // A key handled since this frame was painted moved focus on purpose, and
+                        // GPUI may run this before drawing the frame that key causes: that frame
+                        // settles focus instead, as MainFocus::settle does.
+                        if focused != painted {
+                            return;
+                        }
+                        let stops = stops.borrow().clone();
                         if let Some((_, at)) =
                             stops.iter().find(|(s, _)| Some(s) == focused.as_ref())
                         {
@@ -407,8 +607,14 @@ impl WindowKeys {
         )
     }
 
-    /// A button: a tab stop with the studio focus style that scrolls into view on focus.
-    pub(crate) fn control(&self, id: impl Into<ElementId>, cx: &mut App) -> Stateful<Div> {
+    /// A button named `name`: a tab stop with the studio focus style that scrolls into view on
+    /// focus.
+    pub(crate) fn control(
+        &self,
+        id: impl Into<ElementId>,
+        name: impl Into<SharedString>,
+        cx: &mut App,
+    ) -> Stateful<Div> {
         let id = id.into();
         let focus = self
             .controls
@@ -416,22 +622,37 @@ impl WindowKeys {
             .entry(id.clone())
             .or_insert_with(|| cx.focus_handle().tab_stop(true))
             .clone();
+        let at = Placement::default();
         div()
             .id(id)
             .track_focus(&focus)
-            .studio_control()
+            .on_a11y_action(
+                AccessibleAction::Click,
+                press(focus.clone(), self.shown.clone(), at.clone()),
+            )
+            .studio_control(name)
             .relative()
             .child(self.follow(&focus))
+            .child(placement(&at))
     }
 
-    /// A text field that scrolls into view when it takes focus, and shows the studio focus
-    /// ring around its edge while it has focus.
-    pub(crate) fn field(&self, state: &Entity<InputState>, cx: &App) -> Div {
+    /// A text field labelled `label` that scrolls into view when it takes focus, and shows the
+    /// studio focus ring around its edge while it has focus.
+    pub(crate) fn field(
+        &self,
+        state: &Entity<InputState>,
+        label: impl Into<SharedString>,
+        cx: &App,
+    ) -> Div {
         let focus = state.focus_handle(cx);
         let ring = focus.clone();
         div()
             .relative()
-            .child(Input::new(state).px(px(crate::theme::INPUT_INSET)))
+            .child(
+                Input::new(state)
+                    .aria_label(accessible_name(label))
+                    .px(px(crate::theme::INPUT_INSET)),
+            )
             .child(self.follow(&focus))
             .child(
                 canvas(
@@ -815,12 +1036,14 @@ impl Player {
     }
     pub(super) fn display_toggle(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         self.display_link("display-options", "Display")
+            .studio_pressed(self.presentation.controls_open)
             .on_click(cx.listener(|this, _, win, cx| this.toggle_presentation(win, cx)))
     }
     fn display_link(&self, id: &'static str, label: impl Into<SharedString>) -> Stateful<Div> {
+        let label: SharedString = label.into();
         self.presentation
             .keys
-            .control(id)
+            .control(id, label.clone())
             .border_1()
             .border_color(rgb(super::RULE))
             .rounded_md()
@@ -828,11 +1051,11 @@ impl Player {
             .py_1()
             .text_sm()
             .cursor_pointer()
-            .child(label.into())
+            .child(label)
     }
-    pub(super) fn display_controls(&self, cx: &mut Context<Self>) -> Div {
+    pub(super) fn display_controls(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         let i = self.presentation.prefs.size;
-        div()
+        group("display-controls", "Display controls")
             .flex()
             .flex_wrap()
             .items_center()
@@ -841,9 +1064,12 @@ impl Player {
             .py_2()
             .border_b_1()
             .border_color(rgb(super::RULE))
-            .child(format!(
-                "Text {}%",
-                (100. * FONT_SIZES[i] / crate::theme::TEXT_SIZE_REFERENCE) as u32
+            .child(words(
+                "text-size",
+                format!(
+                    "Text {}%",
+                    (100. * FONT_SIZES[i] / crate::theme::TEXT_SIZE_REFERENCE) as u32
+                ),
             ))
             .when(i > 0, |row| {
                 row.child(
@@ -866,17 +1092,21 @@ impl Player {
                         "Reduced motion off"
                     },
                 )
+                .studio_pressed(self.presentation.reduced_motion())
                 .on_click(cx.listener(|this, _, _, cx| this.motion(cx))),
             )
             // Timed playback is gone, so the setting has nothing to change yet: say so.
-            .child(div().text_sm().child(
+            .child(div().text_sm().child(words(
+                "motion-note",
                 "Nothing in the studio moves on its own yet; this setting is kept for animated demonstrations.",
-            ))
+            )))
             .child(
                 self.display_link("reader", "Reading view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
             )
-            .when_some(self.presentation.status.clone(), |row, msg| row.child(msg))
+            .when_some(self.presentation.status.clone(), |row, message| {
+                row.child(status("display-status", message))
+            })
     }
 }
 
@@ -1007,6 +1237,53 @@ mod tests {
                 "{} has a label ending in the return arrow",
                 path.display()
             );
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "every studio control needs an accessible name")]
+    fn a_control_cannot_be_unnamed() {
+        super::accessible_name("  ");
+    }
+
+    #[test]
+    fn a_named_control_keeps_its_name() {
+        assert_eq!(
+            super::accessible_name("Save drawing").as_ref(),
+            "Save drawing"
+        );
+    }
+
+    /// Tab stops come only from the named helpers, and every text field carries a label, so
+    /// assistive technology never meets an unnamed control (I-a11y-names).
+    #[test]
+    fn every_control_and_field_is_named() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            let lines: Vec<&str> = source.lines().collect();
+            for (n, line) in lines.iter().enumerate() {
+                if line.contains("Input::new(") {
+                    let next = lines[n..(n + 4).min(lines.len())].join("\n");
+                    assert!(
+                        next.contains(".aria_label("),
+                        "{}:{} has a text field without a label",
+                        path.display(),
+                        n + 1
+                    );
+                }
+            }
+            if path.ends_with("accessibility.rs") {
+                continue;
+            }
+            for raw in [".tab_index(0)", ".focusable()"] {
+                assert!(
+                    !source.contains(raw),
+                    "{} makes a tab stop with {raw}; use a named control helper",
+                    path.display()
+                );
+            }
         }
     }
 

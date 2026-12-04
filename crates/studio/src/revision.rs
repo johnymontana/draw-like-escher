@@ -1,4 +1,4 @@
-use crate::player::accessibility::WindowKeys;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
@@ -231,7 +231,7 @@ impl Comparison {
 }
 
 fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
-    keys.control(label, cx)
+    keys.control(label, label, cx)
         .px_3()
         .py_2()
         .rounded_md()
@@ -288,12 +288,14 @@ impl Render for Comparison {
             .flex_col()
             .gap_3()
             .child(
-                div()
+                heading("compare-title", 1, "Compare two studies")
                     .text_3xl()
-                    .font_family(crate::theme::DISPLAY_FAMILY)
-                    .child("Compare two studies"),
+                    .font_family(crate::theme::DISPLAY_FAMILY),
             )
-            .child(format!("Both practise {}", self.skill))
+            .child(words(
+                "compare-skill",
+                format!("Both practise {}", self.skill),
+            ))
             .child(
                 div()
                     .flex()
@@ -315,7 +317,10 @@ impl Render for Comparison {
                 if self.earlier.1.is_some() && self.later.1.is_some() && note.model.is_none() {
                     body = body
                         .child("Local coach model (optional)")
-                        .child(self.keys.field(&self.manifest, cx))
+                        .child(
+                            self.keys
+                                .field(&self.manifest, "Local coach model (optional)", cx),
+                        )
                         .child(
                             action(&self.keys, "Compare photographs with local model", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.model(cx))),
@@ -341,17 +346,21 @@ impl Render for Comparison {
         } else {
             body = body
                 .child("What do you notice when you look from the earlier study to the later one?")
-                .child(self.keys.field(&self.reflection, cx))
+                .child(self.keys.field(
+                    &self.reflection,
+                    "What do you notice when you look from the earlier study to the later one?",
+                    cx,
+                ))
                 .child(
                     action(&self.keys, "Reveal comparison", cx)
                         .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
                 );
         }
         if !self.message.is_empty() {
-            body = body.child(self.message.clone());
+            body = body.child(status("compare-message", self.message.clone()));
         }
         if !self.kept.is_empty() {
-            body = body.child(div().text_xl().child("Kept notes for these studies"));
+            body = body.child(heading("kept-heading", 2, "Kept notes for these studies").text_xl());
         }
         for note in &self.kept {
             body = body.child(

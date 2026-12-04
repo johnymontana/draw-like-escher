@@ -1,4 +1,5 @@
 use super::{GREEN, Player, RULE, SavedDrawing, Screen};
+use crate::player::accessibility::{StudioControl, group, heading, words};
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
 use std::collections::BTreeSet;
@@ -118,6 +119,7 @@ impl Player {
                             .map_or("All".into(), |id| self.skill_title(id))
                     ),
                 )
+                .aria_expanded(filters.choosing == Some(Field::Skill))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.desk.portfolio.choosing = (this.desk.portfolio.choosing
                         != Some(Field::Skill))
@@ -136,6 +138,7 @@ impl Player {
                             .map_or("All".into(), |id| self.project_title(id))
                     ),
                 )
+                .aria_expanded(filters.choosing == Some(Field::Project))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.desk.portfolio.choosing = (this.desk.portfolio.choosing
                         != Some(Field::Project))
@@ -158,7 +161,21 @@ impl Player {
                         .unwrap_or_else(|| "Foundations".into()),
                 })
                 .collect();
-            let mut choices = div().flex().flex_wrap().gap_2();
+            let current = match field {
+                Field::Skill => filters.skill.clone(),
+                Field::Project => filters.project.clone(),
+            };
+            let mut choices = group(
+                "filter-choices",
+                match field {
+                    Field::Skill => "Show drawings of skill",
+                    Field::Project => "Show drawings of project",
+                },
+            )
+            .role(Role::RadioGroup)
+            .flex()
+            .flex_wrap()
+            .gap_2();
             for item in std::iter::once(None).chain(values.into_iter().map(Some)) {
                 let value = item.clone().unwrap_or_else(|| "All".into());
                 let label = match (&item, field) {
@@ -166,8 +183,10 @@ impl Player {
                     (Some(id), Field::Skill) => self.skill_title(id),
                     (Some(id), Field::Project) => self.project_title(id),
                 };
+                let chosen = item == current;
                 choices = choices.child(
                     self.link(SharedString::from(format!("filter-{value}")), label)
+                        .studio_choice(chosen)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             match field {
                                 Field::Skill => this.desk.portfolio.skill = item.clone(),
@@ -215,13 +234,16 @@ impl Player {
     fn edition_view(&self, cx: &mut Context<Self>) -> Div {
         let ids = &self.desk.portfolio.edition;
         let mut edition = div().flex().flex_col().gap_2().child(
-            div()
-                .font_family(crate::theme::DISPLAY_FAMILY)
-                .text_xl()
-                .child(match ids.len() {
+            heading(
+                "edition-heading",
+                2,
+                match ids.len() {
                     1 => "Edition · 1 study".to_owned(),
                     n => format!("Edition · {n} studies"),
-                }),
+                },
+            )
+            .font_family(crate::theme::DISPLAY_FAMILY)
+            .text_xl(),
         );
         edition = edition.child(self.link("atlas-booklet", "Foldable field guide").on_click(
             cx.listener(|this, _, _, cx| {
@@ -231,7 +253,10 @@ impl Player {
             }),
         ));
         if ids.is_empty() {
-            return edition.child("Choose drawings below in the order you want to share them.");
+            return edition.child(words(
+                "edition-empty",
+                "Choose drawings below in the order you want to share them.",
+            ));
         }
         edition = edition.child(
             self.link("print-edition", "Print edition")
@@ -245,37 +270,44 @@ impl Player {
             let Some(drawing) = self.desk.history.iter().find(|d| d.attempt.id == id) else {
                 continue;
             };
-            let row = div()
+            let title = self.attempt_title(&drawing.attempt);
+            let place = format!("{}   {title}", position + 1);
+            let row = group(SharedString::from(format!("edition-{id}")), place.clone())
                 .flex()
                 .items_center()
                 .gap_2()
                 .border_b_1()
                 .border_color(rgb(RULE))
                 .py_1()
-                .child(div().flex_1().child(format!(
-                    "{}   {}",
-                    position + 1,
-                    self.attempt_title(&drawing.attempt)
-                )))
+                .child(div().flex_1().child(words("place", place)))
                 .when(position > 0, |row| {
                     row.child(
-                        self.link(SharedString::from(format!("earlier-{id}")), "Earlier")
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.move_study(position, position - 1, cx)
-                            })),
+                        self.link(
+                            SharedString::from(format!("earlier-{id}")),
+                            format!("Earlier: {title}"),
+                        )
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.move_study(position, position - 1, cx)
+                        })),
                     )
                 })
                 .when(position + 1 < ids.len(), |row| {
                     row.child(
-                        self.link(SharedString::from(format!("later-{id}")), "Later")
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.move_study(position, position + 1, cx)
-                            })),
+                        self.link(
+                            SharedString::from(format!("later-{id}")),
+                            format!("Later: {title}"),
+                        )
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.move_study(position, position + 1, cx)
+                        })),
                     )
                 })
                 .child(
-                    self.link(SharedString::from(format!("remove-{id}")), "Remove")
-                        .on_click(cx.listener(move |this, _, _, cx| this.toggle_edition(id, cx))),
+                    self.link(
+                        SharedString::from(format!("remove-{id}")),
+                        format!("Remove: {title}"),
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| this.toggle_edition(id, cx))),
                 );
             edition = edition.child(row);
         }
@@ -382,41 +414,56 @@ impl Player {
         }
     }
 
-    fn portfolio_row(&self, drawing: &SavedDrawing, cx: &mut Context<Self>) -> Div {
+    fn portfolio_row(&self, drawing: &SavedDrawing, cx: &mut Context<Self>) -> Stateful<Div> {
         let a = &drawing.attempt;
         let id = a.id;
         let lesson = a.lesson_id.clone();
         let version = a.version;
-        let mut row=div().border_t_1().border_color(rgb(RULE)).py_3().flex().flex_col().gap_2()
-            .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_lg().child(self.attempt_title(a)))
-            .child(div().text_sm().text_color(rgb(GREEN)).child(format!("{} · {} · {}",date(a.captured_at_ms),self.skill_title(&a.skill_id),super::closing::made_at(self.pack.lesson(&lesson).filter(|l|l.version==version),&a.exercise_id))))
+        let title = self.attempt_title(a);
+        let reading = self
+            .desk
+            .portfolio
+            .reader
+            .as_ref()
+            .is_some_and(|(open, _)| *open == id);
+        let mut row=group(SharedString::from(format!("portfolio-{id}")), title.clone()).border_t_1().border_color(rgb(RULE)).py_3().flex().flex_col().gap_2()
+            .child(heading("title", 3, title.clone()).font_family(crate::theme::DISPLAY_FAMILY).text_lg())
+            .child(div().text_sm().text_color(rgb(GREEN)).child(words("meta", format!("{} · {} · {}",date(a.captured_at_ms),self.skill_title(&a.skill_id),super::closing::made_at(self.pack.lesson(&lesson).filter(|l|l.version==version),&a.exercise_id)))))
             .child(div().flex().items_start().flex_wrap().gap_2()
-                .child(self.link(SharedString::from(format!("portfolio-study-{id}")),"Open study").on_click(cx.listener(move|this,_,_,cx|{
+                .child(self.link(SharedString::from(format!("portfolio-study-{id}")),format!("Open study: {title}")).on_click(cx.listener(move|this,_,_,cx|{
                     this.desk.right=Some(id);this.show_screen(Screen::Sketchbook);cx.notify();
                 })))
-                .child(self.link(SharedString::from(format!("portfolio-example-{id}")),"Worked example").on_click(cx.listener(move|this,_,window,cx|{
+                .child(self.link(SharedString::from(format!("portfolio-example-{id}")),format!("Worked example: {title}")).on_click(cx.listener(move|this,_,window,cx|{
                     if let Some(index)=this.pack.lessons.iter().position(|l|l.id==lesson && l.version==version){
                         this.lesson=index;let stage=this.lesson().steps.iter().position(|step|step.kind==studio_curriculum::StepKind::Example).unwrap_or(0);
                         this.go_to(stage);this.leave_desk(window,cx);this.checkpoint(cx);
                     }else{this.desk.message=Some("The worked example for this version is unavailable. Your saved criterion is on the study.".into());cx.notify();}
                 })))
-                .child(self.link(SharedString::from(format!("edition-{id}")),if self.desk.portfolio.edition.contains(&id){"Remove from edition"}else{"Add to edition"})
+                .child(self.link(SharedString::from(format!("edition-{id}")),format!("{}: {title}", if self.desk.portfolio.edition.contains(&id){"Remove from edition"}else{"Add to edition"}))
                     .on_click(cx.listener(move|this,_,_,cx|this.toggle_edition(id,cx))))
-                .child(self.link(SharedString::from(format!("reader-{id}")),"Reader feedback")
+                .child(self.link(SharedString::from(format!("reader-{id}")),format!("Reader feedback: {title}")).aria_expanded(reading)
                     .on_click(cx.listener(move|this,_,win,cx|this.read_notes(id,win,cx)))));
         if let Some((selected, editor)) = &self.desk.portfolio.reader
             && *selected == id
         {
             row = row
-                .children(self.desk.portfolio.notes.iter().map(|text| {
-                    div()
-                        .border_l_2()
-                        .border_color(rgb(GREEN))
-                        .pl_3()
-                        .child(text.clone())
-                }))
+                .children(
+                    self.desk
+                        .portfolio
+                        .notes
+                        .iter()
+                        .enumerate()
+                        .map(|(n, text)| {
+                            div()
+                                .border_l_2()
+                                .border_color(rgb(GREEN))
+                                .pl_3()
+                                .child(words(("note", n), text.clone()))
+                        }),
+                )
                 .child(
                     Input::new(editor)
+                        .aria_label("Reader note")
                         .disabled(self.desk.portfolio.submitting_note)
                         .px(px(crate::theme::INPUT_INSET)),
                 )
@@ -462,18 +509,17 @@ impl Player {
             })
             .child(self.edition_view(cx))
             .child(
-                div()
+                heading("all-drawings", 2, "All drawings")
                     .mt_3()
                     .font_family(crate::theme::DISPLAY_FAMILY)
-                    .text_xl()
-                    .child("All drawings"),
+                    .text_xl(),
             )
             .child(self.filter_controls(cx));
         if self.desk.loading_history {
-            return panel.child("Reading your drawings…");
+            return panel.child(words("loading", "Reading your drawings…"));
         }
         if visible.is_empty() {
-            return panel.child("No drawings match these filters.");
+            return panel.child(words("no-match", "No drawings match these filters."));
         }
         panel.children(
             visible

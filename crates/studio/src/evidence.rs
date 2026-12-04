@@ -1,4 +1,5 @@
 use super::{Draft, GREEN, Player, RULE, Review, SavedDrawing, Screen};
+use crate::player::accessibility::{StudioControl, group, heading, words};
 use gpui::{prelude::*, *};
 use gpui_component::input::{Input, InputState};
 use studio_library::{Attempt, JudgmentSource, Outcome, SkillEvidence};
@@ -139,11 +140,13 @@ impl Player {
         let evidence = &self.desk.evidence;
         let body = div().flex().flex_col().gap_4();
         if evidence.loading {
-            return body.child("Reading your skill checks…");
+            return body.child(words("loading", "Reading your skill checks…"));
         }
         if evidence.rows.is_empty() {
-            return body
-                .child("Save a drawing and its check to see the studies behind each skill.");
+            return body.child(words(
+                "empty",
+                "Save a drawing and its check to see the studies behind each skill.",
+            ));
         }
         body.children(evidence.rows.iter().map(|skill| {
             let name = self
@@ -153,19 +156,21 @@ impl Player {
                 .find(|item| item.id == skill.skill_id)
                 .map(|item| &item.title)
                 .unwrap_or(&skill.skill_id);
-            let mut panel = div()
-                .flex()
-                .flex_col()
-                .gap_2()
-                .border_b_1()
-                .border_color(rgb(RULE))
-                .pb_4()
-                .child(
-                    div()
-                        .font_family(crate::theme::DISPLAY_FAMILY)
-                        .text_xl()
-                        .child(name.clone()),
-                );
+            let mut panel = group(
+                SharedString::from(format!("skill-{}", skill.skill_id)),
+                name.clone(),
+            )
+            .flex()
+            .flex_col()
+            .gap_2()
+            .border_b_1()
+            .border_color(rgb(RULE))
+            .pb_4()
+            .child(
+                heading("name", 2, name.clone())
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_xl(),
+            );
             let levels = [
                 Level::Practiced,
                 Level::Independent,
@@ -180,8 +185,10 @@ impl Player {
                 }
                 let key = skill.skill_id.clone();
                 let text = format!("{} · {}", level.title(), rows.len());
+                let open = evidence.selected.as_ref() == Some(&(key.clone(), level));
                 buttons = buttons.child(
                     self.link(SharedString::from(format!("{key}-{}", level.title())), text)
+                        .studio_pressed(open)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.desk.evidence.selected = Some((key.clone(), level));
                             cx.notify();
@@ -194,16 +201,22 @@ impl Player {
             {
                 for attempt in level.attempts(skill) {
                     let selected = attempt.clone();
+                    let title = self.attempt_title(attempt);
                     panel = panel.child(
-                        div()
-                            .pl_4()
-                            .border_l_2()
-                            .border_color(rgb(GREEN))
-                            .flex()
-                            .flex_col()
-                            .gap_1()
-                            .child(self.attempt_title(attempt))
-                            .child(div().text_sm().child(format!(
+                        group(
+                            SharedString::from(format!("study-{}", attempt.id)),
+                            title.clone(),
+                        )
+                        .pl_4()
+                        .border_l_2()
+                        .border_color(rgb(GREEN))
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .child(words("title", title.clone()))
+                        .child(div().text_sm().child(words(
+                            "made",
+                            format!(
                                 "{} · {}",
                                 super::closing::made_at(
                                     self.pack
@@ -212,22 +225,23 @@ impl Player {
                                     &attempt.exercise_id
                                 ),
                                 checked(&attempt.judgment)
-                            )))
-                            .child(attempt.criterion_prompt.clone())
-                            .when(!attempt.judgment.observation.is_empty(), |el| {
-                                el.child(attempt.judgment.observation.clone())
-                            })
-                            .child(
-                                self.link(
-                                    SharedString::from(format!("evidence-{}", attempt.id)),
-                                    "Open saved drawing",
-                                )
-                                .on_click(cx.listener(
-                                    move |this, _, _, cx| {
-                                        this.show_supporting_drawing(selected.clone(), cx)
-                                    },
-                                )),
                             ),
+                        )))
+                        .child(words("question", attempt.criterion_prompt.clone()))
+                        .when(!attempt.judgment.observation.is_empty(), |el| {
+                            el.child(words("observation", attempt.judgment.observation.clone()))
+                        })
+                        .child(
+                            self.link(
+                                SharedString::from(format!("evidence-{}", attempt.id)),
+                                format!("Open saved drawing: {title}"),
+                            )
+                            .on_click(cx.listener(
+                                move |this, _, _, cx| {
+                                    this.show_supporting_drawing(selected.clone(), cx)
+                                },
+                            )),
+                        ),
                     );
                 }
             }
@@ -252,7 +266,11 @@ impl Player {
         if let Some(lesson) = lesson
             && lesson.criteria.len() > 1
         {
-            let mut choices = div().flex().flex_wrap().gap_2();
+            let mut choices = group("skill-choices", "Skill to check")
+                .role(Role::RadioGroup)
+                .flex()
+                .flex_wrap()
+                .gap_2();
             for criterion in &lesson.criteria {
                 let (id, skill, prompt) = (
                     criterion.id.clone(),
@@ -291,8 +309,12 @@ impl Player {
     }
 
     /// The questions a quick save leaves for later, asked on a saved drawing.
-    pub(super) fn review_controls(&self, review: &Review, cx: &mut Context<Self>) -> Div {
-        let mut sources = div().flex().gap_2().flex_wrap();
+    pub(super) fn review_controls(&self, review: &Review, cx: &mut Context<Self>) -> Stateful<Div> {
+        let mut sources = group("review-sources", "Who checked it?")
+            .role(Role::RadioGroup)
+            .flex()
+            .gap_2()
+            .flex_wrap();
         for source in [
             JudgmentSource::SelfReview,
             JudgmentSource::ReaderTest,
@@ -317,7 +339,11 @@ impl Player {
                 })),
             );
         }
-        let mut outcomes = div().flex().gap_2().flex_wrap();
+        let mut outcomes = group("review-outcomes", "What did you find?")
+            .role(Role::RadioGroup)
+            .flex()
+            .gap_2()
+            .flex_wrap();
         for outcome in [Outcome::Observed, Outcome::Uncertain] {
             let title = outcome_name(&outcome);
             let selected = review.outcome.as_ref() == Some(&outcome);
@@ -335,7 +361,7 @@ impl Player {
                 })),
             );
         }
-        div()
+        group("review", "Answer the check")
             .flex()
             .flex_col()
             .gap_2()
@@ -347,7 +373,11 @@ impl Player {
             .child(div().text_sm().child("What did you find?"))
             .child(outcomes)
             .child(div().text_sm().child("What you observed"))
-            .child(Input::new(&review.observation).px(px(crate::theme::INPUT_INSET)))
+            .child(
+                Input::new(&review.observation)
+                    .aria_label("What you observed")
+                    .px(px(crate::theme::INPUT_INSET)),
+            )
             .child(
                 div()
                     .flex()
@@ -376,10 +406,13 @@ impl Player {
     ) -> Div {
         let judgment = &saved.attempt.judgment;
         if judgment.outcome != Outcome::Unreviewed {
-            return div().text_sm().child(format!(
-                "{} · {}",
-                source_name(&judgment.source),
-                outcome_name(&judgment.outcome)
+            return div().text_sm().child(words(
+                "checked",
+                format!(
+                    "{} · {}",
+                    source_name(&judgment.source),
+                    outcome_name(&judgment.outcome)
+                ),
             ));
         }
         if let Some(review) = self
@@ -388,7 +421,7 @@ impl Player {
             .as_ref()
             .filter(|r| r.id == saved.attempt.id && r.side == side)
         {
-            return self.review_controls(review, cx);
+            return div().child(self.review_controls(review, cx));
         }
         let (id, note) = (saved.attempt.id, judgment.observation.clone());
         div()
@@ -396,12 +429,16 @@ impl Player {
             .flex_wrap()
             .items_center()
             .gap_2()
-            .child(div().text_sm().child("Not checked yet"))
+            .child(div().text_sm().child(words("unchecked", "Not checked yet")))
             .child(
                 self.link(
                     SharedString::from(format!("answer-{side}")),
                     "Answer the check",
                 )
+                .aria_label(format!(
+                    "Answer the check: {}",
+                    self.attempt_title(&saved.attempt)
+                ))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     let observation =
                         cx.new(|cx| InputState::new(window, cx).default_value(note.clone()));
