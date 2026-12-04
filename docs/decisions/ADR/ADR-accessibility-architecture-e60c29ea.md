@@ -12,6 +12,8 @@ issue_ids:
   - I-gpui-upgrade
   - I-a11y-names
   - I-a11y-press-targets
+  - I-audit-save-announcement
+  - I-audit-corner-position
 name: ADR-accessibility-architecture-e60c29ea
 proposed_on: 2026-12-03
 status: accepted
@@ -64,3 +66,5 @@ Outcome (2026-12-03): the project owner selected the GPUI upgrade. The studio mo
 
 
 Linux qualification (2026-12-04, I-a11y-press-targets). A private Wayland and AT-SPI session exercised an offscreen catalogue row, the suggested study, an inactive-window menu action, an offscreen Bench tool control and the outline grid. The native event listener also received the record form's invalid-photo announcement. Studio controls in tools and sheets now preserve their visible placement across frames. Demonstration buttons dispatch their named action directly, and a grid press marks the selected point. A fully covered window's tree can remain at its last drawn frame until the desktop grants activation and redraw. [Native action record](../../../qa/ACCESSIBILITY.md#native-accessible-actions-4-december-2026-linux-wayland)
+
+An installed Linux run paired Orca with native AT-SPI events at both text sizes. Exercising the sketchbook and photograph form identified repeated save feedback and silent corner movement. These behaviors are tracked under the existing native-accessibility decision. [Installed Orca verification](../../evidence/review-linux-accessibility.md)

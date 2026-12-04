@@ -57,3 +57,5 @@ For the playback trial, a disposable copy of that same installed curriculum rest
 | Mug opening gaze, 16 strokes | 49 | 4.52 s | 96.41 / 123.11 ms | 147.42 ms | 1.60 / 3.26 ms |
 
 The process used Chromium’s SwiftShader Vulkan ICD, a 1140 × 960 scale-one surface and the test compositor's 16.67 ms nominal interval. Other work was running on the host. The log came from `DLE_DEMO_FRAMES`. Percentiles use the nearest-rank sample. Software pacing missed the 16.7 ms target in both recordings. The installed Linux profiles keep the captioned-storyboard default. The M4 Max measurements above remain the hardware baseline. Intel and AMD GPU runs and a slower Mac remain qualification work before any change to that default.
+
+The later Radeon 890M Wayland run played the mug and pressure ramp to completion and retained the captioned-stills default. [Linux hardware measurements](review-linux-hardware.md)

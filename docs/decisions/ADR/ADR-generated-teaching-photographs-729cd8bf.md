@@ -7,7 +7,7 @@ proposed_on: "2026-12-04"
 decided_on: "2026-12-04"
 decided_by: Project owner
 decision_ref: "Owner instruction to the implementation coordinator on 2026-12-04 to generate images where photographs are needed. The reference pack and hand sequences are tracked in I-reference-packs and I-hand-photos."
-issue_ids: ["I-reference-packs", "I-hand-photos", "I-materials-lesson", "I-graphite-plates", "I-hold-move-lesson"]
+issue_ids: ["I-reference-packs", "I-hand-photos", "I-materials-lesson", "I-graphite-plates", "I-hold-move-lesson", "I-audit-sight-measurement"]
 REFINES:
   - "[[ADR/ADR-lesson-format-2-194173ff]]"
 ---
@@ -30,3 +30,5 @@ Graphite examples can use the same generation and inspection workflow. Their cre
 
 
 The Hold and Move lesson pairs existing grip close-ups with two generated views of the shoulder, elbow and wrist. One shows the tip hovering at a dot, and the other shows the landing after a long stroke. These static, letter-free views have reflected counterparts for the other hand. The same six-frame study is available for one minute after the first unaided mug drawing. The photographs depict the exercise and carry the same AI-generated provenance in both lessons. The separate educator review covers grip and shoulder instruction.
+
+The revised sight-measuring sequence reuses one generated box photograph as the fixed camera view. Registered overlays preserve the pencil span while the thumb moves and the unit turns from vertical to horizontal. Each handed version counts the same three intervals. [Sighting sequence and reproduction](../../evidence/generated-hand-sequences.md)
