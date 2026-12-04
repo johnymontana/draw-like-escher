@@ -41,7 +41,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 4 | `repair` | revision | illustrated | `repair` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
 | 5 | `check` | self-check | illustrated | `check` · new, AI-drawn (I-line-weight-art), awaiting illustrator review |
 
-## `marks` · Four marks from one HB pencil
+## `marks` · Four marks across the pencil range
 
 `content/studio/foundations/marks/lesson.json`
 

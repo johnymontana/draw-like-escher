@@ -148,6 +148,7 @@ impl Card {
             ));
         }
         body.push_str("<p>Notebook and page _______________________</p><p>What changed in your drawing? ____________________________________________</p>");
+        body.push_str(&crate::kit::card_html());
         Ok(document(&self.title, &body))
     }
 }
@@ -473,6 +474,7 @@ mod tests {
         let lesson = pack.lesson("mug").unwrap();
         let card = Card::for_lesson(lesson, 0).render().unwrap();
         assert!(card.contains("data:image/png;base64,") && card.contains("Notebook and page"));
+        assert!(card.contains(&crate::kit::card_html()));
         let transfer = Card::for_lesson(lesson, lesson.steps.len())
             .render()
             .unwrap();

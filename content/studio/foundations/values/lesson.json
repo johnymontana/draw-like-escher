@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 2,
+  "version": 3,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -63,13 +63,13 @@
     {
       "id": "scale",
       "kind": "example",
-      "prompt": "Make five touching squares. Leave the first bare and darken the fifth with several light layers. Put a middle value in square three, then bridge each gap. Squint and check that adjacent squares stay distinct.",
+      "prompt": "Make five touching squares. Leave the first bare and darken the fifth with several light layers of 6B. Put a middle value in square three with the 2B, then bridge each gap: HB for square two and 4B for square four. Squint and check that adjacent squares stay distinct.",
       "asset": "scale"
     },
     {
       "id": "three-planes",
       "kind": "example",
-      "prompt": "Draw the edges between the largest light, middle and dark shapes. Assign one swatch to each. Lay medium graphite across the whole turning face before attending to a wrinkle or scuff.",
+      "prompt": "Draw the edges between the largest light, middle and dark shapes lightly with the HB. Assign one swatch to each. Lay 2B across the whole turning face before attending to a wrinkle or scuff.",
       "asset": "planes"
     },
     {
@@ -82,7 +82,7 @@
     {
       "id": "join",
       "kind": "revision",
-      "prompt": "Redraw that face in one pass with the pencil on its side. Keep the boundary where paper meets the table shadow. Place the first and second versions side by side.",
+      "prompt": "Redraw that face in one pass with the side of a 2B. Keep the boundary where paper meets the table shadow. Soften any strokes that still show with the blending stump, then place the first and second versions side by side.",
       "criterion": "three-masses"
     },
     {
@@ -94,7 +94,7 @@
   ],
   "transfer": {
     "id": "turn-the-fold",
-    "prompt": "Reverse the tent so the other face catches the light. Without the example, block this arrangement in three tones. Use your five-step strip and the squint test to check the new value groups.",
+    "prompt": "Reverse the tent so the other face catches the light. Without the example, block this arrangement in three tones: bare paper or a touch of HB for the light face, 2B for the turning face and 4B for the cast shadow. Use your five-step strip and the squint test to check the new value groups.",
     "criterion": "three-masses"
   }
 }

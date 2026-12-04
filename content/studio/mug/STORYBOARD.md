@@ -1,6 +1,6 @@
 # The shape inside a handle
 
-Stand a mug on the table with its handle facing sideways so you can see through it. A closed pair of scissors offers a second subject. Take a pencil and one sheet of paper. Divide it into four spaces for the first draft, guided drawing, correction and rotated view. Write the date and page number. You can complete every prompt using this sheet.
+Stand a mug on the table with its handle facing sideways so you can see through it. A closed pair of scissors offers a second subject. Take the HB pencil from the drawing kit and one sheet of drawing paper. Divide it into four spaces for the first draft, guided drawing, correction and rotated view. Write the date and page number. You can complete every prompt using this sheet.
 
 1. **Before the demonstration.** Draw the mug as it sits. Leave this first drawing intact. If a mug is unavailable, copy the mug in the bundled studio reference. Its handle is on the right.
 2. **Observe.** Rest your pencil. Look through the handle at the patch of tabletop. Trace the boundary of that patch in the air. Pause on the full mug.

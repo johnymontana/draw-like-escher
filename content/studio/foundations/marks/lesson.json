@@ -1,7 +1,7 @@
 {
   "id": "marks",
-  "version": 2,
-  "title": "Four marks from one HB pencil",
+  "version": 3,
+  "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
   ],
@@ -57,18 +57,18 @@
     {
       "id": "sample",
       "kind": "practice",
-      "prompt": "Draw four thumb-length boxes. In the first make the faintest continuous line your HB pencil can leave. Keep this first strip."
+      "prompt": "Draw four thumb-length boxes. In the first make the faintest continuous line your 2H pencil can leave. Keep this first strip."
     },
     {
       "id": "lift",
       "kind": "example",
-      "prompt": "Look at the taper under the construction line. Pull the pencil toward you. Let it rise gradually from the paper at the last third. Draw three tapers with the point finishing in different places.",
+      "prompt": "Look at the taper under the construction line. Pull your HB pencil toward you. Let it rise gradually from the paper at the last third. Draw three tapers with the point finishing in different places.",
       "asset": "taper"
     },
     {
       "id": "repeat",
       "kind": "example",
-      "prompt": "Fill box three with parallel strokes. Place two guide strokes, then divide the interval by eye. In the fourth box lower the pencil and glide the long side of the graphite across the paper. Rotate the pencil until the band broadens.",
+      "prompt": "Fill box three with parallel HB strokes. Place two guide strokes, then divide the interval by eye. For the fourth box, bare a long lead on your 4B with the craft knife and sandpaper block. Lower the pencil and glide the long side of the graphite across the paper. Rotate the pencil until the band broadens.",
       "asset": "families"
     },
     {
@@ -81,20 +81,20 @@
     {
       "id": "adjust",
       "kind": "revision",
-      "prompt": "Make a fresh band below your first side stroke. Change the angle to set its width. Keep that angle and adjust pressure, or make one additional light pass, to match the tone.",
+      "prompt": "Make a fresh band below your first side stroke with the same 4B. Change the angle to set its width. Keep that angle and adjust pressure, or make one additional light pass, to match the tone.",
       "criterion": "match-strip"
     },
     {
       "id": "inspect",
       "kind": "self_check",
-      "prompt": "Fold the page so the new band touches the target edge to edge. Mark the point where the width diverges and name one pressure change that worked.",
+      "prompt": "Fold the page so the new band touches the target edge to edge. Mark the point where the width diverges with your HB and name one pressure change that worked.",
       "asset": "pleat",
       "criterion": "match-strip"
     }
   ],
   "transfer": {
     "id": "new-strip",
-    "prompt": "Choose one narrow pale mark and one broad dark mark on the corner of your own page. Copy them at the other end of the sheet. Bring the corners together and compare their widths and darkness.",
+    "prompt": "Choose one narrow pale mark and one broad dark mark on the corner of your own page. Copy them at the other end of the sheet, the pale one with the 2H and the dark one with the side of the 4B. Bring the corners together and compare their widths and darkness.",
     "criterion": "match-strip"
   }
 }

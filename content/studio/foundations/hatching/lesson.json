@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 2,
+  "version": 3,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -57,19 +57,19 @@
     {
       "id": "set-up",
       "kind": "practice",
-      "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly. Mark the bright side with a tiny dot outside the outline.",
+      "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly with your 2H. Mark the bright side with a tiny dot outside the outline.",
       "asset": "can-setup"
     },
     {
       "id": "wrap",
       "kind": "example",
-      "prompt": "Move your pencil a finger-width down from the near rim. Echo its arc across the body. Repeat down the cylinder, drawing a single continuous turn each time.",
+      "prompt": "Move your 2B pencil a finger-width down from the near rim. Echo its arc across the body. Repeat down the cylinder, drawing a single continuous turn each time.",
       "asset": "wrap"
     },
     {
       "id": "cross",
       "kind": "example",
-      "prompt": "Find the side turning away from the light. Add a second family only there and bring the strokes closer together. Tap a narrow highlight with a clean eraser where the lamp catches the bright side.",
+      "prompt": "Find the side turning away from the light. Add a second family of 2B strokes only there and bring them closer together, with the 4B where the shadow is deepest. Tap a narrow highlight with the kneaded eraser where the lamp catches the bright side.",
       "asset": "cross"
     },
     {
@@ -82,7 +82,7 @@
     {
       "id": "reshape",
       "kind": "revision",
-      "prompt": "On a second thumbnail, change three straight strokes into arcs following the rim. Deepen the far side with crossing strokes and keep a sliver of lifted light.",
+      "prompt": "On a second thumbnail, change three straight strokes into arcs following the rim. Deepen the far side with crossing 4B strokes and keep a sliver of light lifted with the kneaded eraser.",
       "criterion": "turn-without-outline"
     },
     {
@@ -95,7 +95,7 @@
   ],
   "transfer": {
     "id": "turn-a-tube",
-    "prompt": "Lay a rolled sheet on its side and move the lamp toward the opposite end. Draw its turning surface using strokes and a lifted highlight. Cover the silhouette and check the new hatch pattern.",
+    "prompt": "Lay a rolled sheet on its side and move the lamp toward the opposite end. Draw its turning surface with 2B strokes, the 4B in the deepest shadow and a highlight lifted with the kneaded eraser. Cover the silhouette and check the new hatch pattern.",
     "criterion": "turn-without-outline"
   }
 }

@@ -322,7 +322,7 @@ The curriculum teaches what to look for but never what the hand does, so add a s
 | Edges | Hard, soft and lost edges | Missing between texture and composition |
 | Light on a sphere | Core shadow, reflected light, cast shadow | "Group light and shadow" stops at a folded sheet |
 
-Keep an HB-only path. The plan promises that a pencil and ordinary paper are enough, so the materials lesson should be optional and each lesson should say plainly what HB cannot do.
+Keep an HB-only path. The plan promises that a pencil and ordinary paper are enough, so the materials lesson should be optional and each lesson should say plainly what HB cannot do. *Superseded on 2026-12-03: the project owner chose to assume a full kit of pencils from 2H to 6B and supplies, so there is no HB-only path. The kit is listed in [qa/MATERIALS_KIT.md](qa/MATERIALS_KIT.md).*
 
 ### Learning resources
 
@@ -473,7 +473,7 @@ Seven decisions are yours, and the first one gates the rest: whether this app st
 | 2 | Brand reset | Keep the sage green and Liberation Serif; adopt graphite, blue and sanguine with three new typefaces | Adopt the new system. The current colours are scattered literals with no shared meaning, and the new accents each carry one. |
 | 3 | Home screen | Open on the Desk; keep opening on the lesson | Open straight into the mug session on first launch, as the plan promises. Open on the Desk from the second launch. |
 | 4 | Timers | On by default; off by default | Visible and silent by default in timed lessons, with one key to hide. Never auto-advance and never record lateness. |
-| 5 | Materials | Pencil and ordinary paper only; recommend HB, 2B, 4B and two erasers | Keep the plan's promise as the default path and make the materials lesson optional. Say plainly what HB cannot do. |
+| 5 | Materials | Pencil and ordinary paper only; recommend HB, 2B, 4B and two erasers | Keep the plan's promise as the default path and make the materials lesson optional. Say plainly what HB cannot do. **Owner decision, 2026-12-03:** assume a full spectrum kit of pencils and supplies ([kit](qa/MATERIALS_KIT.md), I-materials-kit). |
 | 6 | Photographed hands | Stroke data only; add photographed still sequences | Add photographs for grip, sharpening and measuring. They need a photographer and a hand model, so schedule them after the first four demonstrations. |
 | 7 | Workshop balance | Keep twenty workshop lessons; shift effort to foundations | Keep the workshops. Add the seven foundation lessons before writing more workshop content. |
 
@@ -492,7 +492,7 @@ Seven decisions are yours, and the first one gates the rest: whether this app st
 
 ### Where this plan departs from the project plan
 
-- **"A pencil, ordinary paper."** The instructor review argues this causes failure in the marks and values lessons. Decision 5 keeps the promise and adds an optional path.
+- **"A pencil, ordinary paper."** The instructor review argues this causes failure in the marks and values lessons. Decision 5 recommended keeping the promise; the project owner instead chose a full kit on 2026-12-03, and the project plan now says so.
 - **"Lessons stay editable as data."** Demonstrations are data too, but format 2 is a breaking change to the pack contract.
 - **"Reduced motion."** The plan promises it. This plan goes further: nothing moves unless the learner asks.
 - **The optional local vision coach.** No reviewer asked for more of it. The instructor suggests pausing it until the physical checks and the light table exist.

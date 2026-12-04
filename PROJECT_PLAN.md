@@ -1,12 +1,12 @@
 # A pencil drawing studio for Linux and macOS
 
-Build a native Rust application that sits beside an open sketchbook. Its job is to help someone look more closely, make a mark deliberately, and decide what to change on the next attempt. A pencil, ordinary paper, a household object, and the installed app should be enough for the whole course. A local photo or scan lets the learner build an illustrated portfolio. Someone leaving their drawings on paper can record a page number and get the same lessons and progression.
+Build a native Rust application that sits beside an open sketchbook. Its job is to help someone look more closely, make a mark deliberately, and decide what to change on the next attempt. The course assumes a full drawing kit: graphite pencils from 2H to 6B, erasers and a blending stump, sharpening tools, drawing paper with some texture, and a few measuring and cutting tools. With the kit, a household object, and the installed app, the learner has everything the whole course needs. The studio defines the kit in one place and shows it before the first lesson. [Drawing kit](qa/MATERIALS_KIT.md) A local photo or scan lets the learner build an illustrated portfolio. Someone leaving their drawings on paper can record a page number and get the same lessons and progression.
 
 Design first for self-directed adult beginners and returning drawers. Start with observation and graphite, then let the learner pursue four different purposes for drawing. The course culminates in a small publication they can print and give to someone. Success means they can use a technique on a new subject with the laptop closed.
 
 ## What the first fifteen minutes feel like
 
-The first screen invites you to find a mug with a handle, pick up a pencil, and draw it as it sits. Keep this attempt. The second screen asks, “What shape is the patch of table you can see through the handle?” On a bundled example, an illustrator marks the top, bottom, and widest point of that opening, then draws just the enclosed shape. Pause on any of the four stages. A second example shows a plausible mistake, a round opening drawn from memory, beside the angular opening seen from this viewpoint.
+The first screen lists the drawing kit, then invites you to find a mug with a handle, pick up the HB pencil, and draw it as it sits. Keep this attempt. The second screen asks, “What shape is the patch of table you can see through the handle?” On a bundled example, an illustrator marks the top, bottom, and widest point of that opening, then draws just the enclosed shape. Pause on any of the four stages. A second example shows a plausible mistake, a round opening drawn from memory, beside the angular opening seen from this viewpoint.
 
 Turn your attention back to your own mug. Draw the opening first and build the handle around it. Compare both drawings to the object. Point to one edge whose angle you changed. Turn the mug a quarter turn and try again with the example hidden. Save the two attempts and your observation, on paper or in the app. For a different subject, a pair of scissors with closed blades offers the same problem.
 
@@ -30,10 +30,10 @@ The first release should contain eight foundation lessons. Each produces a page,
 | Lesson | Sketchbook exercise | What to look for |
 | --- | --- | --- |
 | 1. Shape around an object | Draw the mug and its handle opening twice | Find three landmarks in the gap. Check their positions against the object. |
-| 2. Control the mark | Fill strips with light construction lines, tapered lines, parallel strokes, and side strokes from one HB pencil | Reproduce an intended width and darkness in a fresh strip. |
+| 2. Control the mark | Fill strips with light construction lines, tapered lines, parallel strokes, and side strokes across the pencil range, from a 2H guide line to a broad 4B band | Reproduce an intended width and darkness in a fresh strip. |
 | 3. Measure what you see | At a fixed arm’s length, use the pencil and thumb to compare a bottle’s height and width. Block it in before adding details. | Check the envelope and the ratio again after turning the bottle. |
-| 4. Group light and dark | Make a five-step value strip. Reduce a folded sheet lit from one side to three tones. | Squint at the subject and drawing. Do the large light and shadow shapes still read? |
-| 5. Turn a surface | Hatch a cylinder across its form. Add a second family of strokes in shadow and lift a highlight with an eraser. | Cover the outline. Does the direction and density of the hatching describe the curve? |
+| 4. Group light and dark | Make a five-step value strip from bare paper to 6B. Reduce a folded sheet lit from one side to three tones. | Squint at the subject and drawing. Do the large light and shadow shapes still read? |
+| 5. Turn a surface | Hatch a cylinder across its form with a 2B. Add a second family of strokes in shadow and lift a highlight with an eraser. | Cover the outline. Does the direction and density of the hatching describe the curve? |
 | 6. Construct space | Sketch a box from above and below eye level. Fit a cup’s rim and base into a light construction drawing. | Extend receding edges on a spare sheet. Compare the apparent openness of the ellipses. |
 | 7. Select edges and textures | Draw bark, a leaf, and a smooth stone with the same range of tones | View at arm’s length. Which few changes in edge, direction, and mark spacing distinguish the surfaces? |
 | 8. Compose and revise | Make three small arrangements of the same two objects. Enlarge one using only three values. | Ask where the eye lands first. Change one edge or value group and compare. |

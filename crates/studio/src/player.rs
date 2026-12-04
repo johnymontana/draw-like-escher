@@ -481,7 +481,9 @@ impl Player {
                         .text_xl()
                         .child(words("step-body", step_words.body.to_string())),
                 )
-            });
+            })
+            // The first lesson opens with the kit, so the learner gathers it before drawing.
+            .when(opening && self.lesson == 0, |el| el.child(kit_list()));
         let check_card = criterion.and_then(|id| lesson.criterion(id)).map(|c| {
             self_check_card(
                 self.skill_title(&c.skill),
@@ -718,6 +720,31 @@ fn self_check_card(
                     .child(words("self-check-question", prompt)),
             ),
     )
+}
+
+/// The drawing kit from [`crate::kit`], one line per kind of supply, under the first lesson's
+/// opening instructions. The reading view gives the reason for each item.
+fn kit_list() -> Stateful<Div> {
+    group("drawing-kit", crate::kit::TITLE)
+        .flex()
+        .flex_col()
+        .gap_1()
+        .pt_3()
+        .border_t_1()
+        .border_color(rgb(RULE))
+        .text_sm()
+        .child(
+            heading("drawing-kit-title", 2, crate::kit::TITLE)
+                .font_weight(FontWeight::BOLD)
+                .text_color(rgb(GREEN)),
+        )
+        .child(words("drawing-kit-introduction", crate::kit::INTRODUCTION))
+        .children(crate::kit::KIT.iter().enumerate().map(|(n, group)| {
+            words(
+                ("drawing-kit-group", n),
+                format!("{}: {}.", group.name, group.items_phrase()),
+            )
+        }))
 }
 
 /// A step prompt read as a headline and the text that supports it.

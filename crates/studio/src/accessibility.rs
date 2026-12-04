@@ -889,6 +889,7 @@ fn lesson_body(lesson: &Lesson, index: usize, hidden: bool) -> Result<String> {
         }
         body.push_str("</section>");
     }
+    body.push_str(&crate::kit::reading_html());
     Ok(body)
 }
 
@@ -1195,6 +1196,7 @@ mod tests {
         let body = super::lesson_body(lesson, 1, false).unwrap();
         assert!(body.contains("You are on step 2 of"));
         assert!(body.contains("Step 1 · Practice"));
+        assert!(body.contains(crate::kit::TITLE));
         assert!(
             !body.contains("Lesson version") && !body.contains(">Stage "),
             "{body}"
