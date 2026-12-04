@@ -1,6 +1,6 @@
 {
   "id": "nature-inset",
-  "version": 2,
+  "version": 3,
   "title": "Point from a leaf to its detail",
   "skills": [
     "scale-inset"
@@ -49,23 +49,27 @@
     {
       "id": "orient",
       "kind": "practice",
+      "headline": "Draw the upper view, leaving room for the underside",
       "prompt": "Choose a fallen leaf, twig or houseplant leaf you can view from two sides. Date the page. If handling a living plant would damage it, move yourself instead. Begin with the upper view and leave room for the reverse."
     },
     {
       "id": "reverse",
       "kind": "example",
+      "headline": "Draw the underside and arrow the tip in both",
       "prompt": "Notice a point and a fork visible from both sides. Draw the second view. Put a small arrow by the tip on each view so a reader can tell which way it points.",
       "asset": "views"
     },
     {
       "id": "enlarge",
       "kind": "example",
+      "headline": "Box a patch and draw it enlarged with scale",
       "prompt": "Lay a strip of ruled or gridded paper beside a patch. Mark its two ends on the strip and label what one interval means. Box that patch in the overview and draw it enlarged with a matching scale bar. Add a count of a feature you can actually see.",
       "asset": "inset"
     },
     {
       "id": "float",
       "kind": "error",
+      "headline": "Cover the overview and try to place the detail",
       "prompt": "The floating vein diagram has lost its scale and position. Cover the overview. Which vein fork belongs here? Could a reader tell its size?",
       "asset": "orphan",
       "criterion": "locate-inset"
@@ -73,6 +77,7 @@
     {
       "id": "connect",
       "kind": "revision",
+      "headline": "Join the box to the enlargement with two leaders",
       "prompt": "Run two leader lines from the boxed patch to the enlarged drawing. Copy one measured interval into the enlargement at its own scale. With no marked ruler, use a folded paper unit and preserve the physical strip on the page.",
       "asset": "inset",
       "criterion": "locate-inset"
@@ -80,6 +85,7 @@
     {
       "id": "reader",
       "kind": "self_check",
+      "headline": "Have a reader find the box and recount",
       "prompt": "Ask a reader to find the boxed feature, explain the scale and repeat your count. Working alone, hide the captions and follow your leaders from inset back to the specimen.",
       "criterion": "locate-inset"
     }

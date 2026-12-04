@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 3,
+  "version": 4,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -58,24 +58,28 @@
     {
       "id": "set-up",
       "kind": "practice",
+      "headline": "Draw a side-lit can lightly with the 2H",
       "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly with your 2H. Mark the bright side with a tiny dot outside the outline.",
       "asset": "can-setup"
     },
     {
       "id": "wrap",
       "kind": "example",
+      "headline": "Wrap 2B arcs around the can, echoing the rim",
       "prompt": "Move your 2B pencil a finger-width down from the near rim. Echo its arc across the body. Repeat down the cylinder, drawing a single continuous turn each time.",
       "asset": "wrap"
     },
     {
       "id": "cross",
       "kind": "example",
+      "headline": "Cross-hatch the shadow side with 2B and 4B",
       "prompt": "Find the side turning away from the light. Add a second family of 2B strokes only there and bring them closer together, with the 4B where the shadow is deepest. Tap a narrow highlight with the kneaded eraser where the lamp catches the bright side.",
       "asset": "cross"
     },
     {
       "id": "flat",
       "kind": "error",
+      "headline": "Point to a stroke that shows the turn",
       "prompt": "Cover the two diagrams’ outlines. The straight horizontal lines could sit on a flat board. Point to a stroke on the right that tells you which way the cylinder turns.",
       "asset": "flat",
       "criterion": "turn-without-outline"
@@ -83,12 +87,14 @@
     {
       "id": "reshape",
       "kind": "revision",
+      "headline": "Bend three strokes and deepen the shadow in 4B",
       "prompt": "On a second thumbnail, change three straight strokes into arcs following the rim. Deepen the far side with crossing 4B strokes and keep a sliver of light lifted with the kneaded eraser.",
       "criterion": "turn-without-outline"
     },
     {
       "id": "mask",
       "kind": "self_check",
+      "headline": "Mask the outline and read the turn from strokes",
       "prompt": "Use scraps to cover both sides and the rim. Point to a remaining line whose curve shows the turn, then the change in spacing that places the shadow.",
       "asset": "cross",
       "criterion": "turn-without-outline"

@@ -1,6 +1,6 @@
 {
   "id": "maps-legend",
-  "version": 3,
+  "version": 4,
   "title": "Letter a map that fits in a pocket",
   "skills": [
     "map-symbols",
@@ -55,34 +55,40 @@
     {
       "id": "trace",
       "kind": "example",
+      "headline": "Trace to the fork and find the confusing label",
       "prompt": "Trace from the lower-left trailhead to the fork. Watch where a label crosses a path and makes the choice uncertain. Copy only this junction in pencil.",
       "asset": "collision"
     },
     {
       "id": "separate",
       "kind": "example",
+      "headline": "Give route, trail and contours distinct strokes",
       "prompt": "Give the used route a dark continuous stroke, the other trail a dashed one, and contours thin closed lines. In an empty margin repeat a short sample of each plus the shelter triangle.",
       "asset": "pocket-key"
     },
     {
       "id": "letter",
       "kind": "practice",
+      "headline": "Draw the pocket map with a four-item key",
       "prompt": "Draw the map on a folded pocket-size sheet. Add a four-item key. Hand-letter two names in clear space; use a short leader only when the feature is otherwise ambiguous."
     },
     {
       "id": "confuse",
       "kind": "error",
+      "headline": "Move the label onto the fork and retrace",
       "prompt": "Cover the key and name the marks by touch with a pencil tip. On a copy move the shelter label onto the fork. Trace the trail again and mark where the label interrupts it.",
       "asset": "collision"
     },
     {
       "id": "clear",
       "kind": "revision",
+      "headline": "Move the label clear and darken the route",
       "prompt": "Move the label just beyond the fork. Leave a margin between letters and route. Darken only the chosen route and update its sample in the key."
     },
     {
       "id": "weight-study",
       "kind": "practice",
+      "headline": "Redraw the fork with a heavier route line",
       "prompt": "Draw the fork twice. Keep the paths in the same places. In the second version use a heavier continuous stroke for the intended route and a lighter one for nearby contours. Fold to pocket size and point to the stroke that keeps a reader on the route.",
       "asset": "route-weight",
       "criterion": "read-line-weight"
@@ -90,6 +96,7 @@
     {
       "id": "audit",
       "kind": "self_check",
+      "headline": "Test the folded map on a reader",
       "prompt": "At reading distance give the folded map to a reader. Ask them to trace the route, point to each named feature, then match each depicted mark to the key. Solo, cover and uncover the key one row at a time.",
       "criterion": "key-test"
     }

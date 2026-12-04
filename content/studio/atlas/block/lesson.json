@@ -1,6 +1,6 @@
 {
   "id": "atlas-block",
-  "version": 2,
+  "version": 3,
   "title": "An atlas of one square block",
   "skills": [
     "atlas-assembly",
@@ -112,6 +112,7 @@
     {
       "id": "route",
       "kind": "example",
+      "headline": "Choose one route decision for panel 1",
       "prompt": "Panel 1 · Route. Open your walking-map project and choose one decision that mattered to its reader. In the fictional Willow Court guide a reader starts at the Arch, takes the upper branch and stops beside the bench. Map your own block or invent an indoor courtyard. Write one destination without giving away the turn.",
       "asset": "walk",
       "criterion": "route-check"
@@ -119,6 +120,7 @@
     {
       "id": "specimen",
       "kind": "example",
+      "headline": "Draw an inset of one detail for panel 2",
       "prompt": "Panel 2 · Observation. Return to your two-visit field spread. Choose a visible detail from the stop and draw a small inset that would let a stranger recognize it. In this invented example the bench leaf has two sharp notches near its tip. Write your own location, observation date or “invented,” sketchbook page and one identifying mark.",
       "asset": "study",
       "criterion": "study-check"
@@ -126,6 +128,7 @@
     {
       "id": "tile",
       "kind": "example",
+      "headline": "Turn panel 2’s edge into a repeating tile",
       "prompt": "Panel 3 · Endpaper. Choose one identifying edge from panel 2 and use your tile project to turn it into a repeating boundary. The Willow Court tile keeps the two leaf notches. Trace at least three rows of three; use a pencil to walk around the inside seams. Preserve a rejected tracing in your sketchbook.",
       "asset": "repeat",
       "criterion": "edge-check"
@@ -133,6 +136,7 @@
     {
       "id": "retrieval",
       "kind": "example",
+      "headline": "Sketch lookup cards that lead to the page",
       "prompt": "Panel 4 · Retrieval. Borrow the paper-card method from your interface project. Sketch the first screen, one choice, and the resulting page entry. The example path is By place → Willow Court → Bench, leaf → page 2. Add one plausible competing entry so the reader must choose.",
       "asset": "lookup",
       "criterion": "lookup-check"
@@ -140,12 +144,14 @@
     {
       "id": "assemble",
       "kind": "practice",
+      "headline": "Fold an accordion strip and copy in the panels",
       "prompt": "Fold a long paper strip into four equal panels, accordion style. Number the faces in route, observation, endpaper, retrieval order. Copy the four studies and captions onto the panels or glue in paper thumbnails. Write the map stop on panels 1 and 2, mark the tile’s source edge, and check the final page pointer. Add the date or edition name.",
       "asset": "accordion"
     },
     {
       "id": "broken-link",
       "kind": "error",
+      "headline": "Trace back and circle where the links break",
       "prompt": "Imagine the retrieval card ends at page 1 and the tile shows a smooth curve. Trace backward to the bench leaf. Circle the wrong page number and the point where the two notches went missing.",
       "asset": "broken-link",
       "criterion": "reader-route"
@@ -153,12 +159,14 @@
     {
       "id": "repair",
       "kind": "revision",
+      "headline": "Run the four tests and fix the first failure",
       "prompt": "Ask a reader to do the four tests in order. Record the first hesitation. Change one label, picture edge, tile boundary or page link; keep the first edition and have the reader retry the specific failed task.",
       "criterion": "reader-route"
     },
     {
       "id": "reader-test",
       "kind": "self_check",
+      "headline": "Hand over the guide and ask the four questions",
       "prompt": "Hand over only the assembled guide. Ask: Can you trace from the Arch to the bench? Can you identify the leaf by pointing to its two notches? Where do those notches meet on a center tile? From the first lookup card, which choices retrieve the bench observation and on what page? Substitute your own route and detail. Record each answer or hesitation, including any solo rehearsal.",
       "criterion": "reader-route"
     }
