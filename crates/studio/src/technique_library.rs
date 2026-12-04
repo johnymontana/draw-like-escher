@@ -83,7 +83,8 @@ impl Techniques {
     }
 
     fn select(&mut self, entry: Entry, start: Option<usize>, cx: &mut Context<Self>) {
-        let source = Source::from_demo(&self.pack.lessons[entry.0].demos[entry.1]);
+        let lesson = &self.pack.lessons[entry.0];
+        let source = Source::for_lesson(lesson, &lesson.demos[entry.1]);
         self.demo = Some(cx.new(|cx| TechniqueDemo::new(source, start, cx)));
         self.selected = Some(entry);
         self.listing = false;

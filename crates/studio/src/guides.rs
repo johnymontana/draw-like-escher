@@ -41,6 +41,7 @@ pub(crate) struct Guide {
     focus: FocusHandle,
     keys: WindowKeys,
     image: Option<PathBuf>,
+    reflect: bool,
     dimensions: Pixel,
     title: String,
     marks: Vec<Pixel>,
@@ -55,6 +56,7 @@ pub(crate) struct Guide {
 
 pub(crate) fn stage(
     image: Option<PathBuf>,
+    reflect: bool,
     title: String,
     keys: WindowKeys,
     cx: &mut App,
@@ -73,6 +75,7 @@ pub(crate) fn stage(
         focus: cx.focus_handle(),
         keys,
         image,
+        reflect,
         dimensions,
         title,
         marks: Vec::new(),
@@ -251,7 +254,7 @@ impl Guide {
         });
         let mut surface = crate::canvas::image_stage(
             "landmark-image",
-            path,
+            crate::handedness::raster(path, self.reflect),
             dims,
             panel,
             frame,

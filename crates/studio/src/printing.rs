@@ -151,7 +151,7 @@ struct Card {
     words: String,
     criterion: String,
     transfer: String,
-    reference: Option<(PathBuf, String, String)>,
+    reference: Option<(PathBuf, String, String, bool)>,
     /// The step's demonstration as its stills with their text steps.
     demonstration: Option<String>,
     /// On a timed step, the studio clock's suggested time and keys.
@@ -159,7 +159,7 @@ struct Card {
 }
 
 impl Card {
-    fn for_lesson(lesson: &Lesson, stage: usize) -> Self {
+    fn for_lesson(lesson: &Lesson, stage: usize, left_hand: bool) -> Self {
         let step = lesson.steps.get(stage);
         let exercise = match step {
             Some(s) => format!(
@@ -182,16 +182,25 @@ impl Card {
         let reference = step
             .and_then(|s| s.asset.as_deref())
             .and_then(|id| lesson.asset(id))
-            .map(|a| (a.file.clone(), a.description.clone(), a.attribution.clone()));
+            .map(|a| {
+                (
+                    a.file.clone(),
+                    a.description_for(left_hand).to_owned(),
+                    a.attribution.clone(),
+                    a.reflects(left_hand),
+                )
+            });
         let demonstration = step
             .and_then(|s| s.demo.as_deref())
             .and_then(|id| lesson.demo(id))
-            .map(|demo| crate::demo_player::reading_html(demo, 2));
+            .map(|demo| crate::demo_player::lesson_transcript(lesson, demo, 2, left_hand));
         Self {
             title: lesson.title.clone(),
             exercise,
             prompt,
-            words: crate::player::step_html(&crate::player::lesson_step(lesson, stage)),
+            words: crate::player::step_html(&crate::player::lesson_step_for(
+                lesson, stage, left_hand,
+            )),
             criterion: criterion.prompt.clone(),
             transfer: lesson.transfer.prompt.clone(),
             reference,
@@ -210,10 +219,10 @@ impl Card {
         if let Some(clock) = &self.clock {
             body.push_str(clock);
         }
-        if let Some((path, description, credit)) = &self.reference {
+        if let Some((path, description, credit, reflect)) = &self.reference {
             body.push_str(&format!(
                 "<figure><p>{}</p><figcaption><p>{} · {}</p></figcaption></figure>",
-                photo(path, description, 510, 240)?,
+                crate::handedness::orient_html(photo(path, description, 510, 240)?, *reflect),
                 escape_html(description),
                 escape_html(credit)
             ));
@@ -302,7 +311,7 @@ pub(crate) fn edition_document(studies: &[PrintStudy]) -> Result<String> {
 }
 
 pub(crate) fn open_lesson(lesson: &Lesson, stage: usize, window: &mut Window, cx: &mut App) {
-    let card = Card::for_lesson(lesson, stage);
+    let card = Card::for_lesson(lesson, stage, crate::handedness::left(cx));
     open_export(
         "Print exercise card",
         &format!("{} - exercise card.html", file_title(&lesson.title)),
@@ -565,12 +574,12 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = Pack::load(root).unwrap();
         let lesson = pack.lesson("mug").unwrap();
-        let card = Card::for_lesson(lesson, 0).render().unwrap();
+        let card = Card::for_lesson(lesson, 0, false).render().unwrap();
         assert!(card.contains("data:image/png;base64,") && card.contains("Notebook and page"));
         assert!(card.contains(&crate::kit::card_html()));
         // A timed step's card names the studio clock's keys.
         assert!(card.contains(&crate::player::clock_keys_html(lesson, 0).unwrap()));
-        let transfer = Card::for_lesson(lesson, lesson.steps.len())
+        let transfer = Card::for_lesson(lesson, lesson.steps.len(), false)
             .render()
             .unwrap();
         assert!(!transfer.contains("data:image/png"));
@@ -586,7 +595,7 @@ mod tests {
             .join("../../content/schema/fixtures/format-2");
         let pack = Pack::load(root).unwrap();
         let lesson = &pack.lessons[0];
-        let card = Card::for_lesson(lesson, 1).render().unwrap();
+        let card = Card::for_lesson(lesson, 1, false).render().unwrap();
         assert!(card.contains("Step 2 · Drill"));
         assert!(card.contains(
             "<h2>Draw</h2><p><strong>Pull thirty light lines</strong></p><p>Fill a margin"
@@ -600,7 +609,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = Pack::load(root).unwrap();
         let mug = pack.lesson("mug").unwrap();
-        let card = Card::for_lesson(mug, 0).render().unwrap();
+        let card = Card::for_lesson(mug, 0, false).render().unwrap();
         assert!(mug.steps[0].prompt.starts_with("3 minutes · "));
         assert_eq!(card.matches("3 minutes").count(), 1, "{card}");
     }
@@ -611,7 +620,7 @@ mod tests {
             .join("../../content/schema/fixtures/demo-player");
         let pack = Pack::load(root).unwrap();
         let lesson = pack.lesson("demo-marks").unwrap();
-        let card = Card::for_lesson(lesson, 0).render().unwrap();
+        let card = Card::for_lesson(lesson, 0, false).render().unwrap();
         let stills = &lesson.demo("taper").unwrap().demonstration.stills;
         assert_eq!(card.matches("<figure>").count(), stills.len());
         assert!(card.contains(&escape_html(&stills[0].text)));
@@ -634,7 +643,7 @@ mod tests {
                 if photos.is_empty() {
                     continue;
                 }
-                let card = Card::for_lesson(lesson, stage).render().unwrap();
+                let card = Card::for_lesson(lesson, stage, false).render().unwrap();
                 assert_eq!(
                     card.matches("data:image/jpeg;base64,").count(),
                     2 * photos.len()
