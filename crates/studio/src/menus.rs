@@ -1,8 +1,15 @@
 //! The menu bar: every named action in `crate::keymap`, grouped by the place it applies.
 //!
-//! macOS gets the native menu bar. Linux has none, so the main window shows gpui-component's
-//! in-window menu bar built from the same menus. For testing on macOS, `DLE_STUDIO_INWINDOW_MENU=1`
-//! shows it too, and `=linux` lays it out as on Linux. `qa/MENUS.md` is generated from [`menus`].
+//! macOS gets the native menu bar. Linux has none, so the main window shows an in-window menu
+//! bar ([`MenuBar`]) built from the same menus, with gpui-component's popup menus. For testing on
+//! macOS, `DLE_STUDIO_INWINDOW_MENU=1` shows it too, and `=linux` lays it out as on Linux.
+//! `qa/MENUS.md` is generated from [`menus`].
+//!
+//! The in-window bar works from the keyboard as a Linux desktop's does: F10 opens the first menu
+//! and closes an open one, Alt with a menu's first letter opens that menu, Up and Down move
+//! through its items, Left and Right move to the neighbouring menu (or into and out of a
+//! submenu), Enter runs the item and Escape closes the menu. Closing gives focus back to where it
+//! was before the menu opened, and an item runs there.
 //!
 //! A menu item shows one shortcut. Some letters mean different things in places that never
 //! coincide: E opens skill evidence on the desk, a worked example in the catalog and an earlier
@@ -11,11 +18,15 @@
 //! shared letter appears once per menu and never twice in one menu. The keys themselves are
 //! unchanged: the studio handles a letter in the context in front before the menu sees it.
 use crate::keymap::*;
+use crate::player::accessibility::{StudioControl, accessible_name};
 use gpui::{
-    Action, AnyView, App, Entity, IntoElement, Keymap, Menu, MenuItem, ParentElement, Render,
-    Styled, SystemMenuType, Window, div, prelude::FluentBuilder, px, rgb,
+    Action, AnyView, App, AppContext as _, Context, DismissEvent, Entity, FocusHandle, Focusable,
+    HighlightStyle, InteractiveElement, IntoElement, Keymap, Menu, MenuItem, MouseButton,
+    ParentElement, Render, Role, StatefulInteractiveElement, Styled, StyledText, Subscription,
+    SystemMenuType, UnderlineStyle, Window, anchored, deferred, div, prelude::FluentBuilder, px,
+    rgb,
 };
-use gpui_component::{GlobalState, menu::AppMenuBar};
+use gpui_component::menu::PopupMenu;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Platform {
@@ -365,9 +376,6 @@ pub fn install(cx: &mut App) {
     cx.set_menus(bar());
     keymap.replace(live);
     if in_window() {
-        // The in-window bar reads its menus from gpui-component's state, not the platform's.
-        let owned = bar().into_iter().map(Menu::owned).collect();
-        GlobalState::global_mut(cx).set_app_menus(owned);
         // The in-window menu shows the highest-precedence binding, which is the latest added.
         cx.bind_keys(display_bindings(platform));
     }
@@ -489,6 +497,9 @@ fn keyboard_help(platform: Platform) -> String {
     let mut body = String::from(
         "<h1>Keyboard shortcuts</h1><p>Every studio command is in the menu bar. A letter acts in the place named by its menu: the same letter can mean one thing in the catalog and another on the desk.</p>",
     );
+    if platform == Platform::Linux {
+        body.push_str("<p>The menu bar is at the top of the studio window. F10 opens the first menu, and Alt with the underlined letter of a menu's name opens that menu. Up and Down move through a menu, Left and Right move to the next menu, Enter chooses the highlighted command and Escape closes the menu.</p>");
+    }
     let mut current = String::new();
     for (menu, label, keys, _) in rows(platform) {
         if menu != current {
@@ -508,22 +519,342 @@ fn keyboard_help(platform: Platform) -> String {
     document("Keyboard shortcuts", &body)
 }
 
+/// The letter that opens a menu with Alt on the in-window bar: the first letter of its name.
+pub fn mnemonic(name: &str) -> char {
+    name.chars()
+        .next()
+        .map(|c| c.to_ascii_lowercase())
+        .unwrap_or_default()
+}
+
+/// The menu bar inside the main window, for Linux, which has no native one.
+///
+/// gpui-component's `AppMenuBar` can be opened only with the pointer, so the studio keeps its
+/// own bar and reuses gpui-component's popup menus, which already move with Up and Down, run
+/// an item with Enter, close with Escape and enter a submenu with Right. The bar adds the keys
+/// that open a menu and move between menus (see [`crate::keymap`]).
+pub struct MenuBar {
+    platform: Platform,
+    names: Vec<&'static str>,
+    /// The menu that is open, by its place in the bar.
+    open: Option<usize>,
+    popup: Option<Entity<PopupMenu>>,
+    /// What had focus before the first menu opened. Items run there, and focus returns there.
+    origin: Option<FocusHandle>,
+    /// Alt is held, so each menu's letter is underlined.
+    alt: bool,
+    _dismiss: Option<Subscription>,
+}
+
+impl MenuBar {
+    pub fn new(cx: &mut App) -> Entity<Self> {
+        let platform = Platform::current();
+        cx.new(|_| Self {
+            platform,
+            names: menus(platform).iter().map(|s| s.name).collect(),
+            open: None,
+            popup: None,
+            origin: None,
+            alt: false,
+            _dismiss: None,
+        })
+    }
+
+    /// F10: open the first menu, or close the open one.
+    fn toggle_first(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.open.is_some() {
+            self.show(None, window, cx);
+        } else {
+            self.show_from_keys(0, window, cx);
+        }
+    }
+
+    /// Alt with a letter: open the menu whose name starts with it.
+    fn open_letter(&mut self, letter: char, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(ix) = self.names.iter().position(|name| mnemonic(name) == letter) {
+            self.show_from_keys(ix, window, cx);
+        }
+    }
+
+    /// Left and Right: open the neighbouring menu, wrapping at either end.
+    fn step(&mut self, by: isize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(open) = self.open else {
+            return;
+        };
+        let count = self.names.len() as isize;
+        let next = (open as isize + by).rem_euclid(count) as usize;
+        self.show_from_keys(next, window, cx);
+    }
+
+    /// Open menu `ix` from the keyboard with its first item highlighted, as a Linux desktop
+    /// does, so Enter runs it and assistive technology announces it.
+    fn show_from_keys(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.show(Some(ix), window, cx);
+        if let Some(popup) = &self.popup {
+            highlight_first_when_shown(popup.read(cx).focus_handle(cx), FIRST_ITEM_FRAMES, window);
+        }
+    }
+
+    /// A pointer or assistive technology pressed menu `ix`'s title.
+    fn toggle(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let target = if self.open == Some(ix) {
+            None
+        } else {
+            Some(ix)
+        };
+        self.show(target, window, cx);
+    }
+
+    /// Open menu `ix`, or with `None` close the open menu and give focus back to where it was.
+    fn show(&mut self, ix: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.open.is_none() && ix.is_some() {
+            self.origin = window.focused(cx);
+        }
+        // Dropping the subscription first keeps the old menu's dismissal from closing the bar.
+        self._dismiss = None;
+        self.popup = None;
+        self.open = ix;
+        match ix {
+            Some(ix) => {
+                let popup = self.build(ix, window, cx);
+                popup.read(cx).focus_handle(cx).focus(window, cx);
+                self._dismiss = Some(cx.subscribe_in(&popup, window, Self::dismissed));
+                self.popup = Some(popup);
+            }
+            None => {
+                if let Some(origin) = self.origin.take() {
+                    origin.focus(window, cx);
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    /// The open menu closed itself: Escape, a chosen item, or a click outside. It has already
+    /// given focus back to the origin, and a chosen item has run there.
+    fn dismissed(
+        &mut self,
+        _: &Entity<PopupMenu>,
+        _: &DismissEvent,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self._dismiss = None;
+        self.popup = None;
+        self.open = None;
+        self.origin = None;
+        cx.notify();
+    }
+
+    fn build(&self, ix: usize, window: &mut Window, cx: &mut Context<Self>) -> Entity<PopupMenu> {
+        let section = menus(self.platform).into_iter().nth(ix);
+        let (name, entries) = section.map_or(("", Vec::new()), |s| (s.name, s.entries));
+        let origin = self.origin.clone();
+        PopupMenu::build(window, cx, move |menu, window, cx| {
+            let menu = menu.accessibility_label(name);
+            let menu = match origin {
+                Some(origin) => menu.action_context(origin),
+                None => menu,
+            };
+            popup_items(menu, entries, window, cx)
+        })
+    }
+
+    fn trigger(
+        &self,
+        ix: usize,
+        name: &'static str,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let open = self.open == Some(ix);
+        let letter = mnemonic(name).to_ascii_uppercase();
+        let label = StyledText::new(name).when(self.alt || self.open.is_some(), |text| {
+            // The menu's letter, underlined while Alt is held or a menu is open.
+            let first = name.chars().next().map_or(0, char::len_utf8);
+            text.with_highlights([(
+                0..first,
+                HighlightStyle {
+                    underline: Some(UnderlineStyle {
+                        thickness: px(1.),
+                        color: None,
+                        wavy: false,
+                    }),
+                    ..Default::default()
+                },
+            )])
+        });
+        div()
+            .id(("menu", ix))
+            .relative()
+            .child(
+                div()
+                    .id(("menu-title", ix))
+                    .role(Role::MenuItem)
+                    .aria_label(accessible_name(name))
+                    .aria_expanded(open)
+                    .aria_keyshortcuts(format!("Alt+{letter}"))
+                    .px_2()
+                    .py_0p5()
+                    .rounded_md()
+                    .text_sm()
+                    .cursor_pointer()
+                    .text_color(rgb(crate::theme::TEXT))
+                    // The open menu's title takes the studio's selected fill.
+                    .when_else(
+                        open,
+                        |title| title.studio_selected(),
+                        |title| title.hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL))),
+                    )
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |this, _, window, cx| {
+                            // Keep the press from reaching the window behind the bar.
+                            window.prevent_default();
+                            cx.stop_propagation();
+                            this.toggle(ix, window, cx);
+                        }),
+                    )
+                    // Assistive technology presses the title without the pointer.
+                    .on_a11y_action(gpui::AccessibleAction::Click, {
+                        let bar = cx.entity().downgrade();
+                        move |_, window, cx| {
+                            let _ = bar.update(cx, |this, cx| this.toggle(ix, window, cx));
+                        }
+                    })
+                    .child(label),
+            )
+            .on_hover(cx.listener(move |this, hovered: &bool, window, cx| {
+                // While a menu is open, pointing at another title opens that menu instead.
+                if *hovered && this.open.is_some() && this.open != Some(ix) {
+                    this.show(Some(ix), window, cx);
+                }
+            }))
+            .when_some(self.popup.clone().filter(|_| open), |el, popup| {
+                el.child(deferred(
+                    anchored()
+                        .anchor(gpui::Anchor::TopLeft)
+                        .snap_to_window_with_margin(px(8.))
+                        .child(div().occlude().top_1().child(popup)),
+                ))
+            })
+    }
+}
+
+/// How many frames a newly opened menu may take to appear before its first item is highlighted.
+const FIRST_ITEM_FRAMES: u8 = 4;
+
+/// Highlight the first item of the menu that `menu` focuses, once a frame shows the menu.
+///
+/// gpui-component's menu highlights its first item on Down when none is highlighted, and offers
+/// no other way, so this sends it Down. The action is sent to the focused element as the last
+/// drawn frame placed it, so it waits until a frame shows the menu, and does nothing if focus
+/// has left the menu meanwhile.
+fn highlight_first_when_shown(menu: FocusHandle, frames: u8, window: &mut Window) {
+    window.on_next_frame(move |window, cx| {
+        if !menu.is_focused(window) {
+            return;
+        }
+        if !menu.is_rendered(window) {
+            if frames > 0 {
+                window.refresh();
+                highlight_first_when_shown(menu, frames - 1, window);
+            }
+            return;
+        }
+        // The menu's own Down, registered by gpui-component under this name.
+        if let Ok(down) = cx.build_action("ui::SelectDown", None) {
+            window.dispatch_action(down, cx);
+        }
+    });
+}
+
+/// `menu` with `entries` as its items. A submenu builds its own items once, when it is made.
+fn popup_items(
+    menu: PopupMenu,
+    entries: Vec<Entry>,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
+    entries.into_iter().fold(menu, |menu, entry| match entry {
+        Entry::Item(label, action) => menu.menu(label, action),
+        Entry::Submenu(name, entries) => {
+            let entries = std::cell::RefCell::new(Some(entries));
+            menu.submenu(name, window, cx, move |menu, window, cx| {
+                let entries = entries.borrow_mut().take().unwrap_or_default();
+                popup_items(menu, entries, window, cx)
+            })
+        }
+        Entry::Separator => menu.separator(),
+        // The Services menu belongs to the native macOS bar.
+        Entry::Services => menu,
+    })
+}
+
+impl Render for MenuBar {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let names = self.names.clone();
+        div()
+            .id("menu-bar")
+            .role(Role::MenuBar)
+            .aria_label(accessible_name("Menu bar"))
+            .key_context(MENU_BAR)
+            .on_action(cx.listener(|this, _: &PreviousMenu, window, cx| this.step(-1, window, cx)))
+            .on_action(cx.listener(|this, _: &NextMenu, window, cx| this.step(1, window, cx)))
+            .size_full()
+            .flex()
+            .items_center()
+            .gap_1()
+            .children({
+                let titles: Vec<_> = names
+                    .into_iter()
+                    .enumerate()
+                    .map(|(ix, name)| self.trigger(ix, name, cx))
+                    .collect();
+                titles
+            })
+    }
+}
+
 /// The main window's content with the in-window menu bar above it.
 pub struct Shell {
-    bar: Option<Entity<AppMenuBar>>,
+    bar: Option<Entity<MenuBar>>,
     studio: AnyView,
 }
 
 impl Shell {
     pub fn new(studio: AnyView, cx: &mut App) -> Self {
-        let bar = in_window().then(|| AppMenuBar::new(cx));
+        let bar = in_window().then(|| MenuBar::new(cx));
         Self { bar, studio }
     }
 }
 
 impl Render for Shell {
-    fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut gpui::Context<Self>) -> impl IntoElement {
         div()
+            .id("menu-shell")
+            .key_context(MENU_SHELL)
+            .on_action(cx.listener(|this, _: &OpenMenuBar, window, cx| {
+                if let Some(bar) = &this.bar {
+                    bar.update(cx, |bar, cx| bar.toggle_first(window, cx));
+                }
+            }))
+            .on_action(cx.listener(|this, letter: &OpenMenu, window, cx| {
+                if let Some(bar) = &this.bar {
+                    bar.update(cx, |bar, cx| bar.open_letter(letter.0, window, cx));
+                }
+            }))
+            .on_modifiers_changed(cx.listener(
+                |this, event: &gpui::ModifiersChangedEvent, _, cx| {
+                    if let Some(bar) = &this.bar {
+                        bar.update(cx, |bar, cx| {
+                            if bar.alt != event.modifiers.alt {
+                                bar.alt = event.modifiers.alt;
+                                cx.notify();
+                            }
+                        });
+                    }
+                },
+            ))
             .size_full()
             .flex()
             .flex_col()
@@ -550,9 +881,11 @@ const PREAMBLE: &str = "# Menu bar
 <!-- Generated from crates/studio/src/menus.rs. Regenerate with:
      UPDATE_MENU_TABLE=1 cargo test --locked --offline -p drawing-studio menu_table -->
 
-Every named action in `crates/studio/src/keymap.rs` appears in exactly one menu, with the shortcut shown below. macOS uses the native menu bar; Linux shows the same menus in a bar inside the main window (gpui-component's `AppMenuBar`). The two differ only where the platforms' conventions do: macOS has the application menu (Hide, Quit) and a Window menu, and full screen is Control–Command–F; on Linux, Quit ends the File menu and full screen is F11.
+Every named action in `crates/studio/src/keymap.rs` appears in exactly one menu, with the shortcut shown below. macOS uses the native menu bar; Linux shows the same menus in a bar inside the main window (the studio's `MenuBar`, with gpui-component's popup menus). The two differ only where the platforms' conventions do: macOS has the application menu (Hide, Quit) and a Window menu, and full screen is Control–Command–F; on Linux, Quit ends the File menu and full screen is F11.
 
 A menu item shows one shortcut. Some letters mean different things in places that never coincide: E opens skill evidence on the desk, a worked example in the catalog and an earlier study among practice choices; P opens the portfolio, the first prerequisite and a project; C reviews the drawing on the lesson and copies terrain profiles. Each of those actions is its own item, and the menus follow the key contexts (Go, Lesson, Catalog, Tools, Practice), so a shared letter appears once per menu and never twice in one menu. Choosing an item acts on the window in front; items whose window is not in front are disabled on macOS.
+
+The in-window bar works without a pointer, as menu bars do on Linux desktops. F10 opens the first menu with its first item highlighted, and F10 again closes it. Alt with a menu's first letter opens that menu; the letters are underlined while Alt is held or a menu is open (on the Linux layout: File, View, Go, Lesson, Catalog, Tools, Practice, Help; the macOS test layout adds Drawing Studio and Window). Up and Down move through the items and wrap at either end, Right enters a submenu and Left leaves it, and from an item without a submenu Left and Right open the neighbouring menu. Enter runs the highlighted item where focus was before the menu opened; Escape closes the menu and gives focus back there. The bar is a named menu bar for assistive technology, each title a named menu item that reports whether it is open and its Alt shortcut, and each open menu a named menu. These keys work the bar itself, so no menu lists them; `qa/KEYBOARD_ACTIONS.md` does.
 
 ";
 
@@ -609,6 +942,10 @@ mod tests {
                     .filter(|(_, _, a)| a.partial_eq(action))
                     .map(|(menu, label, _)| format!("{menu} > {label}"))
                     .collect();
+                if MENU_BAR_KEYS.contains(&action.name()) {
+                    assert!(homes.is_empty(), "{} works the menu bar", action.name());
+                    continue;
+                }
                 let absent = match platform {
                     Platform::Mac => LINUX_ONLY.as_slice(),
                     Platform::Linux => MAC_ONLY.as_slice(),
@@ -855,6 +1192,35 @@ mod tests {
             !body.contains("windows()"),
             "front_window must not fall back to the first window"
         );
+    }
+
+    #[test]
+    fn every_in_window_menu_opens_with_alt_and_its_letter() {
+        for platform in [Platform::Mac, Platform::Linux] {
+            let mut letters = BTreeSet::new();
+            for section in menus(platform) {
+                let letter = mnemonic(section.name);
+                assert!(
+                    letters.insert(letter),
+                    "{platform:?}: two menus start with {letter}"
+                );
+                let keys = format!("alt-{letter}");
+                assert!(
+                    shortcuts().iter().any(|s| s.keys == keys
+                        && s.context == Some(MENU_SHELL)
+                        && s.binding.action().partial_eq(&OpenMenu(letter))),
+                    "{platform:?} {} has no {keys}",
+                    section.name
+                );
+            }
+        }
+        let f10: Vec<_> = shortcuts()
+            .into_iter()
+            .filter(|s| s.keys == "f10")
+            .collect();
+        assert_eq!(f10.len(), 1);
+        assert!(f10[0].binding.action().partial_eq(&OpenMenuBar));
+        assert!(keyboard_help(Platform::Linux).contains("F10 opens the first menu"));
     }
 
     #[test]

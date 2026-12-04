@@ -4,6 +4,7 @@ mod coach;
 mod drills;
 mod guides;
 mod keymap;
+mod kit;
 mod menus;
 mod paper_screens;
 mod player;

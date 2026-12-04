@@ -78,6 +78,33 @@ pub struct Predict(pub usize);
 #[action(namespace = studio, no_json)]
 pub struct MoveCursor(pub i8, pub i8);
 
+/// Open the in-window menu bar's first menu, or close the open menu (I-menu-keyboard).
+#[derive(Clone, Copy, PartialEq, Debug, Action)]
+#[action(namespace = studio, no_json)]
+pub struct OpenMenuBar;
+
+/// Open the in-window menu whose name starts with this lower-case letter.
+#[derive(Clone, Copy, PartialEq, Debug, Action)]
+#[action(namespace = studio, no_json)]
+pub struct OpenMenu(pub char);
+
+actions!(studio, [PreviousMenu, NextMenu]);
+
+/// The actions that work the in-window menu bar itself. They are its own keys, as the arrow
+/// keys inside an open menu are, so no menu lists them.
+#[cfg(test)]
+pub(crate) const MENU_BAR_KEYS: [&str; 4] = [
+    "studio::OpenMenuBar",
+    "studio::OpenMenu",
+    "studio::PreviousMenu",
+    "studio::NextMenu",
+];
+
+/// The main window with the in-window menu bar above the studio, while either has focus.
+pub(crate) const MENU_SHELL: &str = "MenuShell";
+/// The in-window menu bar while one of its menus is open.
+pub(crate) const MENU_BAR: &str = "MenuBar";
+
 /// Main studio window, all screens. Bindings here work even while a text field is focused.
 const STUDIO: &str = "Studio";
 /// Main studio window when no text field has focus: typed letters stay in the field.
@@ -381,8 +408,56 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "Move focus to the previous control",
         ),
     ]);
+    rows.extend(in_window_menu_rows());
     rows.extend(menu_bar_rows());
     rows
+}
+
+/// Keys of the in-window menu bar, which Linux shows in place of a native one: F10 opens the
+/// first menu and Alt with a menu's first letter opens that menu, as on a Linux desktop. Inside
+/// an open menu, Up, Down, Enter and Escape are gpui-component's menu keys; Left and Right move
+/// to the neighbouring menu when the item has no submenu.
+fn in_window_menu_rows() -> Vec<Shortcut> {
+    vec![
+        row(
+            "f10",
+            OpenMenuBar,
+            MENU_SHELL,
+            "Open the first menu of the in-window menu bar, or close the open menu",
+        ),
+        row(
+            "alt-d",
+            OpenMenu('d'),
+            MENU_SHELL,
+            "Open the Drawing Studio menu (in-window menu bar on macOS)",
+        ),
+        row("alt-f", OpenMenu('f'), MENU_SHELL, "Open the File menu"),
+        row("alt-v", OpenMenu('v'), MENU_SHELL, "Open the View menu"),
+        row("alt-g", OpenMenu('g'), MENU_SHELL, "Open the Go menu"),
+        row("alt-l", OpenMenu('l'), MENU_SHELL, "Open the Lesson menu"),
+        row("alt-c", OpenMenu('c'), MENU_SHELL, "Open the Catalog menu"),
+        row("alt-t", OpenMenu('t'), MENU_SHELL, "Open the Tools menu"),
+        row("alt-p", OpenMenu('p'), MENU_SHELL, "Open the Practice menu"),
+        row(
+            "alt-w",
+            OpenMenu('w'),
+            MENU_SHELL,
+            "Open the Window menu (in-window menu bar on macOS)",
+        ),
+        row("alt-h", OpenMenu('h'), MENU_SHELL, "Open the Help menu"),
+        row(
+            "left",
+            PreviousMenu,
+            MENU_BAR,
+            "Open the menu to the left (from an item without a submenu)",
+        ),
+        row(
+            "right",
+            NextMenu,
+            MENU_BAR,
+            "Open the menu to the right (from an item without a submenu)",
+        ),
+    ]
 }
 
 // Menu bar commands (I-menu-bar). These act on whichever window is in front, so they are
@@ -492,6 +567,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | The practice choices window |
 | `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
+| `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
+| `MenuBar` | The in-window menu bar while one of its menus is open |
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
@@ -738,6 +815,24 @@ mod tests {
             ["studio::CloseWindow"]
         );
         assert!(dispatched("tab", &["Root", "Studio Desk"]).is_empty());
+    }
+
+    #[test]
+    fn the_in_window_menu_bar_opens_from_the_keyboard_without_taking_lesson_keys() {
+        let lesson = &["Root", "MenuShell", "Studio Lesson"];
+        assert_eq!(dispatched("f10", lesson), ["studio::OpenMenuBar"]);
+        assert_eq!(dispatched("alt-f", lesson), ["studio::OpenMenu"]);
+        let field = &["Root", "MenuShell", "Studio Desk", "Input"];
+        assert_eq!(dispatched("alt-h", field), ["studio::OpenMenu"]);
+        // The arrows still step the lesson; they move between menus only while one is open.
+        assert_eq!(dispatched("left", lesson), ["studio::PreviousStage"]);
+        let open = &["Root", "MenuShell", "MenuBar", "PopupMenu"];
+        assert_eq!(dispatched("left", open), ["studio::PreviousMenu"]);
+        assert_eq!(dispatched("right", open), ["studio::NextMenu"]);
+        assert_eq!(dispatched("f10", open), ["studio::OpenMenuBar"]);
+        // With the native macOS menu there is no in-window bar, and F10 does nothing.
+        assert!(dispatched("f10", &["Root", "Studio Lesson"]).is_empty());
+        assert!(dispatched("alt-f", &["Root", "Studio Lesson"]).is_empty());
     }
 
     #[test]

@@ -18,6 +18,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `TileGrid` | The tile preview's outline grid |
 | `Choices` | The practice choices window |
 | `SecondaryWindow` | Every window other than the main studio window: sketchbook archives, print export, review a drawing, compare two studies, paper screens, comparison guides, terrain profile, tile preview and practice choices |
+| `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
+| `MenuBar` | The in-window menu bar while one of its menus is open |
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
@@ -118,6 +120,19 @@ Nothing in a lesson advances on a timer. Left and Right move one step at a time 
 | `escape` | `studio::Dismiss` | `SecondaryWindow` | Close this window |
 | `tab` | `studio::FocusNext` | `SecondaryWindow` | Move focus to the next control |
 | `shift-tab` | `studio::FocusPrevious` | `SecondaryWindow` | Move focus to the previous control |
+| `f10` | `studio::OpenMenuBar` | `MenuShell` | Open the first menu of the in-window menu bar, or close the open menu |
+| `alt-d` | `studio::OpenMenu` | `MenuShell` | Open the Drawing Studio menu (in-window menu bar on macOS) |
+| `alt-f` | `studio::OpenMenu` | `MenuShell` | Open the File menu |
+| `alt-v` | `studio::OpenMenu` | `MenuShell` | Open the View menu |
+| `alt-g` | `studio::OpenMenu` | `MenuShell` | Open the Go menu |
+| `alt-l` | `studio::OpenMenu` | `MenuShell` | Open the Lesson menu |
+| `alt-c` | `studio::OpenMenu` | `MenuShell` | Open the Catalog menu |
+| `alt-t` | `studio::OpenMenu` | `MenuShell` | Open the Tools menu |
+| `alt-p` | `studio::OpenMenu` | `MenuShell` | Open the Practice menu |
+| `alt-w` | `studio::OpenMenu` | `MenuShell` | Open the Window menu (in-window menu bar on macOS) |
+| `alt-h` | `studio::OpenMenu` | `MenuShell` | Open the Help menu |
+| `left` | `studio::PreviousMenu` | `MenuBar` | Open the menu to the left (from an item without a submenu) |
+| `right` | `studio::NextMenu` | `MenuBar` | Open the menu to the right (from an item without a submenu) |
 | `secondary-w` | `studio::CloseWindow` | global | Close the front window |
 | `ctrl-cmd-f` | `studio::ToggleFullScreen` | global | Enter or leave full screen (macOS) |
 | `f11` | `studio::ToggleFullScreen` | global | Enter or leave full screen (Linux) |
