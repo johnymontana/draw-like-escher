@@ -23,7 +23,7 @@ from xml.etree import ElementTree
 
 GLOBALS = [
     ("wl_compositor", 6), ("wl_seat", 8), ("wl_output", 4),
-    ("xdg_wm_base", 5), ("wl_shm", 1),
+    ("xdg_wm_base", 5), ("wl_shm", 1), ("wl_data_device_manager", 3),
 ]
 KEYS = {"f9": 67, "f6": 64, "f8": 66, "f10": 68, "d": 32, "pagedown": 109, "pageup": 104, "tab": 15, "f1": 59, "f2": 60, "left": 105, "right": 106, "h": 35, "r": 19, "esc": 1, "+": 13,
         "-": 12, "space": 57, "l": 38, "down": 108, "up": 103, "enter": 28, "i": 23,
@@ -70,6 +70,9 @@ class Display:
         self.configured = set()
         self.pointer = None
         self.keyboard = None
+        self.data_device = None
+        self.offer_paths = {}
+        self.next_offer = 0xff000000  # Wayland server-created object IDs
         self.window = None
         self.frame = None
         self.window_frames = {}
@@ -163,6 +166,16 @@ class Display:
                 self.keyboard = args[0]
                 self.emit(self.keyboard, "keymap", 1, self.keymap.fileno(), self.keymap.tell())
                 self.emit(self.keyboard, "repeat_info", 25, 600)
+            case "wl_data_device_manager", "get_data_device":
+                self.data_device = args[0]
+            case "wl_data_offer", "receive":
+                mime_type, fd = args
+                with os.fdopen(fd, "wb") as target:
+                    if mime_type == "text/uri-list":
+                        target.write((self.offer_paths[obj].as_uri() + "\r\n").encode())
+            case "wl_data_offer", "destroy":
+                self.offer_paths.pop(obj, None)
+                del self.objects[obj]
             case "wl_shm", "create_pool":
                 self.pools[args[0]] = args[1]
             case "wl_shm_pool", "create_buffer":
@@ -251,6 +264,8 @@ class Display:
 
     def capture(self, index, previous):
         label = "typed" if previous.startswith("type=") else previous
+        if previous.startswith("holdfile@"):
+            label = "held-file"
         (self.directory / f"{index:02}-{label}.ppm").write_bytes(self.frame)
 
     def text_position(self, description):
@@ -300,6 +315,25 @@ class Display:
             self.emit(self.keyboard, "key", self.serial + 5, now, 42, 0)
             self.emit(self.keyboard, "modifiers", self.serial + 6, 0, 0, 0, 0)
             return
+        if name.startswith("holdfile@"):
+            coords, path = name.removeprefix("holdfile@").split("=", 1)
+            x, y = map(int, coords.split(","))
+            if self.data_device is None:
+                raise RuntimeError("studio has no Wayland data device for file drops")
+            offer = self.next_offer
+            self.next_offer += 1
+            self.objects[offer] = "wl_data_offer"
+            self.offer_paths[offer] = Path(path).resolve(strict=True)
+            self.emit(self.data_device, "data_offer", offer)
+            self.emit(offer, "offer", "text/uri-list")
+            self.emit(offer, "source_actions", 1)
+            self.emit(offer, "action", 1)
+            self.emit(self.data_device, "enter", self.serial, self.window, x*256, y*256, offer)
+            return
+        if name == "dropfile":
+            self.emit(self.data_device, "drop")
+            self.emit(self.data_device, "leave")
+            return
         if name.startswith(("press@", "move@", "release@", "click@")):
             action, coords = name.split("@")
             x, y = map(int, coords.split(","))
@@ -347,9 +381,11 @@ def main():
     parser.add_argument("--interrupt", action="store_true", help="end the test with SIGKILL to exercise recovery")
     parser.add_argument("--size", default="980x720", help="window size in pixels")
     parser.add_argument("--data", type=Path, help="reuse this isolated learner data directory across runs")
-    parser.add_argument("keys", nargs="*", help="keys or click, press, move and release inputs at @X,Y before Ctrl-Q")
+    parser.add_argument("keys", nargs="*", help="keys, pointer inputs at @X,Y or holdfile@X,Y=PATH then dropfile before Ctrl-Q")
     args = parser.parse_intermixed_args()
     for key in args.keys:
+        if key == "dropfile" or re.fullmatch(r"holdfile@[0-9]+,[0-9]+=.+", key):
+            continue
         if key.startswith("expect=") and re.fullmatch(r"[A-Za-z0-9 -]+", key[7:]):
             continue
         if key.startswith("clicktext=") and re.fullmatch(r"[A-Za-z0-9 -]+(#[1-9][0-9]*)?", key[10:]):
