@@ -12,4 +12,5 @@ publish = false
 # gpui-pre is a crates.io snapshot of Zed's GPUI with the AccessKit bridge
 # (ADR-accessibility-architecture). Its platform crate needs font-kit to draw text.
 gpui = { package = "gpui-pre", version = "=0.3.15" }
-gpui_platform = { package = "gpui-pre-platform", version = "=0.3.15", features = ["font-kit", "wayland", "x11"] }
+# Its only default feature, multithreaded, is for the WebAssembly platform: keep it off.
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.15", default-features = false, features = ["font-kit", "wayland", "x11"] }
