@@ -1,10 +1,11 @@
 #[path = "accessibility.rs"]
 pub(crate) mod accessibility;
-use accessibility::{Presentation, Settle, StudioControl, group, heading, picture, status, words};
+use accessibility::{Presentation, Settle, group, heading, picture, status, words};
 #[path = "browser.rs"]
 mod browser;
 #[path = "clock.rs"]
 mod clock;
+pub(crate) use clock::clock_keys_html;
 #[path = "commands.rs"]
 mod commands;
 #[path = "footer.rs"]
@@ -13,6 +14,9 @@ mod footer;
 mod lesson_demo;
 #[path = "shell.rs"]
 mod shell;
+#[path = "step_words.rs"]
+mod step_words;
+pub(crate) use step_words::{html as step_html, lesson_step};
 #[path = "study.rs"]
 mod study;
 use crate::theme::rgb;
@@ -71,7 +75,9 @@ impl Player {
     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
-        let presentation = Presentation::load(cx);
+        let mut presentation = Presentation::load(cx);
+        // The system's reduce-motion setting turns reduced motion on as well.
+        presentation.follow_system_motion(cx);
         let mut player = Self {
             desk: StudyDesk::default(),
             rooms: shell::Rooms::new(&presentation.keys, cx),
@@ -94,6 +100,14 @@ impl Player {
             art_ratios: HashMap::new(),
             demo: None,
         };
+        // The system's reduce-motion setting can change while the studio runs: read it again
+        // whenever the window comes forward.
+        cx.observe_window_activation(window, |this, window, cx| {
+            if window.is_window_active() && this.presentation.follow_system_motion(cx) {
+                cx.notify();
+            }
+        })
+        .detach();
         player.open_library(window, cx);
         player
     }
@@ -104,7 +118,10 @@ impl Player {
             .filter(|_| !self.hidden)
             .map(|a| a.file.clone());
         if let Err(err) = crate::guides::open(cx, image, self.lesson().title.clone()) {
-            self.tool_error = Some(format!("Could not open the comparison guides. {err:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the comparison guides. {}",
+                crate::trouble::plain(&err)
+            ));
             cx.notify();
         }
     }
@@ -117,7 +134,10 @@ impl Player {
     }
     fn open_terrain(&mut self, cx: &mut Context<Self>) {
         if let Err(error) = crate::terrain::open(cx) {
-            self.tool_error = Some(format!("Could not open the terrain profile. {error:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the terrain profile. {}",
+                crate::trouble::plain(&error)
+            ));
             cx.notify();
         }
     }
@@ -459,11 +479,10 @@ impl Player {
         let demo = self.step_demo(cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
-        let (phase, prompt, criterion) = match step {
-            Some(s) => (stage_name(&s.kind), &s.prompt, s.criterion.as_deref()),
+        let (phase, criterion) = match step {
+            Some(s) => (stage_name(&s.kind), s.criterion.as_deref()),
             None => (
                 "Independent drawing",
-                &lesson.transfer.prompt,
                 Some(lesson.transfer.criterion.as_str()),
             ),
         };
@@ -474,15 +493,15 @@ impl Player {
         // The lesson title leads only the opening step; afterwards it is a small breadcrumb and
         // the step's own instruction is the largest text on screen.
         let opening = self.stage == 0;
-        let step_words = step_text(prompt);
+        let step_words = lesson_step(lesson, self.stage);
         let mut position = format!(
             "{phase}    ·    Step {} of {}",
             self.stage + 1,
             lesson.steps.len() + 1
         );
-        if let Some(duration) = step_words.duration {
+        for part in step_words.line_parts() {
             position.push_str("    ·    ");
-            position.push_str(duration);
+            position.push_str(part);
         }
         let instructions = div()
             .flex()
@@ -674,53 +693,20 @@ impl Player {
                 check_card,
             )
         };
-        base.child(
-            div()
-                .flex()
-                .items_center()
-                .justify_between()
-                .flex_wrap()
-                .border_b_1()
-                .border_color(rgb(crate::theme::BORDER))
-                .px(crate::theme::GUTTER)
-                .py(crate::theme::BAND_PAD_Y)
-                .child(self.display_toggle(cx))
-                .child(
-                    self.presentation
-                        .keys
-                        .control("open-sketchbook", "Sketchbook")
-                        .studio_link()
-                        .cursor_pointer()
-                        .text_sm()
-                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
-                        .underline()
-                        .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
-                        .child("Sketchbook"),
+        // The lesson keeps no band of its own: the rail reaches the sketchbook, the breadcrumb
+        // reaches the catalogue and holds the Display toggle.
+        base
+            // A tool that could not open says so, and assistive technology announces it.
+            .when_some(self.tool_error.clone(), |el, error| {
+                el.child(
+                    status("tool-error", error)
+                        .px(crate::theme::GUTTER)
+                        .text_sm(),
                 )
-                .child(
-                    self.presentation
-                        .keys
-                        .control("open-catalog", "All lessons")
-                        .studio_link()
-                        .cursor_pointer()
-                        .text_sm()
-                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
-                        .underline()
-                        .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx)))
-                        .child("All lessons"),
-                ),
-        )
-        // A tool that could not open says so, and assistive technology announces it.
-        .when_some(self.tool_error.clone(), |el, error| {
-            el.child(
-                status("tool-error", error)
-                    .px(crate::theme::GUTTER)
-                    .text_sm(),
-            )
-        })
-        .child(stage)
-        .children(check_card)
-        .child(footer)
+            })
+            .child(stage)
+            .children(check_card)
+            .child(footer)
     }
 }
 
@@ -839,8 +825,8 @@ struct StepText<'a> {
 /// closing full stop. Some prompts open with a duration, as in "30 seconds · Look at ...". The
 /// duration is not the instruction: it is lifted out and shown beside the phase and step
 /// position, so the headline begins with the action. Any other lead-in before a " · ", such as
-/// "Panel 1", stays part of the headline. Authored headlines replace this rule when lessons
-/// gain a headline field.
+/// "Panel 1", stays part of the headline. A format 2 step's authored headline and minutes
+/// replace this rule (`step_words::lesson_step`).
 fn step_text(prompt: &str) -> StepText<'_> {
     let prompt = prompt.trim();
     let (duration, rest) = match prompt.split_once(" · ") {
@@ -972,12 +958,10 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = Pack::load(root).unwrap();
         for lesson in &pack.lessons {
-            let prompts = lesson
-                .steps
-                .iter()
-                .map(|s| &s.prompt)
-                .chain([&lesson.transfer.prompt]);
-            let headlines: Vec<_> = prompts.map(|p| step_text(p).headline).collect();
+            // The headline the step shows: authored, or read from the prompt.
+            let headlines: Vec<_> = (0..=lesson.steps.len())
+                .map(|n| super::lesson_step(lesson, n).headline)
+                .collect();
             for (n, headline) in headlines.iter().enumerate() {
                 assert!(
                     !headline.is_empty(),

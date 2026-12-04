@@ -8,7 +8,7 @@ Statuses:
 - **exception**: the step deliberately has no picture, for the reason given.
 - **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
 
-Totals: 193 steps; 134 illustrated, 59 exceptions, 0 pending. Every lesson has at least one illustrated step.
+Totals: 207 steps; 143 illustrated, 64 exceptions, 0 pending. Every lesson has at least one illustrated step.
 
 Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide, or 4000 pixels wide for the mug, marks and line-weight lessons, whose art is checked on a full-screen stage (I-art-resolution; `tools/render-art`). They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The transfer exercise at the end of each lesson is not a step: the player shows it as the last stage (for the mug, “Step 11 of 11”), but lesson format 1 gives it no picture field, so it is not listed and cannot be illustrated until a later lesson format allows it.
 
@@ -134,6 +134,20 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 5 | `reshape` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`flat`) |
 | 6 | `mask` | self-check | illustrated | `cross` · existing picture, now also shown at this step |
 
+## `ellipses` · Ellipses with round ends
+
+`content/studio/foundations/ellipses/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `first-try` | practice | exception | Try-first baseline: the three ellipses are drawn before any example, so a picture would set the answer. |
+| 2 | `axes` | example | illustrated | `axes` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 3 | `orbit` | example | illustrated | `orbit` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 4 | `twenty` | drill | illustrated | `drill` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 5 | `pointed` | error | illustrated | `pointed` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+| 6 | `round-again` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`pointed`, left panel) |
+| 7 | `axes-check` | self-check | illustrated | `check` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
+
 ## `space` · A box and a cup at eye level
 
 `content/studio/foundations/space/lesson.json`
@@ -172,6 +186,20 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 4 | `stamp` | error | illustrated | `regular` |
 | 5 | `edit` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`regular`) |
 | 6 | `back-up` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+
+## `edges` · Hard, soft and lost edges
+
+`content/studio/foundations/edges/lesson.json`
+
+| # | Step | Kind | Status | Picture or reason |
+| --- | --- | --- | --- | --- |
+| 1 | `try-first` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. |
+| 2 | `three-kinds` | example | illustrated | `kinds` · new, AI-drawn (I-edges-lesson), awaiting illustrator review. Vector strokes cannot fade as graphite does: a real graphite plate of the three edges is needed (I-graphite-plates). |
+| 3 | `feather` | drill | illustrated | `feather` · new, AI-drawn (I-edges-lesson), awaiting illustrator review |
+| 4 | `lost-and-found` | example | illustrated | `map` · new, AI-drawn (I-edges-lesson) from the strokes of the `lost-found` demonstration the step also shows, awaiting illustrator and educator review. A real graphite plate of the finished egg is needed for a true soft edge (I-graphite-plates). |
+| 5 | `outline` | error | illustrated | `wire` · new, AI-drawn (I-edges-lesson), awaiting illustrator review |
+| 6 | `soften` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`wire`, `map`) |
+| 7 | `trace` | self-check | exception | The check runs on the real egg and the learner's own page, traced with the pencil, so a picture would add nothing or give the answer away. |
 
 ## `compose` · Choose the first place the eye lands
 

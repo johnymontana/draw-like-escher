@@ -1,0 +1,3911 @@
+{
+  "svg": "lost-found.strokes.svg",
+  "title": "Lost and found edges",
+  "crop": [
+    100,
+    110,
+    560,
+    260
+  ],
+  "speed": 400,
+  "pause_ms": 120,
+  "strokes": [
+    {
+      "shape": "1",
+      "skip": true,
+      "note": "The page colour, not a mark."
+    },
+    {
+      "shape": "#s1",
+      "pressure": [
+        0.0,
+        0.6,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.7,
+        0.3,
+        0.0
+      ],
+      "tone": 0.28,
+      "width": [
+        0.3,
+        1.8
+      ],
+      "duration_ms": 1000,
+      "pause_ms": 0,
+      "pace": "ease",
+      "caption": "With the 2H barely pressed, place the egg with light lines down its right side and along its bottom.",
+      "note": "2H layout. Tone is fixed within a stroke and a stroke cannot be erased, so the lost edges are planned as gaps: two short swelling pieces on the lit side, and nothing at the lower right where the dark side will meet the table shadow."
+    },
+    {
+      "shape": "#s2",
+      "pressure": [
+        0.0,
+        0.6,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.7,
+        0.3,
+        0.0
+      ],
+      "tone": 0.28,
+      "width": [
+        0.3,
+        1.8
+      ],
+      "duration_ms": 1000,
+      "pause_ms": 350,
+      "pace": "ease",
+      "caption": "Leave a gap at the lower right, where the egg's dark side will run into its shadow on the table."
+    },
+    {
+      "shape": "#s3",
+      "pressure": "swell",
+      "tone": 0.28,
+      "width": [
+        0.3,
+        1.8
+      ],
+      "duration_ms": 420,
+      "pause_ms": 500,
+      "pace": "ease",
+      "caption": "On the lit side, touch in only two short pieces of the outline and leave a gap at the top."
+    },
+    {
+      "shape": "#s4",
+      "pressure": "swell",
+      "tone": 0.28,
+      "width": [
+        0.3,
+        1.8
+      ],
+      "duration_ms": 360,
+      "pause_ms": 200,
+      "pace": "ease",
+      "still": "Light 2H lines place the egg down its right side and along its bottom. There is a gap at the lower right, where the egg will meet its shadow, and on the lit side only two short pieces of outline and a gap at the top: a guide, not an edge yet."
+    },
+    {
+      "shape": "#s5",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 1000,
+      "pace": "ease",
+      "caption": "With the HB, start each stroke in the air where the egg turns from the light, and land it firmly at the egg's edge.",
+      "note": "First HB layer. The pressure list starts at 0: the stroke starts in the air, so the soft edge comes from lifted, staggered starts."
+    },
+    {
+      "shape": "#s6",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s7",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s8",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s9",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s10",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s11",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s12",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s13",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s14",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s15",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s16",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.15,
+        0.25,
+        0.4,
+        0.58,
+        0.75,
+        0.9,
+        0.98,
+        1.0,
+        0.92,
+        0.41,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s17",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.15,
+        0.25,
+        0.4,
+        0.58,
+        0.75,
+        0.9,
+        0.98,
+        1.0,
+        0.95,
+        0.42,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s18",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.15,
+        0.25,
+        0.4,
+        0.58,
+        0.75,
+        0.9,
+        0.98,
+        1.0,
+        0.91,
+        0.4,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s19",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.26,
+        0.41,
+        0.59,
+        0.77,
+        0.91,
+        0.99,
+        1.0,
+        0.8,
+        0.36,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s20",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.26,
+        0.41,
+        0.59,
+        0.76,
+        0.91,
+        0.98,
+        1.0,
+        0.83,
+        0.37,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s21",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.26,
+        0.42,
+        0.6,
+        0.78,
+        0.91,
+        0.99,
+        1.0,
+        0.72,
+        0.33,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s22",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.42,
+        0.61,
+        0.78,
+        0.92,
+        1.0,
+        1.0,
+        0.68,
+        0.31,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s23",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.26,
+        0.41,
+        0.59,
+        0.77,
+        0.91,
+        0.99,
+        1.0,
+        0.78,
+        0.35,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s24",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.26,
+        0.41,
+        0.59,
+        0.76,
+        0.91,
+        0.98,
+        1.0,
+        0.85,
+        0.38,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s25",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.43,
+        0.61,
+        0.79,
+        0.92,
+        1.0,
+        1.0,
+        0.66,
+        0.3,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s26",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.43,
+        0.62,
+        0.79,
+        0.92,
+        1.0,
+        1.0,
+        0.63,
+        0.29,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease",
+      "still": "Halfway through the first layer. Each HB stroke starts in the air at the turn, so its light end makes no line, and lands firm at the egg's edge."
+    },
+    {
+      "shape": "#s27",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.42,
+        0.6,
+        0.78,
+        0.92,
+        0.99,
+        1.0,
+        0.72,
+        0.33,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s28",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.43,
+        0.62,
+        0.79,
+        0.92,
+        1.0,
+        1.0,
+        0.62,
+        0.29,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s29",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.42,
+        0.61,
+        0.78,
+        0.92,
+        0.99,
+        1.0,
+        0.71,
+        0.32,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s30",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.86,
+        0.5,
+        0.24,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s31",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.87,
+        0.51,
+        0.25,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s32",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.86,
+        0.5,
+        0.24,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s33",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.18,
+        0.3,
+        0.47,
+        0.68,
+        0.84,
+        0.95,
+        1.0,
+        0.73,
+        0.43,
+        0.21,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s34",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.28,
+        0.43,
+        0.62,
+        0.8,
+        0.93,
+        1.0,
+        1.0,
+        0.61,
+        0.28,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s35",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.84,
+        0.49,
+        0.24,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s36",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.18,
+        0.31,
+        0.48,
+        0.68,
+        0.85,
+        0.96,
+        0.98,
+        0.71,
+        0.42,
+        0.21,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s37",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.32,
+        0.5,
+        0.71,
+        0.87,
+        0.97,
+        0.88,
+        0.63,
+        0.38,
+        0.19,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s38",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.18,
+        0.3,
+        0.47,
+        0.67,
+        0.84,
+        0.95,
+        1.0,
+        0.76,
+        0.44,
+        0.22,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s39",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.83,
+        0.49,
+        0.24,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s40",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.34,
+        0.52,
+        0.73,
+        0.9,
+        0.98,
+        0.79,
+        0.54,
+        0.34,
+        0.17,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s41",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.18,
+        0.3,
+        0.47,
+        0.68,
+        0.85,
+        0.95,
+        1.0,
+        0.73,
+        0.42,
+        0.21,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s42",
+      "pressure": [
+        0.0,
+        0.05,
+        0.11,
+        0.22,
+        0.39,
+        0.61,
+        0.81,
+        0.86,
+        0.76,
+        0.57,
+        0.39,
+        0.26,
+        0.13,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s43",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.32,
+        0.5,
+        0.71,
+        0.88,
+        0.97,
+        0.88,
+        0.62,
+        0.37,
+        0.19,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s44",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.24,
+        0.43,
+        0.67,
+        0.81,
+        0.78,
+        0.66,
+        0.47,
+        0.34,
+        0.23,
+        0.11,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s45",
+      "pressure": [
+        0.0,
+        0.06,
+        0.15,
+        0.33,
+        0.52,
+        0.66,
+        0.68,
+        0.59,
+        0.42,
+        0.34,
+        0.25,
+        0.17,
+        0.08,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s46",
+      "pressure": [
+        0.0,
+        0.06,
+        0.16,
+        0.33,
+        0.52,
+        0.66,
+        0.67,
+        0.58,
+        0.41,
+        0.33,
+        0.25,
+        0.16,
+        0.08,
+        0.0
+      ],
+      "tone": 0.3,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s47",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 1000,
+      "pace": "ease",
+      "caption": "With the 2B, lay a second layer that starts further into the shadow. Start these strokes in the air too.",
+      "note": "Second layer, offset half a gap, starting further into the shadow: the closer spacing near the edge darkens it by layering."
+    },
+    {
+      "shape": "#s48",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s49",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s50",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s51",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s52",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s53",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s54",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s55",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s56",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s57",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s58",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.88,
+        0.52,
+        0.25,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s59",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.86,
+        0.5,
+        0.24,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s60",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.43,
+        0.62,
+        0.79,
+        0.92,
+        1.0,
+        1.0,
+        0.64,
+        0.3,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s61",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.43,
+        0.62,
+        0.79,
+        0.92,
+        1.0,
+        1.0,
+        0.65,
+        0.3,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s62",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.28,
+        0.44,
+        0.64,
+        0.81,
+        0.93,
+        1.0,
+        0.9,
+        0.54,
+        0.26,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s63",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.84,
+        0.49,
+        0.24,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s64",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.16,
+        0.27,
+        0.43,
+        0.62,
+        0.79,
+        0.92,
+        1.0,
+        1.0,
+        0.63,
+        0.29,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s65",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.88,
+        0.52,
+        0.25,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s66",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.28,
+        0.44,
+        0.64,
+        0.81,
+        0.93,
+        1.0,
+        0.91,
+        0.54,
+        0.26,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s67",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.28,
+        0.44,
+        0.63,
+        0.8,
+        0.93,
+        1.0,
+        0.96,
+        0.58,
+        0.27,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s68",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.28,
+        0.44,
+        0.64,
+        0.81,
+        0.93,
+        1.0,
+        0.92,
+        0.55,
+        0.26,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s69",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.85,
+        0.5,
+        0.24,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s70",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.18,
+        0.3,
+        0.47,
+        0.67,
+        0.84,
+        0.95,
+        1.0,
+        0.75,
+        0.44,
+        0.22,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s71",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.17,
+        0.29,
+        0.45,
+        0.65,
+        0.82,
+        0.94,
+        1.0,
+        0.87,
+        0.51,
+        0.25,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s72",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.32,
+        0.49,
+        0.7,
+        0.87,
+        0.97,
+        0.9,
+        0.64,
+        0.38,
+        0.19,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s73",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.35,
+        0.54,
+        0.75,
+        0.91,
+        0.93,
+        0.75,
+        0.5,
+        0.32,
+        0.16,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s74",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.34,
+        0.53,
+        0.73,
+        0.9,
+        0.97,
+        0.79,
+        0.54,
+        0.33,
+        0.17,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s75",
+      "pressure": [
+        0.0,
+        0.04,
+        0.09,
+        0.18,
+        0.3,
+        0.47,
+        0.67,
+        0.84,
+        0.95,
+        1.0,
+        0.75,
+        0.44,
+        0.22,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s76",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.35,
+        0.55,
+        0.75,
+        0.91,
+        0.91,
+        0.73,
+        0.48,
+        0.31,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s77",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.21,
+        0.36,
+        0.56,
+        0.77,
+        0.92,
+        0.87,
+        0.7,
+        0.46,
+        0.3,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s78",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.18,
+        0.31,
+        0.49,
+        0.69,
+        0.86,
+        0.96,
+        0.93,
+        0.67,
+        0.4,
+        0.2,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s79",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.36,
+        0.55,
+        0.76,
+        0.92,
+        0.89,
+        0.71,
+        0.47,
+        0.3,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s80",
+      "pressure": [
+        0.0,
+        0.05,
+        0.11,
+        0.24,
+        0.42,
+        0.65,
+        0.82,
+        0.8,
+        0.69,
+        0.49,
+        0.35,
+        0.23,
+        0.12,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s81",
+      "pressure": [
+        0.0,
+        0.06,
+        0.14,
+        0.31,
+        0.51,
+        0.67,
+        0.7,
+        0.63,
+        0.47,
+        0.36,
+        0.27,
+        0.18,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s82",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 1000,
+      "pace": "ease",
+      "caption": "A third, shorter 2B layer only near the edge makes the darkest part of the egg.",
+      "note": "Third layer, nearest the edge. In the lower right every layer's strokes run past the contour into the table shadow and lift off there."
+    },
+    {
+      "shape": "#s83",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s84",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s85",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s86",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s87",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s88",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s89",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s90",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s91",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.45,
+        0.7,
+        0.9,
+        1.0,
+        1.0,
+        0.85
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s92",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.33,
+        0.51,
+        0.72,
+        0.89,
+        0.98,
+        0.84,
+        0.58,
+        0.36,
+        0.18,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s93",
+      "pressure": [
+        0.0,
+        0.04,
+        0.11,
+        0.21,
+        0.37,
+        0.57,
+        0.78,
+        0.93,
+        0.84,
+        0.67,
+        0.43,
+        0.29,
+        0.14,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s94",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.34,
+        0.52,
+        0.73,
+        0.9,
+        0.98,
+        0.8,
+        0.55,
+        0.34,
+        0.17,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s95",
+      "pressure": [
+        0.0,
+        0.04,
+        0.11,
+        0.21,
+        0.37,
+        0.57,
+        0.78,
+        0.93,
+        0.84,
+        0.66,
+        0.43,
+        0.29,
+        0.14,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s96",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.32,
+        0.5,
+        0.71,
+        0.88,
+        0.97,
+        0.88,
+        0.62,
+        0.37,
+        0.19,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s97",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.34,
+        0.53,
+        0.73,
+        0.9,
+        0.97,
+        0.78,
+        0.53,
+        0.33,
+        0.17,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s98",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.34,
+        0.52,
+        0.73,
+        0.9,
+        0.99,
+        0.8,
+        0.55,
+        0.34,
+        0.17,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s99",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.19,
+        0.33,
+        0.52,
+        0.73,
+        0.9,
+        0.98,
+        0.81,
+        0.56,
+        0.34,
+        0.17,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s100",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.34,
+        0.53,
+        0.74,
+        0.91,
+        0.96,
+        0.77,
+        0.52,
+        0.33,
+        0.16,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s101",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.35,
+        0.55,
+        0.76,
+        0.92,
+        0.9,
+        0.72,
+        0.48,
+        0.31,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s102",
+      "pressure": [
+        0.0,
+        0.05,
+        0.11,
+        0.23,
+        0.41,
+        0.64,
+        0.83,
+        0.81,
+        0.7,
+        0.51,
+        0.36,
+        0.24,
+        0.12,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s103",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.46,
+        0.7,
+        0.78,
+        0.74,
+        0.61,
+        0.42,
+        0.31,
+        0.21,
+        0.1,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s104",
+      "pressure": [
+        0.0,
+        0.04,
+        0.1,
+        0.2,
+        0.34,
+        0.53,
+        0.74,
+        0.91,
+        0.95,
+        0.77,
+        0.52,
+        0.33,
+        0.16,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s105",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.24,
+        0.42,
+        0.66,
+        0.82,
+        0.8,
+        0.68,
+        0.49,
+        0.35,
+        0.23,
+        0.12,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s106",
+      "pressure": [
+        0.0,
+        0.05,
+        0.11,
+        0.23,
+        0.41,
+        0.63,
+        0.84,
+        0.83,
+        0.72,
+        0.53,
+        0.36,
+        0.24,
+        0.12,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s107",
+      "pressure": [
+        0.0,
+        0.05,
+        0.11,
+        0.23,
+        0.4,
+        0.63,
+        0.83,
+        0.83,
+        0.72,
+        0.54,
+        0.37,
+        0.25,
+        0.12,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s108",
+      "pressure": [
+        0.0,
+        0.04,
+        0.11,
+        0.21,
+        0.37,
+        0.57,
+        0.77,
+        0.93,
+        0.85,
+        0.67,
+        0.44,
+        0.29,
+        0.14,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s109",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.24,
+        0.42,
+        0.66,
+        0.82,
+        0.8,
+        0.68,
+        0.49,
+        0.35,
+        0.23,
+        0.12,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s110",
+      "pressure": [
+        0.0,
+        0.05,
+        0.12,
+        0.25,
+        0.44,
+        0.68,
+        0.8,
+        0.77,
+        0.64,
+        0.45,
+        0.33,
+        0.22,
+        0.11,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s111",
+      "pressure": [
+        0.0,
+        0.05,
+        0.13,
+        0.26,
+        0.47,
+        0.69,
+        0.76,
+        0.71,
+        0.58,
+        0.4,
+        0.3,
+        0.2,
+        0.1,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s112",
+      "pressure": [
+        0.0,
+        0.06,
+        0.16,
+        0.33,
+        0.52,
+        0.66,
+        0.67,
+        0.58,
+        0.41,
+        0.33,
+        0.25,
+        0.16,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s113",
+      "pressure": [
+        0.0,
+        0.06,
+        0.16,
+        0.33,
+        0.52,
+        0.66,
+        0.66,
+        0.56,
+        0.4,
+        0.32,
+        0.24,
+        0.16,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.6
+      ],
+      "duration_ms": 230,
+      "pause_ms": 90,
+      "pace": "ease",
+      "still": "Two shorter 2B layers darken the part near the edge. The tone now fades in over the turn: a soft edge made by staggered, lifted starts and wider spacing, not by rubbing. At the lower right the strokes run a little past the egg's edge, where the table shadow will meet them."
+    },
+    {
+      "shape": "#s114",
+      "pressure": [
+        0.0,
+        0.3,
+        0.61,
+        0.91,
+        0.94,
+        1.0,
+        1.0,
+        0.97,
+        0.88,
+        0.75,
+        0.6,
+        0.45,
+        0.31,
+        0.19,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 1100,
+      "pace": "ease",
+      "caption": "With the 2B, pull the table shadow from the egg to the right. Start firm at the egg and let each stroke lift off at the far end.",
+      "note": "Table shadow rows: firm at the egg, lifted at the far end, with staggered lengths so the far edge is soft. Rows that meet the egg start in the air inside it, so the two tones cross-fade across the lost edge."
+    },
+    {
+      "shape": "#s115",
+      "pressure": [
+        0.0,
+        0.49,
+        0.99,
+        0.95,
+        1.0,
+        1.0,
+        0.98,
+        0.9,
+        0.79,
+        0.66,
+        0.52,
+        0.39,
+        0.27,
+        0.17,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s116",
+      "pressure": [
+        0.0,
+        0.53,
+        0.91,
+        0.96,
+        1.0,
+        1.0,
+        0.97,
+        0.89,
+        0.78,
+        0.65,
+        0.52,
+        0.38,
+        0.27,
+        0.16,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s117",
+      "pressure": [
+        0.0,
+        0.61,
+        0.92,
+        0.97,
+        1.0,
+        1.0,
+        0.96,
+        0.88,
+        0.77,
+        0.64,
+        0.51,
+        0.37,
+        0.26,
+        0.16,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s118",
+      "pressure": [
+        0.0,
+        0.7,
+        0.93,
+        0.98,
+        1.0,
+        1.0,
+        0.95,
+        0.87,
+        0.75,
+        0.62,
+        0.49,
+        0.37,
+        0.26,
+        0.16,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s119",
+      "pressure": [
+        0.0,
+        0.8,
+        0.94,
+        0.99,
+        1.0,
+        1.0,
+        0.94,
+        0.86,
+        0.74,
+        0.61,
+        0.49,
+        0.36,
+        0.26,
+        0.15,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s120",
+      "pressure": [
+        0.0,
+        0.83,
+        0.94,
+        0.99,
+        1.0,
+        1.0,
+        0.93,
+        0.86,
+        0.74,
+        0.61,
+        0.48,
+        0.36,
+        0.25,
+        0.15,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s121",
+      "pressure": [
+        0.0,
+        0.82,
+        0.94,
+        0.99,
+        1.0,
+        1.0,
+        0.94,
+        0.86,
+        0.74,
+        0.61,
+        0.49,
+        0.36,
+        0.25,
+        0.15,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s122",
+      "pressure": [
+        0.0,
+        0.91,
+        0.95,
+        1.0,
+        1.0,
+        1.0,
+        0.93,
+        0.85,
+        0.73,
+        0.61,
+        0.48,
+        0.35,
+        0.25,
+        0.15,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s123",
+      "pressure": [
+        0.0,
+        0.94,
+        0.95,
+        1.0,
+        1.0,
+        1.0,
+        0.93,
+        0.85,
+        0.73,
+        0.6,
+        0.48,
+        0.35,
+        0.25,
+        0.15,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s124",
+      "pressure": [
+        0.0,
+        0.97,
+        0.95,
+        1.0,
+        1.0,
+        1.0,
+        0.93,
+        0.85,
+        0.73,
+        0.6,
+        0.48,
+        0.35,
+        0.25,
+        0.15,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s125",
+      "pressure": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        1.0,
+        1.0,
+        0.93,
+        0.85,
+        0.73,
+        0.6,
+        0.48,
+        0.35,
+        0.25,
+        0.15,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s126",
+      "pressure": [
+        0.0,
+        0.9,
+        0.95,
+        1.0,
+        1.0,
+        1.0,
+        0.92,
+        0.85,
+        0.72,
+        0.6,
+        0.47,
+        0.35,
+        0.25,
+        0.15,
+        0.07,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s127",
+      "pressure": [
+        0.0,
+        0.9,
+        0.95,
+        1.0,
+        1.0,
+        1.0,
+        0.92,
+        0.85,
+        0.72,
+        0.6,
+        0.47,
+        0.35,
+        0.25,
+        0.15,
+        0.07,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s128",
+      "pressure": [
+        0.9,
+        1.0,
+        1.0,
+        0.85,
+        0.6,
+        0.35,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s129",
+      "pressure": [
+        0.9,
+        1.0,
+        1.0,
+        0.85,
+        0.6,
+        0.35,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s130",
+      "pressure": [
+        0.9,
+        1.0,
+        1.0,
+        0.85,
+        0.6,
+        0.35,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 380,
+      "pause_ms": 100,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s131",
+      "pressure": [
+        0.0,
+        0.17,
+        0.35,
+        0.52,
+        0.7,
+        0.87,
+        0.92,
+        1.0,
+        1.0,
+        0.93,
+        0.79,
+        0.6,
+        0.42,
+        0.25,
+        0.11,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 900,
+      "pace": "ease",
+      "caption": "Go over the part nearest the egg again with shorter strokes, so the shadow is darkest where it starts. Draw no line where the egg's dark side meets it.",
+      "note": "Shorter rows near the egg. Together with the egg's two layers this makes equal tones meet at the lower right: the lost edge."
+    },
+    {
+      "shape": "#s132",
+      "pressure": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        0.96,
+        1.0,
+        1.0,
+        0.92,
+        0.8,
+        0.64,
+        0.49,
+        0.33,
+        0.2,
+        0.1,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s133",
+      "pressure": [
+        0.0,
+        0.27,
+        0.54,
+        0.82,
+        0.92,
+        0.98,
+        1.0,
+        0.99,
+        0.9,
+        0.78,
+        0.62,
+        0.47,
+        0.32,
+        0.2,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s134",
+      "pressure": [
+        0.0,
+        0.35,
+        0.69,
+        0.91,
+        0.96,
+        1.0,
+        1.0,
+        0.94,
+        0.86,
+        0.72,
+        0.57,
+        0.43,
+        0.3,
+        0.18,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s135",
+      "pressure": [
+        0.0,
+        0.41,
+        0.83,
+        0.93,
+        0.99,
+        1.0,
+        1.0,
+        0.92,
+        0.82,
+        0.68,
+        0.55,
+        0.41,
+        0.28,
+        0.17,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s136",
+      "pressure": [
+        0.0,
+        0.31,
+        0.63,
+        0.94,
+        0.95,
+        1.0,
+        1.0,
+        0.96,
+        0.87,
+        0.74,
+        0.59,
+        0.44,
+        0.31,
+        0.19,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s137",
+      "pressure": [
+        0.0,
+        0.34,
+        0.68,
+        0.9,
+        0.96,
+        1.0,
+        1.0,
+        0.95,
+        0.86,
+        0.72,
+        0.58,
+        0.43,
+        0.3,
+        0.18,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s138",
+      "pressure": [
+        0.0,
+        0.33,
+        0.65,
+        0.98,
+        0.96,
+        1.0,
+        1.0,
+        0.95,
+        0.87,
+        0.73,
+        0.58,
+        0.44,
+        0.3,
+        0.18,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s139",
+      "pressure": [
+        0.0,
+        0.35,
+        0.7,
+        0.91,
+        0.97,
+        1.0,
+        1.0,
+        0.94,
+        0.86,
+        0.72,
+        0.57,
+        0.43,
+        0.3,
+        0.18,
+        0.09,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s140",
+      "pressure": [
+        0.0,
+        0.44,
+        0.88,
+        0.94,
+        1.0,
+        1.0,
+        0.99,
+        0.91,
+        0.81,
+        0.67,
+        0.54,
+        0.4,
+        0.28,
+        0.17,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s141",
+      "pressure": [
+        0.0,
+        0.44,
+        0.88,
+        0.94,
+        1.0,
+        1.0,
+        0.99,
+        0.91,
+        0.81,
+        0.67,
+        0.54,
+        0.4,
+        0.28,
+        0.17,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s142",
+      "pressure": [
+        0.0,
+        0.55,
+        0.91,
+        0.96,
+        1.0,
+        1.0,
+        0.97,
+        0.89,
+        0.78,
+        0.65,
+        0.51,
+        0.38,
+        0.27,
+        0.16,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s143",
+      "pressure": [
+        0.0,
+        0.44,
+        0.88,
+        0.94,
+        1.0,
+        1.0,
+        0.99,
+        0.91,
+        0.81,
+        0.67,
+        0.54,
+        0.4,
+        0.28,
+        0.17,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s144",
+      "pressure": [
+        0.0,
+        0.47,
+        0.93,
+        0.95,
+        1.0,
+        1.0,
+        0.99,
+        0.9,
+        0.8,
+        0.67,
+        0.53,
+        0.39,
+        0.28,
+        0.17,
+        0.08,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s145",
+      "pressure": [
+        0.9,
+        1.0,
+        1.0,
+        0.85,
+        0.6,
+        0.35,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease"
+    },
+    {
+      "shape": "#s146",
+      "pressure": [
+        0.9,
+        1.0,
+        1.0,
+        0.85,
+        0.6,
+        0.35,
+        0.15,
+        0.0
+      ],
+      "tone": 0.32,
+      "width": [
+        0.2,
+        2.8
+      ],
+      "duration_ms": 240,
+      "pause_ms": 90,
+      "pace": "ease",
+      "still": "The table shadow starts at the egg and lifts off to the right, so its far end is soft. Where the egg's dark side meets the dark shadow, no line was drawn: the edge is lost."
+    },
+    {
+      "shape": "#s147",
+      "pressure": [
+        0.0,
+        0.25,
+        0.6,
+        0.9,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        0.45,
+        0.12,
+        0.0
+      ],
+      "tone": 0.6,
+      "width": [
+        0.3,
+        2.8
+      ],
+      "duration_ms": 1500,
+      "pause_ms": 1300,
+      "pace": "ease",
+      "caption": "Where the dark side stands against the pale paper, firm the edge with one 2B line. Let it fade in at the top and out where the table shadow begins.",
+      "still": "One firm 2B line against the pale paper: a hard, found edge. It fades in at the top, where the lit egg and the paper are both pale, and fades out where the table shadow begins.",
+      "note": "The only firm contour. It fades in and out by pressure, not by tone."
+    },
+    {
+      "shape": "#s148",
+      "pressure": [
+        0.0,
+        0.55,
+        0.9,
+        1.0,
+        1.0,
+        1.0,
+        0.9,
+        0.5,
+        0.0
+      ],
+      "tone": 0.9,
+      "width": [
+        0.5,
+        5.2
+      ],
+      "duration_ms": 900,
+      "pause_ms": 1300,
+      "pace": "ease",
+      "caption": "With the 4B, press one short accent where the egg touches the table.",
+      "note": "4B contact shadow: blunt pressure, darkest tone in the demonstration."
+    },
+    {
+      "shape": "#s149",
+      "pressure": [
+        0.0,
+        0.7,
+        1.0,
+        1.0,
+        1.0,
+        0.7,
+        0.0
+      ],
+      "tone": 0.9,
+      "width": [
+        0.5,
+        4.6
+      ],
+      "duration_ms": 600,
+      "pause_ms": 500,
+      "pace": "ease",
+      "caption": "Go over its middle once more. This is the hardest, darkest edge in the drawing.",
+      "still": "Finished. The edge is hardest at the short 4B contact shadow, firm against the pale paper, soft where the egg turns into shadow, and lost on the lit top and where the dark side meets the table shadow."
+    }
+  ]
+}

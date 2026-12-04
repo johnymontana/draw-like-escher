@@ -11,9 +11,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 
 | Look | Pairs | Passing | Lowest text | Lowest other |
 | --- | --- | --- | --- | --- |
-| Daylight | 92 | 92 | 5.08:1 | 3.16:1 |
-| Dim | 92 | 92 | 7.06:1 | 3.03:1 |
-| High contrast | 92 | 92 | 8.31:1 | 3.55:1 |
+| Daylight | 95 | 95 | 5.08:1 | 3.16:1 |
+| Dim | 95 | 95 | 7.06:1 | 3.03:1 |
+| High contrast | 95 | 95 | 8.31:1 | 3.55:1 |
 
 ## Daylight
 
@@ -100,6 +100,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Mark | `TERRAIN_CHECK` #1f6fa8 | `SURFACE_TERRAIN_PLAN` #fbf8f1 | 5.08:1 | 3:1 | Crossings the check found that the learner missed |
 | Mark | `TEXT_TOOL` #3b3a38 | `SURFACE_TERRAIN_PLAN` #fbf8f1 | 10.71:1 | 3:1 | Contour lines and the summit cross |
 | Mark | `GUIDE_MARK` #b5432a | `GUIDE_HALO` #ffffff | 5.52:1 | 3:1 | Rings on the learner's points, on their halo |
+| Mark | `PAGE_EDGE_FOUND` #1f6fa8 | `PAGE_EDGE_HALO` #ffffff | 5.39:1 | 3:1 | Page edges the studio found in a photo, on their halo |
+| Mark | `PAGE_EDGE_MARKED` #b5432a | `PAGE_EDGE_HALO` #ffffff | 5.52:1 | 3:1 | Page edges and corner rings the learner marked, on their halo |
+| Focus | `PAGE_CORNER_CURSOR` #1f6fa8 | `FOCUS_HALO` #ffffff | 5.39:1 | 3:1 | Selected page corner against its halo |
 | Mark | `GUIDE_CONSTRUCTION` #1f6fa8 | `SURFACE_GUIDE_IMAGE` #efebe2 | 4.53:1 | 3:1 | Measured angle beside the image |
 | Mark | `GUIDE_REFERENCE` #1f6fa8 | `SURFACE_GUIDE_IMAGE` #efebe2 | 4.53:1 | 3:1 | Vertical reference beside the image |
 | Mark | `TILE_SEAM_ERROR` #1f6fa8 | `TILE_FILL_EVEN` #d9d6ce | 3.71:1 | 3:1 | Unmatched seam on a shaded tile |
@@ -197,6 +200,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Mark | `TERRAIN_CHECK` #8cc0e6 | `SURFACE_TERRAIN_PLAN` #23211d | 8.26:1 | 3:1 | Crossings the check found that the learner missed |
 | Mark | `TEXT_TOOL` #d9d3c5 | `SURFACE_TERRAIN_PLAN` #23211d | 10.77:1 | 3:1 | Contour lines and the summit cross |
 | Mark | `GUIDE_MARK` #f0947a | `GUIDE_HALO` #000000 | 9.22:1 | 3:1 | Rings on the learner's points, on their halo |
+| Mark | `PAGE_EDGE_FOUND` #8cc0e6 | `PAGE_EDGE_HALO` #000000 | 10.80:1 | 3:1 | Page edges the studio found in a photo, on their halo |
+| Mark | `PAGE_EDGE_MARKED` #f0947a | `PAGE_EDGE_HALO` #000000 | 9.22:1 | 3:1 | Page edges and corner rings the learner marked, on their halo |
+| Focus | `PAGE_CORNER_CURSOR` #8cc0e6 | `FOCUS_HALO` #000000 | 10.80:1 | 3:1 | Selected page corner against its halo |
 | Mark | `GUIDE_CONSTRUCTION` #1f6fa8 | `SURFACE_GUIDE_IMAGE` #efebe2 | 4.53:1 | 3:1 | Measured angle beside the image |
 | Mark | `GUIDE_REFERENCE` #1f6fa8 | `SURFACE_GUIDE_IMAGE` #efebe2 | 4.53:1 | 3:1 | Vertical reference beside the image |
 | Mark | `TILE_SEAM_ERROR` #8cc0e6 | `TILE_FILL_EVEN` #3a3732 | 6.09:1 | 3:1 | Unmatched seam on a shaded tile |
@@ -294,6 +300,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Mark | `TERRAIN_CHECK` #0a4f8f | `SURFACE_TERRAIN_PLAN` #ffffff | 8.31:1 | 3:1 | Crossings the check found that the learner missed |
 | Mark | `TEXT_TOOL` #000000 | `SURFACE_TERRAIN_PLAN` #ffffff | 21.00:1 | 3:1 | Contour lines and the summit cross |
 | Mark | `GUIDE_MARK` #8f2a12 | `GUIDE_HALO` #ffffff | 8.37:1 | 3:1 | Rings on the learner's points, on their halo |
+| Mark | `PAGE_EDGE_FOUND` #0a4f8f | `PAGE_EDGE_HALO` #ffffff | 8.31:1 | 3:1 | Page edges the studio found in a photo, on their halo |
+| Mark | `PAGE_EDGE_MARKED` #8f2a12 | `PAGE_EDGE_HALO` #ffffff | 8.37:1 | 3:1 | Page edges and corner rings the learner marked, on their halo |
+| Focus | `PAGE_CORNER_CURSOR` #1f6fa8 | `FOCUS_HALO` #ffffff | 5.39:1 | 3:1 | Selected page corner against its halo |
 | Mark | `GUIDE_CONSTRUCTION` #0a4f8f | `SURFACE_GUIDE_IMAGE` #ffffff | 8.31:1 | 3:1 | Measured angle beside the image |
 | Mark | `GUIDE_REFERENCE` #0a4f8f | `SURFACE_GUIDE_IMAGE` #ffffff | 8.31:1 | 3:1 | Vertical reference beside the image |
 | Mark | `TILE_SEAM_ERROR` #0a4f8f | `TILE_FILL_EVEN` #d9d9d9 | 5.89:1 | 3:1 | Unmatched seam on a shaded tile |

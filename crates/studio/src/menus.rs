@@ -144,6 +144,8 @@ pub fn menus(platform: Platform) -> Vec<Section> {
             item("Easel", ShowEasel),
             item("Flat File", ShowFlatFile),
             item("Bench", ShowBench),
+            item("Room Above on the Rail", RailPrevious),
+            item("Room Below on the Rail", RailNext),
             Separator,
             item("All Lessons", AllLessons),
             item("Sketchbook", OpenSketchbook),

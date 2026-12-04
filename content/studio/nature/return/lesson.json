@@ -1,6 +1,6 @@
 {
   "id": "nature-return",
-  "version": 2,
+  "version": 3,
   "title": "Revisit the same subject",
   "skills": [
     "dated-observation"
@@ -58,24 +58,28 @@
     {
       "id": "set-up",
       "kind": "practice",
+      "headline": "Map your viewpoint and date the first study",
       "prompt": "Pick a windowsill plant or use the two dated seed photographs in the following steps. Draw a tiny map of your viewpoint and date the left-hand study. Keep a stable landmark, such as a pot rim or the seed coat, in the frame.",
       "asset": "page"
     },
     {
       "id": "early",
       "kind": "example",
+      "headline": "Draw the seed coat and mark its pale bump",
       "prompt": "Photograph by Amada44, 19 December 2009. Draw the long seed coat and mark the small pale bump. With a live plant, identify and mark one feature you expect to find at your next visit.",
       "asset": "early"
     },
     {
       "id": "late",
       "kind": "example",
+      "headline": "Find the seed coat, then trace the projection",
       "prompt": "Photograph by Amada44, 6 February 2010, 49 days later. Locate the seed coat before tracing the pale projection. The two photographs show different magnifications. Describe visible shape or count; measuring pixels here cannot establish physical growth in millimeters.",
       "asset": "late"
     },
     {
       "id": "guess",
       "kind": "error",
+      "headline": "Underline only what both dates show",
       "prompt": "“It grew because the room was warm” gives a possible cause. What did either drawing actually show about temperature? Underline only the feature you can point to on both dates.",
       "asset": "evidence",
       "criterion": "change-evidence"
@@ -83,12 +87,14 @@
     {
       "id": "return",
       "kind": "revision",
+      "headline": "Return to the same viewpoint and redraw the landmark",
       "prompt": "For your own pair, return on a later date to the same viewpoint. Label that date, redraw the landmark and add one change or “no change visible.” For the supplied pair, use the recorded dates. Add one uncertainty about angle, scale or lighting.",
       "criterion": "change-evidence"
     },
     {
       "id": "distinguish",
       "kind": "self_check",
+      "headline": "Separate the change you saw from your explanation",
       "prompt": "Point between the two drawings as you read a statement of change. Write a separate possible explanation beginning “I wonder whether…” and one observation that could help you check it.",
       "asset": "evidence",
       "criterion": "change-evidence"

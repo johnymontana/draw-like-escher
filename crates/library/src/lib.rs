@@ -10,6 +10,8 @@ mod reviews;
 pub use reviews::{RevisionNote, SavedReview};
 mod thumbnail;
 pub use thumbnail::THUMBNAIL_MAX_SIDE;
+pub mod straighten;
+pub use straighten::{PageCorners, STRAIGHTENED_LONG_SIDE};
 mod model;
 
 pub use model::{
@@ -27,7 +29,8 @@ use std::sync::mpsc;
 use std::{fs, thread};
 
 type Job = Box<dyn FnOnce(&mut Repository) + Send>;
-type PreviewJob = (MediaRef, oneshot::Sender<Result<PathBuf>>);
+/// Derived-image work for the thumbnail thread, given the library root.
+type PreviewJob = Box<dyn FnOnce(&Path) + Send>;
 
 /// Platform studio directory for the library and local preferences.
 pub fn data_directory() -> Result<PathBuf> {
@@ -97,8 +100,8 @@ impl Library {
         thread::Builder::new()
             .name("learner-thumbnails".into())
             .spawn(move || {
-                for (media, reply) in requests {
-                    let _ = reply.send(thumbnail::ensure_for(&preview_root, &media));
+                for job in requests {
+                    job(&preview_root);
                 }
             })?;
         Ok(Self { commands, previews })
@@ -159,11 +162,82 @@ impl Library {
     /// [`THUMBNAIL_MAX_SIDE`] pixels on its longest side. A missing preview is
     /// rebuilt from the original first, so a restored library fills in on demand.
     pub async fn thumbnail_path(&self, media: MediaRef) -> Result<PathBuf> {
+        self.derive(move |root| thumbnail::ensure_for(root, &media))
+            .await
+    }
+
+    async fn derive(
+        &self,
+        work: impl FnOnce(&Path) -> Result<PathBuf> + Send + 'static,
+    ) -> Result<PathBuf> {
         let (reply, result) = oneshot::channel();
         self.previews
-            .send((media, reply))
+            .send(Box::new(move |root| {
+                let _ = reply.send(work(root));
+            }))
             .map_err(|_| anyhow::anyhow!("Learner library is closed"))?;
         result.await.context("Learner thumbnail worker stopped")?
+    }
+
+    /// Straighten an imported photo to the page corners the learner accepted or marked.
+    /// The original stays as it was; its Media node records the corners, and the
+    /// scale-matched derivative is written under `media/straightened/`. Marking the same
+    /// photo again replaces the derivative. Returns the derivative's path.
+    pub async fn straighten(&self, media: MediaRef, corners: PageCorners) -> Result<PathBuf> {
+        self.dispatch(move |repo| {
+            let (record, path) = straighten::write(&repo.root, &media, &corners)?;
+            let previous = repo.straightened(&media)?;
+            let rows = repo.engine()?.query(
+                include_str!("../queries/straighten_media.cypher"),
+                &[
+                    ("digest", json!(media.digest)),
+                    ("relative_path", json!(media.relative_path)),
+                    ("straightened", json!(serde_json::to_string(&record)?)),
+                ],
+            )?;
+            ensure!(rows.len() == 1, "This photo is not in the library");
+            if let Some(previous) = previous
+                && previous.path != record.path
+            {
+                // The graph no longer names it; reconciliation would also remove it.
+                let _ = straighten::remove(&repo.root, &previous.path);
+            }
+            Ok(path.canonicalize()?)
+        })
+        .await
+    }
+
+    /// The page corners an imported photo was straightened to, if any, to the nearest
+    /// thousandth of a pixel.
+    pub async fn page_corners(&self, media: MediaRef) -> Result<Option<PageCorners>> {
+        self.dispatch(move |repo| Ok(repo.straightened(&media)?.map(|r| r.corners())))
+            .await
+    }
+
+    /// The picture to compare: the straightened page when the photo was straightened,
+    /// otherwise the original. A missing derivative is rebuilt from the original and its
+    /// recorded corners first. If that fails the original is returned, because a derived
+    /// file never hides the learner's drawing.
+    pub async fn display_path(&self, media: MediaRef) -> Result<PathBuf> {
+        let (original, record) = self
+            .dispatch({
+                let media = media.clone();
+                move |repo| Ok((media_path(&repo.root, &media)?, repo.straightened(&media)?))
+            })
+            .await?;
+        let Some(record) = record else {
+            return Ok(original);
+        };
+        match self
+            .derive(move |root| straighten::ensure_for(root, &media, &record))
+            .await
+        {
+            Ok(path) => Ok(path),
+            Err(error) => {
+                eprintln!("Show the original photo; its straightened copy failed: {error:#}");
+                Ok(original)
+            }
+        }
     }
 
     pub async fn prepare_save(&self, pending: PendingSave) -> Result<()> {
@@ -443,6 +517,19 @@ impl Repository {
             &[],
         )?;
         media::reconcile(&root, paths.into_iter().collect())?;
+        // Straightened photos are derived data: their cleanup never blocks opening.
+        let _ = engine
+            .query(
+                "MATCH (m:Media) WHERE m.straightened IS NOT NULL RETURN m.straightened AS straightened",
+                &[],
+            )
+            .and_then(|rows| {
+                let kept = rows
+                    .iter()
+                    .map(|row| Ok(serde_json::from_str::<straighten::Straightened>(row)?.path))
+                    .collect::<Result<std::collections::HashSet<_>>>()?;
+                straighten::reconcile(&root, &kept)
+            });
         Ok(Self {
             root,
             engine: Some(engine),
@@ -464,6 +551,20 @@ impl Repository {
         )?;
         rows.first()
             .map(|s| serde_json::from_str(s).context("Read saved drawing"))
+            .transpose()
+    }
+
+    fn straightened(&mut self, media: &MediaRef) -> Result<Option<straighten::Straightened>> {
+        media.validate()?;
+        let rows = self.engine()?.query(
+            include_str!("../queries/straightened.cypher"),
+            &[
+                ("digest", json!(media.digest)),
+                ("relative_path", json!(media.relative_path)),
+            ],
+        )?;
+        rows.first()
+            .map(|s| serde_json::from_str(s).context("Read the straightened photo record"))
             .transpose()
     }
 

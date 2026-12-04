@@ -20,6 +20,8 @@ pub(crate) struct PrintStudy {
     pub attempt: Attempt,
     /// The drawing's title in the sketchbook, such as "The shape inside a handle, 2nd attempt".
     pub title: String,
+    /// The caption the learner wrote, if any: never an older automatic caption.
+    pub caption: Option<String>,
     pub image: Option<PathBuf>,
 }
 
@@ -128,11 +130,15 @@ struct Card {
     /// Where the exercise sits in the lesson, such as "Step 2 · Worked example".
     exercise: String,
     prompt: String,
+    /// The step's headline, supporting text and drill target, as the lesson screen shows them.
+    words: String,
     criterion: String,
     transfer: String,
     reference: Option<(PathBuf, String, String)>,
     /// The step's demonstration as its stills with their text steps.
     demonstration: Option<String>,
+    /// On a timed step, the studio clock's suggested time and keys.
+    clock: Option<String>,
 }
 
 impl Card {
@@ -168,20 +174,25 @@ impl Card {
             title: lesson.title.clone(),
             exercise,
             prompt,
+            words: crate::player::step_html(&crate::player::lesson_step(lesson, stage)),
             criterion: criterion.prompt.clone(),
             transfer: lesson.transfer.prompt.clone(),
             reference,
             demonstration,
+            clock: crate::player::clock_keys_html(lesson, stage),
         }
     }
 
     fn render(&self) -> Result<String> {
         let mut body = format!(
-            "<p class=\"meta\">Drawing Studio · Exercise card</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2><p>{}</p>",
+            "<p class=\"meta\">Drawing Studio · Exercise card</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2>{}",
             escape_html(&self.title),
             escape_html(&self.exercise),
-            escape_html(&self.prompt)
+            self.words
         );
+        if let Some(clock) = &self.clock {
+            body.push_str(clock);
+        }
         if let Some((path, description, credit)) = &self.reference {
             body.push_str(&format!(
                 "<figure><p>{}</p><figcaption><p>{} · {}</p></figcaption></figure>",
@@ -379,10 +390,20 @@ pub(crate) fn open_export(
         .unwrap_or_else(std::env::temp_dir);
     let file = folder.join(name);
     let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
-    if let Err(err)=cx.open_window(WindowOptions {window_bounds:Some(WindowBounds::Windowed(bounds)),titlebar:Some(TitlebarOptions{title:Some(title.clone().into()),..Default::default()}),..Default::default()},move|window,cx|{
-        let focus=cx.focus_handle();
-        focus.focus(window, cx);
-        let export=cx.new(|cx|{
+    if let Err(err) = crate::open_window(
+        cx,
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(TitlebarOptions {
+                title: Some(title.clone().into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        move |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            let export=cx.new(|cx|{
             let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
             let output=cx.background_spawn(async move{render()});
             cx.spawn(async move|this,cx|{
@@ -390,15 +411,18 @@ pub(crate) fn open_export(
                 let _=this.update(cx,|this:&mut Export,cx|{
                     match result {
                         Ok(contents)=>{this.contents=Some(contents);this.status="Choose where to save the printable page, then open it to print or save it as a PDF.".into();}
-                        Err(err)=>this.status=format!("Could not prepare the document. {err:#}"),
+                        Err(err)=>this.status=format!("Could not prepare the document. {}", crate::trouble::plain(&err)),
                     }
                     cx.notify();
                 });
             }).detach();
             Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None,focus,keys:WindowKeys::default()}
         });
-        cx.new(|cx|Root::new(export,window,cx))
-    }){eprintln!("Could not open print export: {err:#}");}
+            cx.new(|cx| Root::new(export, window, cx))
+        },
+    ) {
+        eprintln!("Could not open print export: {err:#}");
+    }
 }
 
 impl Export {
@@ -546,11 +570,41 @@ mod tests {
         let card = Card::for_lesson(lesson, 0).render().unwrap();
         assert!(card.contains("data:image/png;base64,") && card.contains("Notebook and page"));
         assert!(card.contains(&crate::kit::card_html()));
+        // A timed step's card names the studio clock's keys.
+        assert!(card.contains(&crate::player::clock_keys_html(lesson, 0).unwrap()));
         let transfer = Card::for_lesson(lesson, lesson.steps.len())
             .render()
             .unwrap();
         assert!(!transfer.contains("data:image/png"));
-        assert!(transfer.contains(&escape_html(&lesson.transfer.prompt)));
+        let words = crate::player::lesson_step(lesson, lesson.steps.len());
+        assert!(transfer.contains(&crate::player::step_html(&words)));
+        assert!(!transfer.contains("Try a fresh subject"));
+    }
+    /// A format 2 drill's card leads with its authored headline and repetition target, and
+    /// says its authored minutes once, in the clock paragraph.
+    #[test]
+    fn a_drill_card_shows_its_headline_minutes_and_target() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/format-2");
+        let pack = Pack::load(root).unwrap();
+        let lesson = &pack.lessons[0];
+        let card = Card::for_lesson(lesson, 1).render().unwrap();
+        assert!(card.contains("Step 2 · Drill"));
+        assert!(card.contains(
+            "<h2>Draw</h2><p><strong>Pull thirty light lines</strong></p><p>Fill a margin"
+        ));
+        assert!(card.contains("<p>Repeat 30 times.</p>"));
+        assert_eq!(card.matches("2 minutes").count(), 1, "{card}");
+        if let Some(path) = std::env::var_os("DLE_DRILL_CARD_OUT") {
+            std::fs::write(path, &card).unwrap();
+        }
+        // A format 1 prompt that opens with its time says it once too.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let mug = pack.lesson("mug").unwrap();
+        let card = Card::for_lesson(mug, 0).render().unwrap();
+        assert!(mug.steps[0].prompt.starts_with("3 minutes · "));
+        assert_eq!(card.matches("3 minutes").count(), 1, "{card}");
     }
     /// A printed card for a step with a demonstration carries its stills and text steps.
     #[test]

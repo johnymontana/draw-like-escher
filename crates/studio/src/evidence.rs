@@ -93,8 +93,10 @@ impl Player {
                 match result {
                     Ok(rows) => this.desk.evidence.rows = rows,
                     Err(err) => {
-                        this.desk.message =
-                            Some(format!("Could not open the skill checks. {err:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not open the skill checks. {}",
+                            crate::trouble::plain(&err)
+                        ))
                     }
                 }
                 cx.notify();
@@ -116,7 +118,7 @@ impl Player {
             let _ = this.update(cx, |this, cx| {
                 let (image, image_error) = match result {
                     Ok(path) => (path, None),
-                    Err(err) => (None, Some(format!("{err:#}"))),
+                    Err(err) => (None, Some(crate::trouble::plain(&err))),
                 };
                 let id = attempt.id;
                 if !this.desk.history.iter().any(|d| d.attempt.id == id) {

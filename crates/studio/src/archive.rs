@@ -43,7 +43,7 @@ impl Player {
             }),
             ..Default::default()
         };
-        if let Err(error) = cx.open_window(options, move |window, cx| {
+        if let Err(error) = crate::open_window(cx, options, move |window, cx| {
             let focus = cx.focus_handle();
             focus.focus(window, cx);
             let archive = cx.new(|cx| Archives {
@@ -174,7 +174,7 @@ impl Archives {
                         this.restored=Some(dir.clone());
                         format!("Restored to {}. You can open it now or keep working in the current sketchbook.", dir.display())
                     }
-                    Err(error) => format!("{error:#}"),
+                    Err(error) => crate::trouble::plain(&error),
                 };
                 cx.notify();
             });
@@ -223,7 +223,7 @@ impl Archives {
                 this.busy=false;
                 match select {
                     Ok(()) => {this.source=None;this.restored=None;this.status="The restored sketchbook is open and selected for the next launch.".into();}
-                    Err(err)=>this.status=format!("{err:#}"),
+                    Err(err)=>this.status=crate::trouble::plain(&err),
                 }
                 cx.notify();
             });
@@ -256,7 +256,7 @@ impl Render for Archives {
                 if this.busy {return}
                 this.status=match Library::use_original_on_startup() {
                     Ok(())=>"Original sketchbook selected. Quit and reopen Drawing Studio to use it.".into(),
-                    Err(err)=>format!("{err:#}"),
+                    Err(err)=>crate::trouble::plain(&err),
                 };
                 cx.notify();
             }))))

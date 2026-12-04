@@ -1,6 +1,8 @@
 //! Every Rust crate compiled into a package has a licence notice. The packager writes the
 //! notice file with packaging/notices.py; this runs its checks, which generate the notices
-//! for every packaged target from the locked, offline dependency set.
+//! for every packaged target from the locked, offline dependency set. The same run checks
+//! the Relate engine's notice against its inventory (packaging/engine_notices.py) and the
+//! assembler's other rules, such as a release stopping without the macOS 26 icon.
 
 use std::path::Path;
 use std::process::Command;
@@ -16,7 +18,7 @@ fn every_compiled_crate_has_a_licence_notice() {
             "-s",
             "packaging",
             "-p",
-            "test_notices.py",
+            "test_*.py",
         ])
         .current_dir(&root)
         .env(
@@ -27,7 +29,7 @@ fn every_compiled_crate_has_a_licence_notice() {
         .expect("python3 runs the packaging checks");
     assert!(
         output.status.success(),
-        "packaging/test_notices.py failed:\n{}{}",
+        "packaging checks failed:\n{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );

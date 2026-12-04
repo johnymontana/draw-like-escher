@@ -1,6 +1,6 @@
 {
   "id": "nature-specimens",
-  "version": 2,
+  "version": 3,
   "title": "Compare two specimens at one scale",
   "skills": [
     "matched-scale"
@@ -50,23 +50,27 @@
     {
       "id": "pair",
       "kind": "practice",
+      "headline": "Label two leaves A and B and pick landmarks",
       "prompt": "Choose two related leaves from the same plant, or two nearby twigs. Label A and B. Pick the same two landmarks on each, such as where the blade joins its stalk and the tip."
     },
     {
       "id": "measure",
       "kind": "example",
+      "headline": "Measure both spans in the same units",
       "prompt": "Use a ruler or your own marked paper strip on each specimen. Record both observed spans in the same units. These teaching cards are diagrams; on the cards a labeled strip segment defines the unit.",
       "asset": "equal-bars"
     },
     {
       "id": "scale",
       "kind": "example",
+      "headline": "Draw both leaves to one shared unit",
       "prompt": "Mark one unit on the page. Use that same drawn unit for both specimens. Mark the two endpoints first, block the width and then add one visible difference in shape or veins.",
       "asset": "realign"
     },
     {
       "id": "confound",
       "kind": "error",
+      "headline": "Compare the scale bars, not the box sizes",
       "prompt": "Both example leaves fill their boxes, but the scale bars differ. Cover their labels and try to name which is longer in life. Explain why a full box alone cannot tell you.",
       "asset": "mixed-bars",
       "criterion": "same-scale"
@@ -74,6 +78,7 @@
     {
       "id": "restore",
       "kind": "revision",
+      "headline": "Redraw B at the scale of A",
       "prompt": "Choose the scale from your A drawing. Transfer it to the space for B, replot B’s two landmarks and redraw its outline. Keep any earlier mismatched thumbnail beside the correction.",
       "asset": "realign",
       "criterion": "same-scale"
@@ -81,6 +86,7 @@
     {
       "id": "read",
       "kind": "self_check",
+      "headline": "Ask which leaf spans more units",
       "prompt": "Give a reader the common unit and ask which leaf spans more units between the same points. Working alone, cover your numbers, measure the two drawings and recover your observations.",
       "criterion": "same-scale"
     }

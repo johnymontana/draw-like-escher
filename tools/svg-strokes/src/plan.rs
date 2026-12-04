@@ -3,7 +3,7 @@
 //! captions, stills and gaze. `draft` writes one from the art; an author edits it; `build`
 //! turns the art and the plan into a demonstration file. Authoring guide:
 //! content/schema/DEMONSTRATION_AUTHORING.md.
-use crate::demo::{Demo, OutStroke};
+use crate::demo::{Demo, OutLight, OutMark, OutStroke};
 use crate::geom::{Line, P, Rect};
 use crate::marks::{Kind, Marks, marks, side_of_lead};
 use crate::svg::Art;
@@ -54,6 +54,13 @@ pub struct Plan {
     pub stills: Vec<TimedStill>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gaze: Vec<TimedGaze>,
+    /// Highlights at fixed times, in SVG units.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub highlights: Vec<TimedLight>,
+    /// Captions at fixed times, for moments when no stroke starts, such as the looking before
+    /// the first mark.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub captions: Vec<TimedStill>,
 }
 
 /// One planned stroke: an SVG shape, or one part of it.
@@ -68,6 +75,10 @@ pub struct Entry {
     pub part: Option<usize>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub skip: bool,
+    /// Put the shape on the plate from the start, as what the illustrator looks at or the
+    /// edge of the sheet, instead of drawing it: not a stroke, never timed or stepped through.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub backdrop: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub reverse: bool,
     /// Break the shape into separate strokes at these fractions of its length.
@@ -97,6 +108,14 @@ pub struct Entry {
     /// Where the illustrator looks as this entry starts, `[x, y]` in SVG units.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub look: Option<[f64; 2]>,
+    /// Where the illustrator looks during the pause before this entry, such as the subject
+    /// before a mark goes on the page: the gaze moves there as the pause begins.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look_before: Option<[f64; 2]>,
+    /// A band of construction colour lit from the start of the pause before this entry until
+    /// its last stroke ends, such as the gap the stroke halves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub highlight: Option<EntryLight>,
     /// Free text for authors; the converter ignores it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
@@ -148,12 +167,33 @@ pub struct TimedStill {
     pub text: String,
 }
 
+/// A gaze move at a fixed time. With neither `x` nor `y` the gaze dot leaves the plate.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TimedGaze {
     pub at_ms: u32,
-    pub x: f64,
-    pub y: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y: Option<f64>,
+}
+
+/// A highlight on an entry: a band `width` SVG units wide along `points`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EntryLight {
+    pub points: Vec<[f64; 2]>,
+    pub width: f64,
+}
+
+/// A highlight at fixed times, in SVG units.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TimedLight {
+    pub from_ms: u32,
+    pub until_ms: u32,
+    pub points: Vec<[f64; 2]>,
+    pub width: f64,
 }
 
 fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
@@ -257,6 +297,9 @@ fn find<'a>(all: &'a [Marks], shape: &str) -> std::result::Result<Vec<&'a Marks>
     Ok(vec![by_number(number(shape)?)?])
 }
 
+/// A gaze move while building: when, where (or off the plate), and the entry it comes from.
+type GazeMove = (u32, Option<(f64, f64)>, String);
+
 /// The result of building a plan.
 pub struct Built {
     pub demo: Demo,
@@ -272,13 +315,50 @@ pub fn build(plan: &Plan, art: &Art) -> Result<Built> {
     let frame = Frame::of(plan, art)?;
     let all = candidates(plan, art)?;
     let mut strokes: Vec<OutStroke> = Vec::new();
+    let mut backdrop: Vec<OutMark> = Vec::new();
+    let mut highlights: Vec<OutLight> = Vec::new();
     let mut stills: Vec<(u32, String, String)> = Vec::new();
-    let mut gaze: Vec<(u32, f64, f64, String)> = Vec::new();
+    let mut gaze: Vec<GazeMove> = Vec::new();
+    let light = |points: &[[f64; 2]], width: f64, at: &str| -> Result<(Vec<[f64; 2]>, f64)> {
+        ensure!(
+            points.len() >= 2 && width > 0. && width.is_finite(),
+            "{at}: a highlight needs at least 2 points and a width above 0"
+        );
+        let pts = points
+            .iter()
+            .map(|&[x, y]| {
+                let (x, y) = frame.place(P::new(x, y));
+                [x, y]
+            })
+            .collect();
+        Ok((pts, round2(width * frame.scale)))
+    };
     for (n, entry) in plan.strokes.iter().enumerate() {
         if entry.skip {
             continue;
         }
         let at = format!("strokes[{n}] (shape {})", entry.shape);
+        if entry.backdrop {
+            let timed = [
+                ("caption", entry.caption.is_some()),
+                ("still", entry.still.is_some()),
+                ("look", entry.look.is_some()),
+                ("look_before", entry.look_before.is_some()),
+                ("highlight", entry.highlight.is_some()),
+                ("speed", entry.speed.is_some()),
+                ("duration_ms", entry.duration_ms.is_some()),
+                ("pause_ms", entry.pause_ms.is_some()),
+            ];
+            if let Some((field, _)) = timed.iter().find(|(_, set)| *set) {
+                bail!(
+                    "{at}: a backdrop entry is on the plate from the start and is never drawn, \
+                     so it takes no `{field}`; put it on the next drawn entry"
+                );
+            }
+        }
+        // When the pause before this entry begins: the end of the stroke before, or the start.
+        let pause_start = strokes.last().map_or(0, |s| s.start_ms + s.duration_ms);
+        let first_backdrop = backdrop.len();
         let shapes = find(&all, &entry.shape).map_err(|e| {
             anyhow::anyhow!("{at}: {e}; `svg-strokes list` shows each shape's number")
         })?;
@@ -404,6 +484,15 @@ pub fn build(plan: &Plan, art: &Art) -> Result<Built> {
                         [x, y, round2(pressure.clamp(0., 1.))]
                     })
                     .collect();
+                if entry.backdrop {
+                    backdrop.push(OutMark {
+                        tone,
+                        width,
+                        lead_side,
+                        points,
+                    });
+                    continue;
+                }
                 let duration_ms = entry
                     .duration_ms
                     .unwrap_or_else(|| (len / speed * 1000.).max(MIN_DURATION_MS).round() as u32);
@@ -425,15 +514,32 @@ pub fn build(plan: &Plan, art: &Art) -> Result<Built> {
             }
         }
         ensure!(
-            strokes.len() > first_of_entry,
+            strokes.len() > first_of_entry || backdrop.len() > first_backdrop,
             "{at}: none of these shapes has a line inside the plate"
         );
+        if entry.backdrop {
+            continue;
+        }
         if let Some(caption) = &entry.caption {
             strokes[first_of_entry].caption = Some(caption.clone());
         }
+        if let Some([x, y]) = entry.look_before {
+            let place = frame.place(P::new(x, y));
+            gaze.push((pause_start, Some(place), format!("{at} look_before")));
+        }
         if let Some([x, y]) = entry.look {
             let (x, y) = frame.place(P::new(x, y));
-            gaze.push((strokes[first_of_entry].start_ms, x, y, at.clone()));
+            gaze.push((strokes[first_of_entry].start_ms, Some((x, y)), at.clone()));
+        }
+        if let Some(h) = &entry.highlight {
+            let (points, width) = light(&h.points, h.width, &at)?;
+            let last = strokes.last().expect("an entry draws at least one stroke");
+            highlights.push(OutLight {
+                from_ms: pause_start,
+                until_ms: last.start_ms + last.duration_ms,
+                width,
+                points,
+            });
         }
         if let Some(text) = &entry.still {
             let last = strokes.last().expect("an entry draws at least one stroke");
@@ -444,8 +550,23 @@ pub fn build(plan: &Plan, art: &Art) -> Result<Built> {
         stills.push((s.at_ms, s.text.clone(), format!("stills[{n}]")));
     }
     for (n, g) in plan.gaze.iter().enumerate() {
-        let (x, y) = frame.place(P::new(g.x, g.y));
-        gaze.push((g.at_ms, x, y, format!("gaze[{n}]")));
+        let place = match (g.x, g.y) {
+            (Some(x), Some(y)) => Some(frame.place(P::new(x, y))),
+            (None, None) => None,
+            _ => {
+                bail!("gaze[{n}]: give both x and y, or neither to take the gaze dot off the plate")
+            }
+        };
+        gaze.push((g.at_ms, place, format!("gaze[{n}]")));
+    }
+    for (n, h) in plan.highlights.iter().enumerate() {
+        let (points, width) = light(&h.points, h.width, &format!("highlights[{n}]"))?;
+        highlights.push(OutLight {
+            from_ms: h.from_ms,
+            until_ms: h.until_ms,
+            width,
+            points,
+        });
     }
     stills.sort_by_key(|s| s.0);
     for w in stills.windows(2) {
@@ -462,8 +583,8 @@ pub fn build(plan: &Plan, art: &Art) -> Result<Built> {
         ensure!(
             w[0].0 != w[1].0,
             "{} and {} both move the gaze at {} ms",
-            w[0].3,
-            w[1].3,
+            w[0].2,
+            w[1].2,
             w[0].0
         );
     }
@@ -473,7 +594,14 @@ pub fn build(plan: &Plan, art: &Art) -> Result<Built> {
             plate: frame.plate,
             strokes,
             stills: stills.into_iter().map(|(t, s, _)| (t, s)).collect(),
-            gaze: gaze.into_iter().map(|(t, x, y, _)| (t, x, y)).collect(),
+            gaze: gaze.into_iter().map(|(t, place, _)| (t, place)).collect(),
+            backdrop,
+            highlights,
+            captions: plan
+                .captions
+                .iter()
+                .map(|c| (c.at_ms, c.text.clone()))
+                .collect(),
         },
     })
 }
@@ -494,6 +622,8 @@ pub fn draft(art: &Art, svg: String, fallback_title: &str) -> Result<Plan> {
         strokes: Vec::new(),
         stills: Vec::new(),
         gaze: Vec::new(),
+        highlights: Vec::new(),
+        captions: Vec::new(),
     };
     for m in candidates(&plan, art)? {
         let parts = if m.pieces.len() > 1 {

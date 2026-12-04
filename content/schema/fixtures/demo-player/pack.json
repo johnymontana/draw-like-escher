@@ -13,6 +13,7 @@
     }
   ],
   "lessons": [
-    "marks/lesson.json"
+    "marks/lesson.json",
+    "looking/lesson.json"
   ]
 }

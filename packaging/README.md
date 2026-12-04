@@ -32,7 +32,7 @@ mkdir -p "$HOME/.local/share/icons"
 cp -R dist/drawing-studio/share/icons/hicolor "$HOME/.local/share/icons/"
 ```
 
-The studio window sets the Wayland app ID and the X11 window class `org.drawlikeescher.DrawingStudio`, so the running app shows the same icon. The icon source and its provenance are in `crates/studio/assets/icon`.
+Every studio window sets the Wayland app ID and the X11 window class `org.drawlikeescher.DrawingStudio`, so the running app and its tool windows show the same icon. The icon source and its provenance are in `crates/studio/assets/icon`.
 
 The app selects Wayland or X11 from the session and requires a Vulkan driver with presentation support. To check either presentation backend, start the desktop entry on that session, draw two paper studies or import a photo, quit, and reopen the sketchbook. On each session, also drag a PNG and a JPEG from the file manager onto the record form and save each, and drop a text file to see the refusal message. Select each saved study for comparison. For an automated Wayland run, use the repository’s `qa/wayland_smoke.py` on the **installed** executable.
 
@@ -43,7 +43,7 @@ python3 packaging/assemble.py --engine "$engine" --output "$PWD/dist/Drawing Stu
 open "dist/Drawing Studio.app"
 ```
 
-The bundle carries its icon twice. `Contents/Resources/AppIcon.icns`, built with `iconutil` from the rendered sizes in `crates/studio/assets/icon`, serves macOS 11 to 15. `Assets.car`, compiled from `AppIcon.icon` by Xcode’s `actool`, serves macOS 26. Without `actool`, macOS 26 shows the icon on a grey platter. Move the complete bundle to the desired location. The executable resolves the curriculum under `Contents/Resources/curriculum` and the engine under `Contents/Frameworks`. The assembler ad-hoc signs the bundled library and application and verifies the local signature. Public distribution with Developer ID and notarization requires the distributor’s credentials.
+The bundle carries its icon twice. `Contents/Resources/AppIcon.icns`, built with `iconutil` from the rendered sizes in `crates/studio/assets/icon`, serves macOS 11 to 15. `Assets.car`, compiled from `AppIcon.icon` by Xcode’s `actool`, serves macOS 26. Without `actool`, macOS 26 shows the icon on a grey platter, so assembly stops. Pass `--development` to package without it and see only a warning. Move the complete bundle to the desired location. The executable resolves the curriculum under `Contents/Resources/curriculum` and the engine under `Contents/Frameworks`. The assembler ad-hoc signs the bundled library and application and verifies the local signature. Public distribution with Developer ID and notarization requires the distributor’s credentials.
 
 ## Qualify a package
 
@@ -51,7 +51,7 @@ Run from outside the source checkout with `DLE_CURRICULUM_DIR` and `RELATE_LIB` 
 
 ## Curriculum selections
 
-Pass `--curriculum pilot` for the seven-unit candidate, or `--curriculum core` for the eight foundations, sixteen workshop lessons and four independent projects. The default `studio` catalog also includes the line-weight warm-up and the atlas capstone. Each installation includes its selected lessons and local resources. Pilot study results and platform qualification are recorded separately in Relate.
+Pass `--curriculum pilot` for the seven-unit candidate, or `--curriculum core` for the ten foundations, sixteen workshop lessons and four independent projects. The default `studio` catalog also includes the line-weight warm-up and the atlas capstone. The pilot and core catalogs keep only the topics they have lessons for, in the studio's order: both show Foundations, Escher, Maps, Nature and Sketching screens, without Atlas. Each installation includes its selected lessons and local resources. Pilot study results and platform qualification are recorded separately in Relate.
 
 ## Run the Mac qualification
 
@@ -69,4 +69,6 @@ Add `--check-print` to include the macOS print check. The runner uses the three 
 
 ## Third-party notices
 
-Each package carries `licenses/THIRD-PARTY-NOTICES.txt` in its resources folder. The file names every Rust crate compiled into the studio for that target, and includes the licence text for each. The assembler generates it offline from the locked dependency set with `packaging/notices.py`. Packaging stops if a crate declares no licence, offers only licences outside the accepted permissive set, or has no licence text. A crate that ships no text uses the standard one in `packaging/license-texts`. Add a standard text there only after checking the crate's licence. To check every target without packaging, run `python3 packaging/notices.py --check`. The workspace test `third_party_notices` runs the same check. The evidence that the studio stays offline is in [the offline audit](../docs/evidence/offline-network-audit.md).
+Each package carries `licenses/THIRD-PARTY-NOTICES.txt` in its resources folder. The file names every Rust crate compiled into the studio for that target, and includes the licence text for each. The assembler generates it offline from the locked dependency set with `packaging/notices.py`. Packaging stops if a crate declares no licence, offers only licences outside the accepted permissive set, or has no licence text. A crate that ships no text uses the standard one in `packaging/license-texts`. Add a standard text there only after checking the crate's licence. Each crate distributed under MPL-2.0, such as `option-ext`, gets a statement saying where its source can be downloaded. To check every target without packaging, run `python3 packaging/notices.py --check`. The workspace test `third_party_notices` runs the same check, along with the other packaging tests.
+
+The Relate engine ships no notice of its own: its npm archive declares Apache-2.0 in `package.json`, which `Relate-LICENSE.txt` covers for the engine's own crates. The third-party crates compiled into the engine are listed in `licenses/Relate-engine-NOTICES.txt`. That notice is generated from the dependency list embedded in the library (the cargo-auditable `.dep-v0` section). The assembler reads the list from the engine it installs and stops if the engine contains a crate the notice does not list. To record a new engine release or platform, run `python3 packaging/engine_notices.py --record "$engine" --target "$platform"`. Its crates' sources must be in the local Cargo registry. The evidence that the studio stays offline is in [the offline audit](../docs/evidence/offline-network-audit.md).

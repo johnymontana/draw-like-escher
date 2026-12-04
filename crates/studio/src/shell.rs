@@ -84,6 +84,10 @@ impl Rooms {
 
 /// The room shown from the Desk's resume card and from the Easel's place on the rail.
 const CONTINUE: &str = "desk-continue";
+/// The breadcrumb's link to the catalogue, above a lesson.
+const CRUMB_CATALOGUE: &str = "crumb-catalogue";
+/// The breadcrumb's link to the sketchbook, above the portfolio or skill evidence.
+const CRUMB_SKETCHBOOK: &str = "crumb-sketchbook";
 
 impl Player {
     /// Show `room`. From the rail, focus stays on the room's rail item, where Tab goes on into
@@ -162,10 +166,15 @@ impl Player {
     }
 
     /// Escape: back one level. A Flat file view returns to the sketchbook; on the Easel the
-    /// record form, lamp mode and the tray close, and the lesson rises to the catalogue. A
-    /// room's top level, the Desk, the Bench, the sketchbook and the catalogue, returns to the
-    /// room's place on the rail, where Escape stops.
+    /// record form, lamp mode, the tray and the clock's actions close, focus in a demonstration
+    /// returns to the step, and the lesson rises to the catalogue. A room's top level, the Desk,
+    /// the Bench, the sketchbook and the catalogue, returns to the room's place on the rail,
+    /// where Escape stops.
     pub(super) fn back_one_level(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let in_demo = self
+            .demo
+            .as_ref()
+            .is_some_and(|shown| shown.holds_focus(window, cx));
         match self.rooms.room {
             Room::FlatFile
                 if matches!(self.desk.screen, Some(Screen::Portfolio | Screen::Evidence)) =>
@@ -176,9 +185,30 @@ impl Player {
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
             Room::Easel if self.quiet => self.apply(Command::Return, window, cx),
             Room::Easel if self.tray => self.close_tray(window, cx),
+            Room::Easel if self.clock_options_shown() => self.fold_clock_options(window, cx),
+            Room::Easel if in_demo => {
+                // The step settles focus on its primary action, as when it opened.
+                self.refocus = true;
+                cx.notify();
+            }
             Room::Easel => self.show_browser(cx),
             Room::Desk | Room::Bench | Room::FlatFile => self.focus_rail(window, cx),
         }
+    }
+
+    /// Up or Down on the rail: move focus to the room above or below, wrapping at the ends, as
+    /// in a tab list. The room on show and everything in it stay as they are.
+    fn move_along_rail(&mut self, step: isize, window: &mut Window, cx: &mut Context<Self>) {
+        let keys = &self.presentation.keys;
+        let Some(at) = Room::ALL
+            .iter()
+            .position(|room| keys.handle(room.id(), cx).is_focused(window))
+        else {
+            return cx.propagate();
+        };
+        let next = (at as isize + step).rem_euclid(Room::ALL.len() as isize) as usize;
+        keys.handle(Room::ALL[next].id(), cx).focus(window, cx);
+        cx.notify();
     }
 
     /// Focus the rail item of the room on show; on the rail already, Escape does nothing.
@@ -276,7 +306,7 @@ impl Player {
                 .h_full()
                 .flex()
                 .flex_col()
-                .child(self.breadcrumb())
+                .child(self.breadcrumb(cx))
                 .child(room),
         )
     }
@@ -287,6 +317,18 @@ impl Player {
         let current = self.rooms.room;
         group("rooms", "Rooms")
             .role(Role::TabList)
+            // Up and Down move along the rail; a room's own keys do nothing here.
+            .key_context(crate::keymap::RAIL)
+            .on_action(
+                cx.listener(|this, _: &crate::keymap::RailPrevious, window, cx| {
+                    this.move_along_rail(-1, window, cx)
+                }),
+            )
+            .on_action(
+                cx.listener(|this, _: &crate::keymap::RailNext, window, cx| {
+                    this.move_along_rail(1, window, cx)
+                }),
+            )
             .flex_none()
             .w(crate::theme::RAIL_WIDTH)
             .h_full()
@@ -369,16 +411,73 @@ impl Player {
         trail
     }
 
-    fn breadcrumb(&self) -> Stateful<Div> {
-        let trail = self.breadcrumb_trail().join("  ›  ");
+    /// Whether the Easel shows the lesson or its close, which keep no title band of their own.
+    fn lesson_on_show(&self) -> bool {
+        self.rooms.room == Room::Easel
+            && self.browser.is_none()
+            && self.desk.screen.is_none()
+            && !self.quiet
+    }
+
+    /// The trail, with each level above the one on show that the rail does not reach as a
+    /// link: the catalogue above a lesson, the sketchbook above a Flat file view. On the lesson
+    /// the Display toggle sits at its end.
+    fn breadcrumb(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let trail = self.breadcrumb_trail();
+        let last = trail.len().saturating_sub(1);
+        let mut crumbs: Vec<AnyElement> = Vec::new();
+        for (n, crumb) in trail.into_iter().enumerate() {
+            if n > 0 {
+                crumbs.push(div().child("›").into_any_element());
+            }
+            let link = |id: &'static str, label: String| {
+                self.presentation
+                    .keys
+                    .control(id, label.clone())
+                    .studio_link()
+                    .cursor_pointer()
+                    .underline()
+                    .child(label)
+            };
+            let item = match (n < last, n, self.rooms.room) {
+                (true, 1, Room::Easel) => link(CRUMB_CATALOGUE, crumb)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        // As the All lessons key does, from the lesson or its record form.
+                        this.desk.screen = None;
+                        this.show_browser(cx)
+                    }))
+                    .into_any_element(),
+                (true, 1, Room::FlatFile) => link(CRUMB_SKETCHBOOK, crumb)
+                    .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
+                    .into_any_element(),
+                _ => words(("breadcrumb-crumb", n), crumb).into_any_element(),
+            };
+            crumbs.push(item);
+        }
         group("breadcrumb", "You are here")
             .flex_none()
+            .flex()
+            .items_center()
+            .justify_between()
+            .gap(crate::theme::GAP_ROW)
             .px(crate::theme::BREADCRUMB_PAD_X)
             .py(crate::theme::BREADCRUMB_PAD_Y)
             .border_b_1()
             .border_color(rgb(crate::theme::BORDER))
             .text_sm()
-            .child(words("breadcrumb-trail", trail))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap(crate::theme::GAP_ROW)
+                    .children(crumbs),
+            )
+            .when(self.lesson_on_show(), |el| {
+                el.child(self.display_toggle(cx).flex_none())
+            })
     }
 
     /// A room's title band: its heading and the display toggle, as on the other screens.
@@ -388,6 +487,7 @@ impl Player {
             .justify_between()
             .flex_wrap()
             .items_center()
+            .gap(crate::theme::GAP_ROW)
             .px(crate::theme::DESK_BAND_PAD_X)
             .py(crate::theme::DESK_BAND_PAD_Y)
             .border_b_1()
@@ -542,14 +642,17 @@ impl Player {
                             .on_click(cx.listener(|this, _, _, cx| this.open_terrain(cx))),
                     )
                     .when_some(library, |row, library| {
+                        let namer = self.drawing_namer();
                         row.child(
                             self.button_face("bench-paper-screens", "Paper screens", false)
                                 .on_click(cx.listener(move |this, _, _, cx| {
-                                    if let Err(err) =
-                                        crate::paper_screens::open(library.clone(), cx)
-                                    {
+                                    if let Err(err) = crate::paper_screens::open(
+                                        library.clone(),
+                                        namer.clone(),
+                                        cx,
+                                    ) {
                                         this.tool_error = Some(format!(
-                                            "Could not open the paper screens. {err:#}"
+                                            "Could not open the paper screens. {}", crate::trouble::plain(&err)
                                         ));
                                         cx.notify();
                                     }
@@ -592,12 +695,14 @@ mod tests {
     use super::Room;
     use gpui::{KeyContext, Keymap, Keystroke};
 
-    /// Actions a keystroke dispatches in a context stack, highest precedence first.
+    /// Actions a keystroke dispatches in a context stack, highest precedence first, with the
+    /// keymap as `crate::keymap::bind` registers it.
     fn dispatched(keys: &'static str, stack: &[&str]) -> Vec<&'static str> {
         let keymap = Keymap::new(
             crate::keymap::shortcuts()
                 .into_iter()
                 .map(|s| s.binding)
+                .chain(crate::keymap::rail_guards())
                 .collect(),
         );
         let stack: Vec<KeyContext> = stack
@@ -662,6 +767,78 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn on_the_rail_up_and_down_move_between_rooms_and_room_keys_do_nothing() {
+        for screen in [
+            "Studio Home",
+            "Studio Lesson",
+            "Studio Catalog",
+            "Studio Desk",
+            "Studio Bench",
+        ] {
+            let rail = ["Root", screen, "Rail"];
+            // The rail's own action comes first, and its handler stops there: in the catalogue
+            // the selection does not move.
+            assert_eq!(
+                dispatched("up", &rail)[0],
+                "studio::RailPrevious",
+                "{screen}"
+            );
+            assert_eq!(dispatched("down", &rail)[0], "studio::RailNext", "{screen}");
+            // Enter and Space are left to the focused room, which shows on key-up.
+            for keys in [
+                "left",
+                "right",
+                "space",
+                "shift-space",
+                "enter",
+                "h",
+                "r",
+                "=",
+                "-",
+                "g",
+                "k",
+                "v",
+                "c",
+                "t",
+                "i",
+                "e",
+                "p",
+                "1",
+                "backspace",
+                "m",
+                "w",
+                "x",
+                "d",
+            ] {
+                assert!(
+                    dispatched(keys, &rail).is_empty(),
+                    "{keys} acts on the rail over {screen}"
+                );
+            }
+            // The keys of every room still act.
+            for (keys, action) in [
+                ("cmd-1", "studio::ShowDesk"),
+                ("ctrl-3", "studio::ShowFlatFile"),
+                ("escape", "studio::Dismiss"),
+                ("l", "studio::AllLessons"),
+                ("b", "studio::OpenSketchbook"),
+                ("f1", "studio::ReadingView"),
+            ] {
+                assert_eq!(dispatched(keys, &rail), [action], "{keys} over {screen}");
+            }
+        }
+        // Off the rail, the catalogue and the lesson keep their keys.
+        assert_eq!(
+            dispatched("up", &["Root", "Studio Catalog"]),
+            ["studio::SelectPrevious"]
+        );
+        assert_eq!(
+            dispatched("right", &["Root", "Studio Lesson"]),
+            ["studio::NextStage"]
+        );
     }
 
     #[test]

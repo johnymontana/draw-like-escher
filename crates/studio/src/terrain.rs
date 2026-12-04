@@ -17,6 +17,8 @@ const CONTOURS: [(f64, f64, f64, i32); 5] = [
     (515., 20., 15., 140),
 ];
 const CENTER_Y: f64 = 218.;
+/// The surveyed 145 m spot height at the top of the paper hill.
+const SUMMIT: Site = Site(515., CENTER_Y);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Site(f64, f64);
@@ -81,7 +83,7 @@ impl Profile {
                 }
             }
             // The known spot height can be used only on a transect passing through it.
-            let summit = Site(515., CENTER_Y);
+            let summit = SUMMIT;
             let t = ((summit.0 - start.0) * dx + (summit.1 - start.1) * dy) / (length * length);
             if (0.0..=1.).contains(&t) && start.along(end, t).distance(summit) < 1e-6 {
                 points.push(Crossing {
@@ -111,39 +113,120 @@ impl Profile {
             let a = left_high - left_low;
             let b = right_low - right_high;
             let side = if (a - b).abs() < 1. {
-                "The two flanks are equally steep over this interval."
-            } else if a < b {
-                "The start-side flank is steeper."
+                "The two flanks are equally steep over this interval.".to_owned()
             } else {
-                "The end-side flank is steeper."
+                let (steeper, other) = if a < b {
+                    ("start-side", "end-side")
+                } else {
+                    ("end-side", "start-side")
+                };
+                match fraction(a.min(b) / a.max(b)) {
+                    Some(part) => format!(
+                        "The {steeper} flank is steeper: its run is about {part} as long as the {other} run."
+                    ),
+                    None => format!("The {steeper} flank is slightly steeper."),
+                }
             };
             format!(
-                "{low}–{high} m spans {a:.1} map units on the start side and {b:.1} on the end side. {side}"
+                "Between {low} and {high} m, the start-side run is {} of the path and the end-side run {}. {side}",
+                self.share(a),
+                self.share(b)
             )
         } else {
             "A two-flank comparison needs two elevations crossed on both sides. Try a path across the hill.".into()
         }
     }
 
+    /// A distance along the path as a share of its whole length, which a paper strip laid
+    /// along the same line shows at any print size: "23%".
+    fn share(&self, distance: f64) -> String {
+        let length = self.start.distance(self.end);
+        format!("{:.0}%", 100. * distance / length.max(1.))
+    }
+
+    /// Each crossing's height and how far along the path it lies.
     fn reading(&self) -> String {
         self.points
             .iter()
-            .map(|p| format!("{:.0} → {} m", p.distance, p.height))
+            .enumerate()
+            .map(|(i, p)| {
+                let along = if i == 0 { " of the way along" } else { "" };
+                format!("{} m at {}{along}", p.height, self.share(p.distance))
+            })
             .collect::<Vec<_>>()
-            .join("   ·   ")
+            .join(", ")
     }
 
     fn report(&self) -> String {
+        let start = place(self.start);
+        // A place with a direction ends in a clause, closed by a comma before "to".
+        let pause = if start.contains(',') { "," } else { "" };
         format!(
-            "From ({:.0}, {:.0}) to ({:.0}, {:.0}). Distance on map → elevation: {}. {}",
-            self.start.0,
-            self.start.1,
-            self.end.0,
-            self.end.1,
+            "From {start}{pause} to {}. Crossings: {}. {}",
+            place(self.end),
             self.reading(),
             self.summary()
         )
     }
+}
+
+/// "a third" for a ratio near 1/3: how much shorter the steeper run is, in words a drawer can
+/// check with dividers. `None` when the two runs are nearly the same.
+fn fraction(ratio: f64) -> Option<&'static str> {
+    const PARTS: [(f64, &str); 6] = [
+        (3. / 4., "three quarters"),
+        (2. / 3., "two thirds"),
+        (1. / 2., "half"),
+        (1. / 3., "a third"),
+        (1. / 4., "a quarter"),
+        (1. / 5., "a fifth"),
+    ];
+    if ratio >= 0.875 {
+        return None;
+    }
+    if ratio < 0.15 {
+        return Some("less than a fifth");
+    }
+    PARTS
+        .iter()
+        .min_by(|a, b| (a.0 - ratio).abs().total_cmp(&(b.0 - ratio).abs()))
+        .map(|&(_, words)| words)
+}
+
+/// Where a point lies on the paper hill, as a map reader names it: between which contours,
+/// and in which compass direction from the summit. Never as coordinates.
+fn place(site: Site) -> String {
+    let (dx, north) = (site.0 - SUMMIT.0, SUMMIT.1 - site.1);
+    if dx.hypot(north) < 8. {
+        return "the summit".to_owned();
+    }
+    let inside = CONTOURS
+        .iter()
+        .filter(|&&(cx, rx, ry, _)| {
+            ((site.0 - cx) / rx).powi(2) + ((site.1 - CENTER_Y) / ry).powi(2) < 1.
+        })
+        .count();
+    let band = match inside {
+        0 => format!("outside the {} m contour", CONTOURS[0].3),
+        n if n == CONTOURS.len() => format!("inside the {} m contour", CONTOURS[n - 1].3),
+        n => format!(
+            "between the {} and {} m contours",
+            CONTOURS[n - 1].3,
+            CONTOURS[n].3
+        ),
+    };
+    const DIRECTIONS: [&str; 8] = [
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west",
+        "south",
+        "south-east",
+    ];
+    let sector = (north.atan2(dx).to_degrees() / 45.).round().rem_euclid(8.) as usize;
+    format!("{band}, {} of the summit", DIRECTIONS[sector])
 }
 
 impl From<Site> for Coord {
@@ -196,7 +279,7 @@ pub fn open(cx: &mut App) -> anyhow::Result<()> {
         ))),
         ..Default::default()
     };
-    cx.open_window(options, |window, cx| {
+    crate::open_window(cx, options, |window, cx| {
         cx.new(|cx| {
             let focus = cx.focus_handle();
             focus.focus(window, cx);
@@ -550,6 +633,47 @@ mod tests {
                 .summary()
                 .contains("start-side flank is steeper")
         );
+    }
+    /// The profile names its ends by contour and compass direction and its distances as
+    /// shares of the path, so the same reading can be found on any printed copy of the hill
+    /// (I-craft-wording).
+    #[test]
+    fn the_report_speaks_of_contours_directions_and_shares_of_the_path() {
+        let p = Profile::measure(Site(90., 218.), Site(690., 218.));
+        let report = p.report();
+        assert!(
+            report.starts_with(
+                "From outside the 100 m contour, west of the summit, to outside the 100 m contour, east of the summit. Crossings: 100 m at 3% of the way along, 110 m at 23%, "
+            ),
+            "{report}"
+        );
+        assert!(report.contains("145 m at 71%"), "{report}");
+        assert!(
+            report.contains(
+                "Between 100 and 140 m, the start-side run is 64% of the path and the end-side run 22%. The end-side flank is steeper: its run is about a third as long as the start-side run."
+            ),
+            "{report}"
+        );
+        for raw in ["(90", "units", "→"] {
+            assert!(!report.contains(raw), "{report}");
+        }
+        assert_eq!(super::place(Site(515., 218.)), "the summit");
+        assert_eq!(
+            super::place(Site(470., 160.)),
+            "between the 120 and 130 m contours, north-west of the summit"
+        );
+        assert_eq!(
+            super::place(Site(520., 228.)),
+            "inside the 140 m contour, south-east of the summit"
+        );
+        let from_summit = Profile::measure(Site(515., 218.), Site(690., 218.)).report();
+        assert!(
+            from_summit.starts_with("From the summit to outside"),
+            "{from_summit}"
+        );
+        assert_eq!(super::fraction(0.95), None);
+        assert_eq!(super::fraction(0.5), Some("half"));
+        assert_eq!(super::fraction(0.1), Some("less than a fifth"));
     }
     #[test]
     fn handles_a_tangent_partial_crossing_and_second_path() {

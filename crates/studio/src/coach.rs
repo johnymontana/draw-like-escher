@@ -82,7 +82,7 @@ fn open(
         }),
         ..Default::default()
     };
-    if let Err(err) = cx.open_window(options, move |window, cx| {
+    if let Err(err) = crate::open_window(cx, options, move |window, cx| {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         let tool = cx.new(|cx| {
@@ -280,7 +280,10 @@ impl SecondLook {
                         this.result = None;
                         this.status = "Suggestion kept with this drawing.".into()
                     }
-                    Err(e) => this.status = format!("Could not keep suggestion: {e:#}"),
+                    Err(e) => {
+                        this.status =
+                            format!("Could not keep suggestion: {}", crate::trouble::plain(&e))
+                    }
                 };
                 cx.notify()
             });
@@ -302,7 +305,7 @@ impl SecondLook {
                         }
                         "Revision attached to the kept suggestion.".into()
                     }
-                    Err(e) => format!("Attach revision: {e:#}"),
+                    Err(e) => format!("Attach revision: {}", crate::trouble::plain(&e)),
                 };
                 cx.notify()
             });
@@ -356,7 +359,10 @@ impl SecondLook {
                         this.result = Some(output)
                     }
                     Err(err) => {
-                        this.status = format!("{err:#}. The authored check is available below.")
+                        this.status = format!(
+                            "{}. The authored check is available below.",
+                            crate::trouble::plain(&err)
+                        )
                     }
                 };
                 cx.notify()

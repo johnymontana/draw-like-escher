@@ -44,6 +44,8 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Go | Easel | ⌘2 | `cmd-2` | `studio::ShowEasel` |
 | Go | Flat File | ⌘3 | `cmd-3` | `studio::ShowFlatFile` |
 | Go | Bench | ⌘4 | `cmd-4` | `studio::ShowBench` |
+| Go | Room Above on the Rail | ↑ | `up` | `studio::RailPrevious` |
+| Go | Room Below on the Rail | ↓ | `down` | `studio::RailNext` |
 | Go | All Lessons | L | `l` | `studio::AllLessons` |
 | Go | Sketchbook | B | `b` | `studio::OpenSketchbook` |
 | Go | Portfolio | P | `p` | `studio::OpenPortfolio` |
@@ -138,6 +140,8 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | Go | Easel | Ctrl+2 | `ctrl-2` | `studio::ShowEasel` |
 | Go | Flat File | Ctrl+3 | `ctrl-3` | `studio::ShowFlatFile` |
 | Go | Bench | Ctrl+4 | `ctrl-4` | `studio::ShowBench` |
+| Go | Room Above on the Rail | Up | `up` | `studio::RailPrevious` |
+| Go | Room Below on the Rail | Down | `down` | `studio::RailNext` |
 | Go | All Lessons | L | `l` | `studio::AllLessons` |
 | Go | Sketchbook | B | `b` | `studio::OpenSketchbook` |
 | Go | Portfolio | P | `p` | `studio::OpenPortfolio` |

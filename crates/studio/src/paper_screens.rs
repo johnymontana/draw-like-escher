@@ -4,16 +4,30 @@ use crate::printing::{document, escape_html, image_data, open_export};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
 use gpui_component::{Root, input::InputState};
-use std::{collections::HashMap, path::PathBuf};
+use std::{collections::HashMap, path::PathBuf, rc::Rc};
 use studio_library::{Attempt, Library, Uuid};
 
 const ROLES: [&str; 4] = ["Start", "Entry", "Confirmation", "Missing field"];
 const PAPER_TEST: &str = "Lay out the three numbered cards face down. Ask a reader to start at card 1 and point to each action. At card 2 first accept a completed field and reveal card 3. Restart, leave the field empty, and reveal the error card. Return to card 2, correct the field and finish. Record the actual tap or hesitation.";
 const EMPTY_BRANCH: &str = "A required field is empty. Draw a short message beside that field and show where the reader can return to finish.";
 
+/// How a drawing is named, as in the sketchbook: never by its stored caption alone.
+#[derive(Clone)]
+pub(crate) struct Names {
+    /// "The shape inside a handle, 2nd attempt · p. 4 · Tuesday", for the screen.
+    pub title: String,
+    /// The same title with its calendar date, for paper that outlives "today".
+    pub printed: String,
+    /// The caption the learner wrote, or none for an older automatic caption.
+    pub caption: Option<String>,
+}
+
+/// Names one drawing among every saved drawing, which numbers its attempts.
+pub(crate) type Namer = Rc<dyn Fn(&Attempt, &[Attempt]) -> Names>;
+
 #[derive(Clone)]
 struct Card {
-    study: Attempt,
+    names: Names,
     image: Option<PathBuf>,
 }
 
@@ -27,13 +41,14 @@ fn cut_cards(cards: &[Card]) -> anyhow::Result<String> {
         }
         body.push_str(&format!("<td><b>{} · {role}</b>", index + 1));
         if let Some(card) = cards.get(index) {
-            let caption = escape_html(&card.study.caption);
-            body.push_str(&format!("<p>{caption}</p>"));
-            if let Some(page) = &card.study.paper_page {
-                body.push_str(&format!("<p>Notebook · {}</p>", escape_html(page)));
+            // The title carries the notebook page and the date the drawing was made.
+            let title = escape_html(&card.names.printed);
+            body.push_str(&format!("<p>{title}</p>"));
+            if let Some(caption) = &card.names.caption {
+                body.push_str(&format!("<p>{}</p>", escape_html(caption)));
             }
             if let Some(file) = &card.image {
-                body.push_str(&format!(r#"<img style="width:100%;height:43mm;object-fit:contain" alt="{caption}" src="{}">"#, image_data(file)?));
+                body.push_str(&format!(r#"<img style="width:100%;height:43mm;object-fit:contain" alt="{title}" src="{}">"#, image_data(file)?));
             } else {
                 body.push_str(r#"<div class="blank"></div>"#);
             }
@@ -57,9 +72,10 @@ struct Deck {
 }
 
 impl Deck {
-    async fn load(library: &Library) -> anyhow::Result<Self> {
+    async fn load(library: &Library, namer: &Namer) -> anyhow::Result<Self> {
         let edition = library.edition().await?;
         let flows = library.paper_flows().await?;
+        let saved = library.portfolio().await?;
         let mut cards = HashMap::new();
         for id in edition
             .iter()
@@ -75,7 +91,8 @@ impl Deck {
                     Some(media) => Some(library.media_path(media).await?),
                     None => None,
                 };
-                cards.insert(id, Card { study, image });
+                let names = namer(&study, &saved);
+                cards.insert(id, Card { names, image });
             }
         }
         Ok(Self {
@@ -84,11 +101,10 @@ impl Deck {
             cards,
         })
     }
-    fn caption(&self, id: Uuid) -> String {
+    fn title(&self, id: Uuid) -> String {
         self.cards
             .get(&id)
-            .map(|c| c.study.caption.clone())
-            .filter(|s| !s.trim().is_empty())
+            .map(|c| c.names.title.clone())
             .unwrap_or_else(|| "Untitled study".into())
     }
 }
@@ -113,6 +129,7 @@ impl Frame {
 
 struct Screens {
     library: Library,
+    namer: Namer,
     deck: Option<Deck>,
     selected: Vec<Uuid>,
     frame: Frame,
@@ -125,7 +142,7 @@ struct Screens {
     keys: WindowKeys,
 }
 
-pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
+pub fn open(library: Library, namer: Namer, cx: &mut App) -> anyhow::Result<()> {
     let options = WindowOptions {
         titlebar: Some(TitlebarOptions {
             title: Some("Paper screens".into()),
@@ -138,7 +155,7 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
         ))),
         ..Default::default()
     };
-    cx.open_window(options, move |window, cx| {
+    crate::open_window(cx, options, move |window, cx| {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         let tool = cx.new(|cx| {
@@ -147,6 +164,7 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
             });
             Screens {
                 library,
+                namer,
                 deck: None,
                 selected: vec![],
                 frame: Frame::Start,
@@ -186,8 +204,9 @@ fn button(
 impl Screens {
     fn load(&mut self, cx: &mut Context<Self>) {
         let lib = self.library.clone();
+        let namer = self.namer.clone();
         cx.spawn(async move |this, cx| {
-            let result = Deck::load(&lib).await;
+            let result = Deck::load(&lib, &namer).await;
             let _ = this.update(cx, |this, cx| {
                 match result {
                     Ok(deck) => {
@@ -198,7 +217,12 @@ impl Screens {
                             this.select(ids, cx);
                         }
                     }
-                    Err(err) => this.message = format!("Could not open the paper screens. {err:#}"),
+                    Err(err) => {
+                        this.message = format!(
+                            "Could not open the paper screens. {}",
+                            crate::trouble::plain(&err)
+                        )
+                    }
                 }
                 cx.notify();
             });
@@ -218,7 +242,10 @@ impl Screens {
                     match result {
                         Ok(notes) => this.notes = notes,
                         Err(err) => {
-                            this.message = format!("Could not read the test notes. {err:#}")
+                            this.message = format!(
+                                "Could not read the test notes. {}",
+                                crate::trouble::plain(&err)
+                            )
                         }
                     }
                     cx.notify();
@@ -255,7 +282,10 @@ impl Screens {
                         this.select(ids, cx);
                         this.message = "Saved this screen order.".into();
                     }
-                    Err(err) => this.message = format!("Could not save this flow. {err:#}"),
+                    Err(err) => {
+                        this.message =
+                            format!("Could not save this flow. {}", crate::trouble::plain(&err))
+                    }
                 }
                 cx.notify();
             });
@@ -291,7 +321,10 @@ impl Screens {
                         }
                         Ok(()) => (),
                         Err(err) => {
-                            this.message = format!("Could not save the reader note. {err:#}")
+                            this.message = format!(
+                                "Could not save the reader note. {}",
+                                crate::trouble::plain(&err)
+                            )
                         }
                     }
                     cx.notify();
@@ -325,7 +358,10 @@ impl Screens {
             );
         if let Some(id) = self.selected.get(index) {
             if let Some(card) = deck.cards.get(id) {
-                content = content.child(div().text_xl().child(deck.caption(*id)));
+                content = content.child(div().text_xl().child(deck.title(*id)));
+                if let Some(caption) = &card.names.caption {
+                    content = content.child(caption.clone());
+                }
                 if let Some(path) = &card.image {
                     content = content.child(
                         img(path.clone())
@@ -333,9 +369,6 @@ impl Screens {
                             .h(px(165.))
                             .object_fit(ObjectFit::Contain),
                     );
-                }
-                if let Some(page) = &card.study.paper_page {
-                    content = content.child(format!("Notebook · {page}"));
                 }
             }
         } else {
@@ -390,7 +423,7 @@ impl Render for Screens {
             let list = ids
                 .iter()
                 .enumerate()
-                .map(|(i, id)| format!("{} · {}", ROLES[i], deck.caption(*id)))
+                .map(|(i, id)| format!("{} · {}", ROLES[i], deck.title(*id)))
                 .collect::<Vec<_>>()
                 .join("     ");
             let same = deck.flows.contains(&ids);
@@ -422,21 +455,16 @@ impl Render for Screens {
                 if let Some(first) = ids.first() {
                     let chosen = ids.clone();
                     list = list.child(
-                        button(
-                            &self.keys,
-                            format!("flow-{index}"),
-                            deck.caption(*first),
-                            cx,
-                        )
-                        .on_click(cx.listener(move |this, _, win, cx| {
-                            if this.selected != chosen {
-                                this.editor
-                                    .update(cx, |input, cx| input.set_value("", win, cx));
-                                this.message.clear();
-                            }
-                            this.select(chosen.clone(), cx);
-                            cx.notify();
-                        })),
+                        button(&self.keys, format!("flow-{index}"), deck.title(*first), cx)
+                            .on_click(cx.listener(move |this, _, win, cx| {
+                                if this.selected != chosen {
+                                    this.editor
+                                        .update(cx, |input, cx| input.set_value("", win, cx));
+                                    this.message.clear();
+                                }
+                                this.select(chosen.clone(), cx);
+                                cx.notify();
+                            })),
                     );
                 }
             }
@@ -488,5 +516,36 @@ impl Render for Screens {
             body = body.child(status("paper-message", self.message.clone()));
         }
         body
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Card, Names, cut_cards};
+
+    fn card(caption: Option<&str>) -> Card {
+        Card {
+            names: Names {
+                title: "Sign-in screen, 2nd attempt · p. 12 · today".into(),
+                printed: "Sign-in screen, 2nd attempt · p. 12 · 3 December 2026".into(),
+                caption: caption.map(str::to_owned),
+            },
+            image: None,
+        }
+    }
+
+    /// Cut cards name each drawing by its title, with the notebook page and date, and add the
+    /// learner's own caption; they never print "Notebook ·" or an automatic caption
+    /// (I-craft-wording).
+    #[test]
+    fn cut_cards_name_drawings_by_title_and_page() {
+        let html = cut_cards(&[card(None), card(Some("Where the reader <hesitated>"))]).unwrap();
+        assert_eq!(
+            html.matches("<p>Sign-in screen, 2nd attempt · p. 12 · 3 December 2026</p>")
+                .count(),
+            2
+        );
+        assert!(html.contains("<p>Where the reader &lt;hesitated&gt;</p>"));
+        assert!(!html.contains("Notebook ·") && !html.contains("today"));
     }
 }

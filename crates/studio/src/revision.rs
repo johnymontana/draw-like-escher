@@ -27,7 +27,7 @@ pub(crate) fn open(
         }),
         ..Default::default()
     };
-    if let Err(error) = cx.open_window(options, move |win, cx| {
+    if let Err(error) = crate::open_window(cx, options, move |win, cx| {
         let focus = cx.focus_handle();
         focus.focus(win, cx);
         let view = cx.new(|cx| Comparison {

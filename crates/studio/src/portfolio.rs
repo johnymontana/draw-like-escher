@@ -49,7 +49,10 @@ impl Player {
                 match result {
                     Ok(ids) => this.desk.portfolio.edition = ids,
                     Err(err) => {
-                        this.desk.message = Some(format!("Could not read the edition. {err:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not read the edition. {}",
+                            crate::trouble::plain(&err)
+                        ))
                     }
                 }
                 cx.notify();
@@ -74,8 +77,10 @@ impl Player {
                 match result {
                     Ok(()) => this.desk.portfolio.edition = ids,
                     Err(error) => {
-                        this.desk.message =
-                            Some(format!("Could not save the edition order. {error:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not save the edition order. {}",
+                            crate::trouble::plain(&error)
+                        ))
                     }
                 }
                 cx.notify();
@@ -224,6 +229,7 @@ impl Player {
                     .map(|drawing| crate::printing::PrintStudy {
                         attempt: drawing.attempt.clone(),
                         title: self.printed_title(&drawing.attempt),
+                        caption: self.own_caption(&drawing.attempt),
                         image: drawing.image.clone(),
                     })
             })
@@ -341,7 +347,10 @@ impl Player {
                     match notes {
                         Ok(notes) => this.desk.portfolio.notes = notes,
                         Err(err) => {
-                            this.desk.message = Some(format!("Could not read feedback. {err:#}"))
+                            this.desk.message = Some(format!(
+                                "Could not read feedback. {}",
+                                crate::trouble::plain(&err)
+                            ))
                         }
                     }
                     cx.notify();
@@ -388,8 +397,10 @@ impl Player {
                             }
                         }
                         Err(err) => {
-                            this.desk.message =
-                                Some(format!("Could not save the reader note. {err:#}"))
+                            this.desk.message = Some(format!(
+                                "Could not save the reader note. {}",
+                                crate::trouble::plain(&err)
+                            ))
                         }
                     }
                     cx.notify();
@@ -409,6 +420,18 @@ impl Player {
             .unwrap_or_else(|| super::labels::subject_from_id(&a.lesson_id));
         let number = super::labels::attempt_number(self.desk.history.iter().map(|d| &d.attempt), a);
         super::labels::dated_title(&subject, number, a.paper_page.as_deref(), a.captured_at_ms)
+    }
+
+    /// The caption the learner wrote, or none when it is an older automatic caption.
+    pub(super) fn own_caption(&self, a: &studio_library::Attempt) -> Option<String> {
+        let lesson = self.pack.lesson(&a.lesson_id).map(|l| l.title.as_str());
+        super::labels::own_caption(a, lesson).map(str::to_owned)
+    }
+
+    /// Names drawings for the paper screens, which open from the Portfolio and the Bench and
+    /// load their own drawings: titles as in the sketchbook, never a stored caption alone.
+    pub(in crate::player) fn drawing_namer(&self) -> crate::paper_screens::Namer {
+        pack_namer(&self.pack)
     }
 
     /// A project's name: its lesson's title, or the slug in plain words.
@@ -500,12 +523,17 @@ impl Player {
             .flex_col()
             .gap(crate::theme::GAP_BLOCK)
             .when_some(self.desk.library.clone(), |panel, library| {
+                let namer = self.drawing_namer();
                 panel.child(
                     self.link("paper-screens", "Paper screen prototype")
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            if let Err(err) = crate::paper_screens::open(library.clone(), cx) {
-                                this.desk.message =
-                                    Some(format!("Could not open the paper prototype. {err:#}"));
+                            if let Err(err) =
+                                crate::paper_screens::open(library.clone(), namer.clone(), cx)
+                            {
+                                this.desk.message = Some(format!(
+                                    "Could not open the paper prototype. {}",
+                                    crate::trouble::plain(&err)
+                                ));
                                 cx.notify();
                             }
                         })),
@@ -531,4 +559,33 @@ impl Player {
                 .map(|drawing| self.portfolio_row(drawing, cx)),
         )
     }
+}
+
+/// Names drawings as the sketchbook does, for windows that load their own drawings (the paper
+/// screens and the practice choices): the title with page and day, and the caption only when
+/// the learner wrote one, never an older automatic caption.
+pub(super) fn pack_namer(pack: &studio_curriculum::Pack) -> crate::paper_screens::Namer {
+    use super::labels;
+    let titles: std::collections::HashMap<String, String> = pack
+        .lessons
+        .iter()
+        .map(|lesson| (lesson.id.clone(), lesson.title.clone()))
+        .collect();
+    std::rc::Rc::new(move |a, saved| {
+        let lesson = titles.get(&a.lesson_id).map(String::as_str);
+        let subject = lesson
+            .map(str::to_owned)
+            .unwrap_or_else(|| labels::subject_from_id(&a.lesson_id));
+        let number = labels::attempt_number(saved, a);
+        let page = a.paper_page.as_deref();
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::SystemTime::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis() as i64;
+        crate::paper_screens::Names {
+            title: labels::title(&subject, number, page, a.captured_at_ms, now),
+            printed: labels::dated_title(&subject, number, page, a.captured_at_ms),
+            caption: labels::own_caption(a, lesson).map(str::to_owned),
+        }
+    })
 }

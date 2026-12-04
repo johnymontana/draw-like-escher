@@ -6,6 +6,8 @@ mod closing;
 mod evidence;
 #[path = "attempt_labels.rs"]
 mod labels;
+#[path = "page_marks.rs"]
+mod page_marks;
 #[path = "portfolio.rs"]
 mod portfolio;
 #[path = "suggestions.rs"]
@@ -136,7 +138,14 @@ struct Draft {
     attempt: Attempt,
     caption: Entity<InputState>,
     page: Entity<InputState>,
+    /// The page after the last saved drawing, offered as the page field's placeholder and
+    /// saved when nothing is typed there.
+    offered_page: String,
     photo: Entity<InputState>,
+    /// The page corners chosen for the photo, once the studio has looked for its edges.
+    marks: Option<page_marks::PageMarks>,
+    /// Where the photo with its corners was last laid out, for clicks on it.
+    marks_bounds: crate::canvas::CachedBounds,
     observation: Entity<InputState>,
     pending: Option<PendingSave>,
 }
@@ -148,6 +157,7 @@ impl Draft {
         Self {
             caption: field(attempt.caption.clone()),
             page: field(attempt.paper_page.clone().unwrap_or_default()),
+            offered_page: String::new(),
             photo: field(
                 pending
                     .photo
@@ -156,6 +166,8 @@ impl Draft {
                     .unwrap_or_default(),
             ),
             observation: field(attempt.judgment.observation.clone()),
+            marks: None,
+            marks_bounds: Default::default(),
             attempt,
             pending: Some(pending),
         }
@@ -175,7 +187,8 @@ pub(super) struct StudyDesk {
     pub(super) library: Option<Library>,
     opening: bool,
     opened_once: bool,
-    opening_error: Option<String>,
+    /// Why the library could not open: plain words, then the full details for support.
+    opening_error: Option<(String, String)>,
     pub(super) message: Option<String>,
     draft: Option<Draft>,
     /// The page reference offered to the next drawing, read from the library.
@@ -241,7 +254,10 @@ impl Player {
                         if this.desk.screen == Some(Screen::Evidence) { this.open_evidence(cx); }
                         if this.desk.screen==Some(Screen::Portfolio) {this.open_portfolio(cx);}
                     }
-                    Err(error) => this.desk.opening_error = Some(format!("{error:#}")),
+                    Err(error) => {
+                        this.desk.opening_error =
+                            Some((crate::trouble::plain(&error), crate::trouble::details(&error)))
+                    }
                 }
                 if this.desk.screen == Some(Screen::Capture) && this.desk.draft.is_none() {
                     this.open_capture(window, cx);
@@ -344,7 +360,10 @@ impl Player {
             let _ = this.update(cx, |this, cx| {
                 this.desk.writing_position = false;
                 if let Err(error) = result {
-                    this.desk.message = Some(format!("Could not save your place. {error:#}"));
+                    this.desk.message = Some(format!(
+                        "Could not save your place. {}",
+                        crate::trouble::plain(&error)
+                    ));
                     if this.desk.pending_position.is_none() {
                         this.desk.pending_position = Some(cursor);
                         cx.notify();
@@ -398,7 +417,10 @@ impl Player {
             // typed caption replaces it rather than running on from it.
             let caption =
                 cx.new(|cx| InputState::new(window, cx).placeholder(lesson.title.clone()));
-            // `set_value` leaves the cursor after the offered page, ready to correct it.
+            // The page after the last saved drawing is the page field's placeholder in the same
+            // way, so typing a page number replaces the offered one.
+            let offered_page = self.desk.next_page.clone().unwrap_or_default();
+            let page = cx.new(|cx| InputState::new(window, cx).placeholder(offered_page.clone()));
             let mut field = |text: String, cx: &mut Context<Self>| {
                 cx.new(|cx| {
                     let mut input = InputState::new(window, cx);
@@ -435,8 +457,11 @@ impl Player {
                     },
                 },
                 caption,
-                page: field(self.desk.next_page.clone().unwrap_or_default(), cx),
+                page,
+                offered_page,
                 photo: field(String::new(), cx),
+                marks: None,
+                marks_bounds: Default::default(),
                 observation: field(String::new(), cx),
                 pending: None,
             });
@@ -495,9 +520,9 @@ impl Player {
                 let mut saved = vec![];
                 for attempt in library.portfolio().await? {
                     let (image, image_error) = match attempt.media.clone() {
-                        Some(media) => match library.media_path(media).await {
+                        Some(media) => match library.display_path(media).await {
                             Ok(path) => (Some(path), None),
-                            Err(err) => (None, Some(format!("{err:#}"))),
+                            Err(err) => (None, Some(crate::trouble::plain(&err))),
                         },
                         None => (None, None),
                     };
@@ -521,7 +546,10 @@ impl Player {
                         this.desk.history = saved;
                     }
                     Err(e) => {
-                        this.desk.message = Some(format!("Could not load your drawings. {e:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not load your drawings. {}",
+                            crate::trouble::plain(&e)
+                        ))
                     }
                 }
                 if std::mem::take(&mut this.desk.reload_history) {
@@ -588,10 +616,58 @@ impl Player {
                     input.set_value(path.to_string_lossy().into_owned(), window, cx)
                 });
                 self.desk.message = None;
+                self.examine_photo(path, cx);
             }
             Err(reason) => self.desk.message = Some(reason.into()),
         }
         cx.notify();
+    }
+
+    /// Look for the page's edges in a chosen photo, away from the window's thread. A photo
+    /// that cannot be read gets no corners; saving reports why.
+    fn examine_photo(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+        if let Some(draft) = self.desk.draft.as_mut() {
+            draft.marks = None;
+        }
+        let examined = cx.background_spawn({
+            let path = path.clone();
+            async move { studio_library::straighten::examine(&path) }
+        });
+        cx.spawn(async move |this, cx| {
+            let examined = examined.await;
+            let _ = this.update(cx, |this, cx| {
+                let Some(draft) = this.desk.draft.as_mut().filter(|d| d.pending.is_none()) else {
+                    return;
+                };
+                // The learner may have chosen another photo meanwhile.
+                if draft.photo.read(cx).value().trim() != path.to_string_lossy() {
+                    return;
+                }
+                draft.marks = examined
+                    .ok()
+                    .map(|examined| page_marks::PageMarks::new(path, examined));
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Change the corners chosen for the draft's photo.
+    fn change_marks(
+        &mut self,
+        cx: &mut Context<Self>,
+        change: impl FnOnce(&mut page_marks::PageMarks),
+    ) {
+        if let Some(marks) = self
+            .desk
+            .draft
+            .as_mut()
+            .filter(|d| d.pending.is_none())
+            .and_then(|d| d.marks.as_mut())
+        {
+            change(marks);
+            cx.notify();
+        }
     }
 
     pub(super) fn save_drawing(&mut self, cx: &mut Context<Self>) {
@@ -623,7 +699,10 @@ impl Player {
             if attempt.caption.is_empty() {
                 attempt.caption = default_caption;
             }
-            let page = get(&draft.page);
+            // An empty page field saves its placeholder, the offered page.
+            let page = Some(get(&draft.page))
+                .filter(|page| !page.is_empty())
+                .unwrap_or_else(|| draft.offered_page.clone());
             let photo = get(&draft.photo);
             if page.is_empty() && photo.is_empty() {
                 self.desk.message =
@@ -638,6 +717,18 @@ impl Player {
                 cx.notify();
                 return;
             }
+            // Corners chosen for another photo, such as one replaced by a typed path, are not
+            // this photo's.
+            let marks = draft
+                .marks
+                .as_ref()
+                .filter(|marks| marks.is_for(std::path::Path::new(&photo)));
+            if let Some(problem) = marks.and_then(|marks| marks.problem()) {
+                self.desk.message = Some(problem.into());
+                cx.notify();
+                return;
+            }
+            let page_corners = marks.and_then(|marks| marks.to_save());
             attempt.paper_page = (!page.is_empty()).then_some(page);
             attempt.judgment.observation = get(&draft.observation);
             if attempt.judgment.outcome == Outcome::Observed
@@ -650,9 +741,11 @@ impl Player {
             draft.pending = Some(PendingSave {
                 attempt,
                 photo: (!photo.is_empty()).then(|| PathBuf::from(photo)),
+                page_corners,
             });
         }
         let pending = draft.pending.clone().unwrap();
+        let page_corners = pending.page_corners;
         self.desk.saving = true;
         self.desk.message = None;
         cx.spawn(async move |this, cx| {
@@ -666,6 +759,19 @@ impl Player {
                 Ok(id)
             }
             .await;
+            // The drawing is saved; straightening its photo is extra, and a failure only
+            // leaves the photo as taken.
+            let mut straightened = Ok(());
+            if let (Ok(id), Some(corners)) = (&saved, page_corners) {
+                straightened = async {
+                    let media = library.attempt(*id).await?.and_then(|a| a.media);
+                    if let Some(media) = media {
+                        library.straighten(media, corners).await?;
+                    }
+                    anyhow::Ok(())
+                }
+                .await;
+            }
             let next_page = library.next_page().await.ok();
             let _ = this.update(cx, |this, cx| {
                 this.desk.saving = false;
@@ -673,10 +779,17 @@ impl Player {
                     this.desk.next_page = next_page;
                 }
                 match saved {
-                    Ok(id) => this.show_saved(id, cx),
+                    Ok(id) => {
+                        this.show_saved(id, cx);
+                        if let Err(e) = straightened {
+                            this.desk.message = Some(format!(
+                                "Drawing saved to your sketchbook. Its photo is kept as taken because it could not be straightened. {}", crate::trouble::plain(&e)
+                            ));
+                        }
+                    }
                     Err(e) => {
                         this.desk.message = Some(format!(
-                            "Drawing could not be confirmed. Retry the same drawing. {e:#}"
+                            "Drawing could not be confirmed. Retry the same drawing. {}", crate::trouble::plain(&e)
                         ));
                     }
                 }
@@ -736,7 +849,10 @@ impl Player {
                         this.desk.message = Some("Check answered.".into());
                     }
                     Err(e) => {
-                        this.desk.message = Some(format!("Could not keep this answer. {e:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not keep this answer. {}",
+                            crate::trouble::plain(&e)
+                        ))
                     }
                 }
                 cx.notify();
@@ -791,7 +907,10 @@ impl Player {
                         this.desk.message = Some("Edit your draft and save when ready.".into());
                     }
                     Err(error) => {
-                        this.desk.message = Some(format!("Could not verify this save. {error:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not verify this save. {}",
+                            crate::trouble::plain(&error)
+                        ))
                     }
                 }
                 cx.notify();
@@ -929,9 +1048,15 @@ impl Player {
                         .px(px(crate::theme::INPUT_INSET)),
                 )
         };
-        // The title this drawing will carry in the sketchbook, with the page as typed.
+        // The title this drawing will carry in the sketchbook, with the page as typed or, with
+        // nothing typed, the offered page.
         let mut titled = draft.attempt.clone();
         let page = draft.page.read(cx).value().trim().to_owned();
+        let page = if page.is_empty() && !frozen {
+            draft.offered_page.clone()
+        } else {
+            page
+        };
         titled.paper_page = (!page.is_empty()).then_some(page);
         div()
             .id("record-form")
@@ -1082,13 +1207,17 @@ impl Player {
             );
         }
         let path = PathBuf::from(&value);
+        let marks = draft
+            .marks
+            .as_ref()
+            .filter(|marks| !frozen && path.is_file() && marks.is_for(&path));
         row.child(
             div()
                 .flex()
                 .flex_wrap()
                 .items_center()
                 .gap(crate::theme::GAP_BLOCK)
-                .when(path.is_file(), |el| {
+                .when(path.is_file() && marks.is_none(), |el| {
                     el.child(
                         picture("draft-photo", "Photo of your page")
                             .relative()
@@ -1116,16 +1245,166 @@ impl Player {
                     el.child(choose("Choose another…")).child(
                         self.link("remove-photo", "Remove photo")
                             .on_click(cx.listener(|this, _, window, cx| {
-                                if let Some(draft) = &this.desk.draft {
+                                if let Some(draft) = &mut this.desk.draft {
                                     draft
                                         .photo
                                         .update(cx, |input, cx| input.set_value("", window, cx));
+                                    draft.marks = None;
                                 }
                                 cx.notify();
                             })),
                     )
                 }),
         )
+        .when_some(marks, |el, marks| {
+            el.child(self.page_marks_panel(marks, path.clone(), draft, cx))
+        })
+    }
+
+    /// The photo with its page outlined, and the choice of what saving does with it:
+    /// straighten it to the edges found or to corners the learner marks, or keep it as taken.
+    /// Every corner can be placed with the Move buttons as well as by clicking the photo.
+    fn page_marks_panel(
+        &self,
+        marks: &page_marks::PageMarks,
+        path: PathBuf,
+        draft: &Draft,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        use crate::canvas::{Coord, ImageFrame};
+        use page_marks::{CORNER_NAMES, Choice};
+        let dims = Coord::new(f64::from(marks.width), f64::from(marks.height));
+        let (panel_w, panel_h) = crate::theme::PAGE_PHOTO_PANEL;
+        let panel = Coord::new(panel_w, panel_h);
+        let frame = ImageFrame::fit(dims, panel, false, Coord::default());
+        let (corners, choice, selected) = (marks.corners, marks.choice, marks.selected);
+        let bounds = draft.marks_bounds.clone();
+        let outline = crate::canvas::overlay(bounds.clone(), move |b, win| {
+            let colour = match choice {
+                Choice::AsTaken => return,
+                Choice::Found => crate::theme::PAGE_EDGE_FOUND,
+                Choice::Marked => crate::theme::PAGE_EDGE_MARKED,
+            };
+            let at = |i: usize| frame.screen(b, Coord::new(corners[i % 4][0], corners[i % 4][1]));
+            let path: Vec<_> = (0..=4).map(at).collect();
+            crate::canvas::stroke(win, &path, crate::theme::PAGE_EDGE_HALO, 4.);
+            crate::canvas::stroke(win, &path, colour, 2.);
+            for i in 0..4 {
+                let radius = crate::theme::PAGE_CORNER_RING;
+                crate::canvas::ring(win, at(i), radius + 1., crate::theme::PAGE_EDGE_HALO);
+                crate::canvas::ring(win, at(i), radius, colour);
+            }
+            if choice == Choice::Marked {
+                crate::canvas::cursor_cross(
+                    win,
+                    at(selected),
+                    8.,
+                    crate::theme::PAGE_CORNER_CURSOR,
+                );
+            }
+        });
+        let stage = crate::canvas::image_stage(
+            "page-photo",
+            path,
+            dims,
+            panel,
+            frame,
+            crate::theme::SURFACE_PAGE_PHOTO,
+        )
+        .role(Role::Image)
+        .aria_label(marks.describe())
+        .child(outline)
+        .on_mouse_down(
+            MouseButton::Left,
+            cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                if let Some(p) = bounds.offset(event.position) {
+                    let p = frame.original(p);
+                    this.change_marks(cx, |marks| marks.place(p.x, p.y));
+                }
+            }),
+        );
+        let choices = div()
+            .flex()
+            .flex_wrap()
+            .gap(crate::theme::GAP_ROW)
+            .when(marks.has_found_edges(), |el| {
+                el.child(
+                    self.choice(
+                        "use-found-edges",
+                        "Straighten to the edges found",
+                        choice == Choice::Found,
+                    )
+                    .on_click(
+                        cx.listener(|this, _, _, cx| this.change_marks(cx, |m| m.use_found())),
+                    ),
+                )
+            })
+            .child(
+                self.choice("mark-corners", "Mark the corners", choice == Choice::Marked)
+                    .on_click(cx.listener(|this, _, _, cx| this.change_marks(cx, |m| m.mark()))),
+            )
+            .child(
+                self.choice("keep-as-taken", "Keep as taken", choice == Choice::AsTaken)
+                    .on_click(
+                        cx.listener(|this, _, _, cx| this.change_marks(cx, |m| m.keep_as_taken())),
+                    ),
+            );
+        let marking = (choice == Choice::Marked).then(|| {
+            let corner_buttons =
+                (0..4).fold(
+                    div().flex().flex_wrap().gap(crate::theme::GAP_ROW),
+                    |el, i| {
+                        el.child(
+                            self.choice(
+                                SharedString::from(format!("corner-{i}")),
+                                format!("{} corner", CORNER_NAMES[i]),
+                                selected == i,
+                            )
+                            .on_click(cx.listener(
+                                move |this, _, _, cx| this.change_marks(cx, |m| m.select(i)),
+                            )),
+                        )
+                    },
+                );
+            let moves = [
+                ("Move left", -1, 0),
+                ("Move right", 1, 0),
+                ("Move up", 0, -1),
+                ("Move down", 0, 1),
+            ]
+            .into_iter()
+            .fold(
+                div().flex().flex_wrap().gap(crate::theme::GAP_ROW),
+                |el, (label, dx, dy)| {
+                    el.child(
+                        self.link(SharedString::from(format!("corner-{label}")), label)
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.change_marks(cx, |m| m.nudge(dx, dy))
+                            })),
+                    )
+                },
+            )
+            .child(
+                self.choice("corner-small-steps", "Small steps", marks.small_steps)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.change_marks(cx, |m| m.toggle_small_steps())
+                    })),
+            );
+            group("corner-marking", "Mark the page corners")
+                .flex()
+                .flex_col()
+                .gap(crate::theme::GAP_ROW)
+                .child(corner_buttons)
+                .child(moves)
+        });
+        group("page-corners", "Straighten the photo")
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .child(stage)
+            .child(status("page-corners-status", marks.summary()))
+            .child(choices)
+            .children(marking)
     }
 
     fn drawing_card(
@@ -1213,8 +1492,10 @@ impl Player {
             .aria_label(format!("Comparison guides: {title}"))
             .on_click(cx.listener(move |this, _, _, cx| {
                 if let Err(err) = crate::guides::open(cx, image.clone(), title.clone()) {
-                    this.desk.message =
-                        Some(format!("Could not open the comparison guides. {err:#}"));
+                    this.desk.message = Some(format!(
+                        "Could not open the comparison guides. {}",
+                        crate::trouble::plain(&err)
+                    ));
                     cx.notify();
                 }
             }));
@@ -1347,21 +1628,14 @@ impl Player {
             Some(Screen::Portfolio) => "Your portfolio",
             _ => "Your sketchbook",
         };
-        let header =
+        // The title and its controls keep a gap between them, and the controls wrap under the
+        // title as one group when the band is too narrow for both.
+        let controls =
             div()
                 .flex()
-                .justify_between()
                 .flex_wrap()
                 .items_center()
-                .px(crate::theme::DESK_BAND_PAD_X)
-                .py(crate::theme::DESK_BAND_PAD_Y)
-                .border_b_1()
-                .border_color(rgb(crate::theme::BORDER))
-                .child(
-                    heading("desk-title", 1, title)
-                        .font_family(crate::theme::DISPLAY_FAMILY)
-                        .text_2xl(),
-                )
+                .gap(crate::theme::GAP_ROW)
                 .child(self.display_toggle(cx))
                 .when(
                     matches!(
@@ -1403,6 +1677,22 @@ impl Player {
                     self.link("back-to-drawing", "Return to drawing")
                         .on_click(cx.listener(|this, _, window, cx| this.leave_desk(window, cx))),
                 );
+        let header = div()
+            .flex()
+            .justify_between()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_ROW)
+            .px(crate::theme::DESK_BAND_PAD_X)
+            .py(crate::theme::DESK_BAND_PAD_Y)
+            .border_b_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .child(
+                heading("desk-title", 1, title)
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_2xl(),
+            )
+            .child(controls);
         // The header stays put unless the whole page scrolls; the body always scrolls.
         self.presentation.keys.region(Some(&self.desk.scroll));
         let content = if self.desk.screen == Some(Screen::Portfolio) {
@@ -1430,10 +1720,22 @@ impl Player {
             .when(self.desk.opening, |el| {
                 el.child(words("opening", "Opening local library…"))
             })
-            .when_some(self.desk.opening_error.as_ref(), |el, error| {
+            .when_some(self.desk.opening_error.as_ref(), |el, (error, details)| {
                 let retry = self
                     .link("retry-library", "Retry local library")
                     .on_click(cx.listener(|this, _, window, cx| this.open_library(window, cx)));
+                // The details name files on this computer: copied for support, never shown.
+                let details = details.clone();
+                let copy = self.link("copy-library-details", "Copy details for support").on_click(
+                    cx.listener(move |this, _, _, cx| {
+                        cx.write_to_clipboard(ClipboardItem::new_string(details.clone()));
+                        this.desk.message = Some(
+                            "Details copied. Paste them into a message to whoever helps you with the studio."
+                                .into(),
+                        );
+                        cx.notify();
+                    }),
+                );
                 el.child(
                     div()
                         .flex()
@@ -1447,7 +1749,7 @@ impl Player {
                             "The local library is unavailable. You can keep drawing on paper.",
                         ))
                         .child(div().text_sm().child(words("library-error", error.clone())))
-                        .child(retry),
+                        .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(retry).child(copy)),
                 )
             })
             // Saves, errors and other news on the desk, announced as they change.
@@ -1486,7 +1788,7 @@ impl Player {
         use crate::printing::escape_html as html;
         if self.desk.screen == Some(Screen::Capture) {
             let mut body = String::from(
-                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and already holds the page after your last saved drawing. Tab moves to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
+                "<h1>Record your drawing</h1><p>The notebook page field receives focus first and offers the page after your last saved drawing; typing a page number replaces it. Tab moves to one optional line for something you noticed, then to Choose photo, which opens the file picker for a PNG or JPEG of your page. You can also drop the photo file onto the window. The studio then looks for the page's edges on a darker surface and outlines them. Choose Straighten to the edges found, Mark the corners, or Keep as taken. To mark, choose a corner, then use Move left, Move right, Move up and Move down, with Small steps for fine placement, or click the photo where the corner is; each click places the chosen corner and selects the next. Saving straightens the photo so it lines up with your other pages; the original photo is kept unchanged. More details holds the caption, skill and a typed photo path. Save with Control–Enter on Linux or Command–Enter on Mac. Answer the check later from the drawing in your sketchbook.</p>",
             );
             if let Some(draft) = &self.desk.draft {
                 body.push_str(&format!(

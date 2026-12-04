@@ -8,6 +8,8 @@ use studio_curriculum::StepKind;
 pub(super) struct Browser {
     pub selected: usize,
     pub scroll: ScrollHandle,
+    /// The whole catalogue, header to key hint, when it scrolls as one page at large text.
+    page: ScrollHandle,
     trail: Vec<(usize, Option<usize>)>,
     source: Option<usize>,
     /// The lessons listed, in catalogue order: by topic, then in the pack's order.
@@ -21,6 +23,7 @@ impl Browser {
         Self {
             selected,
             scroll: ScrollHandle::new(),
+            page: ScrollHandle::new(),
             trail: Vec::new(),
             source: None,
             entries,
@@ -31,6 +34,10 @@ impl Browser {
 
 /// The catalog as the reading view shows it: `title`, the `listed` lessons under their topic
 /// headings with `selected` marked, then the selected lesson's transcript.
+/// Where the catalogue's reading view opens: the selected lesson, as the catalogue shows it,
+/// with the list of lessons above it for anyone who scrolls up.
+pub(super) const SELECTED_LESSON: &str = "selected-lesson";
+
 fn catalog_transcript(
     pack: &studio_curriculum::Pack,
     listed: &[usize],
@@ -40,7 +47,7 @@ fn catalog_transcript(
     use crate::printing::escape_html as html;
     let lesson = &pack.lessons[selected];
     Ok(format!(
-        "<h1>{}</h1><p>The selected lesson is {}. Up and Down choose a lesson, and Enter opens it.</p><nav aria-label=\"Lessons by topic\">{}</nav><article aria-label=\"Selected lesson\">{}</article>",
+        "<h1>{}</h1><p>The selected lesson is <a href=\"#{SELECTED_LESSON}\">{}</a>. Up and Down choose a lesson, and Enter opens it.</p><nav aria-label=\"Lessons by topic\">{}</nav><article id=\"{SELECTED_LESSON}\" tabindex=\"-1\" aria-label=\"Selected lesson\">{}</article>",
         html(title),
         html(&lesson.title),
         crate::printing::lessons_by_topic(pack, listed, Some(selected), 2),
@@ -231,11 +238,12 @@ impl Player {
     }
 
     /// The catalog's reading view: the list under its topic headings, then the selected lesson.
-    pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String)> {
+    /// The catalogue's reading view: its title, its body and the fragment it opens at.
+    pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String, String)> {
         let browser = self.browser.as_ref().unwrap();
         let title = self.catalog_title();
         let body = catalog_transcript(&self.pack, &browser.entries, browser.selected, &title)?;
-        Ok((title, body))
+        Ok((title, body, SELECTED_LESSON.to_owned()))
     }
 
     /// "Your lessons", or the lesson whose next lessons are listed.
@@ -253,9 +261,11 @@ impl Player {
         label: &'static str,
         primary: bool,
     ) -> Stateful<Div> {
-        div()
-            .id(id)
-            .studio_control(label)
+        // A lasting focus handle, so a button reached by Tab scrolls into view when the
+        // catalogue scrolls as one page.
+        self.presentation
+            .keys
+            .control(id, label)
             .cursor_pointer()
             .rounded(crate::theme::RADIUS_CONTROL)
             .border_1()
@@ -371,32 +381,38 @@ impl Player {
             .collect::<Vec<_>>()
             .join("  ·  ");
         let width = self.room_width(window);
-        let narrow = width / f32::from(window.rem_size()) < 41.;
+        let rem = f32::from(window.rem_size());
+        // In a narrow room, as at large text, the list stacks over the lesson's detail and the
+        // whole catalogue scrolls as one page, so the header wraps and no part is clipped.
+        let narrow = width / rem < 41.;
         let list_width = (width * 0.36).min(390.);
+        let list_height =
+            f32::from(window.viewport_size().height) * crate::theme::CATALOG_STACKED_LIST_SHARE;
         let list = div()
             .id("catalog-list")
             .track_scroll(&browser.scroll)
             .overflow_y_scroll()
             .when_else(
                 narrow,
-                |el| el.max_h(px(210.)).w_full(),
+                |el| el.flex_none().max_h(px(list_height)).w_full(),
                 |el| el.h_full().flex_shrink_0().w(px(list_width)),
             )
             .children(self.catalog_topics(cx));
+        // Controls built from here on sit in the page when the catalogue scrolls as one.
+        self.presentation
+            .keys
+            .region(narrow.then_some(&browser.page));
         // The lesson's detail is a sheet on the bench, a margin in from the list and the edges.
         let margin = crate::theme::GAP_BLOCK;
+        let beside = if narrow { 0. } else { list_width };
         let details = div()
             .id("catalog-detail")
             .min_w_0()
-            .when(!narrow, |el| {
-                el.w(px(width
-                    - list_width
-                    - 2. * margin.0 * f32::from(window.rem_size())))
-            })
+            .w(px((width - beside - 2. * margin.0 * rem).max(rem)))
             .m(margin)
             .map(crate::theme::sheet)
-            .overflow_y_scroll()
-            .flex_1()
+            .when(!narrow, |el| el.overflow_y_scroll().flex_1())
+            .when(narrow, |el| el.flex_none())
             .p(crate::theme::WINDOW_PAD)
             .child(
                 div()
@@ -497,61 +513,72 @@ impl Player {
                         )
                     }),
             );
+        let header = div()
+            .flex_none()
+            .border_b_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .px(crate::theme::DESK_BAND_PAD_X)
+            .py(crate::theme::DESK_BAND_PAD_Y)
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .justify_between()
+            .gap(crate::theme::GAP_ROW)
+            .child(
+                heading("catalog-title", 1, self.catalog_title())
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_2xl(),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap(crate::theme::GAP_ROW)
+                    .child(
+                        self.catalog_button("print-lessons", "Print lesson list", false)
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                crate::printing::open_lesson_list(&this.pack, cx)
+                            })),
+                    )
+                    .child(
+                        self.catalog_button("resume", "Return to drawing", false)
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.catalog_command(CatalogCommand::Close, cx)
+                            })),
+                    ),
+            );
+        self.presentation.keys.region(None);
+        let hint = div()
+            .flex_none()
+            .border_t_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .px(crate::theme::DESK_BAND_PAD_X)
+            .py(crate::theme::HINT_BAND_PAD_Y)
+            .text_sm()
+            .child("↑ ↓  Choose lesson      Enter  Open lesson      I  Independent prompt");
+        if narrow {
+            return div().size_full().flex().flex_col().child(
+                div()
+                    .id("catalog-page")
+                    .track_scroll(&browser.page)
+                    .overflow_y_scroll()
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .flex_col()
+                    .child(header)
+                    .child(list)
+                    .child(details)
+                    .child(hint),
+            );
+        }
         div()
             .size_full()
             .flex()
             .flex_col()
-            .child(
-                div()
-                    .border_b_1()
-                    .border_color(rgb(crate::theme::BORDER))
-                    .px(crate::theme::DESK_BAND_PAD_X)
-                    .py(crate::theme::DESK_BAND_PAD_Y)
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(
-                        heading("catalog-title", 1, self.catalog_title())
-                            .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_2xl(),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .flex_wrap()
-                            .gap(crate::theme::GAP_ROW)
-                            .child(
-                                self.catalog_button("print-lessons", "Print lesson list", false)
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        crate::printing::open_lesson_list(&this.pack, cx)
-                                    })),
-                            )
-                            .child(
-                                self.catalog_button("resume", "Return to drawing", false)
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        this.catalog_command(CatalogCommand::Close, cx)
-                                    })),
-                            ),
-                    ),
-            )
-            .child(
-                div()
-                    .flex_1()
-                    .min_h_0()
-                    .flex()
-                    .when(narrow, |el| el.flex_col())
-                    .child(list)
-                    .child(details),
-            )
-            .child(
-                div()
-                    .border_t_1()
-                    .border_color(rgb(crate::theme::BORDER))
-                    .px(crate::theme::DESK_BAND_PAD_X)
-                    .py(crate::theme::HINT_BAND_PAD_Y)
-                    .text_sm()
-                    .child("↑ ↓  Choose lesson      Enter  Open lesson      I  Independent prompt"),
-            )
+            .child(header)
+            .child(div().flex_1().min_h_0().flex().child(list).child(details))
+            .child(hint)
     }
 }
 
@@ -572,6 +599,22 @@ mod tests {
         let html = super::catalog_transcript(&pack, &order, edge, "Your lessons").unwrap();
         // One top-level heading, topics at level 2, the selected lesson at level 2 below them.
         assert_eq!(html.matches("<h1>").count(), 1);
+        // The page opens at the selected lesson, which the catalogue shows, below the list.
+        let anchor = format!("<article id=\"{}\"", super::SELECTED_LESSON);
+        assert_eq!(html.matches(&anchor).count(), 1);
+        let article = html.find(&anchor).unwrap();
+        let edge_title = crate::printing::escape_html(&pack.lessons[edge].title);
+        assert!(html[article..].starts_with(&format!(
+            "{anchor} tabindex=\"-1\" aria-label=\"Selected lesson\"><h2>{edge_title}</h2>"
+        )));
+        assert!(html.contains(&format!(
+            "The selected lesson is <a href=\"#{}\">{edge_title}</a>.",
+            super::SELECTED_LESSON
+        )));
+        assert!(html.find("Lessons by topic").unwrap() < article);
+        if let Some(path) = std::env::var_os("DLE_CATALOG_READING_OUT") {
+            std::fs::write(path, &html).unwrap();
+        }
         let foundations = html.find(">Foundations</h2>").unwrap();
         let escher = html.find(">Escher</h2>").unwrap();
         let selected = html.find("aria-current=\"true\"").unwrap();

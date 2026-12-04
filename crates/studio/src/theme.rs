@@ -474,6 +474,24 @@ pub const GUIDE_HALO: Colour = colour(0xffffff, 0x000000, 0xffffff);
 /// The prediction the learner chose (a selected chip).
 pub const GUIDE_PREDICTION_CHOSEN: Colour = SELECTED;
 
+// Page corners on the record form
+
+/// The page edges the studio found in a photo: the studio's outline, so blue.
+pub const PAGE_EDGE_FOUND: Colour = ACCENT;
+/// The outline and rings on the corners the learner marked.
+pub const PAGE_EDGE_MARKED: Colour = LEARNER;
+/// The selected corner: a focus indicator.
+pub const PAGE_CORNER_CURSOR: Colour = FOCUS_RING;
+/// Halo under the outline and rings so they read on any photo: black in dim, under the light
+/// blue and sanguine, as under the guides' rings.
+pub const PAGE_EDGE_HALO: Colour = GUIDE_HALO;
+/// Behind a photo that does not fill its panel: lit in every look, like the guides' backdrop.
+pub const SURFACE_PAGE_PHOTO: Colour = SURFACE_GUIDE_IMAGE;
+/// Width and height of the panel showing the photo while its corners are chosen, in pixels.
+pub const PAGE_PHOTO_PANEL: (f64, f64) = (360., 270.);
+/// Radius of the ring on each page corner, in pixels.
+pub const PAGE_CORNER_RING: f32 = 6.;
+
 // Terrain tool
 
 /// The learner's transect, its start ring and end square, their ticks and the profile plotted
@@ -736,6 +754,9 @@ pub const BREADCRUMB_PAD_X: Rems = Rems(1.25);
 pub const BREADCRUMB_PAD_Y: Rems = Rems(0.25);
 /// Widest reading column of the Desk and the Bench, in multiples of the base text size.
 pub const ROOM_MEASURE_REMS: f32 = 40.;
+/// Tallest the catalogue's lesson list may be when it stacks over the lesson's detail in a
+/// narrow room, as a share of the window height. The catalogue then scrolls as one page.
+pub const CATALOG_STACKED_LIST_SHARE: f32 = 0.4;
 
 // Lesson stage
 
@@ -1045,6 +1066,9 @@ mod contrast {
             Mark TERRAIN_CHECK on SURFACE_TERRAIN_PLAN: "Crossings the check found that the learner missed";
             Mark TEXT_TOOL on SURFACE_TERRAIN_PLAN: "Contour lines and the summit cross";
             Mark GUIDE_MARK on GUIDE_HALO: "Rings on the learner's points, on their halo";
+            Mark PAGE_EDGE_FOUND on PAGE_EDGE_HALO: "Page edges the studio found in a photo, on their halo";
+            Mark PAGE_EDGE_MARKED on PAGE_EDGE_HALO: "Page edges and corner rings the learner marked, on their halo";
+            Focus PAGE_CORNER_CURSOR on FOCUS_HALO: "Selected page corner against its halo";
             Mark GUIDE_CONSTRUCTION on SURFACE_GUIDE_IMAGE: "Measured angle beside the image";
             Mark GUIDE_REFERENCE on SURFACE_GUIDE_IMAGE: "Vertical reference beside the image";
             Mark TILE_SEAM_ERROR on TILE_FILL_EVEN: "Unmatched seam on a shaded tile";
