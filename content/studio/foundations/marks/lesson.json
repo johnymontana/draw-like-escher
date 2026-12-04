@@ -1,6 +1,6 @@
 {
   "id": "marks",
-  "version": 8,
+  "version": 9,
   "title": "Four marks across the pencil range",
   "skills": [
     "mark-control"
@@ -124,6 +124,14 @@
       "headline": "Pull three HB tapers lifting over the last third",
       "prompt": "Look at the taper under the construction line. Pull your HB pencil toward you. Let it rise gradually from the paper at the last third. Draw three tapers with the point finishing in different places.",
       "asset": "taper",
+      "demo": "taper"
+    },
+    {
+      "id": "taper-set",
+      "kind": "drill",
+      "headline": "Fill three rows with HB tapers",
+      "prompt": "Draw ten short tapers in each row. In the first row, feel where your hand begins to lift. Start the lift a little sooner in the second. Use the third row to repeat the cleanest release. Count each taper after your pencil leaves the paper.",
+      "repetitions": 30,
       "demo": "taper"
     },
     {

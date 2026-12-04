@@ -20,6 +20,103 @@ impl StepDemo {
 }
 
 impl Player {
+    pub(super) fn drill_target(&self) -> Option<u32> {
+        self.lesson().steps.get(self.stage)?.repetitions
+    }
+
+    fn count_mark(&mut self, add: bool, cx: &mut Context<Self>) {
+        let Some(target) = self.drill_target() else {
+            return;
+        };
+        self.drill_count = if add {
+            self.drill_count.saturating_add(1).min(target)
+        } else {
+            self.drill_count.saturating_sub(1)
+        };
+        self.checkpoint(cx);
+        cx.notify();
+    }
+
+    pub(super) fn drill_counter(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let target = self.drill_target()?;
+        let count = self.drill_count;
+        let text = if count == target {
+            format!("Set complete · {count} of {target} repetitions")
+        } else {
+            format!("{count} of {target} repetitions")
+        };
+        Some(
+            super::accessibility::group("drill-tally", "Practice set")
+                .flex()
+                .flex_col()
+                .gap(crate::theme::GAP_ROW)
+                .child(super::accessibility::status("drill-progress", text))
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap(crate::theme::GAP_ROW)
+                        .when(count < target, |row| {
+                            row.child(
+                                self.button_face("drill-add", "Count one", false).on_click(
+                                    cx.listener(|this, _, _, cx| this.count_mark(true, cx)),
+                                ),
+                            )
+                        })
+                        .when(count > 0, |row| {
+                            row.child(
+                                self.button_face("drill-undo", "Undo one", false).on_click(
+                                    cx.listener(|this, _, _, cx| this.count_mark(false, cx)),
+                                ),
+                            )
+                        }),
+                )
+                .into_any_element(),
+        )
+    }
+
+    fn step_has_demo(&self) -> bool {
+        self.lesson()
+            .steps
+            .get(self.stage)
+            .is_some_and(|step| step.demo.is_some())
+    }
+
+    pub(super) fn demo_visible(&self) -> bool {
+        self.step_has_demo()
+            && self
+                .demo_requested
+                .unwrap_or_else(|| !self.rehearsed_lessons.contains(&self.lesson().id))
+    }
+
+    pub(super) fn demo_disclosure(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.step_has_demo() {
+            return None;
+        }
+        let open = self.demo_visible();
+        Some(
+            self.button_face(
+                "lesson-demo-disclosure",
+                if open {
+                    "Hide demonstration"
+                } else {
+                    "Show demonstration"
+                },
+                false,
+            )
+            .self_start()
+            .aria_expanded(open)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.demo_requested = Some(!open);
+                if open {
+                    this.demo = None;
+                }
+                cx.notify();
+            }))
+            .into_any_element(),
+        )
+    }
+
     /// The current step's demonstration, made when the step is first shown and dropped when the
     /// step changes, so every step's demonstration opens paused at its start, or at the still
     /// the step names.
@@ -59,12 +156,14 @@ impl Player {
             return el;
         }
         el.on_action(cx.listener(|this, _: &FocusDemonstration, window, cx| {
-            match this.demo.as_ref().filter(|_| !this.closing()) {
-                Some(shown) => {
-                    let plate = shown.view.read(cx).plate_focus();
-                    plate.focus(window, cx)
-                }
-                None => cx.propagate(),
+            if this.closing() || !this.step_has_demo() {
+                cx.propagate();
+                return;
+            }
+            this.demo_requested = Some(true);
+            if let Some(view) = this.step_demo(cx) {
+                view.read(cx).plate_focus().focus(window, cx);
+                cx.notify();
             }
         }))
     }

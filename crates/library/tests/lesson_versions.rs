@@ -56,6 +56,7 @@ fn work_saved_under_an_earlier_lesson_version_carries_forward_unchanged() -> any
         // Version 1 of the mug lesson: one drawing, then the learner moves on a step and quits.
         let earlier = drawing(1, 1_000, "1");
         let cursor = ResumePoint {
+            repetitions_done: None,
             lesson_id: "mug".into(),
             version: 1,
             exercise_id: "one-edge".into(),

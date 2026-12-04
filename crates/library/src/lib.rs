@@ -343,6 +343,18 @@ impl Library {
     }
 
     /// The page reference to offer for the next drawing, after the latest saved page.
+    /// A third attempt starts after two distinct saved drawings in this lesson.
+    /// Exercise and lesson versions continue to identify the same learner work.
+    pub async fn rehearsed_lessons(&self) -> Result<std::collections::HashSet<String>> {
+        self.dispatch(|repo| {
+            let rows = repo.engine()?.query(
+                "MATCH (a:Attempt)-[:TRIED]->(e:ExerciseVersion) WITH e.lesson_id AS lesson, count(DISTINCT a.id) AS attempts WHERE attempts >= 2 RETURN lesson",
+                &[],
+            )?;
+            Ok(rows.into_iter().collect())
+        }).await
+    }
+
     pub async fn next_page(&self) -> Result<String> {
         self.dispatch(|repo| {
             let rows = repo

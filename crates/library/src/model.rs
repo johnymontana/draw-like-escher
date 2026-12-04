@@ -189,6 +189,9 @@ pub fn next_page(previous: Option<&str>) -> String {
 /// A learner may resume a paper exercise before saving an attempt.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResumePoint {
+    /// Paper repetitions in the current set. Earlier cursors have no tally.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repetitions_done: Option<u32>,
     pub lesson_id: String,
     pub version: u32,
     pub exercise_id: String,

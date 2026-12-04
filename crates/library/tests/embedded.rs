@@ -53,6 +53,7 @@ fn embedded_restart_retry_and_rollback() -> anyhow::Result<()> {
         let path = temp.path().to_owned();
         let library = Library::open(path.clone()).await?;
         let cursor = ResumePoint {
+            repetitions_done: None,
             lesson_id: "mug".into(),
             version: 1,
             exercise_id: "rotate".into(),
@@ -501,4 +502,41 @@ fn ensure_new_copy(source: &std::path::Path, target: &std::path::Path) -> anyhow
     let mut dest = std::fs::File::create_new(target)?;
     std::io::copy(&mut std::fs::File::open(source)?, &mut dest)?;
     Ok(())
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+fn a_tally_resumes_without_evidence_and_two_distinct_sheets_fade_the_demo() -> anyhow::Result<()> {
+    block_on(async {
+        let root = tempfile::tempdir()?;
+        let library = Library::open(root.path().to_owned()).await?;
+        let legacy = serde_json::from_str::<ResumePoint>(
+            r#"{"lesson_id":"mug","version":1,"exercise_id":"tapers"}"#,
+        )?;
+        assert_eq!(legacy.repetitions_done, None);
+        let cursor = ResumePoint {
+            repetitions_done: Some(9),
+            ..legacy
+        };
+        library.checkpoint(cursor.clone()).await?;
+        assert!(library.progress().await?.is_empty());
+        let first = example();
+        library.save(first.clone()).await?;
+        library.save(first.clone()).await?;
+        assert!(library.rehearsed_lessons().await?.is_empty());
+        let later = Attempt {
+            id: Uuid::new_v4(),
+            version: first.version + 1,
+            ..first.clone()
+        };
+        library.save(later).await?;
+        library.close().await?;
+        let reopened = Library::open(root.path().to_owned()).await?;
+        assert_eq!(reopened.resume_point().await?, Some(cursor));
+        assert_eq!(
+            reopened.rehearsed_lessons().await?,
+            std::collections::HashSet::from([first.lesson_id])
+        );
+        reopened.close().await
+    })
 }
