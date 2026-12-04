@@ -1,6 +1,6 @@
 {
   "id": "compose",
-  "version": 1,
+  "version": 2,
   "title": "Choose the first place the eye lands",
   "skills": [
     "composition"
@@ -8,6 +8,7 @@
   "prerequisites": [
     "values"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "arrangements",
@@ -48,23 +49,27 @@
     {
       "id": "three",
       "kind": "practice",
+      "headline": "Draw three stamp-sized frames in three values",
       "prompt": "Place a cup and a pear or any small round object on a sheet of paper. Draw three frames the size of postage stamps. In each use only bare paper, middle gray and dark graphite."
     },
     {
       "id": "space",
       "kind": "example",
+      "headline": "Try separating, overlapping and clustering the objects",
       "prompt": "Keep the same objects but try separation, overlap and clustering them near one side. Move them on the table between drawings. Decide which thumbnail makes the order of looking clearest.",
       "asset": "arrangements"
     },
     {
       "id": "expand",
       "kind": "example",
+      "headline": "Enlarge one thumbnail and group its three tones",
       "prompt": "Enlarge one thumbnail to palm size. Squint at the objects and group the three tones before adding an edge. Ask yourself where a viewer should look first.",
       "asset": "contrast"
     },
     {
       "id": "tangent",
       "kind": "error",
+      "headline": "Find where two edges just touch and compete",
       "prompt": "Trace the handle toward the fruit. In the first panel they just touch and that point catches the eye. In your own design find a similar edge or dark patch competing with the subject.",
       "asset": "tangent",
       "criterion": "first-look"
@@ -72,12 +77,14 @@
     {
       "id": "shift",
       "kind": "revision",
+      "headline": "Retrace and change only one edge or value group",
       "prompt": "Trace your selected composition a second time. Keep all positions fixed and change a single edge or value group. Darken the intended focal edge or soften a competing one. Put the two versions side by side.",
       "criterion": "first-look"
     },
     {
       "id": "read",
       "kind": "self_check",
+      "headline": "Glance back and point where your eye lands",
       "prompt": "Cover the titles and look away. Glance back for one second and point where you landed first. If possible ask a reader to do the same. Note which change moved attention and whether it matched your intention.",
       "criterion": "first-look"
     }

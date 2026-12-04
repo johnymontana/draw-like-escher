@@ -1,0 +1,30 @@
+AXApplication title="a11y-spike-gpui-next" enabled=- focused=-
+  AXWindow/AXStandardWindow title="Drawing Studio spike B (gpui-pre 0.3.15)" titledBy="Drawing Studio spike B (gpui-pre 0.3.15)" enabled=- focused=true actions=AXRaise
+    AXGroup enabled=true focused=false valueSettable
+      AXGroup/AXWebApplication title="Drawing Studio spike" enabled=true focused=false valueSettable
+        AXGroup/AXApplicationGroup title="Lesson step" enabled=true focused=false valueSettable
+          Heading enabled=true focused=false valueSettable
+            AXStaticText value="The shape inside a handle" enabled=true focused=false valueSettable
+          AXGroup/AXApplicationStatus title="Step 2 of 11 · Worked example · 30 seconds" value="Step 2 of 11 · Worked example · 30 seconds" enabled=true focused=false valueSettable
+          Heading enabled=true focused=false valueSettable
+            AXStaticText value="Look at the small patch of tabletop you can see through the handle" enabled=true focused=false valueSettable
+          AXStaticText value="Trace its boundary in the air. Pause here as long as you like." enabled=true focused=false valueSettable
+          AXImage title="The complete mug places the empty handle opening next to the right wall of the cup." enabled=true focused=false valueSettable
+          AXButton title="Back" enabled=true focused=false valueSettable actions=AXPress
+          AXButton title="Next" enabled=true focused=false valueSettable actions=AXPress
+        AXGroup/AXLandmarkForm title="Record your drawing" enabled=true focused=false valueSettable
+          Heading enabled=true focused=false valueSettable
+            AXStaticText value="Record your drawing" enabled=true focused=false valueSettable
+          AXStaticText value="Notebook page" enabled=true focused=false valueSettable
+          AXTextField title="Notebook page" value="1" enabled=true focused=false valueSettable
+          AXStaticText value="One thing you noticed (optional)" enabled=true focused=false valueSettable
+          AXTextField title="One thing you noticed (optional)" placeholder="Optional" enabled=true focused=false valueSettable
+          AXButton title="Choose photo…" enabled=true focused=false valueSettable actions=AXPress
+          AXButton title="Save" enabled=true focused=false valueSettable actions=AXPress
+          AXGroup/AXApplicationStatus enabled=true focused=false valueSettable
+    AXButton/AXCloseButton enabled=true focused=false actions=AXPress
+    AXButton/AXFullScreenButton help="this button also has an action to zoom the window" enabled=true focused=false actions=AXPress,AXZoomWindow
+      AXGroup enabled=- focused=false
+        AXGroup enabled=- focused=false
+    AXButton/AXMinimizeButton enabled=true focused=false actions=AXPress
+    AXStaticText value="Drawing Studio spike B (gpui-pre 0.3.15)" enabled=true focused=false

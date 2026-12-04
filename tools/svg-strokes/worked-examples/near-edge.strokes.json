@@ -1,0 +1,52 @@
+{
+  "svg": "../../../content/studio/line-weight/art/draw.svg",
+  "title": "Trace only the near edge again",
+  "crop": [400, 70, 250, 230],
+  "speed": 160,
+  "pause_ms": 350,
+  "strokes": [
+    {
+      "shape": "18",
+      "caption": "Draw the outline lightly, at one even pressure.",
+      "note": "Near left slope, from the bottom corner up. The art doubles every outline edge (18 and 19, 20 and 21, ...); the demonstration draws each edge once."
+    },
+    { "shape": "24", "note": "Ridge, left to right." },
+    {
+      "shape": "22",
+      "still": "Start with the two slopes and the ridge, in one light, even line.",
+      "note": "Far right slope, down from the ridge."
+    },
+    { "shape": "28", "reverse": true, "note": "Right base, drawn back from the far corner." },
+    {
+      "shape": "30",
+      "note": "The near edge, from the ridge down to the front corner, as lightly as the rest."
+    },
+    { "shape": "26", "note": "Left base." },
+    {
+      "shape": "20",
+      "still": "The whole outline is one light line, and no edge stands forward yet.",
+      "note": "The far edge, behind."
+    },
+    {
+      "shape": "31",
+      "speed": 120,
+      "pause_ms": 900,
+      "caption": "Now trace only the near edge again.",
+      "still": "One more pass over the near edge, darker and thicker in the middle.",
+      "note": "First pass over the near edge. The art draws it as a filled shape, so its width becomes pressure: it lands lightly, swells and lifts."
+    },
+    {
+      "shape": "32",
+      "speed": 120,
+      "caption": "Once more, pressing a little harder in the middle.",
+      "still": "Finished: the near edge, traced twice with the same pencil, now stands in front of the far edge.",
+      "note": "Second pass; separate strokes build up tone where one would not."
+    },
+    { "shape": "19", "skip": true, "note": "Doubled edge in the art." },
+    { "shape": "21", "skip": true, "note": "Doubled edge in the art." },
+    { "shape": "23", "skip": true, "note": "Doubled edge in the art." },
+    { "shape": "25", "skip": true, "note": "Doubled edge in the art." },
+    { "shape": "27", "skip": true, "note": "Doubled edge in the art." },
+    { "shape": "29", "skip": true, "note": "Doubled edge in the art." }
+  ]
+}

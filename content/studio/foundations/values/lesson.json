@@ -1,6 +1,6 @@
 {
   "id": "values",
-  "version": 1,
+  "version": 4,
   "title": "Group light and shadow",
   "skills": [
     "value-grouping"
@@ -8,6 +8,7 @@
   "prerequisites": [
     "marks"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "scale",
@@ -35,6 +36,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "Small patches break the turning face on the left. On the right the same face reads as one middle-value mass beside the dark cast shadow."
+    },
+    {
+      "id": "lamp-plan",
+      "path": "art/lamp-plan.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/lamp-plan.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Seen from above: a folded paper tent stands on a table with its ridge running left to right. A lamp at the upper left shines on one face; the other face is turned away, and a dashed outline shows where the cast shadow falls on the table. A green arrow shows the tent being turned, and an eye at the bottom marks the viewpoint that stays still. No tones are drawn: find them on the real tent."
     }
   ],
   "criteria": [
@@ -48,23 +58,28 @@
     {
       "id": "set-light",
       "kind": "practice",
-      "prompt": "Fold a white sheet into a tent. Put a lamp or window at one side. Turn the paper until the two faces and its cast shadow have distinct tones. Keep your viewpoint still."
+      "headline": "Light a paper tent from one side",
+      "prompt": "Fold a white sheet into a tent. Put a lamp or window at one side. Turn the paper until the two faces and its cast shadow have distinct tones. Keep your viewpoint still.",
+      "asset": "lamp-plan"
     },
     {
       "id": "scale",
       "kind": "example",
-      "prompt": "Make five touching squares. Leave the first bare and darken the fifth with several light layers. Put a middle value in square three, then bridge each gap. Squint and check that adjacent squares stay distinct.",
+      "headline": "Make a five-step value scale from HB to 6B",
+      "prompt": "Make five touching squares. Leave the first bare and darken the fifth with several light layers of 6B. Put a middle value in square three with the 2B, then bridge each gap: HB for square two and 4B for square four. Squint and check that adjacent squares stay distinct.",
       "asset": "scale"
     },
     {
       "id": "three-planes",
       "kind": "example",
-      "prompt": "Draw the edges between the largest light, middle and dark shapes. Assign one swatch to each. Lay medium graphite across the whole turning face before attending to a wrinkle or scuff.",
+      "headline": "Map light, middle and dark shapes with the HB",
+      "prompt": "Draw the edges between the largest light, middle and dark shapes lightly with the HB. Assign one swatch to each. Lay 2B across the whole turning face before attending to a wrinkle or scuff.",
       "asset": "planes"
     },
     {
       "id": "spotty",
       "kind": "error",
+      "headline": "Squint and outline the mass the patches share",
       "prompt": "The patchy face in the left example attracts little separate marks. Squint and outline the area the patches belong to.",
       "asset": "masses",
       "criterion": "three-masses"
@@ -72,19 +87,21 @@
     {
       "id": "join",
       "kind": "revision",
-      "prompt": "Redraw that face in one pass with the pencil on its side. Keep the boundary where paper meets the table shadow. Place the first and second versions side by side.",
+      "headline": "Redraw the face in one 2B pass",
+      "prompt": "Redraw that face in one pass with the side of a 2B. Keep the boundary where paper meets the table shadow. Soften any strokes that still show with the blending stump, then place the first and second versions side by side.",
       "criterion": "three-masses"
     },
     {
       "id": "squint",
       "kind": "self_check",
+      "headline": "Step back, squint and point to three masses",
       "prompt": "Back away one pace and squint until the wrinkles disappear. Point to the largest light, middle and dark regions on the real tent and then on the drawing. Note any split or missing mass.",
       "criterion": "three-masses"
     }
   ],
   "transfer": {
     "id": "turn-the-fold",
-    "prompt": "Reverse the tent so the other face catches the light. Without the example, block this arrangement in three tones. Use your five-step strip and the squint test to check the new value groups.",
+    "prompt": "Reverse the tent so the other face catches the light. Without the example, block this arrangement in three tones: bare paper or a touch of HB for the light face, 2B for the turning face and 4B for the cast shadow. Use your five-step strip and the squint test to check the new value groups.",
     "criterion": "three-masses"
   }
 }

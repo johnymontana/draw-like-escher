@@ -126,6 +126,10 @@ pub struct PendingSave {
     pub attempt: Attempt,
     #[serde(with = "path_bytes")]
     pub photo: Option<std::path::PathBuf>,
+    /// The page corners the learner accepted or marked for the photo, straightened after
+    /// the drawing is saved. Absent when the photo is kept as taken.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page_corners: Option<crate::PageCorners>,
 }
 
 // Linux and macOS file names may contain bytes that are not UTF-8.
@@ -147,6 +151,41 @@ mod path_bytes {
     }
 }
 
+/// The page after `previous`: its last number plus one, keeping the rest of the
+/// reference, so "B / 14" gives "B / 15" and "p. 09" gives "p. 10". A sketchbook
+/// with no numbered page yet starts at "1".
+pub fn next_page(previous: Option<&str>) -> String {
+    let previous = previous.map(str::trim).unwrap_or_default();
+    let Some(end) = previous
+        .rfind(|ch: char| ch.is_ascii_digit())
+        .map(|i| i + 1)
+    else {
+        return "1".into();
+    };
+    // UTF-8 continuation bytes are never ASCII digits, so `start` is a char boundary.
+    let start = end
+        - previous.as_bytes()[..end]
+            .iter()
+            .rev()
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+    let mut digits = previous.as_bytes()[start..end].to_vec();
+    // Add one from the right, carrying; a full carry grows the number by a digit.
+    let mut carry = true;
+    for digit in digits.iter_mut().rev() {
+        if !carry {
+            break;
+        }
+        carry = *digit == b'9';
+        *digit = if carry { b'0' } else { *digit + 1 };
+    }
+    if carry {
+        digits.insert(0, b'1');
+    }
+    let digits = String::from_utf8(digits).expect("ASCII digits");
+    format!("{}{digits}{}", &previous[..start], &previous[end..])
+}
+
 /// A learner may resume a paper exercise before saving an attempt.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResumePoint {
@@ -166,7 +205,30 @@ impl ResumePoint {
 
 #[cfg(test)]
 mod tests {
-    use super::validate_id;
+    use super::{next_page, validate_id};
+
+    #[test]
+    fn the_next_page_follows_the_last_number_of_the_previous_reference() {
+        for (previous, next) in [
+            (None, "1"),
+            (Some(""), "1"),
+            (Some("back cover"), "1"),
+            (Some("4"), "5"),
+            (Some(" 9 "), "10"),
+            (Some("B / 14"), "B / 15"),
+            (Some("p. 09"), "p. 10"),
+            (Some("Book 2, p. 4"), "Book 2, p. 5"),
+            (Some("p. 12 left"), "p. 13 left"),
+            (
+                Some("p. 99999999999999999999999"),
+                "p. 100000000000000000000000",
+            ),
+            (Some("Seite 7 – Übung"), "Seite 8 – Übung"),
+            (Some("Ü7"), "Ü8"),
+        ] {
+            assert_eq!(next_page(previous), next, "{previous:?}");
+        }
+    }
 
     #[test]
     fn graph_id_components_follow_the_lesson_slug_grammar() {

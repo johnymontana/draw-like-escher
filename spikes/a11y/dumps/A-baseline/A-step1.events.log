@@ -1,0 +1,9 @@
+   0.007 AXIsProcessTrusted=true pid=71312
+   0.008 target bundle=- name=drawing-studio path=<evidence>/target-A/debug/drawing-studio
+   0.019 observer registered on app (+windows): 23 ok; failed: 
+   0.105 dump A-step1: 170 nodes -> A-step1.txt
+   0.127 press "Next": NO element with that label offers AXPress
+   0.935 ---- press-menu-Next-Step
+   0.950 press "Next Step" on AXMenuItem "Next Step" -> success
+   2.550 dump A-step2: 170 nodes -> A-step2.txt
+   2.876 notifications received: 0

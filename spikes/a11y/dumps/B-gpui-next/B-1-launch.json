@@ -1,0 +1,923 @@
+{
+  "name" : "B-1-launch",
+  "nodeCount" : 30,
+  "nodes" : [
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXRole" : "AXApplication",
+        "AXRoleDescription" : "application",
+        "AXTitle" : "a11y-spike-gpui-next"
+      },
+      "depth" : 0,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFunctionRowTopLevelElements",
+        "AXFrame",
+        "AXFocusedUIElement",
+        "AXFrontmost",
+        "AXExtrasMenuBar",
+        "AXMainWindow",
+        "AXFocusedWindow",
+        "AXChildrenInNavigationOrder",
+        "AXEnhancedUserInterface",
+        "AXPreferredLanguage",
+        "AXHidden",
+        "AXMenuBar",
+        "AXWindows"
+      ],
+      "path" : "",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXRaise"
+      ],
+      "attributes" : {
+        "AXFocused" : "true",
+        "AXPosition" : "point(810,360)",
+        "AXRole" : "AXWindow",
+        "AXRoleDescription" : "standard window",
+        "AXSize" : "size(940,752)",
+        "AXSubrole" : "AXStandardWindow",
+        "AXTitle" : "Drawing Studio spike B (gpui-pre 0.3.15)",
+        "AXTitleUIElement.value" : "Drawing Studio spike B (gpui-pre 0.3.15)"
+      },
+      "depth" : 1,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFullScreen",
+        "AXChildrenInNavigationOrder",
+        "AXFrame",
+        "AXGrowArea",
+        "AXMinimizeButton",
+        "AXDocument",
+        "AXSections",
+        "AXCloseButton",
+        "AXMain",
+        "AXActivationPoint",
+        "AXFullScreenButton",
+        "AXProxy",
+        "AXDefaultButton",
+        "AXMinimized",
+        "AXParent",
+        "AXTitleUIElement",
+        "AXCancelButton",
+        "AXModal",
+        "AXZoomButton",
+        "AXToolbarButton"
+      ],
+      "path" : "\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(810,392)",
+        "AXRequired" : "false",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(940,720)"
+      },
+      "depth" : 2,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXFrame",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXMaxValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(810,392)",
+        "AXRequired" : "false",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(940,720)",
+        "AXSubrole" : "AXWebApplication",
+        "AXTitle" : "Drawing Studio spike"
+      },
+      "depth" : 3,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,416)",
+        "AXRequired" : "false",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(420,672)",
+        "AXSubrole" : "AXApplicationGroup",
+        "AXTitle" : "Lesson step"
+      },
+      "depth" : 4,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,416)",
+        "AXRequired" : "false",
+        "AXRole" : "Heading",
+        "AXRoleDescription" : "Heading",
+        "AXSize" : "size(420,26)"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,416)",
+        "AXRequired" : "false",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(420,26)",
+        "AXValue" : "The shape inside a handle"
+      },
+      "depth" : 6,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/0\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,454)",
+        "AXRequired" : "false",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(420,26)",
+        "AXSubrole" : "AXApplicationStatus",
+        "AXTitle" : "Step 2 of 11 · Worked example · 30 seconds",
+        "AXValue" : "Step 2 of 11 · Worked example · 30 seconds"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/1",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,492)",
+        "AXRequired" : "false",
+        "AXRole" : "Heading",
+        "AXRoleDescription" : "Heading",
+        "AXSize" : "size(420,78)"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/2",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,492)",
+        "AXRequired" : "false",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(420,78)",
+        "AXValue" : "Look at the small patch of tabletop you can see through the handle"
+      },
+      "depth" : 6,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/2\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,582)",
+        "AXRequired" : "false",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(420,52)",
+        "AXValue" : "Trace its boundary in the air. Pause here as long as you like."
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/3",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,646)",
+        "AXRequired" : "false",
+        "AXRole" : "AXImage",
+        "AXRoleDescription" : "image",
+        "AXSize" : "size(420,250)",
+        "AXTitle" : "The complete mug places the empty handle opening next to the right wall of the cup."
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/4",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(834,908)",
+        "AXRequired" : "false",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "button",
+        "AXSize" : "size(70,44)",
+        "AXTitle" : "Back"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/5",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(916,908)",
+        "AXRequired" : "false",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "button",
+        "AXSize" : "size(68,44)",
+        "AXTitle" : "Next"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/0\/6",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,416)",
+        "AXRequired" : "false",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(420,672)",
+        "AXSubrole" : "AXLandmarkForm",
+        "AXTitle" : "Record your drawing"
+      },
+      "depth" : 4,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,416)",
+        "AXRequired" : "false",
+        "AXRole" : "Heading",
+        "AXRoleDescription" : "Heading",
+        "AXSize" : "size(420,26)"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,416)",
+        "AXRequired" : "false",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(420,26)",
+        "AXValue" : "Record your drawing"
+      },
+      "depth" : 6,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/0\/0",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,454)",
+        "AXRequired" : "false",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(420,26)",
+        "AXValue" : "Notebook page"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/1",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1289,498)",
+        "AXRequired" : "false",
+        "AXRole" : "AXTextField",
+        "AXRoleDescription" : "text field",
+        "AXSize" : "size(398,20)",
+        "AXTitle" : "Notebook page",
+        "AXValue" : "1"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXInsertionPointLineNumber",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXNumberOfCharacters",
+        "AXSelectedText",
+        "AXSelectedTextRange",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/2",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,536)",
+        "AXRequired" : "false",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(420,26)",
+        "AXValue" : "One thing you noticed (optional)"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/3",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPlaceholderValue" : "Optional",
+        "AXPosition" : "point(1289,580)",
+        "AXRequired" : "false",
+        "AXRole" : "AXTextField",
+        "AXRoleDescription" : "text field",
+        "AXSize" : "size(398,20)",
+        "AXTitle" : "One thing you noticed (optional)",
+        "AXValue" : ""
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXInsertionPointLineNumber",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXNumberOfCharacters",
+        "AXSelectedText",
+        "AXSelectedTextRange",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/4",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,618)",
+        "AXRequired" : "false",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "button",
+        "AXSize" : "size(420,44)",
+        "AXTitle" : "Choose photo…"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/5",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,674)",
+        "AXRequired" : "false",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "button",
+        "AXSize" : "size(420,44)",
+        "AXTitle" : "Save"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/6",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(1278,730)",
+        "AXRequired" : "false",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(420,26)",
+        "AXSubrole" : "AXApplicationStatus"
+      },
+      "depth" : 5,
+      "focusedSettable" : true,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedChildren",
+        "AXMaxValue",
+        "AXLinkedUIElements",
+        "AXMinValue",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXOrientation",
+        "AXWindow"
+      ],
+      "path" : "\/0\/0\/0\/1\/7",
+      "valueSettable" : true
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(818,368)",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "close button",
+        "AXSize" : "size(16,16)",
+        "AXSubrole" : "AXCloseButton"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXWindow",
+        "AXEdited"
+      ],
+      "path" : "\/0\/1",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXPress",
+        "AXZoomWindow",
+        "AXShowMenu"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXHelp" : "this button also has an action to zoom the window",
+        "AXPosition" : "point(864,368)",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "full screen button",
+        "AXSize" : "size(16,16)",
+        "AXSubrole" : "AXFullScreenButton"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXWindow"
+      ],
+      "path" : "\/0\/2",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXFocused" : "false",
+        "AXPosition" : "point(865,369)",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(14,14)"
+      },
+      "depth" : 3,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXChildrenInNavigationOrder",
+        "AXWindow",
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement"
+      ],
+      "path" : "\/0\/2\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXFocused" : "false",
+        "AXPosition" : "point(865,369)",
+        "AXRole" : "AXGroup",
+        "AXRoleDescription" : "group",
+        "AXSize" : "size(14,14)"
+      },
+      "depth" : 4,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXChildrenInNavigationOrder",
+        "AXWindow",
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement"
+      ],
+      "path" : "\/0\/2\/0\/0",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(841,368)",
+        "AXRole" : "AXButton",
+        "AXRoleDescription" : "minimize button",
+        "AXSize" : "size(16,16)",
+        "AXSubrole" : "AXMinimizeButton"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXWindow"
+      ],
+      "path" : "\/0\/3",
+      "valueSettable" : false
+    },
+    {
+      "actions" : [
+
+      ],
+      "attributes" : {
+        "AXEnabled" : "true",
+        "AXFocused" : "false",
+        "AXPosition" : "point(892,368)",
+        "AXRole" : "AXStaticText",
+        "AXRoleDescription" : "text",
+        "AXSize" : "size(266,16)",
+        "AXValue" : "Drawing Studio spike B (gpui-pre 0.3.15)"
+      },
+      "depth" : 2,
+      "focusedSettable" : false,
+      "otherAttributeNames" : [
+        "AXFrame",
+        "AXChildrenInNavigationOrder",
+        "AXSelectedText",
+        "AXInsertionPointLineNumber",
+        "AXNumberOfCharacters",
+        "AXSelectedTextRange",
+        "AXParent",
+        "AXTopLevelUIElement",
+        "AXVisibleCharacterRange",
+        "AXWindow"
+      ],
+      "path" : "\/0\/4",
+      "valueSettable" : false
+    }
+  ],
+  "pid" : 89037
+}

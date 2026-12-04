@@ -1,6 +1,6 @@
 {
   "id": "ui-flow",
-  "version": 1,
+  "version": 3,
   "title": "Show what happens after a tap",
   "skills": [
     "interface-flow"
@@ -8,6 +8,7 @@
   "prerequisites": [
     "ui-alternatives"
   ],
+  "topic": "ui",
   "assets": [
     {
       "id": "states",
@@ -17,6 +18,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "The top row has New note, Review note and Notebook. Below Review is an Add location card that still shows Finch on the sill and a way to review again."
+    },
+    {
+      "id": "dead-end",
+      "path": "art/dead-end.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/dead-end.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left, the error card: “Place missing” above an empty note field, and its only action is Start over, so the observation is lost. Right, a recoverable card: “Add location” still shows Finch on the sill, offers an empty Place field and a Review again action."
     }
   ],
   "criteria": [
@@ -30,34 +40,43 @@
     {
       "id": "cards",
       "kind": "example",
+      "headline": "Draw entry, review and saved states on cards",
       "prompt": "Cut three cards. Draw an entry state with a field note, a review state that shows its place, and a saved state with a visible confirmation. Give each transition a control label.",
       "asset": "states"
     },
     {
       "id": "branch",
       "kind": "example",
+      "headline": "Draw a fourth card for a missing location",
       "prompt": "Add a fourth card shown when the location is missing. Keep the field note visible on this card. Put the explanation next to the empty field and name the next action.",
       "asset": "states"
     },
     {
       "id": "trace",
       "kind": "practice",
-      "prompt": "Trace both routes. Say what changes and what persists after each action. Try “Review → Save → Open note” with the field filled and with it empty."
+      "headline": "Walk both routes, saying what changes",
+      "prompt": "Trace both routes. Say what changes and what persists after each action. Try “Review → Save → Open note” with the field filled and with it empty.",
+      "asset": "states"
     },
     {
       "id": "dead-end",
       "kind": "error",
-      "prompt": "Cover the action on the error card. Notice whether the reader can recover, or must start from an empty note."
+      "headline": "Check whether the error card lets a reader recover",
+      "prompt": "Cover the action on the error card. Notice whether the reader can recover, or must start from an empty note.",
+      "asset": "dead-end"
     },
     {
       "id": "restore",
       "kind": "revision",
+      "headline": "Add a place field and a way back",
       "prompt": "Give the error state a specific place field and a visible way back to review. On every card copy the same original observation text.",
+      "asset": "dead-end",
       "criterion": "check-flow"
     },
     {
       "id": "travel",
       "kind": "self_check",
+      "headline": "Walk the stacked cards and mark the first doubt",
       "prompt": "Stack the cards and show only the current state. Walk both paths without explaining the missing field. Mark the first ambiguous transition.",
       "criterion": "check-flow"
     }

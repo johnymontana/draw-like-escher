@@ -1,9 +1,7 @@
-use crate::player::accessibility::StudioControl;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::{Input, InputState},
-};
+use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
 use studio_coach::{Cancel, Request, Review};
 use studio_curriculum::Lesson;
@@ -28,6 +26,8 @@ struct SecondLook {
     attached: std::collections::HashMap<Uuid, Vec<Uuid>>,
     status: String,
     linked: Option<(Attempt, Library)>,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 impl Drop for SecondLook {
     fn drop(&mut self) {
@@ -47,15 +47,17 @@ pub(crate) fn lesson(lesson: &Lesson, cx: &mut App) {
         cx,
     )
 }
+/// Review a saved drawing. `title` is the drawing's title in the sketchbook.
 pub(crate) fn study(
     attempt: Attempt,
+    title: String,
     image: Option<PathBuf>,
     illustration: Option<PathBuf>,
     library: Library,
     cx: &mut App,
 ) {
     open(
-        attempt.caption.clone(),
+        title,
         attempt.criterion_prompt.clone(),
         illustration,
         image,
@@ -80,7 +82,9 @@ fn open(
         }),
         ..Default::default()
     };
-    if let Err(err) = cx.open_window(options, move |window, cx| {
+    if let Err(err) = crate::open_window(cx, options, move |window, cx| {
+        let focus = cx.focus_handle();
+        focus.focus(window, cx);
         let tool = cx.new(|cx| {
             let mut field =
                 |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
@@ -103,6 +107,8 @@ fn open(
                 attached: Default::default(),
                 status: String::new(),
                 linked,
+                focus,
+                keys: WindowKeys::default(),
             }
         });
         tool.update(cx, |tool, cx| tool.load_kept(cx));
@@ -111,15 +117,36 @@ fn open(
         eprintln!("Open drawing review: {err}")
     }
 }
-fn button(name: &'static str) -> Stateful<Div> {
-    div()
-        .id(name)
-        .studio_control()
-        .px_3()
-        .py_2()
+/// A later drawing offered as a revision, named by when it was drawn and its page.
+fn later_drawing(a: &Attempt) -> String {
+    let day = chrono::DateTime::from_timestamp_millis(a.captured_at_ms)
+        .map(|t| {
+            t.with_timezone(&chrono::Local)
+                .format("%-d %B, %H:%M")
+                .to_string()
+        })
+        .unwrap_or_else(|| "a later day".into());
+    match a.paper_page.as_deref().map(str::trim) {
+        Some(page) if !page.is_empty() => format!("the drawing of {day}, page {page}"),
+        _ => format!("the drawing of {day}"),
+    }
+}
+fn button(keys: &WindowKeys, name: &'static str, cx: &mut App) -> Stateful<Div> {
+    button_with_id(keys, name, name, cx)
+}
+/// `id` stays the same when the review button changes its label, so it keeps keyboard focus.
+fn button_with_id(
+    keys: &WindowKeys,
+    id: &'static str,
+    name: &'static str,
+    cx: &mut App,
+) -> Stateful<Div> {
+    keys.control(id, name, cx)
+        .px(crate::theme::CONTROL_PAD_X)
+        .py(crate::theme::CONTROL_PAD_Y)
         .border_1()
-        .border_color(rgb(0xb9c6bb))
-        .rounded_md()
+        .border_color(rgb(crate::theme::BORDER_REVIEW_CONTROL))
+        .rounded(crate::theme::RADIUS_CONTROL)
         .cursor_pointer()
         .child(name)
 }
@@ -163,9 +190,9 @@ impl SecondLook {
             div()
                 .flex()
                 .items_center()
-                .gap_2()
-                .child(div().flex_1().child(Input::new(&field)))
-                .child(button(picker).on_click(
+                .gap(crate::theme::GAP_ROW)
+                .child(div().flex_1().child(self.keys.field(&field, label, cx)))
+                .child(button(&self.keys, picker, cx).on_click(
                     cx.listener(move |this, _, win, cx| this.choose(field.clone(), win, cx)),
                 )),
         )
@@ -198,11 +225,9 @@ impl SecondLook {
                             .filter(|a| {
                                 a.id != attempt.id
                                     && a.captured_at_ms >= attempt.captured_at_ms
-                                    && a.lesson_id == attempt.lesson_id
-                                    && a.version == attempt.version
-                                    && a.criterion_id == attempt.criterion_id
+                                    && crate::saved_work::same_check(a, &attempt)
                             })
-                            .map(|a| (a.id, a.caption))
+                            .map(|a| (a.id, later_drawing(&a)))
                             .collect()
                     }
                     Err(e) => this.status = format!("Read revision choices: {e}"),
@@ -255,7 +280,10 @@ impl SecondLook {
                         this.result = None;
                         this.status = "Suggestion kept with this drawing.".into()
                     }
-                    Err(e) => this.status = format!("Could not keep suggestion: {e:#}"),
+                    Err(e) => {
+                        this.status =
+                            format!("Could not keep suggestion: {}", crate::trouble::plain(&e))
+                    }
                 };
                 cx.notify()
             });
@@ -277,7 +305,7 @@ impl SecondLook {
                         }
                         "Revision attached to the kept suggestion.".into()
                     }
-                    Err(e) => format!("Attach revision: {e:#}"),
+                    Err(e) => format!("Attach revision: {}", crate::trouble::plain(&e)),
                 };
                 cx.notify()
             });
@@ -295,7 +323,7 @@ impl SecondLook {
         let reference = val(&self.reference);
         let intent = val(&self.intent);
         if manifest.is_empty() {
-            self.status="Choose a local model pack to try the optional coach. The authored check is available below.".into();
+            self.status="Choose the local coach model to try the optional coach. The authored check is available below.".into();
             cx.notify();
             return;
         }
@@ -331,7 +359,10 @@ impl SecondLook {
                         this.result = Some(output)
                     }
                     Err(err) => {
-                        this.status = format!("{err:#}. The authored check is available below.")
+                        this.status = format!(
+                            "{}. The authored check is available below.",
+                            crate::trouble::plain(&err)
+                        )
                     }
                 };
                 cx.notify()
@@ -342,25 +373,28 @@ impl SecondLook {
     }
 }
 impl Render for SecondLook {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div()
             .mx_auto()
-            .max_w(px(740.))
-            .p_5()
+            .w(crate::player::column_width(window, 740.))
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .child(
-                div()
-                    .font_family("Liberation Serif")
-                    .text_3xl()
-                    .child("Review a drawing"),
+                heading("review-title", 1, "Review a drawing")
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_3xl(),
             )
-            .child(self.lesson_label.clone())
-            .child(
+            .child(words("drawing-title", self.lesson_label.clone()))
+            .child(words(
+                "pilot-note",
                 "This local model is a pilot. Check any suggestion against the marks on your page.",
-            )
-            .child("Look at your page first. Name an edge or mark you want to investigate.")
+            ))
+            .child(words(
+                "look-first",
+                "Look at your page first. Name an edge or mark you want to investigate.",
+            ))
             .child(self.file_row("Drawing or saved crop", "Choose drawing", &self.drawing, cx))
             .child(self.file_row(
                 "Matching reference from the same viewpoint (optional)",
@@ -371,36 +405,41 @@ impl Render for SecondLook {
             .child(
                 div()
                     .child("What were you trying to show?")
-                    .child(Input::new(&self.intent)),
+                    .child(
+                        self.keys
+                            .field(&self.intent, "What were you trying to show?", cx),
+                    ),
             )
             .child(self.file_row(
-                "Local vision pack (vision-pack.json)",
-                "Choose pack",
+                "Local coach model (optional)",
+                "Choose model",
                 &self.pack,
                 cx,
             ))
             .child(if self.pending.is_some() {
-                button("Cancel review").on_click(cx.listener(|this, _, _, cx| {
-                    if let Some(job) = &this.pending {
-                        job.cancel()
-                    }
-                    this.status = "Cancelling…".into();
-                    cx.notify()
-                }))
+                button_with_id(&self.keys, "review", "Cancel review", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        if let Some(job) = &this.pending {
+                            job.cancel()
+                        }
+                        this.status = "Cancelling…".into();
+                        cx.notify()
+                    },
+                ))
             } else {
-                button("Try experimental review")
+                button_with_id(&self.keys, "review", "Try experimental review", cx)
                     .on_click(cx.listener(|this, _, _, cx| this.start(cx)))
             });
         if !self.status.is_empty() {
-            body = body.child(self.status.clone())
+            body = body.child(status("review-status", self.status.clone()))
         }
         match &self.result {
-            Some(Review::Feedback { advice, model, .. }) => {
+            Some(Review::Feedback { advice, .. }) => {
                 body = body
                     .child(
                         div()
                             .font_weight(FontWeight::BOLD)
-                            .child(format!("Local suggestion · {model}")),
+                            .child("Suggestion from the local coach"),
                     )
                     .child(advice.observation.clone())
                     .child(format!("Try this on paper. {}", advice.experiment))
@@ -416,25 +455,27 @@ impl Render for SecondLook {
             && !self.saving
         {
             body = body.child(
-                button("Keep with this drawing")
+                button(&self.keys, "Keep with this drawing", cx)
                     .on_click(cx.listener(|this, _, _, cx| this.keep(cx))),
             );
         }
         if self.result.is_some() {
-            body = body.child(button("Dismiss suggestion").on_click(cx.listener(
-                |this, _, _, cx| {
-                    this.result = None;
-                    this.status.clear();
-                    cx.notify()
-                },
-            )))
+            body = body.child(
+                button(&self.keys, "Dismiss suggestion", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.result = None;
+                        this.status.clear();
+                        cx.notify()
+                    },
+                )),
+            )
         }
         body = body
             .child(
                 div()
                     .border_t_1()
-                    .border_color(rgb(0xb7c5be))
-                    .pt_3()
+                    .border_color(rgb(crate::theme::BORDER_REVIEW))
+                    .pt(crate::theme::SECTION_SPACE)
                     .font_weight(FontWeight::BOLD)
                     .child("Authored self-check"),
             )
@@ -450,12 +491,12 @@ impl Render for SecondLook {
         for review in &self.kept {
             let mut card = div()
                 .border_t_1()
-                .border_color(rgb(0xb7c5be))
-                .py_3()
+                .border_color(rgb(crate::theme::BORDER_REVIEW))
+                .py(crate::theme::ENTRY_PAD_Y)
                 .flex()
                 .flex_col()
-                .gap_1()
-                .child(format!("Kept suggestion · {}", review.model))
+                .gap(crate::theme::GAP_TIGHT)
+                .child("Kept suggestion")
                 .child(review.observation.clone())
                 .child(review.experiment.clone())
                 .child(review.check.clone());
@@ -467,31 +508,34 @@ impl Render for SecondLook {
                     .get(&rid)
                     .is_some_and(|ids| ids.contains(&aid))
                 {
-                    card = card.child(format!("Attached revision · {caption}"));
+                    card = card.child(format!("Revision attached: {caption}"));
                     continue;
                 }
-                let action = format!("Attach revision · {caption}");
+                let action = format!("Attach revision: {caption}");
                 card = card.child(
-                    div()
-                        .id(SharedString::from(format!("{rid}-{aid}")))
-                        .studio_control()
+                    self.keys
+                        .control(
+                            SharedString::from(format!("{rid}-{aid}")),
+                            action.clone(),
+                            cx,
+                        )
                         .cursor_pointer()
-                        .text_color(rgb(0x356353))
+                        .text_color(rgb(crate::theme::ACCENT_REVIEW_LINK))
                         .child(action)
                         .on_click(cx.listener(move |this, _, _, cx| this.attach(rid, aid, cx))),
                 );
             }
             body = body.child(card);
         }
-        div()
-            .id("review-scroll")
+        self.keys
+            .frame("review-scroll", &self.focus, None)
             .size_full()
-            .overflow_y_scroll()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x303c35))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
                 body.child(
-                    button("Return to drawing").on_click(|_, window, _| window.remove_window()),
+                    button(&self.keys, "Return to drawing", cx)
+                        .on_click(|_, window, _| window.remove_window()),
                 ),
             )
     }

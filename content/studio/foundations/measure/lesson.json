@@ -1,6 +1,6 @@
 {
   "id": "measure",
-  "version": 1,
+  "version": 3,
   "title": "Measure the bottle before its label",
   "skills": [
     "sight-measurement"
@@ -8,6 +8,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "sight",
@@ -48,23 +49,27 @@
     {
       "id": "guess",
       "kind": "practice",
+      "headline": "Outline a flat bottle quickly before measuring anything",
       "prompt": "Set down a bottle with a flattened or rectangular body, showing its wide face. Make a quick outline before measuring. If none is available, use a small box with a cap resting on it."
     },
     {
       "id": "sight",
       "kind": "example",
+      "headline": "Sight how many widths fit the bottle’s height",
       "prompt": "Sit still. Close one eye and straighten your arm. Hold the pencil across the widest part of the bottle and slide your thumb to mark the span from the tip. Keeping the same arm length and eye position, turn your pencil upright and count how many of those spans fit in the full height.",
       "asset": "sight"
     },
     {
       "id": "block",
       "kind": "example",
+      "headline": "Stack the measured widths into a light rectangle",
       "prompt": "Choose a body width on the page. Stack that width vertically as many times as your sighting showed, including any fraction. Draw the enclosing rectangle lightly. Compare the shoulder height to the halfway mark before adding the neck.",
       "asset": "envelope"
     },
     {
       "id": "wide",
       "kind": "error",
+      "headline": "Point to the too-wide side of the middle bottle",
       "prompt": "The middle bottle keeps the reference height but crosses the guide on the right. Cover its label area. Point to the side you would move first.",
       "asset": "broad",
       "criterion": "envelope-ratio"
@@ -72,13 +77,16 @@
     {
       "id": "reblock",
       "kind": "revision",
+      "headline": "Redraw the outline from your measured ratio",
       "prompt": "On a second thumbnail set the height from your first drawing and use your measured ratio to find the width. Place the shoulder against the frame again. Leave both attempts intact.",
       "criterion": "envelope-ratio"
     },
     {
       "id": "resight",
       "kind": "self_check",
+      "headline": "Sight again and compare the observed and drawn ratios",
       "prompt": "Repeat the sighting from the same seat and arm length. Write the observed ratio and drawn ratio beside the revised envelope. Mark the edge that still needs moving, if any.",
+      "asset": "sight",
       "criterion": "envelope-ratio"
     }
   ],

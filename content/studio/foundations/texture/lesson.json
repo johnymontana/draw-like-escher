@@ -1,6 +1,6 @@
 {
   "id": "texture",
-  "version": 1,
+  "version": 2,
   "title": "Describe three surfaces with fewer marks",
   "skills": [
     "surface-texture"
@@ -9,6 +9,7 @@
     "marks",
     "values"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "surfaces",
@@ -49,24 +50,28 @@
     {
       "id": "samples",
       "kind": "practice",
+      "headline": "Draw three frames with one shared darkest value",
       "prompt": "Set out bark, a fallen leaf and a smooth stone or use the bundled studies. Draw three small frames. Pick the same lightest paper and darkest pencil sample for all three.",
       "asset": "surfaces"
     },
     {
       "id": "pattern",
       "kind": "example",
+      "headline": "Draw two bark furrows with unequal spacing",
       "prompt": "Look at one bark furrow. Follow where it narrows, splits and returns. Draw two neighboring furrows with unequal spacing. For the leaf draw the midrib first, then observe the angle of two veins.",
       "asset": "clues"
     },
     {
       "id": "turn",
       "kind": "example",
+      "headline": "Lay the stone’s shadow with the pencil’s side",
       "prompt": "On the stone, find the slow change from light to shade. Lay a broad tone with the pencil side. Soften the inner edge and keep just a short dark contact shadow. Compare that transition with the bark fissures.",
       "asset": "surfaces"
     },
     {
       "id": "stamp",
       "kind": "error",
+      "headline": "Cover the outlines and name the material by marks",
       "prompt": "The regular bars on the error card repeat at one interval. Cover the outlines. Which material could you identify from the marks alone? Point to one more specific mark on the other patch.",
       "asset": "regular",
       "criterion": "surface-cues"
@@ -74,12 +79,14 @@
     {
       "id": "edit",
       "kind": "revision",
+      "headline": "Redraw each surface with only two kinds of marks",
       "prompt": "Redraw a small patch of each using only two kinds of marks per surface. Keep the same darkest value in all three. Leave a few breaks in a furrow or vein wherever you actually see them.",
       "criterion": "surface-cues"
     },
     {
       "id": "back-up",
       "kind": "self_check",
+      "headline": "Step back and name each surface from its marks",
       "prompt": "Step back an arm’s length. Cover each heading. Name each surface and point to the edge, direction or change of spacing that told you. Rework the least specific one.",
       "criterion": "surface-cues"
     }

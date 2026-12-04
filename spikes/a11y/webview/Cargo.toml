@@ -1,0 +1,13 @@
+[package]
+name = "a11y-spike-webview"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Not part of the shipping workspace.
+[workspace]
+
+[dependencies]
+tao = "=0.38.0"
+wry = "=0.58.2"
+base64 = "0.22"

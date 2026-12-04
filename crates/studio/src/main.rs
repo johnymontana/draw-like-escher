@@ -1,49 +1,92 @@
 mod atlas_booklet;
+mod canvas;
 mod coach;
+mod demo_player;
+mod drills;
 mod guides;
+mod icons;
+mod keymap;
+mod kit;
+mod menus;
 mod paper_screens;
 mod player;
 mod printing;
 mod revision;
+mod saved_work;
+mod system_motion;
 mod terrain;
+mod theme;
 mod tile;
+mod trouble;
 
 use gpui::{
-    App, Application, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions, actions,
+    App, Bounds, Entity, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,
     prelude::*, px, size,
 };
 use gpui_component::{Root, Theme, ThemeMode};
+use keymap::QuitStudio;
 use player::Player;
 use std::borrow::Cow;
 use studio_curriculum::{Pack, studio_resources};
 
-actions!(studio, [QuitStudio]);
+/// The Wayland app_id and X11 WM_CLASS of every studio window. It names the Linux desktop
+/// entry and icon that packaging/assemble.py installs, so that every window groups under the
+/// studio and shows its icon.
+pub const APP_ID: &str = "org.drawlikeescher.DrawingStudio";
+
+/// Opens a studio window. Every window opens through here so that each carries the app id.
+pub fn open_window<V: 'static + Render>(
+    cx: &mut App,
+    options: WindowOptions,
+    build_root_view: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+) -> anyhow::Result<WindowHandle<V>> {
+    cx.open_window(with_app_id(options), build_root_view)
+}
+
+fn with_app_id(options: WindowOptions) -> WindowOptions {
+    WindowOptions {
+        app_id: Some(APP_ID.into()),
+        ..options
+    }
+}
 
 fn main() -> anyhow::Result<()> {
     let pack = Pack::load(studio_resources()?)?;
-    Application::new().run(move |cx: &mut App| {
+    // The bundled icons, served without networking or an installed asset folder.
+    let app = gpui_platform::application().with_assets(icons::StudioAssets);
+    app.run(move |cx: &mut App| {
         gpui_component::init(cx);
         Theme::change(ThemeMode::Light, None, cx);
+        // Text field edges, focused edge, fill and typed text from the tokens, in the look on
+        // screen; the learner's chosen look is put on screen when their preferences load.
+        theme::style_components(cx);
+        let colors = Theme::global_mut(cx);
+        // A focused field shows only its edge in the ring colour, without gpui-component's
+        // outer ring.
+        colors.focus_ring = false;
+        // The faces every window sets in.
+        colors.font_family = theme::BODY_FAMILY.into();
+        colors.mono_font_family = theme::MONO_FAMILY.into();
         cx.text_system()
-            .add_fonts(vec![Cow::Borrowed(include_bytes!(
-                "../assets/LiberationSerif-Regular.ttf"
-            ))])
-            .expect("load bundled studio typeface");
-        let modifier = if cfg!(target_os = "macos") {
-            "cmd-q"
-        } else {
-            "ctrl-q"
-        };
-        cx.bind_keys([KeyBinding::new(modifier, QuitStudio, None)]);
+            .add_fonts(
+                theme::BUNDLED_FONTS
+                    .iter()
+                    .map(|bytes| Cow::Borrowed(*bytes))
+                    .collect(),
+            )
+            .expect("load bundled studio typefaces");
+        keymap::bind(cx);
+        menus::install(cx);
         cx.on_action(|_: &QuitStudio, cx| cx.quit());
-        cx.on_window_closed(|cx| {
+        cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
             }
         })
         .detach();
         let bounds = Bounds::centered(None, size(px(980.), px(720.)), cx);
-        cx.open_window(
+        open_window(
+            cx,
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: Some(TitlebarOptions {
@@ -53,7 +96,19 @@ fn main() -> anyhow::Result<()> {
                 ..Default::default()
             },
             move |window, cx| {
+                // The system's light or dark appearance, for a learner who chose to follow it.
+                theme::follow_system(window.appearance(), cx);
+                window
+                    .observe_window_appearance(|window, cx| {
+                        theme::follow_system(window.appearance(), cx)
+                    })
+                    .detach();
                 let studio = cx.new(|cx| Player::new(pack, window, cx));
+                if menus::in_window() {
+                    let shell = menus::Shell::new(studio.into(), cx);
+                    let shell = cx.new(|_| shell);
+                    return cx.new(|cx| Root::new(shell, window, cx));
+                }
                 cx.new(|cx| Root::new(studio, window, cx))
             },
         )
@@ -61,4 +116,52 @@ fn main() -> anyhow::Result<()> {
         cx.activate(true);
     });
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_window_option_set_gains_the_app_id() {
+        assert_eq!(
+            with_app_id(WindowOptions::default()).app_id.as_deref(),
+            Some(APP_ID)
+        );
+        let elsewhere = WindowOptions {
+            app_id: Some("some.other.App".into()),
+            ..Default::default()
+        };
+        assert_eq!(with_app_id(elsewhere).app_id.as_deref(), Some(APP_ID));
+    }
+
+    /// A window opened any other way would group apart from the studio on Linux and show a
+    /// generic icon, so the platform call appears once, inside `open_window`.
+    #[test]
+    fn every_window_opens_through_the_app_id_helper() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        let mut direct = Vec::new();
+        let mut helper = 0;
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            // The application code, without its test module.
+            let code = source.split("#[cfg(test)]").next().unwrap();
+            for line in code.lines() {
+                if line.contains(".open_window(") {
+                    direct.push(format!("{}: {}", path.display(), line.trim()));
+                }
+                if line.contains("crate::open_window(") {
+                    helper += 1;
+                }
+            }
+        }
+        assert_eq!(
+            direct,
+            ["cx.open_window(with_app_id(options), build_root_view)"]
+                .map(|line| format!("{dir}/main.rs: {line}")),
+            "open windows with crate::open_window so that each carries the app id"
+        );
+        assert_eq!(helper, 9, "secondary windows opened through the helper");
+    }
 }

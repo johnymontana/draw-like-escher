@@ -1,6 +1,6 @@
 {
   "id": "maps-project",
-  "version": 1,
+  "version": 3,
   "title": "A pocket map for someone else",
   "skills": [
     "landmark-selection",
@@ -14,6 +14,7 @@
     "maps-contours",
     "maps-legend"
   ],
+  "topic": "maps",
   "assets": [
     {
       "id": "terrain",
@@ -41,6 +42,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original field card",
       "description": "Print-ready pocket-map brief with fictional terrain, written reconstruction, reader rubric and selection prompt."
+    },
+    {
+      "id": "wrong-turn",
+      "path": "art/wrong-turn.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/wrong-turn.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two pocket-size copies of the fork above the footbridge. Left: the route to the overlook and the quarry branch have the same weight, so a reader at the fork has no reason to choose either. Right: the overlook route is dark and heavy and the quarry branch is thin and dashed."
     }
   ],
   "criteria": [
@@ -59,46 +69,56 @@
     {
       "id": "field-brief",
       "kind": "practice",
+      "headline": "Fold a pocket sheet and pick a forked walk",
       "prompt": "Fold one sheet to pocket size. Choose a real walk with a navigational fork, or draw Mill Hill from the field sheet. Keep a second space for the first version. Brief your reader to reach the overlook and identify the steeper side.",
       "asset": "terrain"
     },
     {
       "id": "structure",
       "kind": "example",
+      "headline": "Place the route, fork and contours before lettering",
       "prompt": "On Mill Hill, the measured legs from gate to footbridge and footbridge to fork are 200 and 100 metres. Tick them on a strip using the scale bar. Four closed lines rise in 10-metre intervals. Place the route, fork and contours before you letter.",
       "asset": "terrain"
     },
     {
       "id": "estimate",
       "kind": "example",
+      "headline": "Label only uncertain distances as estimates",
       "prompt": "The mapmaker remembers about 450 metres from the fork to the overlook. See the approximation mark beside that leg’s note. Use an estimate label only where distance is uncertain. Write a key for the marks in your own map.",
       "asset": "reader-copy"
     },
     {
       "id": "wrong-turn",
       "kind": "error",
-      "prompt": "Copy the fork alone at pocket size. Give the quarry branch and the chosen route equal weight. Ask someone to trace from the bridge. Keep this fork if they hesitate; it is your before example."
+      "headline": "Draw both branches equally heavy and test a reader",
+      "prompt": "Copy the fork alone at pocket size. Give the quarry branch and the chosen route equal weight. Ask someone to trace from the bridge. Keep this fork if they hesitate; it is your before example.",
+      "asset": "wrong-turn"
     },
     {
       "id": "repair",
       "kind": "revision",
-      "prompt": "Darken the intended route and thin the secondary branch. Move a name if it hides a decision. Return the folded map and a fresh pencil to the reader."
+      "headline": "Darken the route and thin the other branch",
+      "prompt": "Darken the intended route and thin the secondary branch. Move a name if it hides a decision. Return the folded map and a fresh pencil to the reader.",
+      "asset": "wrong-turn"
     },
     {
       "id": "read-route",
       "kind": "self_check",
+      "headline": "Have the reader trace silently to the overlook",
       "prompt": "Ask the reader to trace to the overlook, silently. Note the first uncertain junction and their chosen branch. Working solo, cover the reference and legend, wait briefly, then trace and verify with the example.",
       "criterion": "route-test"
     },
     {
       "id": "read-slope",
       "kind": "self_check",
+      "headline": "Ask for a 10-metre rise on each flank",
       "prompt": "Ask for two marks spanning a 10-metre change, one on each flank. On Mill Hill the eastern marks are closer, so the same rise requires less horizontal travel there. Record what the reader pointed to.",
       "criterion": "slope-evidence"
     },
     {
       "id": "edition",
       "kind": "reflection",
+      "headline": "Pair the corrected map with its earlier fork",
       "prompt": "Select the corrected pocket map for your portfolio. Pair it with the earlier fork crop and a caption naming the reader’s first turn and your revision. Paper-only: write the two page numbers and caption on your contents page."
     }
   ],

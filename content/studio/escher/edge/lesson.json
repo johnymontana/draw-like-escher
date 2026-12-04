@@ -1,6 +1,6 @@
 {
   "id": "escher-edge",
-  "version": 2,
+  "version": 4,
   "title": "Two shapes, one edge",
   "skills": [
     "figure-ground",
@@ -9,6 +9,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "escher",
   "assets": [
     {
       "id": "silhouettes",
@@ -18,6 +19,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "The same green and light rectangle appears with and without eye marks. A peak, two beak-like points and a chin cut back along one shared line."
+    },
+    {
+      "id": "sliver",
+      "path": "art/sliver.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/sliver.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: the bird and the light shape share one edge. Right: each shape was outlined separately. Behind the head their edges part, and a thin strip of bare paper runs between them over the crown, past the beak and down to the chin. A green ring marks where they stop sharing a boundary."
     }
   ],
   "criteria": [
@@ -36,40 +46,48 @@
     {
       "id": "rectangle",
       "kind": "example",
+      "headline": "Split a card-sized rectangle with one shared line",
       "prompt": "Draw a rectangle the size of a playing card. Fill one side lightly. The dividing line supplies the edge of both shapes. Trace it with the blunt end of a pencil.",
       "asset": "silhouettes"
     },
     {
       "id": "recognize",
       "kind": "example",
+      "headline": "Turn the card and read the light shape",
       "prompt": "Turn the card halfway around. Read the light space as a shape. Find a notch that can read as a beak in one direction and the space below a brow in the other.",
       "asset": "silhouettes"
     },
     {
       "id": "draw",
       "kind": "practice",
+      "headline": "Draw one border-to-border contour that makes two creatures",
       "prompt": "Invent a bird and wind, or two creatures of your own. In a new rectangle draw one continuous contour from border to border. Shade one side and keep the other side clear."
     },
     {
       "id": "sliver",
       "kind": "error",
-      "prompt": "Draw two separate outlines on scrap. A thin strip of background opens between them. Run your finger along it to find where the two drawings stopped sharing a boundary."
+      "headline": "Find the sliver between two separately drawn outlines",
+      "prompt": "Draw two separate outlines on scrap. A thin strip of background opens between them. Run your finger along it to find where the two drawings stopped sharing a boundary.",
+      "asset": "sliver"
     },
     {
       "id": "edit",
       "kind": "revision",
+      "headline": "Make your stronger outline serve both shapes",
       "prompt": "Trace your stronger outline, then let it stand for both shapes. Lift or shift one corner that disappears when you darken the first side. Keep the first thumbnail.",
       "criterion": "check-edge"
     },
     {
       "id": "space-study",
       "kind": "practice",
+      "headline": "Cover the bird and trace the empty shape",
       "prompt": "Cover the filled bird. Trace the empty silhouette against its edge. Move one notch on scrap until you can read both shapes with the eye marks hidden.",
       "criterion": "read-negative-space"
     },
     {
       "id": "read",
       "kind": "self_check",
+      "headline": "Hide the eye marks and name each side’s feature",
       "prompt": "Cover the eyes or marks with scraps. Turn the card and name a feature on each side. If a feature vanishes, redraw just that turn in the edge.",
       "criterion": "check-edge"
     }

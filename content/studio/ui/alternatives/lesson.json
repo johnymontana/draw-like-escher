@@ -1,6 +1,6 @@
 {
   "id": "ui-alternatives",
-  "version": 2,
+  "version": 4,
   "title": "Eight ways to save a field note",
   "skills": [
     "interface-alternatives",
@@ -9,6 +9,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "ui",
   "assets": [
     {
       "id": "eight",
@@ -18,6 +19,33 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
       "description": "Eight pencil frames in two rows. Dark blocks denote actions, narrow strokes content. The examples vary top and bottom actions, split panels, grouped controls and an action inside a card."
+    },
+    {
+      "id": "copies",
+      "path": "art/copies.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/copies.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Four thumbnail frames. The first has two content strokes at the top and a dark action at the lower right. The second puts the action at the top, the third adds a side panel. The fourth has rounded corners, a tinted header and a small leaf icon, but its two strokes and its action sit in the same places as the first, so it is circled as a duplicate."
+    },
+    {
+      "id": "regroup",
+      "path": "art/regroup.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/regroup.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Three thumbnails. Left, the decorated duplicate stays visible as it was, its dark action at the lower right, far from the two content strokes. Middle, a revision moves the dark Save block up beside the first content stroke. Right, another revision gives Save its own full-width row directly under the content strokes."
+    },
+    {
+      "id": "gaps",
+      "path": "art/gaps.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/gaps.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two thumbnails with the same two content strokes, a dark Save block and an outlined unrelated action. Left: a narrow green gap joins Save to the observation above it. Right: Save keeps an ordinary gap below the observation and a wide green gap pushes the unrelated action away from it."
     }
   ],
   "criteria": [
@@ -36,40 +64,51 @@
     {
       "id": "task",
       "kind": "example",
+      "headline": "Fold a sheet into eight tiny screens",
       "prompt": "Write the task on a scrap: “I saw a bird. Keep the observation before it flies.” Fold another sheet in half three times. Unfold it to make eight tiny screens.",
       "asset": "eight"
     },
     {
       "id": "variants",
       "kind": "example",
+      "headline": "Compare where each example puts its dark action",
       "prompt": "Read the dark block as an action and the short strokes as content. Compare a top action with a bottom bar. Compare a side panel with an action beside the sketch.",
       "asset": "eight"
     },
     {
       "id": "eight",
       "kind": "practice",
-      "prompt": "Spend half a minute in each box. Try top, bottom, beside the drawing, inside the note, on a separate card, beside the time, grouped with location, and a two-choice row. Label the save target in each."
+      "headline": "Sketch a different save position in each box",
+      "prompt": "Spend half a minute in each box. Try top, bottom, beside the drawing, inside the note, on a separate card, beside the time, grouped with location, and a two-choice row. Label the save target in each.",
+      "minutes": 4
     },
     {
       "id": "copies",
       "kind": "error",
-      "prompt": "Look for two boxes that differ only in decoration. Cover the text. If the same regions remain in the same positions, circle the duplicate."
+      "headline": "Circle a box that differs only in decoration",
+      "prompt": "Look for two boxes that differ only in decoration. Cover the text. If the same regions remain in the same positions, circle the duplicate.",
+      "asset": "copies"
     },
     {
       "id": "regroup",
       "kind": "revision",
+      "headline": "Redraw the duplicate with Save in a new place",
       "prompt": "In the duplicate, move Save beside the observation or give it a separate full-width row. Leave the older thumbnail visible.",
+      "asset": "regroup",
       "criterion": "check-alternatives"
     },
     {
       "id": "space-study",
       "kind": "practice",
+      "headline": "Use gaps to show what belongs with Save",
       "prompt": "In two thumbnails draw the spaces around the action. Narrow the gap from Save to the observation in one and widen the gap to the unrelated action. Cover the labels: point to the empty space that tells you what belongs together.",
+      "asset": "gaps",
       "criterion": "read-negative-space"
     },
     {
       "id": "compare",
       "kind": "self_check",
+      "headline": "Test two thumbnails: ask where a reader would save",
       "prompt": "Name what moves or belongs together in each of the eight. Show two thumbnails to a reader and ask where they would save. When working alone, trace the route from drawing to action.",
       "criterion": "check-alternatives"
     }

@@ -1,0 +1,73 @@
+{
+  "id": "demo-marks",
+  "version": 1,
+  "title": "Make marks that taper",
+  "skills": [
+    "line-weight"
+  ],
+  "prerequisites": [],
+  "topic": "foundations",
+  "assets": [],
+  "demos": [
+    {
+      "id": "taper",
+      "path": "taper.demo.json",
+      "creator": "Drawing Studio contributors",
+      "source": "Synthetic strokes written by generate.py for the demonstration player's tests",
+      "rights": "CC0-1.0",
+      "attribution": "Drawing Studio contributors",
+      "description": "Two tapers, the stop-and-flick hook beside them, a pressure ramp, three bands made with the side of the lead and eight parallel hatching strokes."
+    },
+    {
+      "id": "hatching",
+      "path": "hatching.demo.json",
+      "creator": "Drawing Studio contributors",
+      "source": "Synthetic strokes written by generate.py for the demonstration player's tests",
+      "rights": "CC0-1.0",
+      "attribution": "Drawing Studio contributors",
+      "description": "A patch of 300 hatching strokes in three crossing layers, so layering alone makes three values."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "tapers",
+      "skill": "line-weight",
+      "prompt": "Do your lines start firm and thin away to nothing, without a hook at the end?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "watch",
+      "kind": "example",
+      "headline": "Watch a taper being made",
+      "prompt": "Watch the pencil press, pull and rise. Notice the hook the common error leaves.",
+      "demo": "taper"
+    },
+    {
+      "id": "layers",
+      "kind": "example",
+      "headline": "Watch tone build by layering",
+      "prompt": "Three layers of the same light strokes make three values. The pressure never changes.",
+      "demo": "hatching"
+    },
+    {
+      "id": "tapers",
+      "kind": "drill",
+      "headline": "Pull thirty tapers",
+      "prompt": "Fill a margin with tapers that start firm and lift off. Count them as you go.",
+      "minutes": 2,
+      "repetitions": 30
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "prompt": "Hold the page at arm's length and look at the ends of your lines.",
+      "criterion": "tapers"
+    }
+  ],
+  "transfer": {
+    "id": "fence",
+    "prompt": "Draw a row of fence posts, each a single tapered stroke.",
+    "criterion": "tapers"
+  }
+}

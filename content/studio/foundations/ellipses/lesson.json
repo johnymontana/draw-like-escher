@@ -1,0 +1,144 @@
+{
+  "id": "ellipses",
+  "version": 1,
+  "title": "Ellipses with round ends",
+  "skills": [
+    "ellipses"
+  ],
+  "prerequisites": [
+    "marks"
+  ],
+  "topic": "foundations",
+  "assets": [
+    {
+      "id": "axes",
+      "path": "art/axes.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/axes.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: a wide ellipse with its long axis, a green dashed line through the widest span, and its short axis, a green dashed line across the middle. A small square marks the right angle where they cross. Green rings circle the two ends, where the curve turns round. Right: three ellipses of the same length, one open, one narrower and one very thin, each on its own dashed long axis, all with round ends. A schematic diagram, not a graphite drawing."
+    },
+    {
+      "id": "orbit",
+      "path": "art/orbit.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/orbit.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Three panels left to right. 1, circle in the air: three dashed loops, slightly different, with an arrow showing the hand swinging anticlockwise just above the paper. 2, drop in on the move: one dashed loop with a solid line starting from a green dot at the top, where the point touches down, and running round to the left. 3, round twice, lift off: two close light lines make the whole ellipse, and at the top a short line thins and fades as the pencil rises off the paper. A schematic diagram, not a graphite drawing."
+    },
+    {
+      "id": "drill",
+      "path": "art/drill.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/drill.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "A sketchbook page with two rows of five small ellipses, each drawn as two close light lines. The top row runs from nearly round to very thin; the bottom row mixes open and thin ellipses, two of them tilted. In the lower right corner, two tally groups of five count ten ellipses so far. A schematic diagram, not a graphite drawing."
+    },
+    {
+      "id": "pointed",
+      "path": "art/pointed.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/pointed.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left, labelled round ends: an ellipse drawn round twice on a green dashed long axis, with green rings at both ends where the curve keeps turning as it crosses the axis. Right, labelled pointed ends: a shape of the same length made of two arcs, top and bottom, that meet in sharp corners; red rings circle the two corners where the long axis leaves. A schematic diagram, not a graphite drawing."
+    },
+    {
+      "id": "check",
+      "path": "art/check.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/check.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "A learner's ellipse, drawn round twice, with two light 2H lines through it: the long axis through its widest span and the short axis crossing at right angles in the middle. Green arrows just under the long axis compare the two halves. The left end turns round and is labelled round. The right end is pinched almost to a point: a small pencil cross sits beside it, and it is labelled pointed. Numbered notes at the right give the four steps: draw the long axis, draw the short axis, compare the halves, put a cross beside a pointed end. A schematic diagram, not a graphite drawing."
+    }
+  ],
+  "demos": [
+    {
+      "id": "ellipse",
+      "path": "demos/ellipse.demo.json",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Stroke demonstration authored by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03: the strokes were drawn as vector lines in demos/ellipse.strokes.svg and timed, ordered and pressured by hand in the stroke plan demos/ellipse.strokes.json, then built with svg-strokes. It is not a recording of a real hand. It awaits review by a drawing educator.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-authored demonstration, awaiting educator review",
+      "description": "Left: the hand circles three times just above the paper, shown as faint loops that leave no mark, then drops the HB point in at the top without slowing, goes round twice lightly and lifts off on the move. Light 2H lines then mark the long axis through the widest span and the short axis at right angles through the middle. Top right: a thin ellipse drawn the same way, its ends tight but round. Bottom right, the common mistake: two arcs drawn separately, each slowing to a stop, meet in points at the ends."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "round-ends",
+      "skill": "ellipses",
+      "prompt": "Draw the long and short axes through your ellipse with the 2H. Do the halves on each side of each axis match, and does the curve turn round where the long axis leaves it?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "first-try",
+      "kind": "practice",
+      "headline": "Draw three ellipses as you would today",
+      "prompt": "Draw three ellipses as you would today. Use your HB pencil and make each about as long as your hand: one nearly round, one half as tall, one thin. Keep this page.",
+      "minutes": 1
+    },
+    {
+      "id": "axes",
+      "kind": "example",
+      "headline": "Find the two axes of an ellipse",
+      "prompt": "Find the two axes of an ellipse. The long axis runs through its widest span. The short axis crosses it at right angles in the middle. Each axis splits the ellipse into two halves that mirror each other, and both ends turn round, never in a point.",
+      "minutes": 1,
+      "asset": "axes"
+    },
+    {
+      "id": "orbit",
+      "kind": "example",
+      "headline": "Ghost the path, drop in and go round twice",
+      "prompt": "Ghost the path, drop in and go round twice. Hold your HB loosely and swing from the shoulder with your wrist still. Circle just above the paper three times, then let the point touch down while your hand keeps moving. Go round twice, lightly, and lift off without stopping.",
+      "minutes": 2,
+      "asset": "orbit",
+      "demo": "ellipse"
+    },
+    {
+      "id": "twenty",
+      "kind": "drill",
+      "headline": "Fill a page with twenty ellipses",
+      "prompt": "Fill a page with twenty ellipses. Make each about as long as a finger, from nearly round to thin, with a few tilted. Ghost each one, drop in, go round twice with your HB and lift off. Tally them in the corner as you go.",
+      "minutes": 5,
+      "repetitions": 20,
+      "asset": "drill",
+      "demo": "ellipse"
+    },
+    {
+      "id": "pointed",
+      "kind": "error",
+      "headline": "Look for pointed ends",
+      "prompt": "Look for pointed ends. The shape on the right was drawn as two arcs, each slowing to a stop, so they meet in corners. Lay your pencil along the long axis of each ellipse on your first page. Where it leaves the ellipse, does the curve turn round or come to a point?",
+      "minutes": 1,
+      "asset": "pointed",
+      "criterion": "round-ends"
+    },
+    {
+      "id": "round-again",
+      "kind": "revision",
+      "headline": "Redraw your most pointed ellipse",
+      "prompt": "Redraw your most pointed ellipse. Beside it, ghost the same path from the shoulder at the same speed through the ends as along the sides. Drop in, go round twice with the HB and lift off on the move. Keep the old one to compare.",
+      "minutes": 2,
+      "criterion": "round-ends"
+    },
+    {
+      "id": "axes-check",
+      "kind": "self_check",
+      "headline": "Check your best new ellipse with its axes",
+      "prompt": "Check your best new ellipse with its axes. With your 2H, draw the long axis lightly through the widest span, then the short axis at right angles through the middle. Compare the halves on each side of each line, and put a small cross beside any end that comes to a point.",
+      "minutes": 2,
+      "asset": "check",
+      "criterion": "round-ends"
+    }
+  ],
+  "transfer": {
+    "id": "jar-rim",
+    "prompt": "On another day, hide the examples. Set a jar, a roll of tape or a cup on the table below your eye. Ghost the ellipse of its top opening, drop in and go round twice with the HB. Then draw its axes with the 2H and check both ends.",
+    "criterion": "round-ends"
+  }
+}

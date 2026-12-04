@@ -1,0 +1,65 @@
+   0.008 AXIsProcessTrusted=true pid=92423
+   0.009 target bundle=- name=a11y-spike-egui path=<evidence>/target-C/debug/a11y-spike-egui
+   0.022 observer registered on app (+windows): 23 ok; failed: 
+   0.022 ---- AXPress-Next
+   0.082 press "Next" on AXButton "Next" -> success
+   0.082 NOTIFY AXValueChanged from AXStaticText "" value="Step 3 of 11 · Worked example · 1 minute"
+   0.082 NOTIFY AXValueChanged from AXStaticText "" value="Place a third dot at the side where the gap is widest. Use y"
+   0.083 NOTIFY AXTitleChanged from AXImage "Three dark dots mark the highest edge, lowest edge and right side of the widest span."
+   0.083 NOTIFY AXValueChanged from AXStaticText "" value="Place a third dot at the side where the gap is widest. Use y"
+   0.083 NOTIFY AXValueChanged from Heading "" value="On the second part of your page, mark the highest and lowest"
+   0.083 NOTIFY AXValueChanged from AXStaticText "" value="Step 3 of 11 · Worked example · 1 minute"
+   0.084 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 3 of 11 · Worked example · 1 minute;AXPriorityKey=50
+   0.084 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 3 of 11 · Worked example · 1 minute;AXPriorityKey=50
+   1.673 dump C-2-after-next: 47 nodes -> C-2-after-next.txt
+   1.673 ---- AXPress-Back
+   1.715 press "Back" on AXButton "Back" -> success
+   1.715 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   1.715 NOTIFY AXValueChanged from AXStaticText "" value="Step 2 of 11 · Worked example · 30 seconds"
+   1.716 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   1.716 NOTIFY AXValueChanged from Heading "" value="Look at the small patch of tabletop you can see through the "
+   1.716 NOTIFY AXValueChanged from AXStaticText "" value="Step 2 of 11 · Worked example · 30 seconds"
+   1.717 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   1.717 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   1.717 NOTIFY AXTitleChanged from AXImage "The complete mug places the empty handle opening next to the right wall of the cup."
+   2.734 ---- AXPress-Back-again
+   2.765 press "Back" on AXButton "Back" -> success
+   2.765 NOTIFY AXValueChanged from AXStaticText "" value="Step 1 of 11 · Practice · 3 minutes"
+   2.766 NOTIFY AXValueChanged from AXStaticText "" value="Divide a page into four spaces. Draw the mug in the first sp"
+   2.766 NOTIFY AXValueChanged from AXStaticText "" value="Divide a page into four spaces. Draw the mug in the first sp"
+   2.766 NOTIFY AXValueChanged from Heading "" value="Stand a mug on the table so you can see through the handle"
+   2.766 NOTIFY AXValueChanged from AXStaticText "" value="Step 1 of 11 · Practice · 3 minutes"
+   2.767 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 1 of 11 · Practice · 3 minutes;AXPriorityKey=50
+   2.767 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 1 of 11 · Practice · 3 minutes;AXPriorityKey=50
+   2.767 NOTIFY AXTitleChanged from AXImage "Upright matte mug with a right-hand handle. The pale tabletop shows through its sloping handle opening."
+   4.355 dump C-3-step1: 47 nodes -> C-3-step1.txt
+   4.355 ---- AXPress-Next
+   4.398 press "Next" on AXButton "Next" -> success
+   4.398 NOTIFY AXValueChanged from AXStaticText "" value="Step 2 of 11 · Worked example · 30 seconds"
+   4.399 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   4.399 NOTIFY AXValueChanged from AXStaticText "" value="Step 2 of 11 · Worked example · 30 seconds"
+   4.399 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   4.400 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   4.400 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   4.400 NOTIFY AXValueChanged from Heading "" value="Look at the small patch of tabletop you can see through the "
+   4.400 NOTIFY AXTitleChanged from AXImage "The complete mug places the empty handle opening next to the right wall of the cup."
+   5.419 ---- record form
+   5.465 set "Notebook page" on AXTextField "Notebook page" value="7" settable=true -> success; value now "7"
+   5.466 NOTIFY AXValueChanged from AXTextField "Notebook page" value="7"
+   5.466 NOTIFY AXValueChanged from AXTextField "Notebook page" value="7"
+   6.049 set "One thing you noticed (optional)" on AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid" settable=true -> success; value now "The opening is a trapezoid"
+   6.050 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   6.050 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   6.633 press "Choose photo…" on AXButton "Choose photo…" -> success
+   6.633 NOTIFY AXValueChanged from AXStaticText "" value="The prototype does not open the file dialog."
+   6.634 NOTIFY AXValueChanged from AXStaticText "" value="The prototype does not open the file dialog."
+   6.634 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=The prototype does not open the file dialog.;AXPriorityKey=50
+   6.635 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXAnnouncementKey=The prototype does not open the file dialog.;AXPriorityKey=50
+   7.315 press "Save" on AXButton "Save" -> success
+   7.316 NOTIFY AXValueChanged from AXStaticText "" value="Saved The shape inside a handle, page 7, “The opening is a t"
+   7.316 NOTIFY AXValueChanged from AXStaticText "" value="Saved The shape inside a handle, page 7, “The opening is a t"
+   7.317 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXPriorityKey=50;AXAnnouncementKey=Saved The shape inside a handle, page 7, “The opening is a trapezoid”.
+   7.317 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike C (egui 0.38)" info=AXPriorityKey=50;AXAnnouncementKey=Saved The shape inside a handle, page 7, “The opening is a trapezoid”.
+   8.827 find "Saved": hit at /0/0/0/14: AXStaticText "" value="Saved The shape inside a handle, page 7, “The opening is a t"
+   8.876 dump C-4-after-save: 47 nodes -> C-4-after-save.txt
+   9.197 notifications received: 44

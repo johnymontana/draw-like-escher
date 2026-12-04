@@ -1,6 +1,6 @@
 {
   "id": "hatching",
-  "version": 1,
+  "version": 4,
   "title": "Turn a cylinder with hatching",
   "skills": [
     "form-hatching"
@@ -8,6 +8,7 @@
   "prerequisites": [
     "values"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "wrap",
@@ -35,6 +36,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "Straight parallel marks occupy the left panel. On the right bowed lines turn and cross a narrower second family on the shadow side."
+    },
+    {
+      "id": "can-setup",
+      "path": "art/can-setup.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/can-setup.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: a lamp at the left shines on an upright can; dashed lines show the light reaching its left side. Right: the first thumbnail in light strokes: the rim ellipse, the two sides and the base, with the hidden back of the base dashed and a small dark dot just outside the left side to mark the bright side. No hatching yet."
     }
   ],
   "criteria": [
@@ -48,23 +58,28 @@
     {
       "id": "set-up",
       "kind": "practice",
-      "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly. Mark the bright side with a tiny dot outside the outline."
+      "headline": "Draw a side-lit can lightly with the 2H",
+      "prompt": "Set a can or rolled paper upright near a side light. Draw the rim, two sides and base lightly with your 2H. Mark the bright side with a tiny dot outside the outline.",
+      "asset": "can-setup"
     },
     {
       "id": "wrap",
       "kind": "example",
-      "prompt": "Move your pencil a finger-width down from the near rim. Echo its arc across the body. Repeat down the cylinder, drawing a single continuous turn each time.",
+      "headline": "Wrap 2B arcs around the can, echoing the rim",
+      "prompt": "Move your 2B pencil a finger-width down from the near rim. Echo its arc across the body. Repeat down the cylinder, drawing a single continuous turn each time.",
       "asset": "wrap"
     },
     {
       "id": "cross",
       "kind": "example",
-      "prompt": "Find the side turning away from the light. Add a second family only there and bring the strokes closer together. Tap a narrow highlight with a clean eraser where the lamp catches the bright side.",
+      "headline": "Cross-hatch the shadow side with 2B and 4B",
+      "prompt": "Find the side turning away from the light. Add a second family of 2B strokes only there and bring them closer together, with the 4B where the shadow is deepest. Tap a narrow highlight with the kneaded eraser where the lamp catches the bright side.",
       "asset": "cross"
     },
     {
       "id": "flat",
       "kind": "error",
+      "headline": "Point to a stroke that shows the turn",
       "prompt": "Cover the two diagrams’ outlines. The straight horizontal lines could sit on a flat board. Point to a stroke on the right that tells you which way the cylinder turns.",
       "asset": "flat",
       "criterion": "turn-without-outline"
@@ -72,19 +87,22 @@
     {
       "id": "reshape",
       "kind": "revision",
-      "prompt": "On a second thumbnail, change three straight strokes into arcs following the rim. Deepen the far side with crossing strokes and keep a sliver of lifted light.",
+      "headline": "Bend three strokes and deepen the shadow in 4B",
+      "prompt": "On a second thumbnail, change three straight strokes into arcs following the rim. Deepen the far side with crossing 4B strokes and keep a sliver of light lifted with the kneaded eraser.",
       "criterion": "turn-without-outline"
     },
     {
       "id": "mask",
       "kind": "self_check",
+      "headline": "Mask the outline and read the turn from strokes",
       "prompt": "Use scraps to cover both sides and the rim. Point to a remaining line whose curve shows the turn, then the change in spacing that places the shadow.",
+      "asset": "cross",
       "criterion": "turn-without-outline"
     }
   ],
   "transfer": {
     "id": "turn-a-tube",
-    "prompt": "Lay a rolled sheet on its side and move the lamp toward the opposite end. Draw its turning surface using strokes and a lifted highlight. Cover the silhouette and check the new hatch pattern.",
+    "prompt": "Lay a rolled sheet on its side and move the lamp toward the opposite end. Draw its turning surface with 2B strokes, the 4B in the deepest shadow and a highlight lifted with the kneaded eraser. Cover the silhouette and check the new hatch pattern.",
     "criterion": "turn-without-outline"
   }
 }

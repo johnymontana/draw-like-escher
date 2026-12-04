@@ -1,6 +1,6 @@
 {
   "id": "maps-scale",
-  "version": 1,
+  "version": 3,
   "title": "Fit a walk on a pocket sheet",
   "skills": [
     "map-scale"
@@ -8,6 +8,7 @@
   "prerequisites": [
     "maps-landmarks"
   ],
+  "topic": "maps",
   "assets": [
     {
       "id": "measured",
@@ -26,6 +27,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "description": "The measured legs keep their two-to-one lengths. At the fork the dashed right branch reaches the bridge. Its roughly 100-metre length is labeled as an estimate."
+    },
+    {
+      "id": "compress",
+      "path": "art/compress.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/compress.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: the gate-to-bench leg spans two scale bars and the bench-to-fork leg one, matching their 200 and 100 metre labels. Right: both legs are drawn one bar long. Green ticks along the gate leg show a single bar where its label says 200 metres, so a stranger would underestimate that leg."
     }
   ],
   "criteria": [
@@ -39,33 +49,42 @@
     {
       "id": "bar",
       "kind": "example",
+      "headline": "Make a scale-bar gauge and count its fits",
       "prompt": "Mark the two ends of the scale bar on a scrap strip. On the diagram slide this gauge along the two straight measured legs. Count the fits instead of measuring your screen.",
       "asset": "measured"
     },
     {
       "id": "turn",
       "kind": "example",
+      "headline": "Spot how the map marks the estimated leg",
       "prompt": "The bridge distance is recalled. See where the mapmaker changes the line and writes an approximation sign. The gate, bench and fork stay fixed.",
       "asset": "estimate"
     },
     {
       "id": "lay-out",
       "kind": "practice",
-      "prompt": "Fold a page in half for a pocket map. Choose a comfortable 100-metre bar and draw it at the foot. Draw two bar lengths east to the bench, then one north to the fork. Add the bridge branch as an estimate. Label the endpoints."
+      "headline": "Lay out the walk with a 100-metre bar",
+      "prompt": "Fold a page in half for a pocket map. Choose a comfortable 100-metre bar and draw it at the foot. Draw two bar lengths east to the bench, then one north to the fork. Add the bridge branch as an estimate. Label the endpoints.",
+      "asset": "estimate"
     },
     {
       "id": "compress",
       "kind": "error",
-      "prompt": "In a thumbnail give both measured legs one bar of space. Use your scrap gauge and read their labels. Which leg would a stranger underestimate?"
+      "headline": "Squeeze both legs to one bar and compare",
+      "prompt": "In a thumbnail give both measured legs one bar of space. Use your scrap gauge and read their labels. Which leg would a stranger underestimate?",
+      "asset": "compress"
     },
     {
       "id": "repair",
       "kind": "revision",
-      "prompt": "Keep the turn at the bench and lengthen the gate leg to two bars. If the revised route no longer fits, choose a shorter bar and redraw both measured legs together."
+      "headline": "Lengthen the gate leg to two bars",
+      "prompt": "Keep the turn at the bench and lengthen the gate leg to two bars. If the revised route no longer fits, choose a shorter bar and redraw both measured legs together.",
+      "asset": "compress"
     },
     {
       "id": "verify",
       "kind": "self_check",
+      "headline": "Have a reader measure both legs with the gauge",
       "prompt": "Pass the gauge and map to a reader or test with a fresh strip. Have them measure the two legs, state their lengths and point to the estimate.",
       "criterion": "bar-check"
     }

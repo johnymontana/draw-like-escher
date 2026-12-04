@@ -1,6 +1,6 @@
 {
   "id": "maps-landmarks",
-  "version": 1,
+  "version": 3,
   "title": "Three marks for a stranger",
   "skills": [
     "landmark-selection"
@@ -8,6 +8,7 @@
   "prerequisites": [
     "mug"
   ],
+  "topic": "maps",
   "assets": [
     {
       "id": "survey",
@@ -26,6 +27,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
       "description": "The floor plan has been lifted away. Follow the thick path past the fountain, clock and arch in that order. The unused balcony branch stays as a thin dashed line."
+    },
+    {
+      "id": "clock-fork",
+      "path": "art/clock-fork.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/clock-fork.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left: the spare thumbnail, with a chair at the fork like the chairs elsewhere on the route, circled because it cannot tell a stranger to turn. Right: the clock is restored at the fork and drawn larger, with a heavy rim, hour marks and hands. In both, the route stays thick down the used branch and the unused branch is a thin dashed line."
     }
   ],
   "criteria": [
@@ -39,34 +49,41 @@
     {
       "id": "survey",
       "kind": "example",
+      "headline": "Trace the route with a fingertip and find decisions",
       "prompt": "Walk the indoor library route with a fingertip. Start at Entry. Where does someone following the route have to decide what to do?",
       "asset": "survey"
     },
     {
       "id": "strip",
       "kind": "example",
+      "headline": "Sketch only the entry, turns and fork",
       "prompt": "Cover the diagram, then sketch only the entry, turns and fork. Compare your sequence with this stripped-down map. The untraveled branch is thin and dashed.",
       "asset": "route"
     },
     {
       "id": "route",
       "kind": "practice",
+      "headline": "Draw three landmark icons at the route’s turns",
       "prompt": "Recall a walk, use a route between rooms, or use the library example. Make three thumbnail icons for recognizable landmarks. Place each beside its bend or decision. Draw a pencil line connecting the places in travel order."
     },
     {
       "id": "repeated-chair",
       "kind": "error",
+      "headline": "Redraw with identical chairs and test the fork",
       "prompt": "Replace all three icons in a spare thumbnail with identical chairs. At the clock fork ask which chair would tell you to turn. Mark the ambiguous choice.",
       "asset": "survey"
     },
     {
       "id": "swap",
       "kind": "revision",
-      "prompt": "Restore one distinctive landmark at the fork. Exaggerate the one visible feature that lets a stranger recognize it. Keep a thin line for the unused branch."
+      "headline": "Restore one landmark at the fork and exaggerate it",
+      "prompt": "Restore one distinctive landmark at the fork. Exaggerate the one visible feature that lets a stranger recognize it. Keep a thin line for the unused branch.",
+      "asset": "clock-fork"
     },
     {
       "id": "reader",
       "kind": "self_check",
+      "headline": "Have a reader order the landmarks and trace",
       "prompt": "Hand over the map and three landmark names on scraps. Ask a reader to order the scraps and trace to the destination. Working alone, shuffle the scraps and trace from the map after covering the original. Record the first hesitation and circle the landmark you will change.",
       "criterion": "route-order"
     }

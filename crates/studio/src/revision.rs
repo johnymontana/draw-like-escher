@@ -1,16 +1,23 @@
-use crate::player::accessibility::StudioControl;
+use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::{Input, InputState},
-};
+use gpui_component::{Root, input::InputState};
 use std::path::PathBuf;
 use studio_coach::{Cancel, ImageRole, Request, Review};
 use studio_library::{Attempt, Library, RevisionNote, Uuid};
 
 type Study = (Attempt, Option<PathBuf>);
 
-pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App) {
+/// `titles` names the earlier and the later drawing as the sketchbook does, and `skill` is the
+/// title of the skill both practise.
+pub(crate) fn open(
+    earlier: Study,
+    later: Study,
+    titles: (String, String),
+    skill: String,
+    library: Library,
+    cx: &mut App,
+) {
     let bounds = Bounds::centered(None, size(px(780.), px(740.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -20,10 +27,14 @@ pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App)
         }),
         ..Default::default()
     };
-    if let Err(error) = cx.open_window(options, move |win, cx| {
+    if let Err(error) = crate::open_window(cx, options, move |win, cx| {
+        let focus = cx.focus_handle();
+        focus.focus(win, cx);
         let view = cx.new(|cx| Comparison {
             earlier,
             later,
+            titles,
+            skill,
             library,
             reflection: cx.new(|cx| InputState::new(win, cx)),
             manifest: cx.new(|cx| {
@@ -35,6 +46,8 @@ pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App)
             pending: None,
             saving: false,
             message: String::new(),
+            focus,
+            keys: WindowKeys::default(),
         });
         view.update(cx, |view, cx| view.history(cx));
         cx.new(|cx| Root::new(view, win, cx))
@@ -46,6 +59,8 @@ pub(crate) fn open(earlier: Study, later: Study, library: Library, cx: &mut App)
 struct Comparison {
     earlier: Study,
     later: Study,
+    titles: (String, String),
+    skill: String,
     library: Library,
     reflection: Entity<InputState>,
     manifest: Entity<InputState>,
@@ -54,6 +69,8 @@ struct Comparison {
     pending: Option<Cancel>,
     saving: bool,
     message: String,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
 impl Drop for Comparison {
@@ -130,8 +147,7 @@ impl Comparison {
         };
         let path = self.manifest.read(cx).value();
         if path.trim().is_empty() {
-            self.message =
-                "Enter the path to the installed vision-pack.json for local image review.".into();
+            self.message = "Choose the local coach model file to compare the photographs.".into();
             cx.notify();
             return;
         }
@@ -215,26 +231,26 @@ impl Comparison {
     }
 }
 
-fn action(label: &'static str) -> Stateful<Div> {
-    div()
-        .id(label)
-        .studio_control()
-        .px_3()
-        .py_2()
-        .rounded_md()
+fn action(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
+    keys.control(label, label, cx)
+        .px(crate::theme::CONTROL_PAD_X)
+        .py(crate::theme::CONTROL_PAD_Y)
+        .rounded(crate::theme::RADIUS_CONTROL)
         .border_1()
-        .border_color(rgb(0xb7c5be))
+        .border_color(rgb(crate::theme::BORDER_REVIEW))
         .cursor_pointer()
         .child(label)
 }
-fn study(label: &'static str, (attempt, image): &Study) -> Div {
+fn study(label: &'static str, title: &str, (_, image): &Study) -> Div {
+    // `min_w_0` lets a long title wrap inside its half of the row.
     let mut card = div()
         .flex_1()
+        .min_w_0()
         .flex()
         .flex_col()
-        .gap_1()
+        .gap(crate::theme::GAP_TIGHT)
         .child(div().font_weight(FontWeight::BOLD).child(label))
-        .child(attempt.caption.clone());
+        .child(title.to_owned());
     if let Some(path) = image {
         card = card.child(
             img(path.clone())
@@ -243,16 +259,13 @@ fn study(label: &'static str, (attempt, image): &Study) -> Div {
                 .object_fit(ObjectFit::Contain),
         );
     }
-    if let Some(page) = &attempt.paper_page {
-        card = card.child(format!("Paper page · {page}"));
-    }
     card
 }
 fn note_view(note: &RevisionNote) -> Div {
     div()
         .flex()
         .flex_col()
-        .gap_1()
+        .gap(crate::theme::GAP_TIGHT)
         .child(
             div()
                 .italic()
@@ -262,7 +275,7 @@ fn note_view(note: &RevisionNote) -> Div {
             div().font_weight(FontWeight::BOLD).child(
                 note.model
                     .as_ref()
-                    .map(|m| format!("Experimental local comparison · {m}"))
+                    .map(|_| "Experimental comparison by the local coach".to_owned())
                     .unwrap_or_else(|| "Authored paper comparison".into()),
             ),
         )
@@ -271,91 +284,102 @@ fn note_view(note: &RevisionNote) -> Div {
 impl Render for Comparison {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div()
-            .p_5()
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
             .child(
-                div()
+                heading("compare-title", 1, "Compare two studies")
                     .text_3xl()
-                    .font_family("Liberation Serif")
-                    .child("Compare two studies"),
+                    .font_family(crate::theme::DISPLAY_FAMILY),
             )
-            .child(format!("Shared skill · {}", self.later.0.skill_id))
+            .child(words(
+                "compare-skill",
+                format!("Both practise {}", self.skill),
+            ))
             .child(
                 div()
                     .flex()
-                    .gap_3()
-                    .child(study("Earlier", &self.earlier))
-                    .child(study("Later", &self.later)),
+                    .gap(crate::theme::GAP_BLOCK)
+                    .child(study("Earlier", &self.titles.0, &self.earlier))
+                    .child(study("Later", &self.titles.1, &self.later)),
             );
         if let Some(note) = &self.result {
             body = body.child(note_view(note));
             if self.pending.is_some() {
-                body = body.child(action("Cancel image comparison").on_click(cx.listener(
-                    |view, _, _, _| {
+                body = body.child(action(&self.keys, "Cancel image comparison", cx).on_click(
+                    cx.listener(|view, _, _, _| {
                         if let Some(c) = &view.pending {
                             c.cancel();
                         }
-                    },
-                )));
+                    }),
+                ));
             } else if !self.saving {
                 if self.earlier.1.is_some() && self.later.1.is_some() && note.model.is_none() {
                     body = body
-                        .child("Local vision pack path (optional)")
-                        .child(Input::new(&self.manifest))
+                        .child("Local coach model (optional)")
                         .child(
-                            action("Compare photographs with local model")
+                            self.keys
+                                .field(&self.manifest, "Local coach model (optional)", cx),
+                        )
+                        .child(
+                            action(&self.keys, "Compare photographs with local model", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.model(cx))),
                         );
                 }
                 body = body.child(
                     div()
                         .flex()
-                        .gap_2()
+                        .gap(crate::theme::GAP_ROW)
                         .child(
-                            action("Keep this note")
+                            action(&self.keys, "Keep this note", cx)
                                 .on_click(cx.listener(|view, _, _, cx| view.keep(cx))),
                         )
-                        .child(action("Dismiss").on_click(cx.listener(|view, _, _, cx| {
-                            view.result = None;
-                            view.message = "Comparison dismissed.".into();
-                            cx.notify();
-                        }))),
+                        .child(action(&self.keys, "Dismiss", cx).on_click(cx.listener(
+                            |view, _, _, cx| {
+                                view.result = None;
+                                view.message = "Comparison dismissed.".into();
+                                cx.notify();
+                            },
+                        ))),
                 );
             }
         } else {
             body = body
                 .child("What do you notice when you look from the earlier study to the later one?")
-                .child(Input::new(&self.reflection))
+                .child(self.keys.field(
+                    &self.reflection,
+                    "What do you notice when you look from the earlier study to the later one?",
+                    cx,
+                ))
                 .child(
-                    action("Reveal comparison")
+                    action(&self.keys, "Reveal comparison", cx)
                         .on_click(cx.listener(|view, _, _, cx| view.reveal(cx))),
                 );
         }
         if !self.message.is_empty() {
-            body = body.child(self.message.clone());
+            body = body.child(status("compare-message", self.message.clone()));
         }
         if !self.kept.is_empty() {
-            body = body.child(div().text_xl().child("Kept notes for these studies"));
+            body = body.child(heading("kept-heading", 2, "Kept notes for these studies").text_xl());
         }
         for note in &self.kept {
             body = body.child(
                 note_view(note)
-                    .pt_2()
+                    .pt(crate::theme::SECTION_SPACE_SMALL)
                     .border_t_1()
-                    .border_color(rgb(0xb7c5be)),
+                    .border_color(rgb(crate::theme::BORDER_REVIEW)),
             );
         }
-        div()
-            .id("revision-scroll")
+        self.keys
+            .frame("revision-scroll", &self.focus, None)
             .size_full()
-            .overflow_y_scroll()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x303c35))
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_REVIEW))
             .child(
                 body.child(
-                    action("Return to sketchbook").on_click(|_, win, _| win.remove_window()),
+                    action(&self.keys, "Return to sketchbook", cx)
+                        .on_click(|_, win, _| win.remove_window()),
                 ),
             )
     }

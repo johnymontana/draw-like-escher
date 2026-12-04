@@ -1,4 +1,6 @@
 //! Portable print documents keep the authored text and printable grayscale drawings in one file.
+use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use anyhow::{Context as _, Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{prelude::*, *};
@@ -10,12 +12,16 @@ use std::{
     io::{Cursor, Write},
     path::{Path, PathBuf},
 };
-use studio_curriculum::Lesson;
+use studio_curriculum::{Lesson, Pack};
 use studio_library::Attempt;
 
 #[derive(Clone)]
 pub(crate) struct PrintStudy {
     pub attempt: Attempt,
+    /// The drawing's title in the sketchbook, such as "The shape inside a handle, 2nd attempt".
+    pub title: String,
+    /// The caption the learner wrote, if any: never an older automatic caption.
+    pub caption: Option<String>,
     pub image: Option<PathBuf>,
 }
 
@@ -59,33 +65,93 @@ fn photo(path: &Path, description: &str, max_width: u32, max_height: u32) -> Res
 }
 
 pub(crate) fn document(title: &str, body: &str) -> String {
+    styled_document(title, crate::theme::print_sheet(), body)
+}
+
+fn styled_document(title: &str, style: &str, body: &str) -> String {
     format!(
-        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>
-@page {{ margin: 16mm; }}
-* {{ box-sizing:border-box; }} body {{ margin: 12mm auto; max-width: 185mm; color:#202421; background:white; font:11pt/1.42 Arial,sans-serif; overflow-wrap:anywhere; }}
-h1,h2 {{font-family:Georgia,serif; font-weight:normal; page-break-after:avoid;}} h1 {{font-size:22pt;margin:0 0 4mm}} h2 {{font-size:15pt;margin:4mm 0 2mm}}
-p {{margin:1.5mm 0 3mm}} figure {{margin:3mm 0;break-inside:avoid}} img {{max-width:100%;object-fit:contain}} figcaption,.meta {{font-size:9pt;color:#373b38}}
-table {{width:100%;table-layout:fixed;border-collapse:collapse}} td {{width:50%;vertical-align:top;padding:3mm;border:1px solid #89918b}} .blank {{height:42mm;border:1px dashed #788078;padding:3mm}}
-@media print {{body {{margin:0;max-width:none}} .page {{page-break-before:always;break-before:page}}}}
-</style></head><body>{body}</body></html>"#,
-        escape_html(title)
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{}</title><style>{style}</style></head><body>{body}</body></html>"#,
+        escape_html(title),
     )
+}
+
+/// `lessons` under their topic headings at `level`, in catalogue order, as the catalogue
+/// groups them; the reading view and the printed lesson list both use it. `selected` is
+/// marked as the current item.
+pub(crate) fn lessons_by_topic(
+    pack: &Pack,
+    lessons: &[usize],
+    selected: Option<usize>,
+    level: usize,
+) -> String {
+    let mut out = String::new();
+    for (n, group) in pack.group_by_topic(lessons).into_iter().enumerate() {
+        let (topic, items) = (group.topic, group.lessons);
+        if let Some(topic) = topic {
+            out.push_str(&format!(
+                "<section aria-labelledby=\"topic-{n}\"><h{level} id=\"topic-{n}\">{}</h{level}>",
+                escape_html(&topic.title)
+            ));
+        }
+        out.push_str("<ol>");
+        for index in items {
+            let title = escape_html(&pack.lessons[index].title);
+            out.push_str(&match Some(index) == selected {
+                true => {
+                    format!("<li aria-current=\"true\"><strong>{title}</strong> (selected)</li>")
+                }
+                false => format!("<li>{title}</li>"),
+            });
+        }
+        out.push_str("</ol>");
+        if topic.is_some() {
+            out.push_str("</section>");
+        }
+    }
+    out
+}
+
+/// Every lesson in the pack under its topic, as a printable list.
+pub(crate) fn lesson_list_document(pack: &Pack) -> String {
+    let body = format!(
+        "<p class=\"meta\">Drawing Studio · Lessons</p><h1>Your lessons</h1>{}",
+        lessons_by_topic(pack, &pack.catalogue_order(), None, 2)
+    );
+    document("Your lessons", &body)
+}
+
+/// A warm-up drill sheet as a standalone document, with its own actual-size stylesheet.
+pub(crate) fn drill_document(sheet: &crate::drills::DrillSheet) -> String {
+    styled_document(&sheet.title(), crate::theme::drill_sheet(), &sheet.body())
 }
 
 struct Card {
     title: String,
-    version: u32,
+    /// Where the exercise sits in the lesson, such as "Step 2 · Worked example".
     exercise: String,
     prompt: String,
+    /// The step's headline, supporting text and drill target, as the lesson screen shows them.
+    words: String,
     criterion: String,
     transfer: String,
     reference: Option<(PathBuf, String, String)>,
+    /// The step's demonstration as its stills with their text steps.
+    demonstration: Option<String>,
+    /// On a timed step, the studio clock's suggested time and keys.
+    clock: Option<String>,
 }
 
 impl Card {
     fn for_lesson(lesson: &Lesson, stage: usize) -> Self {
         let step = lesson.steps.get(stage);
-        let exercise = step.map(|s| &s.id).unwrap_or(&lesson.transfer.id).clone();
+        let exercise = match step {
+            Some(s) => format!(
+                "Step {} · {}",
+                stage + 1,
+                crate::player::stage_name(&s.kind)
+            ),
+            None => "Independent drawing".to_owned(),
+        };
         let prompt = step
             .map(|s| &s.prompt)
             .unwrap_or(&lesson.transfer.prompt)
@@ -100,25 +166,33 @@ impl Card {
             .and_then(|s| s.asset.as_deref())
             .and_then(|id| lesson.asset(id))
             .map(|a| (a.file.clone(), a.description.clone(), a.attribution.clone()));
+        let demonstration = step
+            .and_then(|s| s.demo.as_deref())
+            .and_then(|id| lesson.demo(id))
+            .map(|demo| crate::demo_player::reading_html(demo, 2));
         Self {
             title: lesson.title.clone(),
-            version: lesson.version,
             exercise,
             prompt,
+            words: crate::player::step_html(&crate::player::lesson_step(lesson, stage)),
             criterion: criterion.prompt.clone(),
             transfer: lesson.transfer.prompt.clone(),
             reference,
+            demonstration,
+            clock: crate::player::clock_keys_html(lesson, stage),
         }
     }
 
     fn render(&self) -> Result<String> {
         let mut body = format!(
-            "<p class=\"meta\">Drawing Studio · Exercise card · version {}</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2><p>{}</p>",
-            self.version,
+            "<p class=\"meta\">Drawing Studio · Exercise card</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2>{}",
             escape_html(&self.title),
             escape_html(&self.exercise),
-            escape_html(&self.prompt)
+            self.words
         );
+        if let Some(clock) = &self.clock {
+            body.push_str(clock);
+        }
         if let Some((path, description, credit)) = &self.reference {
             body.push_str(&format!(
                 "<figure><p>{}</p><figcaption><p>{} · {}</p></figcaption></figure>",
@@ -126,6 +200,9 @@ impl Card {
                 escape_html(description),
                 escape_html(credit)
             ));
+        }
+        if let Some(demonstration) = &self.demonstration {
+            body.push_str(demonstration);
         }
         body.push_str(&format!(
             "<h2>Check your drawing</h2><p>{}</p>",
@@ -138,6 +215,7 @@ impl Card {
             ));
         }
         body.push_str("<p>Notebook and page _______________________</p><p>What changed in your drawing? ____________________________________________</p>");
+        body.push_str(&crate::kit::card_html());
         Ok(document(&self.title, &body))
     }
 }
@@ -145,22 +223,19 @@ impl Card {
 fn study_panel(study: &PrintStudy, number: usize) -> Result<String> {
     let a = &study.attempt;
     let mut panel = format!(
-        "<td width=\"50%\"><p class=\"meta\">Study {number} · {} · v{} · {}</p><h2>{}</h2>",
-        escape_html(&a.lesson_id),
-        a.version,
-        escape_html(&a.exercise_id),
-        escape_html(&a.caption)
+        "<td width=\"50%\"><p class=\"meta\">Study {number}</p><h2>{}</h2>",
+        escape_html(&study.title)
     );
     match &study.image {
         Some(path) => panel.push_str(&format!(
             "<figure><p>{}</p></figure>",
-            photo(path, &a.caption, 265, 205)?
+            photo(path, &study.title, 265, 205)?
         )),
         None => {
             ensure!(
                 a.media.is_none(),
                 "The stored photo for '{}' is unavailable",
-                a.caption
+                study.title
             );
             let page = a.paper_page.as_deref().unwrap_or("Paper drawing");
             let panel_image = image::GrayImage::from_fn(480, 260, |x, y| {
@@ -173,11 +248,6 @@ fn study_panel(study: &PrintStudy, number: usize) -> Result<String> {
                 escape_html(page)
             ));
         }
-    }
-    if let Some(page) = &a.paper_page
-        && study.image.is_some()
-    {
-        panel.push_str(&format!("<p>Notebook · {}</p>", escape_html(page)));
     }
     panel.push_str(&format!(
         "<p><b>Check</b> {}</p>",
@@ -218,17 +288,53 @@ pub(crate) fn open_lesson(lesson: &Lesson, stage: usize, cx: &mut App) {
     let card = Card::for_lesson(lesson, stage);
     open_export(
         "Print exercise card",
-        &format!("{}-card.html", lesson.id),
+        &format!("{} - exercise card.html", file_title(&lesson.title)),
         move || card.render(),
         cx,
     );
 }
 
+/// `title` made safe to use as a file name.
+fn file_title(title: &str) -> String {
+    title
+        .chars()
+        .map(|c| {
+            if matches!(c, '/' | '\\' | ':') {
+                '-'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 pub(crate) fn open_edition(studies: Vec<PrintStudy>, cx: &mut App) {
     open_export(
         "Print edition",
-        "sketchbook-edition.html",
+        "Sketchbook edition.html",
         move || edition_document(&studies),
+        cx,
+    );
+}
+
+/// Print the list of every lesson under its topic.
+pub(crate) fn open_lesson_list(pack: &Pack, cx: &mut App) {
+    let list = lesson_list_document(pack);
+    open_export(
+        "Print lesson list",
+        "Drawing Studio lessons.html",
+        move || Ok(list),
+        cx,
+    );
+}
+
+/// Print a new five-minute warm-up sheet; each call draws a fresh one from a new seed.
+pub(crate) fn open_drills(cx: &mut App) {
+    let sheet = crate::drills::DrillSheet::fresh();
+    open_export(
+        "Print warm-up drill sheet",
+        &format!("Warm-up drill sheet {}.html", sheet.seed),
+        move || Ok(drill_document(&sheet)),
         cx,
     );
 }
@@ -236,7 +342,7 @@ pub(crate) fn open_edition(studies: Vec<PrintStudy>, cx: &mut App) {
 pub(crate) fn write_new(path: &Path, contents: &str) -> Result<()> {
     ensure!(
         path.is_absolute(),
-        "Enter an absolute path for the new HTML document"
+        "Choose a folder and a name for the printable page"
     );
     let parent = path
         .parent()
@@ -247,7 +353,7 @@ pub(crate) fn write_new(path: &Path, contents: &str) -> Result<()> {
     temporary.as_file().sync_all()?;
     temporary.persist_noclobber(path).with_context(|| {
         format!(
-            "Write {} (choose a new filename if it exists)",
+            "Write {} (choose a new name if one already exists)",
             path.display()
         )
     })?;
@@ -261,6 +367,8 @@ struct Export {
     status: String,
     writing: bool,
     saved: Option<PathBuf>,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
 pub(crate) fn open_export(
@@ -282,24 +390,39 @@ pub(crate) fn open_export(
         .unwrap_or_else(std::env::temp_dir);
     let file = folder.join(name);
     let bounds = Bounds::centered(None, size(px(650.), px(320.)), cx);
-    if let Err(err)=cx.open_window(WindowOptions {window_bounds:Some(WindowBounds::Windowed(bounds)),titlebar:Some(TitlebarOptions{title:Some(title.clone().into()),..Default::default()}),..Default::default()},move|window,cx|{
-        let export=cx.new(|cx|{
+    if let Err(err) = crate::open_window(
+        cx,
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(TitlebarOptions {
+                title: Some(title.clone().into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        move |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            let export=cx.new(|cx|{
             let path=cx.new(|cx|InputState::new(window,cx).default_value(file.to_string_lossy().into_owned()));
             let output=cx.background_spawn(async move{render()});
             cx.spawn(async move|this,cx|{
                 let result=output.await;
                 let _=this.update(cx,|this:&mut Export,cx|{
                     match result {
-                        Ok(contents)=>{this.contents=Some(contents);this.status="Choose a new HTML file. Open the saved document to print or save it as a PDF.".into();}
-                        Err(err)=>this.status=format!("Could not prepare the document. {err:#}"),
+                        Ok(contents)=>{this.contents=Some(contents);this.status="Choose where to save the printable page, then open it to print or save it as a PDF.".into();}
+                        Err(err)=>this.status=format!("Could not prepare the document. {}", crate::trouble::plain(&err)),
                     }
                     cx.notify();
                 });
             }).detach();
-            Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None}
+            Export{title,path,contents:None,status:"Preparing the offline print document…".into(),writing:false,saved:None,focus,keys:WindowKeys::default()}
         });
-        cx.new(|cx|Root::new(export,window,cx))
-    }){eprintln!("Could not open print export: {err:#}");}
+            cx.new(|cx| Root::new(export, window, cx))
+        },
+    ) {
+        eprintln!("Could not open print export: {err:#}");
+    }
 }
 
 impl Export {
@@ -324,7 +447,9 @@ impl Export {
                 this.contents = Some(document);
                 match result {
                     Ok(()) => {
-                        this.status = format!("Saved {}", target.display());
+                        this.status =
+                            "Saved. Show saved file finds it, ready to print or save as a PDF."
+                                .into();
                         this.saved = Some(target);
                     }
                     Err(err) => this.status = format!("{err:#}"),
@@ -339,39 +464,53 @@ impl Export {
 
 impl Render for Export {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let button = |id: &'static str, label: &'static str| {
-            div()
-                .id(id)
+        let keys = self.keys.clone();
+        let button = |id: &'static str, label: &'static str, cx: &mut App| {
+            keys.control(id, label, cx)
                 .cursor_pointer()
                 .border_1()
-                .rounded_md()
-                .px_3()
-                .py_2()
+                .border_color(rgb(crate::theme::BORDER))
+                .bg(rgb(crate::theme::CONTROL_FILL))
+                .text_color(rgb(crate::theme::ON_CONTROL))
+                .hover(|s| s.bg(rgb(crate::theme::HOVER_CONTROL)))
+                .rounded(crate::theme::RADIUS_CONTROL)
+                .px(crate::theme::CONTROL_PAD_X)
+                .py(crate::theme::CONTROL_PAD_Y)
                 .child(label)
         };
-        div()
+        self.keys
+            .frame("print-export", &self.focus, None)
             .size_full()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x262e2a))
-            .p_5()
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT))
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_3()
+            .gap(crate::theme::GAP_BLOCK)
+            .child(
+                heading("print-title", 1, self.title.clone())
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_2xl(),
+            )
+            .child(words("save-as", "Save printable document as"))
             .child(
                 div()
-                    .font_family("Liberation Serif")
-                    .text_2xl()
-                    .child(self.title.clone()),
+                    .relative()
+                    .child(
+                        Input::new(&self.path)
+                            .aria_label("Save printable document as")
+                            .disabled(self.writing)
+                            .px(px(crate::theme::INPUT_INSET)),
+                    )
+                    .child(self.keys.follow(&self.path.focus_handle(cx))),
             )
-            .child("Save printable document as")
-            .child(Input::new(&self.path).disabled(self.writing))
             .child(
                 div()
                     .flex()
-                    .gap_2()
+                    .gap(crate::theme::GAP_ROW)
                     .flex_wrap()
                     .child(
-                        button("choose-location", "Choose location…").on_click(cx.listener(
+                        button("choose-location", "Choose location…", cx).on_click(cx.listener(
                             |this, _, window, cx| {
                                 let path = PathBuf::from(this.path.read(cx).value().as_ref());
                                 let picker = cx.prompt_for_new_path(
@@ -399,18 +538,23 @@ impl Render for Export {
                     )
                     .when(self.contents.is_some() && !self.writing, |row| {
                         row.child(
-                            button("save-print", "Save print document")
+                            button("save-print", "Save print document", cx)
                                 .on_click(cx.listener(|this, _, _, cx| this.save(cx))),
                         )
                     })
                     .when_some(self.saved.clone(), |row, path| {
                         row.child(
-                            button("show-file", "Show saved file")
+                            button("show-file", "Show saved file", cx)
                                 .on_click(move |_, _, cx| cx.reveal_path(&path)),
                         )
                     }),
             )
-            .child(div().text_sm().child(self.status.clone()))
+            // Announced when the page is saved or cannot be.
+            .child(
+                div()
+                    .text_sm()
+                    .child(status("print-status", self.status.clone())),
+            )
     }
 }
 
@@ -425,11 +569,110 @@ mod tests {
         let lesson = pack.lesson("mug").unwrap();
         let card = Card::for_lesson(lesson, 0).render().unwrap();
         assert!(card.contains("data:image/png;base64,") && card.contains("Notebook and page"));
+        assert!(card.contains(&crate::kit::card_html()));
+        // A timed step's card names the studio clock's keys.
+        assert!(card.contains(&crate::player::clock_keys_html(lesson, 0).unwrap()));
         let transfer = Card::for_lesson(lesson, lesson.steps.len())
             .render()
             .unwrap();
         assert!(!transfer.contains("data:image/png"));
-        assert!(transfer.contains(&escape_html(&lesson.transfer.prompt)));
+        let words = crate::player::lesson_step(lesson, lesson.steps.len());
+        assert!(transfer.contains(&crate::player::step_html(&words)));
+        assert!(!transfer.contains("Try a fresh subject"));
+    }
+    /// A format 2 drill's card leads with its authored headline and repetition target, and
+    /// says its authored minutes once, in the clock paragraph.
+    #[test]
+    fn a_drill_card_shows_its_headline_minutes_and_target() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/format-2");
+        let pack = Pack::load(root).unwrap();
+        let lesson = &pack.lessons[0];
+        let card = Card::for_lesson(lesson, 1).render().unwrap();
+        assert!(card.contains("Step 2 · Drill"));
+        assert!(card.contains(
+            "<h2>Draw</h2><p><strong>Pull thirty light lines</strong></p><p>Fill a margin"
+        ));
+        assert!(card.contains("<p>Repeat 30 times.</p>"));
+        assert_eq!(card.matches("2 minutes").count(), 1, "{card}");
+        if let Some(path) = std::env::var_os("DLE_DRILL_CARD_OUT") {
+            std::fs::write(path, &card).unwrap();
+        }
+        // A format 1 prompt that opens with its time says it once too.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let mug = pack.lesson("mug").unwrap();
+        let card = Card::for_lesson(mug, 0).render().unwrap();
+        assert!(mug.steps[0].prompt.starts_with("3 minutes · "));
+        assert_eq!(card.matches("3 minutes").count(), 1, "{card}");
+    }
+    /// A printed card for a step with a demonstration carries its stills and text steps.
+    #[test]
+    fn a_card_prints_a_demonstration_as_stills() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/demo-player");
+        let pack = Pack::load(root).unwrap();
+        let lesson = pack.lesson("demo-marks").unwrap();
+        let card = Card::for_lesson(lesson, 0).render().unwrap();
+        let stills = &lesson.demo("taper").unwrap().demonstration.stills;
+        assert_eq!(card.matches("<figure>").count(), stills.len());
+        assert!(card.contains(&escape_html(&stills[0].text)));
+        if let Some(path) = std::env::var_os("DLE_DEMO_CARD_OUT") {
+            std::fs::write(path, &card).unwrap();
+        }
+    }
+    #[test]
+    fn a_drill_sheet_is_its_own_document() {
+        let sheet = crate::drills::DrillSheet::new(4821);
+        let html = super::drill_document(&sheet);
+        assert!(html.starts_with("<!doctype html>"));
+        assert!(
+            html.contains(crate::theme::drill_sheet())
+                && !html.contains(crate::theme::print_sheet())
+        );
+        assert!(html.contains("<title>Warm-up drill sheet 4821</title>"));
+        assert_eq!(
+            html,
+            super::drill_document(&crate::drills::DrillSheet::new(4821))
+        );
+    }
+    #[test]
+    fn the_printed_lesson_list_groups_every_lesson_by_topic_foundations_first() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let html = super::lesson_list_document(&pack);
+        let headings: Vec<_> = html
+            .split("<h2 id=\"topic-")
+            .skip(1)
+            .map(|rest| rest.split('>').nth(1).unwrap().split('<').next().unwrap())
+            .collect();
+        assert_eq!(
+            headings,
+            [
+                "Foundations",
+                "Escher",
+                "Maps",
+                "Nature",
+                "Sketching screens",
+                "Atlas"
+            ]
+        );
+        for lesson in &pack.lessons {
+            let item = format!("<li>{}</li>", escape_html(&lesson.title));
+            assert_eq!(html.matches(&item).count(), 1, "{}", lesson.title);
+        }
+        // The mug lesson leads Foundations; the atlas comes last.
+        let mug = html
+            .find(&escape_html(&pack.lesson("mug").unwrap().title))
+            .unwrap();
+        assert!(mug > html.find(">Foundations<").unwrap() && mug < html.find(">Escher<").unwrap());
+        // The reading view marks the selected lesson within the same grouping.
+        let marks = pack.lessons.iter().position(|l| l.id == "marks").unwrap();
+        let listed = super::lessons_by_topic(&pack, &pack.catalogue_order(), Some(marks), 2);
+        assert!(listed.contains(&format!(
+            "<li aria-current=\"true\"><strong>{}</strong> (selected)</li>",
+            escape_html(&pack.lessons[marks].title)
+        )));
     }
     #[test]
     fn empty_editions_and_overwrites_are_rejected() {

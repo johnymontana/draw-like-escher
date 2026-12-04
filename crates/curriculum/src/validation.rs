@@ -1,4 +1,4 @@
-use crate::Lesson;
+use crate::{Demonstration, Lesson, StepKind, Topic};
 use anyhow::{Context, Result, bail, ensure};
 use std::{
     collections::{HashMap, HashSet},
@@ -45,6 +45,80 @@ fn referenced(ids: &HashSet<&str>, id: &str, field: &str) -> Result<()> {
     Ok(())
 }
 
+/// Lesson and step fields that only format 2 defines.
+const FORMAT_2_LESSON_FIELDS: [&str; 2] = ["topic", "demos"];
+const FORMAT_2_STEP_FIELDS: [&str; 5] =
+    ["demo", "demo_still", "headline", "minutes", "repetitions"];
+
+/// Refuse, in a format 1 lesson, anything that format 2 added.
+pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
+    let needs = |what: String| -> Result<()> {
+        bail!("{what} needs format_version 2 in pack.json; this pack is format 1")
+    };
+    for field in FORMAT_2_LESSON_FIELDS {
+        if lesson.get(field).is_some() {
+            needs(format!("field `{field}`"))?;
+        }
+    }
+    let steps = lesson.get("steps").and_then(|s| s.as_array());
+    for (n, step) in steps.into_iter().flatten().enumerate() {
+        for field in FORMAT_2_STEP_FIELDS {
+            if step.get(field).is_some() {
+                needs(format!("steps[{n}]: field `{field}`"))?;
+            }
+        }
+        if step.get("kind").and_then(|k| k.as_str()) == Some("drill") {
+            needs(format!("steps[{n}]: step kind `drill`"))?;
+        }
+    }
+    Ok(())
+}
+
+/// The pack's topics: refused in format 1, required and checked in format 2.
+pub(crate) fn topics(format_version: u32, topics: Option<Vec<Topic>>) -> Result<Vec<Topic>> {
+    let topics = match (format_version, topics) {
+        (1, None) => return Ok(Vec::new()),
+        (1, Some(_)) => {
+            bail!("field `topics` needs format_version 2 in pack.json; this pack is format 1")
+        }
+        (_, None) => bail!(
+            "format 2 needs `topics`: the headings lessons are grouped under, in taught order"
+        ),
+        (_, Some(topics)) => topics,
+    };
+    ensure!(!topics.is_empty(), "topics must contain an entry");
+    let mut ids = HashSet::new();
+    for topic in &topics {
+        insert_id(&mut ids, &topic.id, "topics")?;
+        ensure!(
+            !topic.title.trim().is_empty(),
+            "topic '{}' has an empty title",
+            topic.id
+        );
+    }
+    Ok(topics)
+}
+
+/// A format 2 lesson names one of the pack's topics.
+pub(crate) fn lesson_topic(lesson: &Lesson, topics: &[&str]) -> Result<()> {
+    let known = topics.join(", ");
+    match &lesson.topic {
+        None => bail!(
+            "lesson '{}' has no topic; name one of the pack's topics: {known}",
+            lesson.id
+        ),
+        Some(topic) if !topics.contains(&topic.as_str()) => bail!(
+            "lesson '{}' topic '{topic}' is not one of the pack's topics: {known}",
+            lesson.id
+        ),
+        Some(_) => Ok(()),
+    }
+}
+
+/// Largest repetition target and suggested time a step may carry.
+const MAX_REPETITIONS: u32 = 500;
+const MAX_MINUTES: f32 = 120.;
+
 impl Lesson {
     pub(crate) fn validate(&mut self, pack_skills: &HashSet<&str>, root: &Path) -> Result<()> {
         ensure!(valid_id(&self.id), "invalid lesson ID '{}'", self.id);
@@ -81,6 +155,28 @@ impl Lesson {
             }
             asset.file = local_file(root, &asset.path, &format!("asset '{}'", asset.id))?;
         }
+        let mut demos = HashSet::new();
+        let mut demo_stills = HashMap::new();
+        for demo in &mut self.demos {
+            insert_id(&mut demos, &demo.id, "demos")?;
+            for (field, text) in [
+                ("creator", &demo.creator),
+                ("source", &demo.source),
+                ("rights", &demo.rights),
+                ("attribution", &demo.attribution),
+                ("description", &demo.description),
+            ] {
+                ensure!(
+                    !text.trim().is_empty(),
+                    "demo '{}': {field} is empty",
+                    demo.id
+                );
+            }
+            let context = format!("demo '{}'", demo.id);
+            demo.file = local_file(root, &demo.path, &context)?;
+            demo.demonstration = Demonstration::load(&demo.file).context(context)?;
+            demo_stills.insert(demo.id.clone(), demo.demonstration.stills.len());
+        }
         let mut criteria = HashSet::new();
         for criterion in &self.criteria {
             insert_id(&mut criteria, &criterion.id, "criteria")?;
@@ -108,6 +204,56 @@ impl Lesson {
             }
             if let Some(id) = &step.criterion {
                 referenced(&criteria, id, &format!("step '{}' criterion", step.id))?;
+            }
+            if let Some(id) = &step.demo {
+                referenced(&demos, id, &format!("step '{}' demo", step.id))?;
+            }
+            if let Some(still) = step.demo_still {
+                let Some((id, stills)) = step
+                    .demo
+                    .as_deref()
+                    .and_then(|id| demo_stills.get(id).map(|n| (id, *n)))
+                else {
+                    bail!(
+                        "step '{}' demo_still needs a demo on the same step",
+                        step.id
+                    );
+                };
+                ensure!(
+                    (1..=stills).contains(&still),
+                    "step '{}' demo_still {still} must be from 1 to {stills}, the stills of demo '{id}'",
+                    step.id
+                );
+            }
+            if let Some(headline) = &step.headline {
+                ensure!(
+                    !headline.trim().is_empty() && !headline.contains('\n'),
+                    "step '{}' headline must be one line of text",
+                    step.id
+                );
+            }
+            if let Some(minutes) = step.minutes {
+                ensure!(
+                    minutes.is_finite() && minutes > 0. && minutes <= MAX_MINUTES,
+                    "step '{}' minutes {minutes} must be above 0 and at most {MAX_MINUTES}",
+                    step.id
+                );
+            }
+            match (step.kind == StepKind::Drill, step.repetitions) {
+                (true, None) => bail!(
+                    "step '{}' is a drill and needs a repetitions target",
+                    step.id
+                ),
+                (true, Some(n)) => ensure!(
+                    (1..=MAX_REPETITIONS).contains(&n),
+                    "step '{}' repetitions {n} must be from 1 to {MAX_REPETITIONS}",
+                    step.id
+                ),
+                (false, Some(_)) => bail!(
+                    "step '{}' has repetitions but is not a drill; only drill steps count repetitions",
+                    step.id
+                ),
+                (false, None) => {}
             }
         }
         insert_id(&mut exercises, &self.transfer.id, "transfer")?;

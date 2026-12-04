@@ -1,0 +1,63 @@
+   0.060 dump B-0-first-query: 29 nodes -> B-0-first-query.txt
+   1.619 dump B-1-launch: 30 nodes -> B-1-launch.txt
+   1.621 observer registered on app (+windows): 23 ok; failed: 
+   1.621 ---- AXPress-Next
+   1.626 press "Next" on AXButton "Next" -> success
+   1.636 NOTIFY AXValueChanged from AXStaticText "" value="Place a third dot at the side where the gap is widest. Use y"
+   1.636 NOTIFY AXTitleChanged from AXImage "Three dark dots mark the highest edge, lowest edge and right side of the widest span."
+   1.636 NOTIFY AXTitleChanged from AXGroup "Step 3 of 11 · Worked example · 1 minute" value="Step 3 of 11 · Worked example · 1 minute"
+   1.636 NOTIFY AXValueChanged from AXGroup "Step 3 of 11 · Worked example · 1 minute" value="Step 3 of 11 · Worked example · 1 minute"
+   1.637 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXAnnouncementKey=Step 3 of 11 · Worked example · 1 minute;AXPriorityKey=50
+   1.637 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXAnnouncementKey=Step 3 of 11 · Worked example · 1 minute;AXPriorityKey=50
+   1.637 NOTIFY AXValueChanged from AXStaticText "" value="On the second part of your page, mark the highest and lowest"
+   3.162 dump B-2-after-next: 30 nodes -> B-2-after-next.txt
+   3.162 ---- AXPress-Back
+   3.166 press "Back" on AXButton "Back" -> success
+   3.184 NOTIFY AXTitleChanged from AXGroup "Step 2 of 11 · Worked example · 30 seconds" value="Step 2 of 11 · Worked example · 30 seconds"
+   3.184 NOTIFY AXValueChanged from AXGroup "Step 2 of 11 · Worked example · 30 seconds" value="Step 2 of 11 · Worked example · 30 seconds"
+   3.184 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   3.185 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds;AXPriorityKey=50
+   3.185 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   3.185 NOTIFY AXTitleChanged from AXImage "The complete mug places the empty handle opening next to the right wall of the cup."
+   3.185 NOTIFY AXValueChanged from AXStaticText "" value="Look at the small patch of tabletop you can see through the "
+   4.190 ---- AXPress-Back-again
+   4.193 press "Back" on AXButton "Back" -> success
+   4.201 NOTIFY AXTitleChanged from AXGroup "Step 1 of 11 · Practice · 3 minutes" value="Step 1 of 11 · Practice · 3 minutes"
+   4.201 NOTIFY AXValueChanged from AXGroup "Step 1 of 11 · Practice · 3 minutes" value="Step 1 of 11 · Practice · 3 minutes"
+   4.201 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=Step 1 of 11 · Practice · 3 minutes
+   4.202 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=Step 1 of 11 · Practice · 3 minutes
+   4.202 NOTIFY AXValueChanged from AXStaticText "" value="Divide a page into four spaces. Draw the mug in the first sp"
+   4.202 NOTIFY AXValueChanged from AXStaticText "" value="Stand a mug on the table so you can see through the handle"
+   4.202 NOTIFY AXTitleChanged from AXImage "Upright matte mug with a right-hand handle. The pale tabletop shows through its sloping handle opening."
+   5.719 dump B-3-step1: 30 nodes -> B-3-step1.txt
+   5.719 ---- AXPress-Next
+   5.723 press "Next" on AXButton "Next" -> success
+   5.734 NOTIFY AXTitleChanged from AXImage "The complete mug places the empty handle opening next to the right wall of the cup."
+   5.734 NOTIFY AXValueChanged from AXStaticText "" value="Look at the small patch of tabletop you can see through the "
+   5.734 NOTIFY AXTitleChanged from AXGroup "Step 2 of 11 · Worked example · 30 seconds" value="Step 2 of 11 · Worked example · 30 seconds"
+   5.734 NOTIFY AXValueChanged from AXGroup "Step 2 of 11 · Worked example · 30 seconds" value="Step 2 of 11 · Worked example · 30 seconds"
+   5.734 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds
+   5.735 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=Step 2 of 11 · Worked example · 30 seconds
+   5.735 NOTIFY AXValueChanged from AXStaticText "" value="Trace its boundary in the air. Pause here as long as you lik"
+   6.742 ---- record form
+   6.747 set "Notebook page" on AXTextField "Notebook page" value="1" settable=true -> success; value now "1"
+   6.767 NOTIFY AXValueChanged from AXTextField "Notebook page" value="7"
+   6.767 NOTIFY AXValueChanged from AXTextField "Notebook page" value="7"
+   6.767 NOTIFY AXSelectedTextChanged from AXTextField "Notebook page" value="7"
+   7.285 set "One thing you noticed (optional)" on AXTextField "One thing you noticed (optional)" settable=true -> success; value now ""
+   7.300 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   7.300 NOTIFY AXValueChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   7.301 NOTIFY AXSelectedTextChanged from AXTextField "One thing you noticed (optional)" value="The opening is a trapezoid"
+   7.822 press "Choose photo…" on AXButton "Choose photo…" -> success
+   7.834 NOTIFY AXTitleChanged from AXGroup "The prototype does not open the file dialog." value="The prototype does not open the file dialog."
+   7.834 NOTIFY AXValueChanged from AXGroup "The prototype does not open the file dialog." value="The prototype does not open the file dialog."
+   7.834 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=The prototype does not open the file dialog.
+   7.834 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=The prototype does not open the file dialog.
+   8.469 press "Save" on AXButton "Save" -> success
+   8.484 NOTIFY AXTitleChanged from AXGroup "Saved The shape inside a handle, page 7, “The opening is a trapezoid”." value="Saved The shape inside a handle, page 7, “The opening is a t"
+   8.484 NOTIFY AXValueChanged from AXGroup "Saved The shape inside a handle, page 7, “The opening is a trapezoid”." value="Saved The shape inside a handle, page 7, “The opening is a t"
+   8.484 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=Saved The shape inside a handle, page 7, “The opening is a trapezoid”.
+   8.485 NOTIFY AXAnnouncementRequested from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)" info=AXPriorityKey=50;AXAnnouncementKey=Saved The shape inside a handle, page 7, “The opening is a trapezoid”.
+   9.980 find "Saved": hit at /0/0/0/1/7: AXGroup "Saved The shape inside a handle, page 7, “The opening is a trapezoid”." value="Saved The shape inside a handle, page 7, “The opening is a t"
+  10.003 dump B-4-after-save: 30 nodes -> B-4-after-save.txt
+  10.326 notifications received: 42

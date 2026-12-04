@@ -1,0 +1,19 @@
+   0.008 AXIsProcessTrusted=true pid=89037
+   0.009 target bundle=- name=a11y-spike-gpui-next path=<evidence>/target-B/debug/a11y-spike-gpui-next
+   0.022 observer registered on app (+windows): 23 ok; failed: 
+   0.025 front -> success
+   0.043 NOTIFY AXFocusedWindowChanged from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)"
+   0.043 NOTIFY AXFocusedUIElementChanged from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)"
+   0.044 NOTIFY AXMainWindowChanged from AXWindow "Drawing Studio spike B (gpui-pre 0.3.15)"
+   0.044 NOTIFY AXFocusedUIElementChanged from AXButton "Save"
+   0.703 dump B-fg-0: 30 nodes -> B-fg-0.txt
+   0.703 ---- focus-Next
+   0.707 focus "Next" on AXButton "Next" -> success
+   0.718 NOTIFY AXFocusedUIElementChanged from AXButton "Next"
+   1.484 dump B-fg-1-next: 30 nodes -> B-fg-1-next.txt
+   1.484 ---- focus-page
+   1.487 focus "Notebook page" on AXTextField "Notebook page" value="7" -> success
+   1.501 NOTIFY AXFocusedUIElementChanged from AXTextField "Notebook page" value="7"
+   2.261 dump B-fg-2-page: 30 nodes -> B-fg-2-page.txt
+   2.262 hide -> success
+   2.586 notifications received: 6

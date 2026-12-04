@@ -1,6 +1,6 @@
 {
   "id": "escher-project",
-  "version": 1,
+  "version": 3,
   "title": "A key becomes a landscape",
   "skills": [
     "motif-transformation"
@@ -11,6 +11,7 @@
     "escher-pivot",
     "escher-stairs"
   ],
+  "topic": "escher",
   "assets": [
     {
       "id": "strip",
@@ -38,6 +39,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher",
       "description": "Printable paper brief with worked rubric, reader test and portfolio selection."
+    },
+    {
+      "id": "reject",
+      "path": "art/reject.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/reject.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Two three-by-three repeats. Left: each tooth fills the bite of its neighbour exactly. Right: the bite sits lower than the tooth, so along every upright seam a sliver of bare paper opens below each tooth and the outlines cross above it. The joint on the right side of the center tile is circled."
     }
   ],
   "criteria": [
@@ -51,35 +61,42 @@
     {
       "id": "origin",
       "kind": "example",
+      "headline": "Follow the key tooth’s angle across five panels",
       "prompt": "Trace one distinctive feature of a household object. In this strip a triangular key tooth turns a quarter turn to become a shared tile edge and then the peak in two ranges of hills. Follow the angle across all five panels.",
       "asset": "strip"
     },
     {
       "id": "middle",
       "kind": "practice",
+      "headline": "Draw both ends, then test two middle tiles",
       "prompt": "Fold a sheet into five spaces. Draw the object at one end and the final place at the other. Make two possible middle tiles on scrap. Use translation or a marked pivot to trace three rows of three of each design.",
       "asset": "nine"
     },
     {
       "id": "reject",
       "kind": "error",
-      "prompt": "Look closely at the center copy of each repeat. If a tooth leaves a gap or overlaps its neighbor, circle the joint on the unsuccessful construction and keep it."
+      "headline": "Circle the joint where a tooth misfits",
+      "prompt": "Look closely at the center copy of each repeat. If a tooth leaves a gap or overlaps its neighbor, circle the joint on the unsuccessful construction and keep it.",
+      "asset": "reject"
     },
     {
       "id": "sequence",
       "kind": "revision",
+      "headline": "Change one feature per panel toward each end",
       "prompt": "Choose the repeat that fits. Change only one feature at a time between it and each end. Preserve your original thumbnail and a rejected alternative alongside the strip.",
       "criterion": "check-project"
     },
     {
       "id": "cover",
       "kind": "self_check",
+      "headline": "Cover panel three and have someone predict it",
       "prompt": "Cover panel three. Ask a reader to sketch the missing edge and say which angles in panels two and four support that choice. Solo, cover it until tomorrow and draw your prediction from those neighbors.",
       "criterion": "check-project"
     },
     {
       "id": "curate",
       "kind": "reflection",
+      "headline": "Select the strip, test and rejected tile",
       "prompt": "Select the finished strip, its three-by-three test and one rejected tile for your portfolio. Caption the joint you repaired and the feature that made the transition readable."
     }
   ],

@@ -122,15 +122,15 @@ def run(destination, check_print=False):
                 raise RuntimeError(f"Expected {expected} {label} records, found {actual}")
 
         running = launch()
-        checkpoint("saved_two", "In the mug lesson step through the demonstration. Use Record drawing twice with different page numbers and captions. Quit with Cmd-Q. Did both saves succeed?")
+        checkpoint("saved_two", "The first launch opens on the mug lesson, on the Easel. Step through the demonstration. Press S to record a drawing and save the offered page 1 with Cmd-Return. Press Esc, press S again and save the offered page 2 with Cmd-Return alone. Quit with Cmd-Q. Did both saves succeed?")
         if running.wait(timeout=30) != 0:
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("initial_attempts", "Attempt", 2)
         running = launch()
-        checkpoint("comparison_after_restart", "Open Sketchbook (B), place the two drawings on opposite sides and read both page numbers. Do both match?")
+        checkpoint("comparison_after_restart", "This launch opens on the Desk. Choose Flat file on the rail at the left (or press B), place the two drawings on opposite sides and read both page numbers. Do both match?")
         missing = work / "arriving.png"
-        print(f"Record a third drawing with this exact photo path before the file exists:\n{missing}")
-        checkpoint("failed_import_visible", "Click Save and leave the retry message visible. Ready to force-stop this test instance?")
+        print(f"Press S to record a third drawing. Open More details and type this exact path under Or type the photo's full path, before the file exists:\n{missing}")
+        checkpoint("failed_import_visible", "Save with Cmd-Return and leave the retry message visible. Ready to force-stop this test instance?")
         if running.poll() is not None:
             raise RuntimeError("The test application has already exited")
         running.kill()
@@ -144,6 +144,19 @@ def run(destination, check_print=False):
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("attempts_after_retry", "Attempt", 3)
         verify_count("pending_after_retry", "PendingDrawing", 0)
+        dropped_png, dropped_jpeg, not_photo = (work / f"page-drop.{ext}" for ext in ("png", "jpg", "txt"))
+        shutil.copyfile(bundle / "Contents/Resources/curriculum/mug/art/observe.png", dropped_png)
+        command(["sips", "-s", "format", "jpeg", dropped_png, "--out", dropped_jpeg], work, log)
+        not_photo.write_text("Not a photo\n")
+        running = launch()
+        subprocess.run(["open", "-R", dropped_png], check=False)
+        checkpoint("photo_drop", "Press S, drag page-drop.png from the Finder window onto the record form and save with Cmd-Return. "
+                   "In the Flat file (the sketchbook), with no draft open, drag page-drop.txt onto the window, then drag page-drop.jpg and save. "
+                   "Press S and drag page-drop.txt onto the form. "
+                   "Did both photos appear in the sketchbook and did the text file get a plain message both times? Then quit with Cmd-Q.")
+        if running.wait(timeout=60) != 0:
+            raise RuntimeError("Studio exited unexpectedly")
+        verify_count("attempts_after_drop", "Attempt", 5)
         results["complete"] = True
         record()
 
@@ -152,8 +165,8 @@ def run(destination, check_print=False):
             paths = [work / f"{name}.{kind}" for name in ("exercise", "edition") for kind in ("html", "pdf")]
             exercise_html, exercise_pdf, edition_html, edition_pdf = paths
             running = launch()
-            print(f"Open the mug lesson at its first illustrated stage. Press K and save to {exercise_html}.")
-            print(f"In Sketchbook > Portfolio, add the three test drawings to your edition. Use Print edition and save to {edition_html}.")
+            print(f"From the Desk, choose Continue lesson and step to the mug lesson's first illustrated stage. Press K and save to {exercise_html}.")
+            print(f"In the Flat file, open Portfolio and add the three test drawings to your edition. Use Print edition and save to {edition_html}.")
             checkpoint("print_html_export", "Did both documents show Saved in the installed offline app?")
             for path in [exercise_html, edition_html]:
                 html = path.read_text(encoding="utf-8")

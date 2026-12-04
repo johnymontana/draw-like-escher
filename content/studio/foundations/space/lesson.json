@@ -1,13 +1,15 @@
 {
   "id": "space",
-  "version": 1,
+  "version": 3,
   "title": "A box and a cup at eye level",
   "skills": [
     "perspective"
   ],
   "prerequisites": [
-    "measure"
+    "measure",
+    "ellipses"
   ],
+  "topic": "foundations",
   "assets": [
     {
       "id": "box",
@@ -35,6 +37,24 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "Two edges on the left grow farther apart toward the right. The corrected family on the right grows closer in its receding direction."
+    },
+    {
+      "id": "align",
+      "path": "art/align.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/align.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "The near vertical edge of a box face stays fixed. Its top edge, extended lightly across a scrap of paper, runs to a meeting point. The old bottom edge sloped downward and spread away; a redrawn green bottom edge leaves the same near corner and its dashed extension reaches the same point."
+    },
+    {
+      "id": "eye-level",
+      "path": "art/eye-level.png",
+      "creator": "Claude, an AI agent, for the Draw Like Escher project",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/eye-level.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "description": "Left, seen from the side: an eye at the left with a green dashed eye-level line running across, and a small box on a table well below that line; a dashed sight line runs down to the box's near top corner. Right: the first line of the drawing, the box's nearest vertical edge, placed below the eye-level line, with question marks beside its top corner where the two receding edges will start."
     }
   ],
   "criteria": [
@@ -48,23 +68,28 @@
     {
       "id": "level",
       "kind": "practice",
-      "prompt": "Place a small box below your eye with a corner facing you. Draw its nearest vertical edge. Where have the two edges leaving that corner moved relative to your eye level?"
+      "headline": "Draw the box’s nearest edge below eye level",
+      "prompt": "Place a small box below your eye with a corner facing you. Draw its nearest vertical edge. Where have the two edges leaving that corner moved relative to your eye level?",
+      "asset": "eye-level"
     },
     {
       "id": "box",
       "kind": "example",
+      "headline": "Aim each family of edges at its meeting point",
       "prompt": "Mark the two near corners of the top face. Draw each family of edges toward its own distant meeting point. Raise the box above your eyes and sketch the underside from the same seated position. Keep its verticals vertical.",
       "asset": "box"
     },
     {
       "id": "ellipses",
       "kind": "example",
+      "headline": "Block the cup’s rim on crossed axes",
       "prompt": "Set a cup below eye level. Block the rim with a horizontal major axis and a vertical centerline. Draw through the base lightly, keeping the axes aligned. Raise the same cup nearer your eye and compare how much of its opening remains visible.",
       "asset": "cup"
     },
     {
       "id": "diverge",
       "kind": "error",
+      "headline": "Extend the spreading edges with a ruler",
       "prompt": "The left pair spreads as it goes away. Lay a ruler against each line and follow it past the edge. Which end must move for this family to converge?",
       "asset": "edges",
       "criterion": "edge-families"
@@ -72,13 +97,17 @@
     {
       "id": "align",
       "kind": "revision",
+      "headline": "Redraw one far edge toward the meeting point",
       "prompt": "Extend both edges lightly onto a scrap of paper. Keep the near corner fixed and redraw one far edge so its extension heads toward its partner’s meeting point.",
+      "asset": "align",
       "criterion": "edge-families"
     },
     {
       "id": "compare",
       "kind": "self_check",
+      "headline": "Check another edge family, then compare the rims",
       "prompt": "Check a second family separately. Beside the two cup views write which rim is closer to eye height and point to the narrower ellipse.",
+      "asset": "cup",
       "criterion": "edge-families"
     }
   ],

@@ -1,11 +1,13 @@
 //! Trace and measure the contours of the hill used in the paper lesson.
+use crate::canvas::{
+    CachedBounds, Coord, Frame, SharedPaths, cursor_cross, diagonal_cross, dot, ring, square,
+};
+use crate::keymap::{CheckWork, CopyProfiles, MarkPoint, MoveCursor, Record, StartAgain, WestEast};
+use crate::player::accessibility::{WindowKeys, heading, status, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use std::{cell::Cell, f64::consts::TAU, rc::Rc};
+use std::f64::consts::TAU;
 
-const INK: u32 = 0x303a32;
-const PAPER: u32 = 0xf7f4ec;
-const GREEN: u32 = 0x36654e;
-const RUST: u32 = 0xa74f39;
 const CONTOURS: [(f64, f64, f64, i32); 5] = [
     // Center x, horizontal radius, vertical radius, surveyed elevation.
     (390., 280., 124., 100),
@@ -15,6 +17,8 @@ const CONTOURS: [(f64, f64, f64, i32); 5] = [
     (515., 20., 15., 140),
 ];
 const CENTER_Y: f64 = 218.;
+/// The surveyed 145 m spot height at the top of the paper hill.
+const SUMMIT: Site = Site(515., CENTER_Y);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Site(f64, f64);
@@ -79,7 +83,7 @@ impl Profile {
                 }
             }
             // The known spot height can be used only on a transect passing through it.
-            let summit = Site(515., CENTER_Y);
+            let summit = SUMMIT;
             let t = ((summit.0 - start.0) * dx + (summit.1 - start.1) * dy) / (length * length);
             if (0.0..=1.).contains(&t) && start.along(end, t).distance(summit) < 1e-6 {
                 points.push(Crossing {
@@ -109,98 +113,151 @@ impl Profile {
             let a = left_high - left_low;
             let b = right_low - right_high;
             let side = if (a - b).abs() < 1. {
-                "The two flanks are equally steep over this interval."
-            } else if a < b {
-                "The start-side flank is steeper."
+                "The two flanks are equally steep over this interval.".to_owned()
             } else {
-                "The end-side flank is steeper."
+                let (steeper, other) = if a < b {
+                    ("start-side", "end-side")
+                } else {
+                    ("end-side", "start-side")
+                };
+                match fraction(a.min(b) / a.max(b)) {
+                    Some(part) => format!(
+                        "The {steeper} flank is steeper: its run is about {part} as long as the {other} run."
+                    ),
+                    None => format!("The {steeper} flank is slightly steeper."),
+                }
             };
             format!(
-                "{low}–{high} m spans {a:.1} map units on the start side and {b:.1} on the end side. {side}"
+                "Between {low} and {high} m, the start-side run is {} of the path and the end-side run {}. {side}",
+                self.share(a),
+                self.share(b)
             )
         } else {
             "A two-flank comparison needs two elevations crossed on both sides. Try a path across the hill.".into()
         }
     }
 
+    /// A distance along the path as a share of its whole length, which a paper strip laid
+    /// along the same line shows at any print size: "23%".
+    fn share(&self, distance: f64) -> String {
+        let length = self.start.distance(self.end);
+        format!("{:.0}%", 100. * distance / length.max(1.))
+    }
+
+    /// Each crossing's height and how far along the path it lies.
     fn reading(&self) -> String {
         self.points
             .iter()
-            .map(|p| format!("{:.0} → {} m", p.distance, p.height))
+            .enumerate()
+            .map(|(i, p)| {
+                let along = if i == 0 { " of the way along" } else { "" };
+                format!("{} m at {}{along}", p.height, self.share(p.distance))
+            })
             .collect::<Vec<_>>()
-            .join("   ·   ")
+            .join(", ")
     }
 
     fn report(&self) -> String {
+        let start = place(self.start);
+        // A place with a direction ends in a clause, closed by a comma before "to".
+        let pause = if start.contains(',') { "," } else { "" };
         format!(
-            "From ({:.0}, {:.0}) to ({:.0}, {:.0}). Distance on map → elevation: {}. {}",
-            self.start.0,
-            self.start.1,
-            self.end.0,
-            self.end.1,
+            "From {start}{pause} to {}. Crossings: {}. {}",
+            place(self.end),
             self.reading(),
             self.summary()
         )
     }
 }
 
-#[derive(Clone, Copy)]
-struct PlanFrame {
-    origin: Point<Pixels>,
-    scale: f64,
+/// "a third" for a ratio near 1/3: how much shorter the steeper run is, in words a drawer can
+/// check with dividers. `None` when the two runs are nearly the same.
+fn fraction(ratio: f64) -> Option<&'static str> {
+    const PARTS: [(f64, &str); 6] = [
+        (3. / 4., "three quarters"),
+        (2. / 3., "two thirds"),
+        (1. / 2., "half"),
+        (1. / 3., "a third"),
+        (1. / 4., "a quarter"),
+        (1. / 5., "a fifth"),
+    ];
+    if ratio >= 0.875 {
+        return None;
+    }
+    if ratio < 0.15 {
+        return Some("less than a fifth");
+    }
+    PARTS
+        .iter()
+        .min_by(|a, b| (a.0 - ratio).abs().total_cmp(&(b.0 - ratio).abs()))
+        .map(|&(_, words)| words)
 }
-impl PlanFrame {
-    fn new(bounds: Bounds<Pixels>) -> Self {
-        let w = f64::from(f32::from(bounds.size.width));
-        let h = f64::from(f32::from(bounds.size.height));
-        let scale = (w / 720.).min(h / 310.).max(0.001);
-        Self {
-            origin: point(
-                bounds.center().x - px((390. * scale) as f32),
-                bounds.center().y - px((CENTER_Y * scale) as f32),
-            ),
-            scale,
-        }
+
+/// Where a point lies on the paper hill, as a map reader names it: between which contours,
+/// and in which compass direction from the summit. Never as coordinates.
+fn place(site: Site) -> String {
+    let (dx, north) = (site.0 - SUMMIT.0, SUMMIT.1 - site.1);
+    if dx.hypot(north) < 8. {
+        return "the summit".to_owned();
     }
-    fn screen(self, p: Site) -> Point<Pixels> {
-        point(
-            self.origin.x + px((p.0 * self.scale) as f32),
-            self.origin.y + px((p.1 * self.scale) as f32),
-        )
+    let inside = CONTOURS
+        .iter()
+        .filter(|&&(cx, rx, ry, _)| {
+            ((site.0 - cx) / rx).powi(2) + ((site.1 - CENTER_Y) / ry).powi(2) < 1.
+        })
+        .count();
+    let band = match inside {
+        0 => format!("outside the {} m contour", CONTOURS[0].3),
+        n if n == CONTOURS.len() => format!("inside the {} m contour", CONTOURS[n - 1].3),
+        n => format!(
+            "between the {} and {} m contours",
+            CONTOURS[n - 1].3,
+            CONTOURS[n].3
+        ),
+    };
+    const DIRECTIONS: [&str; 8] = [
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west",
+        "south",
+        "south-east",
+    ];
+    let sector = (north.atan2(dx).to_degrees() / 45.).round().rem_euclid(8.) as usize;
+    format!("{band}, {} of the summit", DIRECTIONS[sector])
+}
+
+impl From<Site> for Coord {
+    fn from(Site(x, y): Site) -> Self {
+        Coord::new(x, y)
     }
-    fn site(self, p: Point<Pixels>) -> Site {
-        Site(
-            f64::from(f32::from(p.x - self.origin.x)) / self.scale,
-            f64::from(f32::from(p.y - self.origin.y)) / self.scale,
-        )
-    }
+}
+
+/// The paper hill's 720 × 310 map area, centered on the plan.
+fn plan_frame(bounds: Bounds<Pixels>) -> Frame {
+    Frame::centered(bounds, Coord::new(390., CENTER_Y), Coord::new(720., 310.))
 }
 
 fn line(
     window: &mut Window,
     points: impl IntoIterator<Item = Point<Pixels>>,
-    color: u32,
+    color: crate::theme::Colour,
     width: f32,
 ) {
-    let mut iter = points.into_iter();
-    if let Some(first) = iter.next() {
-        let mut path = PathBuilder::stroke(px(width));
-        path.move_to(first);
-        for p in iter {
-            path.line_to(p)
-        }
-        if let Ok(path) = path.build() {
-            window.paint_path(path, rgb(color))
-        }
-    }
+    let points: Vec<_> = points.into_iter().collect();
+    crate::canvas::stroke(window, &points, color, width)
 }
 
-fn cross(window: &mut Window, p: Point<Pixels>, size: f32, color: u32) {
+fn cross(window: &mut Window, p: Point<Pixels>, size: f32, color: crate::theme::Colour) {
     let across = point(px(size), px(0.));
     let down = point(px(0.), px(size));
     line(window, [p - across, p + across], color, 2.);
     line(window, [p - down, p + down], color, 2.);
 }
+
+// The start, end, tick and cursor marks come from the canvas toolkit (I-state-contrast).
 
 #[derive(Default)]
 struct TerrainRecords(Vec<Profile>);
@@ -222,13 +279,15 @@ pub fn open(cx: &mut App) -> anyhow::Result<()> {
         ))),
         ..Default::default()
     };
-    cx.open_window(options, |window, cx| {
+    crate::open_window(cx, options, |window, cx| {
         cx.new(|cx| {
             let focus = cx.focus_handle();
-            focus.focus(window);
+            focus.focus(window, cx);
             let mut terrain = Terrain {
                 focus,
-                frame: Rc::new(Cell::new(None)),
+                keys: WindowKeys::default(),
+                plan: CachedBounds::default(),
+                contours: Default::default(),
                 cursor: Site(100., 218.),
                 start: None,
                 profile: None,
@@ -246,7 +305,10 @@ pub fn open(cx: &mut App) -> anyhow::Result<()> {
 
 struct Terrain {
     focus: FocusHandle,
-    frame: Rc<Cell<Option<PlanFrame>>>,
+    keys: WindowKeys,
+    plan: CachedBounds,
+    /// The contour lines never change, so they are rebuilt only when the plan is resized.
+    contours: SharedPaths<Bounds<Pixels>>,
     cursor: Site,
     start: Option<Site>,
     profile: Option<Profile>,
@@ -322,7 +384,7 @@ impl Terrain {
         {
             self.checked = true;
             self.message = format!(
-                "{} of {} survey marks placed. Green ticks are yours. Rust ticks show the others. {}",
+                "{} of {} survey marks placed. Filled dots are yours. Diagonal crosses show the others. {}",
                 self.ticks.len(),
                 p.points.len(),
                 p.summary()
@@ -374,62 +436,86 @@ impl Terrain {
         self.message = "Copied recorded profiles, crossings and slope comparisons.".into();
     }
 
+    /// The plan's state in words: the hill, the marked endpoints and where the cursor is.
+    fn describe(&self) -> String {
+        let east = (100. * (self.cursor.0 - 30.) / 720.).round();
+        let south = (100. * (self.cursor.1 - 65.) / 307.).round();
+        let path = match (&self.start, &self.profile) {
+            (_, Some(_)) => "Start and end marked; the path crosses the contours.",
+            (Some(_), None) => "Start marked; mark the end.",
+            (None, None) => "No points marked.",
+        };
+        format!(
+            "Contour map of a hill, rising inward from 100 to 140 metres. {path} The cursor is \
+             {east}% of the way east and {south}% of the way south."
+        )
+    }
+
     fn plan(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let frame = self.frame.clone();
+        let bounds = self.plan.clone();
+        let contours = self.contours.clone();
         let start = self.start;
         let cursor = self.cursor;
         let profile = self.profile.clone();
         let ticks = self.ticks.clone();
         let checked = self.checked;
-        let plan = canvas(
-            move |bounds, _, _| frame.set(Some(PlanFrame::new(bounds))),
-            move |bounds, _, win, _| {
-                let f = PlanFrame::new(bounds);
+        let plan = crate::canvas::tracked(bounds, move |bounds, win| {
+            let f = plan_frame(bounds);
+            contours.borrow_mut().paint(win, bounds, |layer| {
                 for &(cx, rx, ry, _) in &CONTOURS {
-                    line(
-                        win,
-                        (0..=100).map(|i| {
+                    let ring: Vec<_> = (0..=100)
+                        .map(|i| {
                             let a = i as f64 * TAU / 100.;
                             f.screen(Site(cx + rx * a.cos(), CENTER_Y + ry * a.sin()))
-                        }),
-                        INK,
-                        1.6,
-                    );
+                        })
+                        .collect();
+                    layer.stroke(&ring, false, crate::theme::TEXT_TOOL, 1.6);
                 }
-                cross(win, f.screen(Site(515., CENTER_Y)), 3., INK);
-                if let Some(p) = &profile {
-                    line(win, [f.screen(p.start), f.screen(p.end)], GREEN, 2.);
-                    cross(win, f.screen(p.end), 5., RUST);
-                    for (i, c) in p.points.iter().enumerate() {
-                        if ticks.contains(&i) || checked {
-                            cross(
-                                win,
-                                f.screen(c.site),
-                                4.,
-                                if ticks.contains(&i) { GREEN } else { RUST },
-                            )
-                        }
+            });
+            cross(
+                win,
+                f.screen(Site(515., CENTER_Y)),
+                3.,
+                crate::theme::TEXT_TOOL,
+            );
+            if let Some(p) = &profile {
+                line(
+                    win,
+                    [f.screen(p.start), f.screen(p.end)],
+                    crate::theme::TERRAIN_ROUTE,
+                    2.,
+                );
+                square(win, f.screen(p.end), 5., crate::theme::TERRAIN_ROUTE);
+                for (i, c) in p.points.iter().enumerate() {
+                    if ticks.contains(&i) {
+                        dot(win, f.screen(c.site), 4.5, crate::theme::TERRAIN_ROUTE)
+                    } else if checked {
+                        diagonal_cross(win, f.screen(c.site), 3.5, crate::theme::TERRAIN_CHECK)
                     }
                 }
-                if let Some(s) = start {
-                    cross(win, f.screen(s), 5., GREEN);
-                }
-                cross(win, f.screen(cursor), 3., 0x8a796b);
-            },
-        )
+            }
+            if let Some(s) = start {
+                ring(win, f.screen(s), 6., crate::theme::TERRAIN_ROUTE);
+            }
+            cursor_cross(win, f.screen(cursor), 5., crate::theme::TERRAIN_CURSOR);
+        })
         .size_full();
         div()
             .id("terrain-plan")
+            // The map is drawn, so its state is told in words.
+            .role(Role::Image)
+            .aria_label(self.describe())
             .w_full()
             .h(px(230.))
             .flex_shrink_0()
-            .bg(rgb(0xfbf9f2))
+            .bg(rgb(crate::theme::SURFACE_TERRAIN_PLAN))
             .cursor(CursorStyle::Crosshair)
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, event: &MouseDownEvent, _, cx| {
-                    if let Some(frame) = this.frame.get() {
-                        let site = frame.site(event.position);
+                    if let Some(bounds) = this.plan.get() {
+                        let Coord { x, y } = plan_frame(bounds).model(event.position);
+                        let site = Site(x, y);
                         this.cursor = site;
                         this.mark(site);
                         cx.notify()
@@ -461,7 +547,7 @@ impl Terrain {
                     line(
                         win,
                         [pos(0., h), pos(profile.start.distance(profile.end), h)],
-                        0xdadcd3,
+                        crate::theme::TERRAIN_PROFILE_GRID,
                         1.,
                     )
                 }
@@ -472,9 +558,9 @@ impl Terrain {
                     .filter(|(i, _)| checked || ticks.contains(i))
                     .map(|(_, p)| pos(p.distance, p.height))
                     .collect();
-                line(win, pts.iter().copied(), GREEN, 2.);
+                line(win, pts.iter().copied(), crate::theme::TERRAIN_ROUTE, 2.);
                 for &p in &pts {
-                    cross(win, p, 2.5, INK);
+                    cross(win, p, 2.5, crate::theme::TEXT_TOOL);
                 }
             },
         )
@@ -484,14 +570,13 @@ impl Terrain {
     }
 }
 
-fn button(label: &'static str) -> Stateful<Div> {
-    div()
-        .id(label)
-        .px_2()
-        .py_1()
-        .rounded_md()
+fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div> {
+    keys.control(label, label, cx)
+        .px(crate::theme::SMALL_CONTROL_PAD_X)
+        .py(crate::theme::SMALL_CONTROL_PAD_Y)
+        .rounded(crate::theme::RADIUS_CONTROL)
         .border_1()
-        .border_color(rgb(0xaeb6a9))
+        .border_color(rgb(crate::theme::BORDER_TERRAIN_CONTROL))
         .cursor_pointer()
         .text_sm()
         .child(label)
@@ -499,27 +584,34 @@ fn button(label: &'static str) -> Stateful<Div> {
 
 impl Render for Terrain {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div().id("terrain-tool").size_full().overflow_y_scroll().track_focus(&self.focus).p_4().bg(rgb(PAPER)).text_color(rgb(INK)).flex().flex_col().gap_2()
-            .on_key_down(cx.listener(|this,event:&KeyDownEvent,win,cx|{
-                match event.keystroke.key.as_str(){
-                    "escape"=>win.remove_window(),"n"=>this.new_path(),"w"=>this.example(),"r"=>this.check(),"s"=>this.keep(cx),"c"=>this.copy(cx),
-                    "space"=>this.mark(this.cursor),
-                    "left"=>this.cursor.0=(this.cursor.0-5.).max(30.),"right"=>this.cursor.0=(this.cursor.0+5.).min(750.),
-                    "up"=>this.cursor.1=(this.cursor.1-5.).max(65.),"down"=>this.cursor.1=(this.cursor.1+5.).min(372.),
-                    _=>return,
-                }cx.notify()
+        self.keys.frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TOOL)).flex().flex_col().gap(crate::theme::GAP_ROW)
+            .on_action(cx.listener(|this,_:&StartAgain,_,cx|{this.new_path();cx.notify()}))
+            .on_action(cx.listener(|this,_:&WestEast,_,cx|{this.example();cx.notify()}))
+            .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.check();cx.notify()}))
+            .on_action(cx.listener(|this,_:&Record,_,cx|{this.keep(cx);cx.notify()}))
+            .on_action(cx.listener(|this,_:&CopyProfiles,_,cx|{this.copy(cx);cx.notify()}))
+            .on_action(cx.listener(|this,_:&MarkPoint,_,cx|{this.mark(this.cursor);cx.notify()}))
+            .on_action(cx.listener(|this,step:&MoveCursor,_,cx|{
+                match step.0{-1=>this.cursor.0=(this.cursor.0-5.).max(30.),1=>this.cursor.0=(this.cursor.0+5.).min(750.),_=>{}}
+                match step.1{-1=>this.cursor.1=(this.cursor.1-5.).max(65.),1=>this.cursor.1=(this.cursor.1+5.).min(372.),_=>{}}
+                cx.notify()
             }))
-            .child(div().flex().justify_between().child(div().font_family("Liberation Serif").text_3xl().child("Terrain profile")).child(button("Close · Esc").on_click(cx.listener(|_,_,win,_|win.remove_window()))))
-            .child("Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps.")
-            .child(div().flex().flex_wrap().gap_2().child(button("West–east · W").on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button("New path · N").on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button("Check crossings · R").on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button("Record path · S").on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
+            .child(div().flex().justify_between().child(heading("terrain-title", 1, "Terrain profile").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(words("terrain-intro", "Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps."))
+            .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(button(&self.keys, "West to east", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))
-            .child(div().text_sm().child("Green cross = start   ·   Rust cross = end   ·   Arrow keys move the cursor   ·   Space marks its position"))
-            .child(self.message.clone())
-            .child(div().text_sm().child("Elevation profile • vertical range 100–145 m • horizontal distance along your transect"))
-            .child(self.plot())
-            .when(self.checked,|el|el.child(div().text_sm().child(self.profile.as_ref().map(|p|p.reading()).unwrap_or_default())))
-            .child(div().text_sm().child("Compare the plotted turn with the profile on your paper strip. Straight segments connect the measured points."))
-            .when(!self.saved.is_empty(),|el|el.child(button("Copy recorded profiles · C").on_click(cx.listener(|this,_,_,cx|{this.copy(cx);cx.notify()}))).children(self.saved.iter().enumerate().map(|(i,p)|div().text_sm().child(format!("Path {}. {}",i+1,p.report())))))
+            .child(div().text_sm().child(words("terrain-key", "Ring = start   ·   Square = end   ·   Arrow keys move the cursor   ·   Space marks its position")))
+            // Announced after each mark, check and record.
+            .child(status("terrain-message", self.message.clone()))
+            .child(div().text_sm().child(words("plot-caption", "Elevation profile • vertical range 100–145 m • horizontal distance along your transect")))
+            .child(div().id("terrain-plot").flex_shrink_0().role(Role::Image).aria_label(match (&self.profile, self.checked) {
+                (Some(profile), true) => format!("Elevation profile: {}", profile.reading()),
+                (Some(_), false) => "Elevation profile of your path, before the check.".to_owned(),
+                (None, _) => "Elevation profile, empty until you mark a path.".to_owned(),
+            }).child(self.plot()))
+            .when(self.checked,|el|el.child(div().text_sm().child(words("reading", self.profile.as_ref().map(|p|p.reading()).unwrap_or_default()))))
+            .child(div().text_sm().child(words("plot-note", "Compare the plotted turn with the profile on your paper strip. Straight segments connect the measured points.")))
+            .when(!self.saved.is_empty(),|el|el.child(button(&self.keys, "Copy recorded profiles", cx).on_click(cx.listener(|this,_,_,cx|{this.copy(cx);cx.notify()}))).children(self.saved.iter().enumerate().map(|(i,p)|div().text_sm().child(words(("saved", i), format!("Path {}. {}",i+1,p.report()))))))
     }
 }
 
@@ -541,6 +633,47 @@ mod tests {
                 .summary()
                 .contains("start-side flank is steeper")
         );
+    }
+    /// The profile names its ends by contour and compass direction and its distances as
+    /// shares of the path, so the same reading can be found on any printed copy of the hill
+    /// (I-craft-wording).
+    #[test]
+    fn the_report_speaks_of_contours_directions_and_shares_of_the_path() {
+        let p = Profile::measure(Site(90., 218.), Site(690., 218.));
+        let report = p.report();
+        assert!(
+            report.starts_with(
+                "From outside the 100 m contour, west of the summit, to outside the 100 m contour, east of the summit. Crossings: 100 m at 3% of the way along, 110 m at 23%, "
+            ),
+            "{report}"
+        );
+        assert!(report.contains("145 m at 71%"), "{report}");
+        assert!(
+            report.contains(
+                "Between 100 and 140 m, the start-side run is 64% of the path and the end-side run 22%. The end-side flank is steeper: its run is about a third as long as the start-side run."
+            ),
+            "{report}"
+        );
+        for raw in ["(90", "units", "→"] {
+            assert!(!report.contains(raw), "{report}");
+        }
+        assert_eq!(super::place(Site(515., 218.)), "the summit");
+        assert_eq!(
+            super::place(Site(470., 160.)),
+            "between the 120 and 130 m contours, north-west of the summit"
+        );
+        assert_eq!(
+            super::place(Site(520., 228.)),
+            "inside the 140 m contour, south-east of the summit"
+        );
+        let from_summit = Profile::measure(Site(515., 218.), Site(690., 218.)).report();
+        assert!(
+            from_summit.starts_with("From the summit to outside"),
+            "{from_summit}"
+        );
+        assert_eq!(super::fraction(0.95), None);
+        assert_eq!(super::fraction(0.5), Some("half"));
+        assert_eq!(super::fraction(0.1), Some("less than a fifth"));
     }
     #[test]
     fn handles_a_tangent_partial_crossing_and_second_path() {

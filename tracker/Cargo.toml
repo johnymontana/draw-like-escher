@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+# Project Desk is its own workspace, so it also builds from a worktree nested
+# inside another checkout of this repository.
+[workspace]
+
 [dependencies]
 anyhow = "1"
 chrono = "0.4"

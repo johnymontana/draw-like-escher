@@ -1,20 +1,33 @@
 //! Rehearse a paper interface with the learner's own ordered study cards.
+use crate::player::accessibility::{WindowKeys, heading, status};
 use crate::printing::{document, escape_html, image_data, open_export};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
-use gpui_component::{
-    Root,
-    input::{Input, InputState},
-};
-use std::{collections::HashMap, path::PathBuf};
+use gpui_component::{Root, input::InputState};
+use std::{collections::HashMap, path::PathBuf, rc::Rc};
 use studio_library::{Attempt, Library, Uuid};
 
 const ROLES: [&str; 4] = ["Start", "Entry", "Confirmation", "Missing field"];
 const PAPER_TEST: &str = "Lay out the three numbered cards face down. Ask a reader to start at card 1 and point to each action. At card 2 first accept a completed field and reveal card 3. Restart, leave the field empty, and reveal the error card. Return to card 2, correct the field and finish. Record the actual tap or hesitation.";
 const EMPTY_BRANCH: &str = "A required field is empty. Draw a short message beside that field and show where the reader can return to finish.";
 
+/// How a drawing is named, as in the sketchbook: never by its stored caption alone.
+#[derive(Clone)]
+pub(crate) struct Names {
+    /// "The shape inside a handle, 2nd attempt · p. 4 · Tuesday", for the screen.
+    pub title: String,
+    /// The same title with its calendar date, for paper that outlives "today".
+    pub printed: String,
+    /// The caption the learner wrote, or none for an older automatic caption.
+    pub caption: Option<String>,
+}
+
+/// Names one drawing among every saved drawing, which numbers its attempts.
+pub(crate) type Namer = Rc<dyn Fn(&Attempt, &[Attempt]) -> Names>;
+
 #[derive(Clone)]
 struct Card {
-    study: Attempt,
+    names: Names,
     image: Option<PathBuf>,
 }
 
@@ -28,13 +41,14 @@ fn cut_cards(cards: &[Card]) -> anyhow::Result<String> {
         }
         body.push_str(&format!("<td><b>{} · {role}</b>", index + 1));
         if let Some(card) = cards.get(index) {
-            let caption = escape_html(&card.study.caption);
-            body.push_str(&format!("<p>{caption}</p>"));
-            if let Some(page) = &card.study.paper_page {
-                body.push_str(&format!("<p>Notebook · {}</p>", escape_html(page)));
+            // The title carries the notebook page and the date the drawing was made.
+            let title = escape_html(&card.names.printed);
+            body.push_str(&format!("<p>{title}</p>"));
+            if let Some(caption) = &card.names.caption {
+                body.push_str(&format!("<p>{}</p>", escape_html(caption)));
             }
             if let Some(file) = &card.image {
-                body.push_str(&format!(r#"<img style="width:100%;height:43mm;object-fit:contain" alt="{caption}" src="{}">"#, image_data(file)?));
+                body.push_str(&format!(r#"<img style="width:100%;height:43mm;object-fit:contain" alt="{title}" src="{}">"#, image_data(file)?));
             } else {
                 body.push_str(r#"<div class="blank"></div>"#);
             }
@@ -58,9 +72,10 @@ struct Deck {
 }
 
 impl Deck {
-    async fn load(library: &Library) -> anyhow::Result<Self> {
+    async fn load(library: &Library, namer: &Namer) -> anyhow::Result<Self> {
         let edition = library.edition().await?;
         let flows = library.paper_flows().await?;
+        let saved = library.portfolio().await?;
         let mut cards = HashMap::new();
         for id in edition
             .iter()
@@ -76,7 +91,8 @@ impl Deck {
                     Some(media) => Some(library.media_path(media).await?),
                     None => None,
                 };
-                cards.insert(id, Card { study, image });
+                let names = namer(&study, &saved);
+                cards.insert(id, Card { names, image });
             }
         }
         Ok(Self {
@@ -85,11 +101,10 @@ impl Deck {
             cards,
         })
     }
-    fn caption(&self, id: Uuid) -> String {
+    fn title(&self, id: Uuid) -> String {
         self.cards
             .get(&id)
-            .map(|c| c.study.caption.clone())
-            .filter(|s| !s.trim().is_empty())
+            .map(|c| c.names.title.clone())
             .unwrap_or_else(|| "Untitled study".into())
     }
 }
@@ -114,6 +129,7 @@ impl Frame {
 
 struct Screens {
     library: Library,
+    namer: Namer,
     deck: Option<Deck>,
     selected: Vec<Uuid>,
     frame: Frame,
@@ -122,9 +138,11 @@ struct Screens {
     busy: bool,
     note_busy: bool,
     message: String,
+    focus: FocusHandle,
+    keys: WindowKeys,
 }
 
-pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
+pub fn open(library: Library, namer: Namer, cx: &mut App) -> anyhow::Result<()> {
     let options = WindowOptions {
         titlebar: Some(TitlebarOptions {
             title: Some("Paper screens".into()),
@@ -137,13 +155,16 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
         ))),
         ..Default::default()
     };
-    cx.open_window(options, move |window, cx| {
+    crate::open_window(cx, options, move |window, cx| {
+        let focus = cx.focus_handle();
+        focus.focus(window, cx);
         let tool = cx.new(|cx| {
             let editor = cx.new(|cx| {
                 InputState::new(window, cx).placeholder("Which action did the reader try?")
             });
             Screens {
                 library,
+                namer,
                 deck: None,
                 selected: vec![],
                 frame: Frame::Start,
@@ -152,6 +173,8 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
                 busy: false,
                 note_busy: false,
                 message: "Looking up your edition…".into(),
+                focus,
+                keys: WindowKeys::default(),
             }
         });
         tool.update(cx, |this, cx| this.load(cx));
@@ -160,24 +183,30 @@ pub fn open(library: Library, cx: &mut App) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn button(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Stateful<Div> {
-    div()
-        .id(id.into())
+fn button(
+    keys: &WindowKeys,
+    id: impl Into<SharedString>,
+    label: impl Into<SharedString>,
+    cx: &mut App,
+) -> Stateful<Div> {
+    let label: SharedString = label.into();
+    keys.control(id.into(), label.clone(), cx)
         .border_1()
-        .border_color(rgb(0xb8c5b7))
-        .rounded_sm()
-        .px_3()
-        .py_1()
+        .border_color(rgb(crate::theme::BORDER_SCREENS_CONTROL))
+        .rounded(crate::theme::RADIUS_SCREENS_CONTROL)
+        .px(crate::theme::CHIP_PAD_X)
+        .py(crate::theme::CHIP_PAD_Y)
         .cursor_pointer()
-        .hover(|s| s.bg(rgb(0xe6eee3)))
-        .child(label.into())
+        .hover(|s| s.bg(rgb(crate::theme::HOVER_SCREENS_CONTROL)))
+        .child(label)
 }
 
 impl Screens {
     fn load(&mut self, cx: &mut Context<Self>) {
         let lib = self.library.clone();
+        let namer = self.namer.clone();
         cx.spawn(async move |this, cx| {
-            let result = Deck::load(&lib).await;
+            let result = Deck::load(&lib, &namer).await;
             let _ = this.update(cx, |this, cx| {
                 match result {
                     Ok(deck) => {
@@ -188,7 +217,12 @@ impl Screens {
                             this.select(ids, cx);
                         }
                     }
-                    Err(err) => this.message = format!("Could not open the paper screens. {err:#}"),
+                    Err(err) => {
+                        this.message = format!(
+                            "Could not open the paper screens. {}",
+                            crate::trouble::plain(&err)
+                        )
+                    }
                 }
                 cx.notify();
             });
@@ -208,7 +242,10 @@ impl Screens {
                     match result {
                         Ok(notes) => this.notes = notes,
                         Err(err) => {
-                            this.message = format!("Could not read the test notes. {err:#}")
+                            this.message = format!(
+                                "Could not read the test notes. {}",
+                                crate::trouble::plain(&err)
+                            )
                         }
                     }
                     cx.notify();
@@ -245,7 +282,10 @@ impl Screens {
                         this.select(ids, cx);
                         this.message = "Saved this screen order.".into();
                     }
-                    Err(err) => this.message = format!("Could not save this flow. {err:#}"),
+                    Err(err) => {
+                        this.message =
+                            format!("Could not save this flow. {}", crate::trouble::plain(&err))
+                    }
                 }
                 cx.notify();
             });
@@ -281,7 +321,10 @@ impl Screens {
                         }
                         Ok(()) => (),
                         Err(err) => {
-                            this.message = format!("Could not save the reader note. {err:#}")
+                            this.message = format!(
+                                "Could not save the reader note. {}",
+                                crate::trouble::plain(&err)
+                            )
                         }
                     }
                     cx.notify();
@@ -291,7 +334,7 @@ impl Screens {
         .detach();
     }
     fn turn(&self, label: &'static str, target: Frame, cx: &mut Context<Self>) -> Stateful<Div> {
-        button(label, label).on_click(cx.listener(move |this, _, _, cx| {
+        button(&self.keys, label, label, cx).on_click(cx.listener(move |this, _, _, cx| {
             this.frame = target;
             cx.notify();
         }))
@@ -301,20 +344,24 @@ impl Screens {
         let mut content = div()
             .flex()
             .flex_col()
-            .gap_2()
-            .mt_2()
-            .p_4()
-            .bg(rgb(0xfffef8))
+            .gap(crate::theme::GAP_ROW)
+            .mt(crate::theme::SECTION_SPACE_SMALL)
+            .p(crate::theme::CARD_PAD)
+            .bg(rgb(crate::theme::SURFACE_CARD))
             .border_1()
-            .border_color(rgb(0xcecbbb))
-            .child(div().text_sm().text_color(rgb(0x346449)).child(format!(
-                "Card {}  ·  {}",
-                index + 1,
-                ROLES[index]
-            )));
+            .border_color(rgb(crate::theme::BORDER_CARD))
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(crate::theme::ACCENT_CARD_LABEL))
+                    .child(format!("Card {}  ·  {}", index + 1, ROLES[index])),
+            );
         if let Some(id) = self.selected.get(index) {
             if let Some(card) = deck.cards.get(id) {
-                content = content.child(div().text_xl().child(deck.caption(*id)));
+                content = content.child(div().text_xl().child(deck.title(*id)));
+                if let Some(caption) = &card.names.caption {
+                    content = content.child(caption.clone());
+                }
                 if let Some(path) = &card.image {
                     content = content.child(
                         img(path.clone())
@@ -323,14 +370,11 @@ impl Screens {
                             .object_fit(ObjectFit::Contain),
                     );
                 }
-                if let Some(page) = &card.study.paper_page {
-                    content = content.child(format!("Notebook · {page}"));
-                }
             }
         } else {
             content = content.child(EMPTY_BRANCH);
         }
-        let mut actions = div().flex().flex_wrap().gap_2();
+        let mut actions = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
         actions = match self.frame {
             Frame::Start => actions.child(self.turn("Begin entry", Frame::Entry, cx)),
             Frame::Entry => actions
@@ -344,34 +388,33 @@ impl Screens {
 }
 impl Render for Screens {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut body = div()
-            .id("screens-scroll")
+        let mut body = self
+            .keys
+            .frame("screens-scroll", &self.focus, None)
             .size_full()
-            .overflow_y_scroll()
-            .bg(rgb(0xf7f4ec))
-            .text_color(rgb(0x303a32))
-            .p_5()
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_TOOL))
+            .p(crate::theme::WINDOW_PAD)
             .flex()
             .flex_col()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .child(
                 div()
                     .flex()
                     .items_center()
                     .justify_between()
                     .child(
-                        div()
+                        heading("paper-title", 1, "Paper screens")
                             .text_2xl()
-                            .font_family("Liberation Serif")
-                            .child("Paper screens"),
+                            .font_family(crate::theme::DISPLAY_FAMILY),
                     )
                     .child(
-                        button("back", "Back to portfolio")
+                        button(&self.keys, "back", "Back to portfolio", cx)
                             .on_click(|_, win, _| win.remove_window()),
                     ),
             );
         let Some(deck) = &self.deck else {
-            return body.child(self.message.clone());
+            return body.child(status("paper-message", self.message.clone()));
         };
         let ids = deck.edition.iter().take(4).copied().collect::<Vec<_>>();
         if ids.len() < 3 {
@@ -380,7 +423,7 @@ impl Render for Screens {
             let list = ids
                 .iter()
                 .enumerate()
-                .map(|(i, id)| format!("{} · {}", ROLES[i], deck.caption(*id)))
+                .map(|(i, id)| format!("{} · {}", ROLES[i], deck.title(*id)))
                 .collect::<Vec<_>>()
                 .join("     ");
             let same = deck.flows.contains(&ids);
@@ -389,25 +432,31 @@ impl Render for Screens {
             if !same {
                 body = body.child(
                     button(
+                        &self.keys,
                         "use-edition",
                         if replaces {
                             "Replace flow with this edition order"
                         } else {
                             "Save edition as a flow"
                         },
+                        cx,
                     )
                     .on_click(cx.listener(|this, _, _, cx| this.use_edition(cx))),
                 );
             }
         }
         if !deck.flows.is_empty() {
-            let mut list = div().flex().flex_wrap().gap_2().child("Saved flows");
+            let mut list = div()
+                .flex()
+                .flex_wrap()
+                .gap(crate::theme::GAP_ROW)
+                .child("Saved flows");
             for (index, ids) in deck.flows.iter().enumerate() {
                 if let Some(first) = ids.first() {
                     let chosen = ids.clone();
                     list = list.child(
-                        button(format!("flow-{index}"), deck.caption(*first)).on_click(
-                            cx.listener(move |this, _, win, cx| {
+                        button(&self.keys, format!("flow-{index}"), deck.title(*first), cx)
+                            .on_click(cx.listener(move |this, _, win, cx| {
                                 if this.selected != chosen {
                                     this.editor
                                         .update(cx, |input, cx| input.set_value("", win, cx));
@@ -415,8 +464,7 @@ impl Render for Screens {
                                 }
                                 this.select(chosen.clone(), cx);
                                 cx.notify();
-                            }),
-                        ),
+                            })),
                     );
                 }
             }
@@ -431,15 +479,17 @@ impl Render for Screens {
             body = body
                 .child(self.render_test(deck, cx))
                 .child(
-                    button("print-cards", "Export cut cards").on_click(move |_, _, cx| {
-                        let cards = cards.clone();
-                        open_export(
-                            "Export screen cards",
-                            "paper-screens.html",
-                            move || cut_cards(&cards),
-                            cx,
-                        );
-                    }),
+                    button(&self.keys, "print-cards", "Export cut cards", cx).on_click(
+                        move |_, _, cx| {
+                            let cards = cards.clone();
+                            open_export(
+                                "Export screen cards",
+                                "paper-screens.html",
+                                move || cut_cards(&cards),
+                                cx,
+                            );
+                        },
+                    ),
                 )
                 .child(div().text_sm().child(PAPER_TEST))
                 .child("Reader notes for the start study");
@@ -447,19 +497,55 @@ impl Render for Screens {
                 body = body.child(
                     div()
                         .border_l_2()
-                        .border_color(rgb(0x627861))
-                        .pl_2()
+                        .border_color(rgb(crate::theme::QUOTE_BAR_NOTES))
+                        .pl(crate::theme::INDENT_NARROW)
                         .child(note.clone()),
                 );
             }
-            body = body.child(Input::new(&self.editor)).child(
-                button("save-note", "Save reader note")
-                    .on_click(cx.listener(|this, _, win, cx| this.note(win, cx))),
-            );
+            body = body
+                .child(
+                    self.keys
+                        .field(&self.editor, "Which action did the reader try?", cx),
+                )
+                .child(
+                    button(&self.keys, "save-note", "Save reader note", cx)
+                        .on_click(cx.listener(|this, _, win, cx| this.note(win, cx))),
+                );
         }
         if !self.message.is_empty() {
-            body = body.child(self.message.clone());
+            body = body.child(status("paper-message", self.message.clone()));
         }
         body
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Card, Names, cut_cards};
+
+    fn card(caption: Option<&str>) -> Card {
+        Card {
+            names: Names {
+                title: "Sign-in screen, 2nd attempt · p. 12 · today".into(),
+                printed: "Sign-in screen, 2nd attempt · p. 12 · 3 December 2026".into(),
+                caption: caption.map(str::to_owned),
+            },
+            image: None,
+        }
+    }
+
+    /// Cut cards name each drawing by its title, with the notebook page and date, and add the
+    /// learner's own caption; they never print "Notebook ·" or an automatic caption
+    /// (I-craft-wording).
+    #[test]
+    fn cut_cards_name_drawings_by_title_and_page() {
+        let html = cut_cards(&[card(None), card(Some("Where the reader <hesitated>"))]).unwrap();
+        assert_eq!(
+            html.matches("<p>Sign-in screen, 2nd attempt · p. 12 · 3 December 2026</p>")
+                .count(),
+            2
+        );
+        assert!(html.contains("<p>Where the reader &lt;hesitated&gt;</p>"));
+        assert!(!html.contains("Notebook ·") && !html.contains("today"));
     }
 }

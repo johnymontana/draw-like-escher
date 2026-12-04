@@ -1,20 +1,31 @@
 #[path = "accessibility.rs"]
 pub(crate) mod accessibility;
-use accessibility::{Presentation, StudioControl};
+use accessibility::{Presentation, Settle, group, heading, picture, status, words};
 #[path = "browser.rs"]
 mod browser;
+#[path = "clock.rs"]
+mod clock;
+pub(crate) use clock::clock_keys_html;
+#[path = "commands.rs"]
+mod commands;
+#[path = "footer.rs"]
+mod footer;
+#[path = "lesson_demo.rs"]
+mod lesson_demo;
+#[path = "shell.rs"]
+mod shell;
+#[path = "step_words.rs"]
+mod step_words;
+pub(crate) use step_words::{html as step_html, lesson_step};
 #[path = "study.rs"]
 mod study;
+use crate::theme::rgb;
 use browser::Browser;
 use gpui::{prelude::*, *};
-use std::time::Duration;
+use std::collections::HashMap;
+use std::path::PathBuf;
 use studio_curriculum::{Asset, Lesson, Pack, StepKind};
 use study::StudyDesk;
-
-const PAPER: u32 = 0xf7f4ec;
-const INK: u32 = 0x262e2a;
-const GREEN: u32 = 0x365d4d;
-const RULE: u32 = 0xc4c5b9;
 
 #[derive(Clone, Copy, Debug)]
 enum Command {
@@ -25,11 +36,14 @@ enum Command {
     Return,
     Enlarge,
     Reduce,
-    Play,
+    NextExampleStage,
+    PreviousExampleStage,
 }
 
 pub struct Player {
     desk: StudyDesk,
+    /// The room on show and the rail that moves between rooms.
+    rooms: shell::Rooms,
     presentation: Presentation,
     browser: Option<Browser>,
     tool_error: Option<String>,
@@ -38,20 +52,40 @@ pub struct Player {
     stage: usize,
     hidden: bool,
     quiet: bool,
+    /// The lesson footer's overflow tray is open.
+    tray: bool,
     zoom: usize,
-    playback: Option<Task<()>>,
+    /// The studio clock on a timed step, kept in memory only.
+    clock: clock::StudioClock,
     focus: FocusHandle,
     refocus: bool,
+    /// A control to focus at the next render, given back after a screen closes.
+    restore_focus: Option<FocusHandle>,
+    /// When the catalog opened a lesson on Enter's key-down. The lesson's settled primary
+    /// action would take that same Enter's key-up as a click, so it is swallowed.
+    opened_on_enter: Option<std::time::Instant>,
     scroll: ScrollHandle,
+    /// The plate column beside the instructions, which scrolls under a demonstration.
+    plate_scroll: ScrollHandle,
+    /// Whether focus was in the step's demonstration at the last render.
+    demo_focused: bool,
+    /// Width-to-height ratio of each piece of lesson art, read once from its file header.
+    art_ratios: HashMap<PathBuf, f32>,
+    /// The current step's demonstration, if it has one.
+    demo: Option<lesson_demo::StepDemo>,
 }
 
 impl Player {
     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
-        focus.focus(window);
+        focus.focus(window, cx);
+        let mut presentation = Presentation::load(cx);
+        // The system's reduce-motion setting turns reduced motion on as well.
+        presentation.follow_system_motion(cx);
         let mut player = Self {
             desk: StudyDesk::default(),
-            presentation: Presentation::load(cx),
+            rooms: shell::Rooms::new(&presentation.keys, cx),
+            presentation,
             browser: None,
             tool_error: None,
             pack,
@@ -59,24 +93,41 @@ impl Player {
             stage: 0,
             hidden: false,
             quiet: false,
+            tray: false,
             zoom: 0,
-            playback: None,
+            clock: Default::default(),
             focus,
             refocus: false,
+            restore_focus: None,
+            opened_on_enter: None,
             scroll: ScrollHandle::new(),
+            plate_scroll: ScrollHandle::new(),
+            demo_focused: false,
+            art_ratios: HashMap::new(),
+            demo: None,
         };
+        // The system's reduce-motion setting can change while the studio runs: read it again
+        // whenever the window comes forward.
+        cx.observe_window_activation(window, |this, window, cx| {
+            if window.is_window_active() && this.presentation.follow_system_motion(cx) {
+                cx.notify();
+            }
+        })
+        .detach();
         player.open_library(window, cx);
         player
     }
 
     fn open_guides(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         let image = self
             .asset()
             .filter(|_| !self.hidden)
             .map(|a| a.file.clone());
         if let Err(err) = crate::guides::open(cx, image, self.lesson().title.clone()) {
-            self.tool_error = Some(format!("Could not open the comparison guides. {err:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the comparison guides. {}",
+                crate::trouble::plain(&err)
+            ));
             cx.notify();
         }
     }
@@ -88,9 +139,11 @@ impl Player {
         )
     }
     fn open_terrain(&mut self, cx: &mut Context<Self>) {
-        self.playback.take();
         if let Err(error) = crate::terrain::open(cx) {
-            self.tool_error = Some(format!("Could not open the terrain profile. {error:#}"));
+            self.tool_error = Some(format!(
+                "Could not open the terrain profile. {}",
+                crate::trouble::plain(&error)
+            ));
             cx.notify();
         }
     }
@@ -121,259 +174,274 @@ impl Player {
                 .is_some_and(|step| step.kind == StepKind::Example)
     }
 
+    /// Whether the current step is a worked-example stage with an earlier stage before it.
+    fn example_precedes(&self) -> bool {
+        let steps = &self.lesson().steps;
+        self.stage > 0
+            && steps
+                .get(self.stage)
+                .is_some_and(|step| step.kind == StepKind::Example)
+            && steps
+                .get(self.stage - 1)
+                .is_some_and(|step| step.kind == StepKind::Example)
+    }
+
     fn go_to(&mut self, stage: usize) {
         self.stage = stage.min(self.lesson().steps.len());
+        self.leave_close();
         self.tool_error = None;
         self.hidden = false;
+        self.tray = false;
         self.zoom = 0;
         self.scroll.set_offset(Default::default());
+        self.plate_scroll.set_offset(Default::default());
     }
 
     fn apply(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
-        // Dropping the task cancels a pending automatic advance, even if the
-        // learner pauses and starts again before the original timer expires.
+        // Nothing advances by itself: every stage of a worked example waits for the learner.
         let origin = self.stage;
-        let was_playing = self.playback.take().is_some();
+        let tray = self.tray;
         match command {
+            // After the last step, Next opens the lesson close; Back leaves it for that step.
+            Command::Back if self.closing() => self.leave_close(),
+            Command::Next if self.closing() => {}
+            Command::Next if !self.quiet && self.stage == self.lesson().steps.len() => {
+                self.open_close(cx)
+            }
             Command::Back if !self.quiet => self.go_to(self.stage.saturating_sub(1)),
             Command::Next if !self.quiet => self.go_to(self.stage + 1),
             Command::Reveal if !self.quiet && self.asset().is_some() => self.hidden = !self.hidden,
             Command::Reference if self.asset().is_some() && !self.hidden => {
-                self.set_quiet(!self.quiet, window)
+                self.set_quiet(!self.quiet, window, cx)
             }
-            Command::Return => self.set_quiet(false, window),
-            Command::Play
-                if self.presentation.reduced_motion() && !self.quiet && self.example_follows() =>
-            {
+            Command::Return => self.set_quiet(false, window, cx),
+            Command::NextExampleStage if !self.quiet && self.example_follows() => {
                 self.go_to(self.stage + 1)
+            }
+            Command::PreviousExampleStage if !self.quiet && self.example_precedes() => {
+                self.go_to(self.stage - 1)
             }
             Command::Enlarge if self.asset().is_some() && !self.hidden => {
                 self.zoom = (self.zoom + 1).min(3);
             }
             Command::Reduce => self.zoom = self.zoom.saturating_sub(1),
-            Command::Play if !was_playing && !self.quiet && self.example_follows() => {
-                self.playback = Some(cx.spawn(async |player, cx| {
-                    loop {
-                        Timer::after(Duration::from_secs(5)).await;
-                        let advance = player.update(cx, |this, cx| {
-                            this.go_to(this.stage + 1);
-                            this.checkpoint(cx);
-                            cx.notify();
-                            if this.example_follows() {
-                                true
-                            } else {
-                                this.playback.take();
-                                false
-                            }
-                        });
-                        if !matches!(advance, Ok(true)) {
-                            break;
-                        }
-                    }
-                }));
-            }
             _ => {}
         }
         if origin != self.stage {
             self.checkpoint(cx);
         }
+        if tray && !self.tray {
+            // The step changed under the open tray: focus inside it goes back to its toggle.
+            self.tray = true;
+            self.close_tray(window, cx);
+        }
         cx.notify();
     }
 
-    fn key_pressed(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let keys = &event.keystroke;
-        if self.presentation_key(keys, window, cx) {
-            cx.stop_propagation();
-            return;
-        }
-        // Focused buttons handle Enter and Space on key-up.
-        if matches!(keys.key.as_str(), "space" | "enter")
-            && !keys.modifiers.modified()
-            && !self.focus.is_focused(window)
-        {
-            return;
-        }
-        if self.desk.screen == Some(study::Screen::Capture)
-            && keys.key == "enter"
-            && (keys.modifiers.control || keys.modifiers.platform)
-        {
-            self.save_drawing(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.modifiers.control || keys.modifiers.platform || keys.modifiers.alt {
-            return;
-        }
-        if let Some(screen) = self.desk.screen {
-            if screen == study::Screen::Sketchbook && keys.key == "p" {
-                self.open_portfolio(cx);
-                cx.stop_propagation();
-                return;
-            }
-            if screen == study::Screen::Sketchbook && keys.key == "e" {
-                self.open_evidence(cx);
-                cx.stop_propagation();
-                return;
-            }
-            if matches!(screen, study::Screen::Evidence | study::Screen::Portfolio)
-                && keys.key == "b"
-                && self.focus.is_focused(window)
-            {
-                self.open_sketchbook(cx);
-                cx.stop_propagation();
-                return;
-            }
-            if keys.key == "escape" {
-                self.leave_desk(window, cx);
-            }
-            return;
-        }
-        if !self.quiet && (keys.key == "b" || (keys.key == "s" && self.browser.is_none())) {
-            if keys.key == "b" {
-                self.open_sketchbook(cx);
-            } else {
-                self.open_capture(window, cx);
-            }
-            cx.stop_propagation();
-            return;
-        }
-        if self.browser.is_some() {
-            self.browser_key(&keys.key, cx);
-            cx.stop_propagation();
-            return;
-        }
-        if !self.quiet && matches!(keys.key.as_str(), "l" | "escape") {
-            self.show_browser(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "g" && !self.quiet && !self.next_lessons(self.lesson).is_empty() {
-            self.show_next_lessons(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "k" && !self.quiet {
-            crate::printing::open_lesson(self.lesson(), self.stage, cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "v" && !self.quiet {
-            self.open_guides(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "c" && self.lesson().id == "mug" && !self.quiet {
-            self.playback.take();
-            crate::coach::lesson(self.lesson(), cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "t" && self.terrain_lesson() && !self.quiet {
-            self.open_terrain(cx);
-            cx.stop_propagation();
-            return;
-        }
-        if keys.key == "t" && self.tile_lesson() && !self.quiet {
-            self.playback.take();
-            crate::tile::open(cx);
-            cx.stop_propagation();
-            return;
-        }
-        let command = match keys.key.as_str() {
-            "left" => Command::Back,
-            "right" => Command::Next,
-            "h" => Command::Reveal,
-            "r" => Command::Reference,
-            "escape" => Command::Return,
-            "+" | "=" => Command::Enlarge,
-            "-" => Command::Reduce,
-            "space" => Command::Play,
-            _ => return,
-        };
-        self.apply(command, window, cx);
-        cx.stop_propagation();
-    }
-
+    /// A lesson button. `id` stays the same while the label changes, so focus stays on it.
     fn button(
         &self,
+        id: &'static str,
         label: &'static str,
         command: Command,
         primary: bool,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        div()
-            .id(label)
-            .studio_control()
-            .cursor_pointer()
-            .px_3()
-            .py_2()
-            .text_sm()
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(if primary { GREEN } else { RULE }))
-            .bg(rgb(if primary { GREEN } else { PAPER }))
-            .text_color(rgb(if primary { 0xffffff } else { INK }))
-            .hover(|el| el.bg(rgb(if primary { 0x274637 } else { 0xe9e7df })))
+        self.button_face(id, label, primary)
             .on_click(cx.listener(move |this, _, window, cx| this.apply(command, window, cx)))
-            .child(label)
     }
 
-    fn reference(&self, height: f32) -> impl IntoElement {
+    /// A lesson button's look, without its action.
+    fn button_face(&self, id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
+        let button = self
+            .presentation
+            .keys
+            .control(id, label)
+            .cursor_pointer()
+            .px(crate::theme::CONTROL_PAD_X)
+            .py(crate::theme::CONTROL_PAD_Y)
+            .text_sm()
+            .whitespace_nowrap()
+            .rounded(crate::theme::RADIUS_CONTROL)
+            .border_1()
+            .child(label);
+        if self.quiet {
+            // Lamp mode: every control is dimmed to the bench so only the reference is lit.
+            return button
+                .border_color(rgb(crate::theme::LAMP_RULE))
+                .text_color(rgb(crate::theme::LAMP_TEXT))
+                .hover(|el| el.bg(rgb(crate::theme::LAMP_HOVER)));
+        }
+        button
+            .border_color(rgb(if primary {
+                crate::theme::PRIMARY
+            } else {
+                crate::theme::BORDER
+            }))
+            .bg(rgb(if primary {
+                crate::theme::PRIMARY
+            } else {
+                crate::theme::CONTROL_FILL
+            }))
+            .text_color(rgb(if primary {
+                crate::theme::ON_PRIMARY
+            } else {
+                crate::theme::ON_CONTROL
+            }))
+            .hover(|el| {
+                el.bg(rgb(if primary {
+                    crate::theme::PRIMARY_HOVER
+                } else {
+                    crate::theme::HOVER_CONTROL
+                }))
+            })
+    }
+
+    /// The width-to-height ratio of the current step's art, or `None` without art.
+    fn art_ratio(&mut self) -> Option<f32> {
+        let file = self.asset()?.file.clone();
+        Some(*self.art_ratios.entry(file).or_insert_with_key(|file| {
+            image::image_dimensions(file)
+                .ok()
+                .filter(|&(w, h)| w > 0 && h > 0)
+                .map_or(crate::theme::ART_FALLBACK_RATIO, |(w, h)| {
+                    w as f32 / h as f32
+                })
+        }))
+    }
+
+    /// The current step's art on its plate. `plate` gives the plate its size; the art scales
+    /// to fit inside it with its aspect ratio kept, so nothing is cropped, and zoom enlarges
+    /// it within the plate's scroll area.
+    ///
+    /// The image is positioned absolutely so both of its percentage sizes resolve against the
+    /// plate. In normal flow the layout engine lets the image's own aspect ratio override its
+    /// height, and the art overflows the plate and is cut off.
+    fn reference(&self, plate: Div) -> impl IntoElement {
         let asset = self.asset().expect("visible reference has an asset");
         let scale = 1. + self.zoom as f32 * 0.5;
         let caption = asset.description.clone();
-        div()
+        plate
             .id("reference-scroll")
-            .w_full()
-            .h(px(height))
+            .relative()
             .overflow_scroll()
-            .bg(rgb(0xede9df))
+            // The plate is a sheet on the bench; the art keeps its own baked paper colour.
+            .map(crate::theme::sheet)
+            .bg(rgb(crate::theme::SURFACE_STAGE))
             .child(
-                img(asset.file.clone())
+                // The picture takes the image's place and size, so zoom and scrolling are as
+                // before; the image fills it.
+                picture("reference-art", asset.description.clone())
+                    .absolute()
+                    .top_0()
+                    .left_0()
                     .w(relative(scale))
-                    .h(px(height * scale))
-                    .object_fit(ObjectFit::Contain)
-                    .with_fallback(move || div().p_4().child(caption.clone()).into_any_element()),
+                    .h(relative(scale))
+                    .child(
+                        img(asset.file.clone())
+                            .size_full()
+                            .object_fit(ObjectFit::Contain)
+                            .with_fallback(move || {
+                                div()
+                                    .p(crate::theme::CARD_PAD)
+                                    .child(caption.clone())
+                                    .into_any_element()
+                            }),
+                    ),
             )
     }
 
     fn reference_controls(&self, cx: &mut Context<Self>) -> Div {
         div()
             .flex()
-            .gap_2()
+            .gap(crate::theme::GAP_ROW)
             .items_center()
             .flex_wrap()
             .when(self.zoom > 0, |row| {
-                row.child(self.button("Zoom out −", Command::Reduce, false, cx))
+                row.child(self.button("zoom-out", "Zoom out", Command::Reduce, false, cx))
             })
             .when(self.zoom < 3, |row| {
-                row.child(self.button("Zoom in +", Command::Enlarge, false, cx))
+                row.child(self.button("zoom-in", "Zoom in", Command::Enlarge, false, cx))
             })
             .when(!self.quiet, |row| {
-                row.child(self.button("Reference view · R", Command::Reference, false, cx))
+                row.child(self.button(
+                    REFERENCE_VIEW,
+                    "Reference view",
+                    Command::Reference,
+                    false,
+                    cx,
+                ))
             })
     }
 }
 
+/// The element id of the button that opens lamp mode.
+const REFERENCE_VIEW: &str = "reference-view";
+
 impl Render for Player {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if std::mem::take(&mut self.refocus) {
-            self.focus.focus(window);
+        let studio = self.studio(window, cx);
+        let studio = self.frame(studio, cx);
+        // A control met for the first time gets its lasting focus handle, and the window draws
+        // once more so the control carries it before the learner can reach it.
+        if self.presentation.keys.fill(cx) {
+            cx.on_next_frame(window, |_, _, cx| cx.notify());
         }
-        let size = window.viewport_size();
+        studio
+    }
+}
+
+impl Player {
+    fn studio(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
+        if std::mem::take(&mut self.refocus) {
+            self.focus.focus(window, cx);
+        }
+        if let Some(focus) = self.restore_focus.take() {
+            focus.focus(window, cx);
+        }
+        self.settle_lamp_focus(window);
+        if self.desk.screen.is_some() || self.browser.is_some() {
+            self.tray = false;
+        }
+        let size = self.room_size(window);
         let text = f32::from(window.rem_size());
         let compact = f32::from(size.width) / text < 42. || f32::from(size.height) / text < 27.;
+        let keys = &self.presentation.keys;
+        // After a screen change one control holds focus: the lesson's primary action, the
+        // close's record button, or a desk screen's first control.
+        let settle = if let Some(settle) = self.room_settle(cx) {
+            settle
+        } else if self.desk.screen.is_some() {
+            Settle::First
+        } else if self.browser.is_some() || self.quiet {
+            Settle::Lost
+        } else if self.closing() {
+            Settle::Control(keys.handle("record-drawing", cx))
+        } else {
+            Settle::Control(keys.handle(footer::PRIMARY, cx))
+        };
         let base = div()
             .id("paper-practice")
-            .track_focus(&self.focus)
-            .tab_group()
-            .on_key_down(cx.listener(Self::key_pressed))
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .w_full()
             .flex()
             .flex_col()
-            .bg(rgb(PAPER))
-            .text_color(rgb(INK));
-        let whole_page = compact && self.browser.is_none() && !self.quiet;
+            .bg(rgb(crate::theme::BENCH))
+            .text_color(rgb(crate::theme::TEXT_ON_BENCH))
+            .child(self.presentation.keys.settle(&self.focus, settle));
+        // The Desk and the Bench keep their title band and scroll their sheet below it.
+        let whole_page =
+            compact && self.browser.is_none() && !self.quiet && self.room_key_context().is_none();
+        // In a small window the whole page scrolls, header and footer included.
+        let page = whole_page.then(|| {
+            if self.desk.screen.is_some() {
+                self.desk.scroll.clone()
+            } else {
+                self.scroll.clone()
+            }
+        });
+        self.presentation.keys.region(page.as_ref());
         let base = base.when(whole_page, |el| {
             el.block()
                 .overflow_y_scroll()
@@ -386,302 +454,466 @@ impl Render for Player {
         let base = base.when(self.presentation.controls_open, |el| {
             el.child(self.display_controls(cx))
         });
+        if self.room_key_context().is_some() {
+            return base.child(self.room_view(window, cx));
+        }
         if self.desk.screen.is_some() {
-            return base.child(self.study_view(whole_page, cx));
+            return base.child(self.study_view(whole_page, window, cx));
         }
         if self.browser.is_some() {
             return base.child(self.catalog(window, cx));
         }
         if self.quiet {
+            // Lamp mode stays inside the window: the chrome goes, the bench dims and only the
+            // reference stays lit. The window's size, position and space never change.
+            self.presentation.keys.region(None);
             return base
-                .p_4()
-                .gap_2()
-                .child(self.reference((f32::from(window.viewport_size().height) - 90.).max(140.)))
+                .bg(rgb(crate::theme::LAMP_BENCH))
+                .text_color(rgb(crate::theme::LAMP_TEXT))
+                .p(crate::theme::LAMP_PAD)
+                .gap(crate::theme::GAP_ROW)
+                .child(self.reference(div().w_full().flex_1().min_h_0()))
                 .child(
                     div()
                         .flex()
-                        .gap_2()
-                        .child(self.button("Return · Esc", Command::Return, true, cx))
+                        .gap(crate::theme::GAP_ROW)
+                        .child(self.button("lamp-return", "Return", Command::Return, true, cx))
                         .child(self.reference_controls(cx)),
                 );
         }
+        let art_ratio = self.art_ratio();
+        let clock = self.studio_clock(cx);
+        let demo = self.step_demo(cx);
+        self.reveal_focused_demo(window, cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
-        let (phase, prompt, criterion) = match step {
-            Some(s) => (stage_name(&s.kind), &s.prompt, s.criterion.as_deref()),
+        let (phase, criterion) = match step {
+            Some(s) => (stage_name(&s.kind), s.criterion.as_deref()),
             None => (
                 "Independent drawing",
-                &lesson.transfer.prompt,
                 Some(lesson.transfer.criterion.as_str()),
             ),
         };
         let active_reference = self.asset().is_some() && !self.hidden;
-        let stage = div()
-            .id("stage-scroll")
-            .when(!whole_page, |el| {
-                el.flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .track_scroll(&self.scroll)
-            })
-            .child(
-                div()
-                    .mx_auto()
-                    .max_w(px(920.))
-                    .when_else(compact, |el| el.px_3(), |el| el.px_8())
-                    .py_5()
-                    .flex()
-                    .flex_col()
-                    .gap_3()
-                    .child(div().text_sm().text_color(rgb(GREEN)).child(format!(
-                        "{phase}    ·    Step {} of {}",
-                        self.stage + 1,
-                        lesson.steps.len() + 1
-                    )))
-                    .child(
-                        div()
-                            .font_family("Liberation Serif")
-                            .text_size(rems(2.25))
-                            .child(lesson.title.clone()),
-                    )
-                    .child(div().text_xl().child(prompt.clone()))
-                    .when_some(criterion.and_then(|id| lesson.criterion(id)), |el, c| {
-                        el.child(
-                            div()
-                                .pl_4()
-                                .border_l_2()
-                                .border_color(rgb(GREEN))
-                                .child(c.prompt.clone()),
-                        )
-                    })
-                    .when(active_reference, |el| {
-                        el.child(self.reference(280.)).child(
-                            div()
-                                .text_sm()
-                                .child(self.asset().unwrap().description.clone()),
-                        )
-                    })
-                    .when(self.asset().is_some(), |el| {
-                        el.child(
-                            div()
-                                .flex()
-                                .gap_2()
-                                .flex_wrap()
-                                .child(self.button(
-                                    if self.hidden {
-                                        "Show example · H"
-                                    } else {
-                                        "Hide example · H"
-                                    },
-                                    Command::Reveal,
-                                    false,
-                                    cx,
-                                ))
-                                .when(active_reference, |row| {
-                                    row.child(self.reference_controls(cx))
-                                }),
-                        )
-                    }),
-            );
-        let footer = div()
+        let beside = (active_reference || demo.is_some())
+            .then(|| instruction_column(f32::from(size.width), text, compact))
+            .flatten();
+        // The lesson title leads only the opening step; afterwards it is a small breadcrumb and
+        // the step's own instruction is the largest text on screen.
+        let opening = self.stage == 0;
+        let step_words = lesson_step(lesson, self.stage);
+        let mut position = format!(
+            "{phase}    ·    Step {} of {}",
+            self.stage + 1,
+            lesson.steps.len() + 1
+        );
+        for part in step_words.line_parts() {
+            position.push_str("    ·    ");
+            position.push_str(part);
+        }
+        let instructions = div()
             .flex()
-            .gap_2()
-            .items_center()
-            .flex_wrap()
-            .justify_end()
-            .border_t_1()
-            .border_color(rgb(RULE))
-            .px_8()
-            .py_3()
-            .child(
-                div()
-                    .id("record-drawing")
-                    .track_focus(&self.presentation.record_button)
-                    .studio_control()
-                    .px_3()
-                    .py_2()
-                    .border_1()
-                    .border_color(rgb(RULE))
-                    .rounded_md()
-                    .cursor_pointer()
-                    .text_sm()
-                    .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx)))
-                    .child("Record drawing · S"),
-            )
-            .when(
-                !self.next_lessons(self.lesson).is_empty()
-                    && (self.stage == self.lesson().steps.len()
-                        || self
-                            .lesson()
-                            .steps
-                            .get(self.stage)
-                            .is_some_and(|s| s.kind == StepKind::Reflection)),
-                |row| {
-                    row.child(
-                        div()
-                            .id("use-this-skill")
-                            .studio_control()
-                            .cursor_pointer()
-                            .px_3()
-                            .py_2()
-                            .rounded_md()
-                            .border_1()
-                            .border_color(rgb(RULE))
-                            .text_sm()
-                            .child("Use this skill · G")
-                            .on_click(cx.listener(|this, _, _, cx| this.show_next_lessons(cx))),
-                    )
+            .flex_col()
+            .gap(crate::theme::GAP_BLOCK)
+            .child(heading("lesson-title", 1, lesson.title.clone()).when_else(
+                opening,
+                |el| {
+                    el.font_family(crate::theme::DISPLAY_FAMILY)
+                        .text_size(crate::theme::LESSON_TITLE_SIZE)
                 },
-            )
+                |el| el.text_sm(),
+            ))
+            // Announced on every step change, so the learner hears where they are.
             .child(
-                div()
-                    .id("print-exercise")
-                    .studio_control()
-                    .cursor_pointer()
-                    .px_3()
-                    .py_2()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(rgb(RULE))
+                status("step-position", position)
                     .text_sm()
-                    .child("Print exercise · K")
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        crate::printing::open_lesson(this.lesson(), this.stage, cx)
-                    })),
+                    .text_color(rgb(crate::theme::ACCENT)),
             )
+            .children(clock)
             .child(
-                div()
-                    .id("comparison-guides")
-                    .studio_control()
-                    .cursor_pointer()
-                    .px_3()
-                    .py_2()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(rgb(RULE))
-                    .text_sm()
-                    .child("Comparison guides · V")
-                    .on_click(cx.listener(|this, _, _, cx| this.open_guides(cx))),
+                heading("step-headline", 2, step_words.headline.to_string())
+                    .font_weight(FontWeight::BOLD)
+                    .text_size(crate::theme::STEP_HEADLINE_SIZE)
+                    .line_height(relative(crate::theme::STEP_HEADLINE_LEADING)),
             )
-            .when(self.lesson().id == "mug", |row| {
-                row.child(
+            .when(!step_words.body.is_empty(), |el| {
+                el.child(
                     div()
-                        .id("drawing-review")
-                        .studio_control()
-                        .cursor_pointer()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
-                        .border_1()
-                        .border_color(rgb(RULE))
-                        .text_sm()
-                        .child("Review drawing · C")
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.playback.take();
-                            crate::coach::lesson(this.lesson(), cx);
-                        })),
+                        .text_xl()
+                        .child(words("step-body", step_words.body.to_string())),
                 )
             })
-            .when(self.terrain_lesson(), |row| {
-                row.child(
-                    div()
-                        .id("terrain-profile")
-                        .studio_control()
-                        .cursor_pointer()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
-                        .border_1()
-                        .border_color(rgb(RULE))
-                        .text_sm()
-                        .child("Terrain profile · T")
-                        .on_click(cx.listener(|this, _, _, cx| this.open_terrain(cx))),
-                )
-            })
-            .when(self.tile_lesson(), |row| {
-                row.child(
-                    div()
-                        .id("tile-preview")
-                        .studio_control()
-                        .cursor_pointer()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
-                        .border_1()
-                        .border_color(rgb(RULE))
-                        .text_sm()
-                        .child("Tile preview · T")
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.playback.take();
-                            crate::tile::open(cx);
-                        })),
-                )
-            })
-            .when(self.example_follows(), |row| {
-                row.child(self.button(
-                    if self.presentation.reduced_motion() {
-                        "Next still · Space"
-                    } else if self.playback.is_some() {
-                        "Pause · Space"
+            // The first lesson opens with the kit, so the learner gathers it before drawing.
+            .when(opening && self.lesson == 0, |el| el.child(kit_list()));
+        let check_card = criterion.and_then(|id| lesson.criterion(id)).map(|c| {
+            self_check_card(
+                self.skill_title(&c.skill),
+                c.prompt.clone(),
+                f32::from(size.width),
+                text,
+                compact,
+            )
+        });
+        let caption = active_reference.then(|| {
+            div()
+                .text_sm()
+                .child(self.asset().unwrap().description.clone())
+        });
+        // Beside the instructions the example controls stay in view under the plate; stacked,
+        // they scroll with the stage. Under a demonstration the plate column scrolls, and a
+        // control focused there scrolls into view in it.
+        let region = match beside {
+            None => Some(&self.scroll),
+            Some(_) if demo.is_some() => Some(&self.plate_scroll),
+            Some(_) => None,
+        };
+        self.presentation.keys.region(region);
+        let example_controls = self.asset().is_some().then(|| {
+            div()
+                .flex()
+                .gap(crate::theme::GAP_ROW)
+                .flex_wrap()
+                .child(self.button(
+                    "toggle-example",
+                    if self.hidden {
+                        "Show example"
                     } else {
-                        "Play stages · Space"
+                        "Hide example"
                     },
-                    Command::Play,
+                    Command::Reveal,
                     false,
                     cx,
                 ))
-            })
-            .when(self.stage > 0, |row| {
-                row.child(self.button("Back ←", Command::Back, false, cx))
-            })
-            .when(self.stage < lesson.steps.len(), |row| {
-                row.child(self.button("Next →", Command::Next, true, cx))
-            });
-        base.child(
+                .when(active_reference, |row| {
+                    row.child(self.reference_controls(cx))
+                })
+        });
+        let stage = if let Some(instruction_width) = beside {
+            // The plate starts at the art's own height at the plate's width and gives up height
+            // first when the stage is short, so the caption and example controls under it stay
+            // in view. The instruction column beside it scrolls on its own.
+            let plate_width = f32::from(size.width) - STAGE_MARGINS_REMS * text - instruction_width;
+            let ratio = art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO);
+            let demo_height = f32::from(size.height) * crate::theme::DEMO_PLATE_HEIGHT_SHARE;
+            let demo = demo
+                .as_ref()
+                .map(|view| lesson_demo::mount(view, plate_width, demo_height, cx));
+            let art_shrinks = reference_gives_up_height(demo.is_some());
             div()
+                .id("lesson-stage")
+                .flex_1()
+                .min_h_0()
                 .flex()
-                .items_center()
-                .justify_between()
-                .flex_wrap()
-                .border_b_1()
-                .border_color(rgb(RULE))
-                .px_8()
-                .py_3()
-                .child(div().text_color(rgb(GREEN)).child("Drawing studio"))
-                .child(self.display_toggle(cx))
+                .gap(crate::theme::GAP_STAGE)
+                .px(crate::theme::GUTTER)
+                .py(crate::theme::STAGE_PAD_Y)
                 .child(
+                    // The instructions lie on a sheet; their text keeps a definite width
+                    // inside its hairline and margin.
                     div()
-                        .id("open-sketchbook")
-                        .track_focus(&self.presentation.book_button)
-                        .studio_control()
-                        .cursor_pointer()
-                        .text_sm()
-                        .text_color(rgb(GREEN))
-                        .underline()
-                        .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
-                        .child("Sketchbook · B"),
+                        .id("stage-scroll")
+                        .flex_none()
+                        .w(px(instruction_width))
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                        .map(crate::theme::sheet)
+                        .p(crate::theme::SHEET_PAD)
+                        .child(
+                            instructions.w(px((instruction_width
+                                - 2.
+                                - 2. * crate::theme::SHEET_PAD.0 * text)
+                                .max(text))),
+                        ),
                 )
                 .child(
                     div()
-                        .id("open-catalog")
-                        .studio_control()
-                        .cursor_pointer()
-                        .text_sm()
-                        .text_color(rgb(GREEN))
-                        .underline()
-                        .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx)))
-                        .child("All lessons · L"),
-                ),
-        )
-        .when_some(self.tool_error.as_ref(), |el, error| {
-            el.child(div().px_8().text_sm().child(error.clone()))
-        })
-        .child(stage)
-        .child(footer)
+                        .id("plate-column")
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_col()
+                        .gap(crate::theme::GAP_BLOCK)
+                        // A demonstration's controls scroll into reach in a short window.
+                        .when(demo.is_some(), |el| {
+                            el.overflow_y_scroll().track_scroll(&self.plate_scroll)
+                        })
+                        .children(demo)
+                        .when(active_reference, |el| {
+                            el.child(self.reference(
+                                div().w_full().h(px(plate_width / ratio)).when_else(
+                                    art_shrinks,
+                                    |el| el.flex_shrink(1.).min_h_0(),
+                                    |el| el.flex_none(),
+                                ),
+                            ))
+                        })
+                        .children(caption.map(|c| c.flex_none()))
+                        .children(example_controls.map(|c| c.flex_none())),
+                )
+        } else {
+            let column = self.room_column(window, 920.);
+            let gutters = if compact { 1.5 } else { 4. } * text;
+            let art_width = f32::from(column) - gutters;
+            let art_height = (art_width / art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO))
+                .min(f32::from(size.height) * crate::theme::STACKED_ART_HEIGHT_SHARE);
+            let demo_height = f32::from(size.height) * crate::theme::STACKED_ART_HEIGHT_SHARE;
+            let demo = demo
+                .as_ref()
+                .map(|view| lesson_demo::mount(view, art_width, demo_height, cx));
+            div()
+                .id("stage-scroll")
+                .when(!whole_page, |el| {
+                    el.flex_1()
+                        .min_h_0()
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                })
+                .child(
+                    div()
+                        .mx_auto()
+                        .my(crate::theme::GAP_SECTION)
+                        .w(column)
+                        .map(crate::theme::sheet)
+                        .when_else(
+                            compact,
+                            |el| el.px(crate::theme::GUTTER_COMPACT),
+                            |el| el.px(crate::theme::GUTTER),
+                        )
+                        .py(crate::theme::STAGE_PAD_Y)
+                        .flex()
+                        .flex_col()
+                        .gap(crate::theme::GAP_BLOCK)
+                        .child(instructions)
+                        .children(demo)
+                        .when(active_reference, |el| {
+                            el.child(self.reference(div().w_full().h(px(art_height.max(0.)))))
+                        })
+                        .children(caption)
+                        .children(example_controls),
+                )
+        };
+        // After the last step the lesson close takes the place of the stage and its footer.
+        let (stage, footer, check_card) = if self.closing() {
+            self.presentation.keys.region(Some(&self.scroll));
+            let close = self.lesson_close(whole_page, window, cx);
+            self.presentation.keys.region(page.as_ref());
+            (close, self.close_footer(cx), None)
+        } else {
+            self.presentation.keys.region(page.as_ref());
+            (
+                stage.into_any_element(),
+                self.lesson_footer(cx).into_any_element(),
+                check_card,
+            )
+        };
+        // The lesson keeps no band of its own: the rail reaches the sketchbook, the breadcrumb
+        // reaches the catalogue and holds the Display toggle.
+        base
+            // A tool that could not open says so, and assistive technology announces it.
+            .when_some(self.tool_error.clone(), |el, error| {
+                el.child(
+                    status("tool-error", error)
+                        .px(crate::theme::GUTTER)
+                        .text_sm(),
+                )
+            })
+            .child(stage)
+            .children(check_card)
+            .child(footer)
     }
 }
 
-fn stage_name(kind: &StepKind) -> &'static str {
+/// The gutters either side of the self-check card, in multiples of the base text size.
+const CHECK_MARGINS_REMS: f32 = 2. * crate::theme::GUTTER.0;
+/// Width of the card's label column, in multiples of the base text size.
+const CHECK_LABEL_REMS: f32 = 8.;
+/// The card's padding on both sides, left border and the gap after its label, together, in
+/// multiples of the base text size, with a little to spare for the border.
+const CHECK_INSET_REMS: f32 = 2. * crate::theme::INSET_PAD.0 + crate::theme::GAP_SECTION.0 + 0.25;
+
+/// The lesson's self-check as one card, pinned between the stage and the footer on every step
+/// that uses it. It keeps the same place and width whether the step shows art or only text, so
+/// it reads as a card that stays put from step to step, and it never takes the art's place.
+///
+/// The question gets a definite width so it wraps once, at the width it is painted: with only a
+/// maximum, this GPUI version can wrap a closing "?" onto a line of its own.
+fn self_check_card(
+    skill: String,
+    prompt: String,
+    window_width: f32,
+    rem: f32,
+    compact: bool,
+) -> Div {
+    let width = (window_width - CHECK_MARGINS_REMS * rem).max(rem);
+    // A narrow window stacks the label over the question, so no gap sits beside the label.
+    let (label_width, question) = if compact {
+        let inner = width - (CHECK_INSET_REMS - 1.) * rem;
+        (inner, inner)
+    } else {
+        let label = CHECK_LABEL_REMS * rem;
+        (label, width - label - CHECK_INSET_REMS * rem)
+    };
+    let name = format!("Self-check · {skill}");
+    div()
+        .flex_none()
+        .px(crate::theme::GUTTER)
+        .pb(crate::theme::BAND_PAD_Y)
+        .child(
+            group("self-check", name)
+                .w(px(width))
+                .flex()
+                .when(compact, |card| card.flex_col())
+                .gap(crate::theme::GAP_SECTION)
+                .p(crate::theme::INSET_PAD)
+                // A sheet with a hairline edge; the blue bar sits on its label, since one
+                // element draws one border colour.
+                .map(crate::theme::sheet)
+                .bg(rgb(crate::theme::SURFACE_STAGE))
+                .child(
+                    div()
+                        .flex_none()
+                        .w(px(label_width.max(0.)))
+                        .flex()
+                        .flex_col()
+                        .border_l_2()
+                        .border_color(rgb(crate::theme::ACCENT))
+                        .pl(crate::theme::INDENT_NARROW)
+                        .text_sm()
+                        .child(
+                            div()
+                                .font_weight(FontWeight::BOLD)
+                                .text_color(rgb(crate::theme::ACCENT))
+                                .child("Self-check"),
+                        )
+                        .child(skill),
+                )
+                .child(
+                    div()
+                        .w(px(question.max(rem)))
+                        .child(words("self-check-question", prompt)),
+                ),
+        )
+}
+
+/// The drawing kit from [`crate::kit`], one line per kind of supply, under the first lesson's
+/// opening instructions. The reading view gives the reason for each item.
+fn kit_list() -> Stateful<Div> {
+    group("drawing-kit", crate::kit::TITLE)
+        .flex()
+        .flex_col()
+        .gap(crate::theme::GAP_TIGHT)
+        .pt(crate::theme::GAP_BLOCK)
+        .border_t_1()
+        .border_color(rgb(crate::theme::BORDER))
+        .text_sm()
+        .child(
+            // The kit sits in the instruction column, a sheet, where accent text is allowed.
+            heading("drawing-kit-title", 2, crate::kit::TITLE)
+                .font_weight(FontWeight::BOLD)
+                .text_color(rgb(crate::theme::ACCENT)),
+        )
+        .child(words("drawing-kit-introduction", crate::kit::INTRODUCTION))
+        .children(crate::kit::KIT.iter().enumerate().map(|(n, group)| {
+            words(
+                ("drawing-kit-group", n),
+                format!("{}: {}.", group.name, group.items_phrase()),
+            )
+        }))
+}
+
+/// A step prompt read as a headline and the text that supports it.
+#[derive(Debug, PartialEq)]
+struct StepText<'a> {
+    /// How long the step takes, such as "30 seconds", when the prompt opens with it.
+    duration: Option<&'a str>,
+    /// The instruction to act on, shown as the step's headline.
+    headline: &'a str,
+    /// The rest of the prompt, which may be empty.
+    body: &'a str,
+}
+
+/// Split a lesson format 1 prompt into its headline and supporting text.
+///
+/// Format 1 has no headline field, so the headline is the prompt's first sentence without its
+/// closing full stop. Some prompts open with a duration, as in "30 seconds · Look at ...". The
+/// duration is not the instruction: it is lifted out and shown beside the phase and step
+/// position, so the headline begins with the action. Any other lead-in before a " · ", such as
+/// "Panel 1", stays part of the headline. A format 2 step's authored headline and minutes
+/// replace this rule (`step_words::lesson_step`).
+fn step_text(prompt: &str) -> StepText<'_> {
+    let prompt = prompt.trim();
+    let (duration, rest) = match prompt.split_once(" · ") {
+        Some((lead, rest)) if is_duration(lead) => (Some(lead), rest.trim_start()),
+        _ => (None, prompt),
+    };
+    let (headline, body) = rest.split_at(first_sentence_end(rest));
+    let headline = headline.trim_end();
+    StepText {
+        duration,
+        headline: headline.strip_suffix('.').unwrap_or(headline),
+        body: body.trim(),
+    }
+}
+
+/// Whether `text` is a whole number of seconds, minutes or hours, such as "1 minute".
+fn is_duration(text: &str) -> bool {
+    text.split_once(' ').is_some_and(|(count, unit)| {
+        !count.is_empty()
+            && count.bytes().all(|b| b.is_ascii_digit())
+            && matches!(
+                unit,
+                "second" | "seconds" | "minute" | "minutes" | "hour" | "hours"
+            )
+    })
+}
+
+/// The byte offset just past the first sentence of `text`: after the first full stop,
+/// question mark or exclamation mark, with any closing quotation marks, that ends the text or
+/// is followed by white space. Without one the whole text is a single sentence.
+fn first_sentence_end(text: &str) -> usize {
+    let mut chars = text.char_indices().peekable();
+    while let Some((_, c)) = chars.next() {
+        if !matches!(c, '.' | '?' | '!') {
+            continue;
+        }
+        while chars
+            .next_if(|&(_, q)| matches!(q, '”' | '’' | '"' | '\''))
+            .is_some()
+        {}
+        match chars.peek() {
+            None => return text.len(),
+            Some(&(at, next)) if next.is_whitespace() => return at,
+            Some(_) => {}
+        }
+    }
+    text.len()
+}
+
+/// The gutters either side of the lesson stage and the gap between its columns, together, in
+/// multiples of the base text size.
+const STAGE_MARGINS_REMS: f32 = 2. * crate::theme::GUTTER.0 + crate::theme::GAP_STAGE.0;
+
+/// How the lesson stage divides a window `window_width` wide at base text size `rem`: the
+/// instruction column's width when the art stands on its own plate beside it, or `None` when
+/// the window cannot spare a readable column and the art stacks under the instructions.
+fn instruction_column(window_width: f32, rem: f32, compact: bool) -> Option<f32> {
+    let stage = window_width - STAGE_MARGINS_REMS * rem;
+    let width = (stage * (1. - crate::theme::STAGE_PLATE_SHARE))
+        .min(crate::theme::INSTRUCTION_MEASURE_REMS * rem);
+    (!compact && width >= crate::theme::INSTRUCTION_MIN_REMS * rem).then_some(width)
+}
+
+/// The width of a centred reading column: the window width, up to `max`.
+///
+/// Wrapping columns need a definite width. With only a maximum, the layout
+/// engine measures a paragraph at more than one width, and GPUI paints the
+/// lines from its last measurement, so text can overflow its box sideways or
+/// downward. A definite width makes every measurement agree.
+pub(crate) fn column_width(window: &Window, max: f32) -> Pixels {
+    px(f32::from(window.viewport_size().width).min(max))
+}
+
+pub(crate) fn stage_name(kind: &StepKind) -> &'static str {
     match kind {
         StepKind::Example => "Worked example",
         StepKind::Practice => "Practice",
@@ -689,5 +921,146 @@ fn stage_name(kind: &StepKind) -> &'static str {
         StepKind::Revision => "Revise",
         StepKind::SelfCheck => "Check your drawing",
         StepKind::Reflection => "Reflect",
+        StepKind::Drill => "Drill",
+    }
+}
+
+/// Whether the reference plate beside the instructions gives up height when the stage is
+/// short. Alone it does, so its caption and controls stay in view. Under a demonstration the
+/// column scrolls instead: a shrinking plate there was squeezed to nothing at 980 by 720 and
+/// cropped the art in taller windows, so it keeps the art's own height and scrolls with the rest.
+fn reference_gives_up_height(demo_mounted: bool) -> bool {
+    !demo_mounted
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        STAGE_MARGINS_REMS, StepText, instruction_column, reference_gives_up_height, step_text,
+    };
+    use studio_curriculum::Pack;
+
+    #[test]
+    fn a_leading_duration_moves_out_of_the_headline() {
+        assert_eq!(
+            step_text("30 seconds · Look at the small patch. Trace its boundary in the air."),
+            StepText {
+                duration: Some("30 seconds"),
+                headline: "Look at the small patch",
+                body: "Trace its boundary in the air.",
+            }
+        );
+        assert_eq!(
+            step_text("1 minute · Draw only the opening.").duration,
+            Some("1 minute")
+        );
+        let panel = step_text("Panel 1 · Route. Open your walking-map project.");
+        assert_eq!((panel.duration, panel.headline), (None, "Panel 1 · Route"));
+    }
+
+    #[test]
+    fn the_headline_is_the_first_whole_sentence() {
+        let one = step_text("Draw four thumb-length boxes");
+        assert_eq!(
+            (one.headline, one.body),
+            ("Draw four thumb-length boxes", "")
+        );
+        let question = step_text("Where does it turn? Mark the point.");
+        assert_eq!(
+            (question.headline, question.body),
+            ("Where does it turn?", "Mark the point.")
+        );
+        let quoted = step_text("Write “I moved it.” Keep both drawings. Scale is 1.5 cm.");
+        assert_eq!(quoted.headline, "Write “I moved it.”");
+        let decimal = step_text("Mark 1.5 cm from the edge. Then stop.");
+        assert_eq!(decimal.headline, "Mark 1.5 cm from the edge");
+    }
+
+    #[test]
+    fn every_step_leads_with_its_own_headline() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        for lesson in &pack.lessons {
+            // The headline the step shows: authored, or read from the prompt.
+            let headlines: Vec<_> = (0..=lesson.steps.len())
+                .map(|n| super::lesson_step(lesson, n).headline)
+                .collect();
+            for (n, headline) in headlines.iter().enumerate() {
+                assert!(
+                    !headline.is_empty(),
+                    "{} step {} has no headline",
+                    lesson.id,
+                    n + 1
+                );
+            }
+            for (n, pair) in headlines.windows(2).enumerate() {
+                assert_ne!(
+                    pair[0],
+                    pair[1],
+                    "{} steps {} and {}",
+                    lesson.id,
+                    n + 1,
+                    n + 2
+                );
+            }
+        }
+        let mug = pack.lesson("mug").unwrap();
+        let first = step_text(&mug.steps[0].prompt);
+        assert_eq!(first.duration, Some("3 minutes"));
+        assert_eq!(
+            first.headline,
+            "Stand a mug on the table so you can see through the handle"
+        );
+    }
+
+    #[test]
+    fn every_self_check_has_a_short_label() {
+        // The record form and sketchbook cards name a self-check by its skill's title, so each
+        // criterion's skill needs one, and within a lesson the titles must tell criteria apart.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        for lesson in &pack.lessons {
+            let mut labels = std::collections::HashSet::new();
+            for criterion in &lesson.criteria {
+                let skill = pack.skills.iter().find(|s| s.id == criterion.skill);
+                let title = skill.map(|s| s.title.as_str()).unwrap_or_default();
+                assert!(
+                    !title.is_empty(),
+                    "{} {} has no skill title",
+                    lesson.id,
+                    criterion.id
+                );
+                assert!(
+                    labels.insert(title),
+                    "{} has two checks named {title}",
+                    lesson.id
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn art_takes_more_than_half_a_small_window() {
+        let column = instruction_column(980., 16., false).expect("art beside the text at 980 px");
+        let plate = 980. - STAGE_MARGINS_REMS * 16. - column;
+        assert!(plate >= 490., "the plate is {plate} px of 980");
+        assert!(column >= crate::theme::INSTRUCTION_MIN_REMS * 16.);
+    }
+
+    #[test]
+    fn reference_art_under_a_demonstration_keeps_its_height() {
+        // The demonstration column scrolls, so the art beneath it is never squeezed away.
+        assert!(!reference_gives_up_height(true));
+        // Without a demonstration the plate yields height to keep its controls in view.
+        assert!(reference_gives_up_height(false));
+    }
+
+    #[test]
+    fn instructions_keep_a_reading_measure() {
+        let widest = crate::theme::INSTRUCTION_MEASURE_REMS * 16.;
+        assert_eq!(instruction_column(2560., 16., false), Some(widest));
+        assert_eq!(instruction_column(980., 16., true), None);
+        assert_eq!(instruction_column(800., 16., false), None);
+        assert_eq!(instruction_column(980., 24., false), None);
     }
 }

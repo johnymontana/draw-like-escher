@@ -1,5 +1,8 @@
-use super::{Draft, GREEN, Player, RULE, SavedDrawing, Screen};
+use super::{Draft, Player, Review, SavedDrawing, Screen};
+use crate::player::accessibility::{StudioControl, group, heading, words};
+use crate::theme::rgb;
 use gpui::{prelude::*, *};
+use gpui_component::input::{Input, InputState};
 use studio_library::{Attempt, JudgmentSource, Outcome, SkillEvidence};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -52,6 +55,18 @@ pub(super) fn source_name(source: &JudgmentSource) -> &'static str {
     }
 }
 
+/// Who checked a drawing and what they found, or that nobody has yet.
+fn checked(judgment: &studio_library::Judgment) -> String {
+    match judgment.outcome {
+        Outcome::Unreviewed => "Not checked yet".into(),
+        _ => format!(
+            "{} · {}",
+            source_name(&judgment.source),
+            outcome_name(&judgment.outcome)
+        ),
+    }
+}
+
 fn outcome_name(outcome: &Outcome) -> &'static str {
     match outcome {
         Outcome::Observed => "Observed",
@@ -62,7 +77,7 @@ fn outcome_name(outcome: &Outcome) -> &'static str {
 
 impl Player {
     pub(in crate::player) fn open_evidence(&mut self, cx: &mut Context<Self>) {
-        self.desk.screen = Some(Screen::Evidence);
+        self.show_screen(Screen::Evidence);
         let Some(library) = self.desk.library.clone() else {
             cx.notify();
             return;
@@ -78,8 +93,10 @@ impl Player {
                 match result {
                     Ok(rows) => this.desk.evidence.rows = rows,
                     Err(err) => {
-                        this.desk.message =
-                            Some(format!("Could not open the skill checks. {err:#}"))
+                        this.desk.message = Some(format!(
+                            "Could not open the skill checks. {}",
+                            crate::trouble::plain(&err)
+                        ))
                     }
                 }
                 cx.notify();
@@ -101,7 +118,7 @@ impl Player {
             let _ = this.update(cx, |this, cx| {
                 let (image, image_error) = match result {
                     Ok(path) => (path, None),
-                    Err(err) => (None, Some(format!("{err:#}"))),
+                    Err(err) => (None, Some(crate::trouble::plain(&err))),
                 };
                 let id = attempt.id;
                 if !this.desk.history.iter().any(|d| d.attempt.id == id) {
@@ -115,7 +132,7 @@ impl Player {
                     );
                 }
                 this.desk.right = Some(id);
-                this.desk.screen = Some(Screen::Sketchbook);
+                this.show_screen(Screen::Sketchbook);
                 cx.notify();
             });
         })
@@ -124,13 +141,15 @@ impl Player {
 
     pub(super) fn evidence_view(&self, cx: &mut Context<Self>) -> Div {
         let evidence = &self.desk.evidence;
-        let body = div().flex().flex_col().gap_4();
+        let body = div().flex().flex_col().gap(crate::theme::GAP_SECTION);
         if evidence.loading {
-            return body.child("Reading your skill checks…");
+            return body.child(words("loading", "Reading your skill checks…"));
         }
         if evidence.rows.is_empty() {
-            return body
-                .child("Save a drawing and its check to see the studies behind each skill.");
+            return body.child(words(
+                "empty",
+                "Save a drawing and its check to see the studies behind each skill.",
+            ));
         }
         body.children(evidence.rows.iter().map(|skill| {
             let name = self
@@ -140,26 +159,28 @@ impl Player {
                 .find(|item| item.id == skill.skill_id)
                 .map(|item| &item.title)
                 .unwrap_or(&skill.skill_id);
-            let mut panel = div()
-                .flex()
-                .flex_col()
-                .gap_2()
-                .border_b_1()
-                .border_color(rgb(RULE))
-                .pb_4()
-                .child(
-                    div()
-                        .font_family("Liberation Serif")
-                        .text_xl()
-                        .child(name.clone()),
-                );
+            let mut panel = group(
+                SharedString::from(format!("skill-{}", skill.skill_id)),
+                name.clone(),
+            )
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .border_b_1()
+            .border_color(rgb(crate::theme::BORDER))
+            .pb(crate::theme::SECTION_SPACE_LARGE)
+            .child(
+                heading("name", 2, name.clone())
+                    .font_family(crate::theme::DISPLAY_FAMILY)
+                    .text_xl(),
+            );
             let levels = [
                 Level::Practiced,
                 Level::Independent,
                 Level::AcrossProjects,
                 Level::Pending,
             ];
-            let mut buttons = div().flex().flex_wrap().gap_2();
+            let mut buttons = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
             for level in levels {
                 let rows = level.attempts(skill);
                 if rows.is_empty() {
@@ -167,8 +188,10 @@ impl Player {
                 }
                 let key = skill.skill_id.clone();
                 let text = format!("{} · {}", level.title(), rows.len());
+                let open = evidence.selected.as_ref() == Some(&(key.clone(), level));
                 buttons = buttons.child(
                     self.link(SharedString::from(format!("{key}-{}", level.title())), text)
+                        .studio_pressed(open)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.desk.evidence.selected = Some((key.clone(), level));
                             cx.notify();
@@ -181,41 +204,45 @@ impl Player {
             {
                 for attempt in level.attempts(skill) {
                     let selected = attempt.clone();
+                    let title = self.attempt_title(attempt);
                     panel = panel.child(
-                        div()
-                            .pl_4()
-                            .border_l_2()
-                            .border_color(rgb(GREEN))
-                            .flex()
-                            .flex_col()
-                            .gap_1()
-                            .child(attempt.caption.clone())
-                            .child(div().text_sm().child(format!(
-                                "{} · v{} · {} · {} · {}",
-                                attempt.lesson_id,
-                                attempt.version,
-                                attempt.exercise_id,
-                                source_name(&attempt.judgment.source),
-                                outcome_name(&attempt.judgment.outcome)
-                            )))
-                            .child(attempt.criterion_prompt.clone())
-                            .when_some(attempt.paper_page.as_ref(), |el, page| {
-                                el.child(format!("Notebook · {page}"))
-                            })
-                            .when(!attempt.judgment.observation.is_empty(), |el| {
-                                el.child(attempt.judgment.observation.clone())
-                            })
-                            .child(
-                                self.link(
-                                    SharedString::from(format!("evidence-{}", attempt.id)),
-                                    "Open saved drawing",
-                                )
-                                .on_click(cx.listener(
-                                    move |this, _, _, cx| {
-                                        this.show_supporting_drawing(selected.clone(), cx)
-                                    },
-                                )),
+                        group(
+                            SharedString::from(format!("study-{}", attempt.id)),
+                            title.clone(),
+                        )
+                        .pl(crate::theme::INDENT_WIDE)
+                        .border_l_2()
+                        .border_color(rgb(crate::theme::LEARNER))
+                        .flex()
+                        .flex_col()
+                        .gap(crate::theme::GAP_TIGHT)
+                        .child(words("title", title.clone()))
+                        .child(div().text_sm().child(words(
+                            "made",
+                            format!(
+                                "{} · {}",
+                                super::closing::made_at(
+                                    crate::saved_work::lesson_of(&self.pack, attempt),
+                                    &attempt.exercise_id
+                                ),
+                                checked(&attempt.judgment)
                             ),
+                        )))
+                        .child(words("question", attempt.criterion_prompt.clone()))
+                        .when(!attempt.judgment.observation.is_empty(), |el| {
+                            el.child(words("observation", attempt.judgment.observation.clone()))
+                        })
+                        .child(
+                            self.link(
+                                SharedString::from(format!("evidence-{}", attempt.id)),
+                                format!("Open saved drawing: {title}"),
+                            )
+                            .on_click(cx.listener(
+                                move |this, _, _, cx| {
+                                    this.show_supporting_drawing(selected.clone(), cx)
+                                },
+                            )),
+                        ),
                     );
                 }
             }
@@ -223,7 +250,8 @@ impl Player {
         }))
     }
 
-    pub(super) fn judgment_controls(&self, draft: &Draft, cx: &mut Context<Self>) -> Div {
+    /// The record form's choice of skill, when the lesson checks more than one.
+    pub(super) fn criterion_choices(&self, draft: &Draft, cx: &mut Context<Self>) -> Div {
         if draft.pending.is_some() {
             return div().text_sm().child(format!(
                 "{} · {}",
@@ -235,11 +263,15 @@ impl Player {
             .pack
             .lesson(&draft.attempt.lesson_id)
             .filter(|l| l.version == draft.attempt.version);
-        let mut panel = div().flex().flex_col().gap_2();
+        let mut panel = div().flex().flex_col().gap(crate::theme::GAP_ROW);
         if let Some(lesson) = lesson
             && lesson.criteria.len() > 1
         {
-            let mut choices = div().flex().flex_wrap().gap_2();
+            let mut choices = group("skill-choices", "Skill to check")
+                .role(Role::RadioGroup)
+                .flex()
+                .flex_wrap()
+                .gap(crate::theme::GAP_ROW);
             for criterion in &lesson.criteria {
                 let (id, skill, prompt) = (
                     criterion.id.clone(),
@@ -255,61 +287,175 @@ impl Player {
                     .unwrap_or_else(|| skill.clone());
                 let selected = id == draft.attempt.criterion_id;
                 choices = choices.child(
-                    self.link(SharedString::from(format!("criterion-{id}")), title)
-                        .when(selected, |el| el.bg(rgb(0xdde6dc)))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if let Some(draft) = &mut this.desk.draft {
-                                draft.attempt.criterion_id = id.clone();
-                                draft.attempt.skill_id = skill.clone();
-                                draft.attempt.criterion_prompt = prompt.clone();
-                            }
-                            cx.notify();
-                        })),
+                    self.choice(
+                        SharedString::from(format!("criterion-{id}")),
+                        title,
+                        selected,
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if let Some(draft) = &mut this.desk.draft {
+                            draft.attempt.criterion_id = id.clone();
+                            draft.attempt.skill_id = skill.clone();
+                            draft.attempt.criterion_prompt = prompt.clone();
+                        }
+                        cx.notify();
+                    })),
                 );
             }
             panel = panel
                 .child(div().text_sm().child("Skill to check"))
                 .child(choices);
         }
-        let mut sources = div().flex().gap_2().flex_wrap();
+        panel
+    }
+
+    /// The questions a quick save leaves for later, asked on a saved drawing.
+    pub(super) fn review_controls(&self, review: &Review, cx: &mut Context<Self>) -> Stateful<Div> {
+        let mut sources = group("review-sources", "Who checked it?")
+            .role(Role::RadioGroup)
+            .flex()
+            .gap(crate::theme::GAP_ROW)
+            .flex_wrap();
         for source in [
             JudgmentSource::SelfReview,
             JudgmentSource::ReaderTest,
             JudgmentSource::GeometricCheck,
         ] {
             let title = source_name(&source);
-            let selected = draft.attempt.judgment.source == source;
+            let selected = review.source == source;
             sources = sources.child(
-                self.link(title, title)
-                    .when(selected, |el| el.bg(rgb(0xdde6dc)))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if let Some(draft) = &mut this.desk.draft {
-                            draft.attempt.judgment.source = source.clone();
-                        }
-                        cx.notify();
-                    })),
+                self.choice(
+                    SharedString::from(format!("review-source-{title}")),
+                    title,
+                    selected,
+                )
+                .when(source == JudgmentSource::SelfReview, |el| {
+                    el.track_focus(&review.first)
+                })
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(review) = &mut this.desk.review {
+                        review.source = source.clone();
+                    }
+                    cx.notify();
+                })),
             );
         }
-        let mut outcomes = div().flex().gap_2().flex_wrap();
-        for outcome in [Outcome::Unreviewed, Outcome::Observed, Outcome::Uncertain] {
+        let mut outcomes = group("review-outcomes", "What did you find?")
+            .role(Role::RadioGroup)
+            .flex()
+            .gap(crate::theme::GAP_ROW)
+            .flex_wrap();
+        for outcome in [Outcome::Observed, Outcome::Uncertain] {
             let title = outcome_name(&outcome);
-            let selected = draft.attempt.judgment.outcome == outcome;
+            let selected = review.outcome.as_ref() == Some(&outcome);
             outcomes = outcomes.child(
-                self.link(title, title)
-                    .when(selected, |el| el.bg(rgb(0xdde6dc)))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if let Some(draft) = &mut this.desk.draft {
-                            draft.attempt.judgment.outcome = outcome.clone();
-                        }
-                        cx.notify();
-                    })),
+                self.choice(
+                    SharedString::from(format!("review-outcome-{title}")),
+                    title,
+                    selected,
+                )
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(review) = &mut this.desk.review {
+                        review.outcome = Some(outcome.clone());
+                    }
+                    cx.notify();
+                })),
             );
         }
-        panel
-            .child(div().text_sm().child("Source of check"))
+        group("review", "Answer the check")
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .border_l_2()
+            .border_color(rgb(crate::theme::ACCENT))
+            .pl(crate::theme::INDENT)
+            .child(div().text_sm().child("Who checked it?"))
             .child(sources)
-            .child(div().text_sm().child("Result"))
+            .child(div().text_sm().child("What did you find?"))
             .child(outcomes)
+            .child(div().text_sm().child("What you observed"))
+            .child(
+                Input::new(&review.observation)
+                    .aria_label("What you observed")
+                    .px(px(crate::theme::INPUT_INSET)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap(crate::theme::GAP_ROW)
+                    .child(
+                        self.link("keep-review", "Keep answer")
+                            .on_click(cx.listener(|this, _, _, cx| this.keep_review(cx))),
+                    )
+                    .child(self.link("cancel-review", "Not now").on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.desk.review = None;
+                            this.refocus = true;
+                            cx.notify();
+                        },
+                    ))),
+            )
+    }
+
+    /// A saved drawing's check: its answer, or the way to give one.
+    pub(super) fn check_status(
+        &self,
+        saved: &SavedDrawing,
+        side: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let judgment = &saved.attempt.judgment;
+        if judgment.outcome != Outcome::Unreviewed {
+            return div().text_sm().child(words(
+                "checked",
+                format!(
+                    "{} · {}",
+                    source_name(&judgment.source),
+                    outcome_name(&judgment.outcome)
+                ),
+            ));
+        }
+        if let Some(review) = self
+            .desk
+            .review
+            .as_ref()
+            .filter(|r| r.id == saved.attempt.id && r.side == side)
+        {
+            return div().child(self.review_controls(review, cx));
+        }
+        let (id, note) = (saved.attempt.id, judgment.observation.clone());
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(crate::theme::GAP_ROW)
+            .child(div().text_sm().child(words("unchecked", "Not checked yet")))
+            .child(
+                self.link(
+                    SharedString::from(format!("answer-{side}")),
+                    "Answer the check",
+                )
+                .aria_label(format!(
+                    "Answer the check: {}",
+                    self.attempt_title(&saved.attempt)
+                ))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let observation =
+                        cx.new(|cx| InputState::new(window, cx).default_value(note.clone()));
+                    let first = cx.focus_handle().tab_stop(true);
+                    first.focus(window, cx);
+                    this.desk.review = Some(Review {
+                        id,
+                        side,
+                        source: JudgmentSource::SelfReview,
+                        outcome: None,
+                        observation,
+                        first,
+                    });
+                    cx.notify();
+                })),
+            )
     }
 }
 
