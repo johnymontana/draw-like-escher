@@ -13,6 +13,7 @@ pub(super) enum Overflow {
     Record,
     UseThisSkill,
     Print,
+    Packet,
     Guides,
     Review,
     Terrain,
@@ -20,10 +21,11 @@ pub(super) enum Overflow {
 }
 
 impl Overflow {
-    const ALL: [Overflow; 7] = [
+    const ALL: [Overflow; 8] = [
         Overflow::Record,
         Overflow::UseThisSkill,
         Overflow::Print,
+        Overflow::Packet,
         Overflow::Guides,
         Overflow::Review,
         Overflow::Terrain,
@@ -35,6 +37,7 @@ impl Overflow {
             Overflow::Record => "Record drawing",
             Overflow::UseThisSkill => "Use this skill",
             Overflow::Print => "Print exercise",
+            Overflow::Packet => "Print lesson packet",
             Overflow::Guides => "Comparison guides",
             Overflow::Review => "Review drawing",
             Overflow::Terrain => "Terrain profile",
@@ -47,6 +50,7 @@ impl Overflow {
             Overflow::Record => "record-drawing",
             Overflow::UseThisSkill => "use-this-skill",
             Overflow::Print => "print-exercise",
+            Overflow::Packet => "print-lesson-packet",
             Overflow::Guides => "comparison-guides",
             Overflow::Review => "drawing-review",
             Overflow::Terrain => "terrain-profile",
@@ -62,6 +66,7 @@ impl Overflow {
             Overflow::Record => Box::new(Record),
             Overflow::UseThisSkill => Box::new(UseThisSkill),
             Overflow::Print => Box::new(PrintExercise),
+            Overflow::Packet => Box::new(PrintLessonPacket),
             Overflow::Guides => Box::new(ComparisonGuides),
             Overflow::Review => Box::new(ReviewDrawing),
             Overflow::Terrain | Overflow::Tile => Box::new(LessonTool),
@@ -87,7 +92,7 @@ impl Player {
         if reflecting && !self.next_lessons(self.lesson).is_empty() {
             items.push(Overflow::UseThisSkill);
         }
-        items.extend([Overflow::Print, Overflow::Guides]);
+        items.extend([Overflow::Print, Overflow::Packet, Overflow::Guides]);
         if lesson.id == "mug" {
             items.push(Overflow::Review);
         }
@@ -136,6 +141,9 @@ impl Player {
             Overflow::Record => self.open_capture(window, cx),
             Overflow::UseThisSkill => self.show_next_lessons(cx),
             Overflow::Print => crate::printing::open_lesson(self.lesson(), self.stage, window, cx),
+            Overflow::Packet => {
+                crate::lesson_packet::open(self.pack.clone(), self.lesson, window, cx)
+            }
             Overflow::Guides => self.open_guides(cx),
             Overflow::Review => crate::coach::lesson(self.lesson(), cx),
             Overflow::Terrain => self.open_terrain(window, cx),

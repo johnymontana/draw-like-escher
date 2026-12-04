@@ -20,6 +20,7 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | File | Record Drawing… | S | `s` | `studio::Record` |
 | File | Save Drawing | ⌘↩ | `cmd-enter` | `studio::SaveDrawing` |
 | File | Print Exercise Card… | K | `k` | `studio::PrintExercise` |
+| File | Print Lesson Packet… | ⇧K | `shift-k` | `studio::PrintLessonPacket` |
 | File | Print Warm-up Drill Sheet… |  |  | `studio::PrintDrillSheet` |
 | File | Back Up or Restore Sketchbook… |  |  | `studio::SketchbookArchives` |
 | File | Close Window | ⌘W | `secondary-w` | `studio::CloseWindow` |
@@ -118,6 +119,7 @@ The in-window bar works without a pointer, as menu bars do on Linux desktops. F1
 | File | Record Drawing… | S | `s` | `studio::Record` |
 | File | Save Drawing | Ctrl+Enter | `ctrl-enter` | `studio::SaveDrawing` |
 | File | Print Exercise Card… | K | `k` | `studio::PrintExercise` |
+| File | Print Lesson Packet… | Shift+K | `shift-k` | `studio::PrintLessonPacket` |
 | File | Print Warm-up Drill Sheet… |  |  | `studio::PrintDrillSheet` |
 | File | Back Up or Restore Sketchbook… |  |  | `studio::SketchbookArchives` |
 | File | Close Window | Ctrl+W | `secondary-w` | `studio::CloseWindow` |

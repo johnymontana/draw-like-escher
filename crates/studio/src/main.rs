@@ -7,6 +7,7 @@ mod guides;
 mod icons;
 mod keymap;
 mod kit;
+mod lesson_packet;
 mod menus;
 mod paper_screens;
 mod player;
