@@ -996,14 +996,24 @@ impl Player {
     }
     fn motion(&mut self, cx: &mut Context<Self>) {
         self.presentation.follow_system_motion(cx);
-        self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
-        cx.set_reduce_motion(self.presentation.reduced_motion());
-        self.save_preferences(cx);
-        if self.presentation.system_reduced_motion && self.presentation.status.is_none() {
+        let system = self.presentation.system_reduced_motion;
+        // While the computer asks for reduced motion, pressing the control explains why it
+        // stays on; it never turns the studio's own setting on unseen, which would keep
+        // reduced motion on after the computer stops asking. A setting the learner turned on
+        // earlier can still be turned off.
+        let mut saved = true;
+        if !system || self.presentation.prefs.reduced_motion {
+            self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
+            cx.set_reduce_motion(self.presentation.reduced_motion());
+            self.save_preferences(cx);
+            saved = self.presentation.status.is_none();
+        }
+        if system && saved {
             self.presentation.status = Some(
                 "Your computer's settings ask for reduced motion, so it stays on here while they do."
                     .into(),
             );
+            cx.notify();
         }
     }
     pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
