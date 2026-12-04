@@ -47,6 +47,8 @@ pub(super) struct StudioClock {
     hidden: bool,
     /// The suggested time has been reached on this step.
     reached: bool,
+    /// The clock's three actions are shown under its line. A new step folds them away.
+    options: bool,
     /// The last change worth announcing. Empty announces nothing, so a new step is silent: the
     /// step position already says how long it suggests.
     news: &'static str,
@@ -61,6 +63,7 @@ impl StudioClock {
         self.counted = Duration::ZERO;
         self.since = suggested.map(|_| now);
         self.reached = false;
+        self.options = false;
         self.news = "";
     }
 
@@ -125,6 +128,7 @@ impl StudioClock {
     /// Hide the clock for the session, or show it again.
     fn toggle_hidden(&mut self) {
         self.hidden = !self.hidden;
+        self.options = false;
         self.news = if self.hidden {
             "Studio clock hidden"
         } else {
@@ -199,16 +203,44 @@ fn parse_duration(text: &str) -> Option<Duration> {
 /// step): the authored format 2 `minutes` when present, otherwise the duration the step line
 /// shows from the prompt, such as "3 minutes". `None` on an untimed step.
 fn suggested_time(lesson: &Lesson, stage: usize) -> Option<Duration> {
+    authored_time(lesson, stage).map(test_duration)
+}
+
+/// The suggested time as the lesson gives it, without the debug override.
+fn authored_time(lesson: &Lesson, stage: usize) -> Option<Duration> {
     let step = lesson.steps.get(stage);
     let prompt = step.map_or(&lesson.transfer.prompt, |s| &s.prompt);
     let authored = step
         .and_then(|s| s.minutes)
         .filter(|m| m.is_finite() && *m > 0.)
         .map(|m| Duration::from_secs_f32(m * 60.));
-    authored
-        .or_else(|| step_text(prompt).duration.and_then(parse_duration))
-        .map(test_duration)
+    authored.or_else(|| step_text(prompt).duration.and_then(parse_duration))
 }
+
+/// The key bound to the clock action `name` on the lesson, as the reading view writes it.
+fn clock_key(name: &str) -> String {
+    crate::keymap::shortcuts()
+        .into_iter()
+        .find(|s| s.binding.action().name() == name)
+        .map(|s| s.keys.to_uppercase())
+        .unwrap_or_default()
+}
+
+/// What the reading view and the printed card say about the clock on step `stage` of `lesson`:
+/// its suggested time and the keys that hide, pause and extend it. `None` on an untimed step.
+pub(crate) fn clock_keys_html(lesson: &Lesson, stage: usize) -> Option<String> {
+    let suggested = authored_time(lesson, stage)?;
+    Some(format!(
+        "<p><strong>Studio clock.</strong> On this step a silent clock in the studio counts down the suggested {}. It never moves the lesson on. {} hides it or shows it again, {} pauses or resumes it, and {} adds a minute.</p>",
+        duration_words(suggested),
+        clock_key(ToggleClock::name_for_type()),
+        clock_key(PauseClock::name_for_type()),
+        clock_key(ExtendClock::name_for_type()),
+    ))
+}
+
+/// The element id of the clock's one compact control, which shows and folds its actions.
+const CLOCK_OPTIONS: &str = "studio-clock-options";
 
 /// Debug builds only: `DLE_STUDIO_CLOCK_SECONDS` replaces every timed step's suggested time, so
 /// the clock can be checked without waiting minutes. Release builds ignore it.
@@ -314,13 +346,17 @@ impl Player {
         } else {
             "Resume clock"
         };
-        let reading = div()
+        let options = clock.options;
+        // One line: the arc, the time left and the one control that shows the clock's actions.
+        let line = div()
             .flex()
+            .flex_wrap()
             .items_center()
             .gap(crate::theme::GAP_ROW)
             .when(!reduced_motion, |row| {
                 row.child(
                     picture("studio-clock-arc", format!("Studio clock: {text}"))
+                        .flex_none()
                         .size(crate::theme::CLOCK_DIAMETER)
                         .child(
                             canvas(
@@ -335,35 +371,61 @@ impl Player {
                 crate::theme::mono(div())
                     .text_sm()
                     .child(words("studio-clock-time", text)),
-            );
-        let controls = div()
-            .flex()
-            .flex_wrap()
-            .gap(crate::theme::GAP_ROW)
-            .when(!left.is_zero(), |row| {
-                row.child(
-                    control("studio-clock-pause", pause_label)
-                        .on_click(cx.listener(|this, _, _, cx| this.pause_clock(cx))),
-                )
-            })
-            .child(
-                control("studio-clock-extend", "Add a minute")
-                    .on_click(cx.listener(|this, _, _, cx| this.extend_clock(cx))),
             )
             .child(
-                control("studio-clock-hide", "Hide clock")
-                    .on_click(cx.listener(|this, _, _, cx| this.toggle_clock(cx))),
+                control(CLOCK_OPTIONS, "Clock options")
+                    .aria_expanded(options)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.clock.options = !this.clock.options;
+                        cx.notify();
+                    })),
             );
+        let actions = options.then(|| {
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(crate::theme::GAP_ROW)
+                .when(!left.is_zero(), |row| {
+                    row.child(
+                        control("studio-clock-pause", pause_label)
+                            .on_click(cx.listener(|this, _, _, cx| this.pause_clock(cx))),
+                    )
+                })
+                .child(
+                    control("studio-clock-extend", "Add a minute")
+                        .on_click(cx.listener(|this, _, _, cx| this.extend_clock(cx))),
+                )
+                .child(
+                    control("studio-clock-hide", "Hide clock")
+                        .on_click(cx.listener(|this, _, _, cx| this.toggle_clock(cx))),
+                )
+        });
         Some(
             group("studio-clock", "Studio clock")
                 .flex()
                 .flex_col()
-                .gap(crate::theme::GAP_ROW)
-                .child(reading)
-                .child(controls)
+                .gap(crate::theme::GAP_TIGHT)
+                .child(line)
+                .children(actions)
                 .child(news)
                 .into_any_element(),
         )
+    }
+
+    /// The clock's actions are shown under its line on the step on show.
+    pub(super) fn clock_options_shown(&self) -> bool {
+        self.clock.options && !self.closing() && self.clock.step == Some((self.lesson, self.stage))
+    }
+
+    /// Escape with the clock's actions shown: fold them away and give focus back to the control
+    /// that shows them.
+    pub(super) fn fold_clock_options(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.clock.options = false;
+        self.presentation
+            .keys
+            .handle(CLOCK_OPTIONS, cx)
+            .focus(window, cx);
+        cx.notify();
     }
 
     /// The suggested time is reached on a shown clock: the footer emphasises the primary action.
@@ -407,7 +469,10 @@ impl Player {
 
 #[cfg(test)]
 mod tests {
-    use super::{LANDING, StudioClock, parse_duration, step_text, suggested_time, time_words};
+    use super::{
+        LANDING, StudioClock, clock_keys_html, parse_duration, step_text, suggested_time,
+        time_words,
+    };
     use std::time::{Duration, Instant};
 
     fn secs(s: u64) -> Duration {
@@ -433,6 +498,32 @@ mod tests {
             .find(|(l, n)| step_text(&l.steps[*n].prompt).duration.is_none())
             .expect("some step has no duration");
         assert_eq!(suggested_time(untimed.0, untimed.1), None);
+    }
+
+    /// The reading view names the clock's keys on every timed step, from the keymap.
+    #[test]
+    fn the_reading_view_names_the_clock_keys() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let mug = pack.lesson("mug").unwrap();
+        let note = clock_keys_html(mug, 0).expect("the first mug step is timed");
+        for words in [
+            "3 minutes",
+            "M hides it",
+            "W pauses or resumes it",
+            "X adds a minute",
+        ] {
+            assert!(note.contains(words), "{words} in {note}");
+        }
+        let reading = super::super::accessibility::lesson_body(mug, 0, false, 1).unwrap();
+        assert!(reading.contains(&note));
+        let untimed = pack
+            .lessons
+            .iter()
+            .flat_map(|l| (0..l.steps.len()).map(move |n| (l, n)))
+            .find(|(l, n)| suggested_time(l, *n).is_none())
+            .expect("some step has no suggested time");
+        assert_eq!(clock_keys_html(untimed.0, untimed.1), None);
     }
 
     #[test]

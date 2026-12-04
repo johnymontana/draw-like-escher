@@ -132,6 +132,10 @@ pub struct Step {
     pub criterion: Option<String>,
     /// Format 2: the lesson demonstration this step shows.
     pub demo: Option<String>,
+    /// Format 2: the still, counted from 1, at which this step opens its demonstration, so a
+    /// step that teaches a later part of a shared demonstration starts there. Default: the
+    /// start, with the first still under reduced motion.
+    pub demo_still: Option<usize>,
     /// Format 2: a short, verb-first line that leads the step.
     pub headline: Option<String>,
     /// Format 2: suggested time for the step, for the studio clock. 0.5 is thirty seconds.

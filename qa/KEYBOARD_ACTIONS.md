@@ -13,6 +13,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `Catalog` | The lesson catalog |
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
+| `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
 | `Terrain` | The terrain profile window |
@@ -22,13 +23,13 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
-The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail.
+The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail. On the rail, Up and Down move between rooms as in a tab list without showing them, and Enter or Space shows the room with focus; while the rail has focus, the keys of the `Lesson`, `Reference`, `Catalog` and `Desk` contexts do nothing, and only the `Studio` keys still act.
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
 Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
 
-A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, and Escape and the letter keys still work as on the lesson.
+A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, Escape returns focus to the step, and the letter keys still work as on the lesson.
 
 | Keys | Action | Context | What it does |
 | --- | --- | --- | --- |
@@ -45,7 +46,7 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `cmd-0` | `studio::DefaultText` | `Studio` | Restore 100% text |
 | `pageup` | `studio::ScrollPageUp` | `Studio` | Scroll the lesson or desk up (not the catalog) |
 | `pagedown` | `studio::ScrollPageDown` | `Studio` | Scroll the lesson or desk down (not the catalog) |
-| `escape` | `studio::Dismiss` | `Studio` | Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view or close the More tray; on the lesson, open the catalog; on a room's first screen, move focus to the rail |
+| `escape` | `studio::Dismiss` | `Studio` | Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view, close the More tray or fold the clock's actions; from a demonstration, return focus to the step; on the lesson, open the catalog; on a room's first screen, move focus to the rail |
 | `ctrl-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `cmd-enter` | `studio::SaveDrawing` | `Studio` | Save the record form |
 | `b` | `studio::OpenSketchbook` | `Studio && !Input` | Open the sketchbook (not in reference view) |
@@ -146,6 +147,8 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `ctrl-3` | `studio::ShowFlatFile` | `Studio` | Show the Flat file: the sketchbook |
 | `cmd-4` | `studio::ShowBench` | `Studio` | Show the Bench: the workshop tools |
 | `ctrl-4` | `studio::ShowBench` | `Studio` | Show the Bench: the workshop tools |
+| `up` | `studio::RailPrevious` | `Rail` | Move to the room above on the rail, without showing it |
+| `down` | `studio::RailNext` | `Rail` | Move to the room below on the rail, without showing it |
 | `f10` | `studio::OpenMenuBar` | `MenuShell` | Open the first menu of the in-window menu bar, or close the open menu |
 | `alt-d` | `studio::OpenMenu` | `MenuShell` | Open the Drawing Studio menu (in-window menu bar on macOS) |
 | `alt-f` | `studio::OpenMenu` | `MenuShell` | Open the File menu |

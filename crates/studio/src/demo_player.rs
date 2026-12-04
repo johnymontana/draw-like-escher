@@ -111,15 +111,39 @@ impl Mark {
     }
 }
 
+/// A band of construction colour that lights part of the plate for a while.
+#[derive(Debug)]
+struct Light {
+    from: f32,
+    until: f32,
+    width: f32,
+    line: Vec<Sample>,
+}
+
+impl Light {
+    fn shown(&self, t: f32) -> bool {
+        self.from <= t && t <= self.until
+    }
+}
+
 /// Recorded strokes, ready to draw at any time.
 #[derive(Debug)]
 pub(crate) struct Recording {
     plate: (f32, f32),
     marks: Vec<Mark>,
+    /// Marks on the plate from the start, under the strokes. They never move and are not
+    /// counted or stepped through as strokes.
+    backdrop: Vec<Mark>,
+    lights: Vec<Light>,
     /// Distinct times at which a stroke ends, ascending: where stepping by stroke stops.
     stops: Vec<f32>,
     end: f32,
-    gaze: Vec<(f32, f32, f32)>,
+    /// From when, and where the illustrator looks; `None` while the dot is off the plate.
+    gaze: Vec<(f32, Option<(f32, f32)>)>,
+    /// Every caption with the time it appears, in order: the strokes' and the timed ones, merged
+    /// once here rather than on every frame. At the same time a stroke's caption comes after a
+    /// timed one, so it is the one in force.
+    captions: Vec<(f32, SharedString)>,
 }
 
 impl Recording {
@@ -130,7 +154,49 @@ impl Recording {
             .strokes
             .iter()
             .enumerate()
-            .map(|(n, stroke)| mark(n, stroke, diagonal))
+            .map(|(n, stroke)| {
+                mark(
+                    n,
+                    Pencil {
+                        tone: stroke.tone,
+                        width: stroke.width,
+                        lead: stroke.lead,
+                        points: &stroke.points,
+                    },
+                    (stroke.start_ms as f32, stroke.end_ms() as f32),
+                    stroke.caption.clone().map(Into::into),
+                    diagonal,
+                )
+            })
+            .collect();
+        // Seeded apart from the strokes, so a backdrop line never shares a stroke's grain.
+        let backdrop = demo
+            .backdrop
+            .iter()
+            .enumerate()
+            .map(|(n, m)| {
+                let pencil = Pencil {
+                    tone: m.tone,
+                    width: m.width,
+                    lead: m.lead,
+                    points: &m.points,
+                };
+                mark(BACKDROP_SEED + n, pencil, (0., 0.), None, diagonal)
+            })
+            .collect();
+        let lights = demo
+            .highlights
+            .iter()
+            .map(|h| Light {
+                from: h.from_ms as f32,
+                until: h.until_ms as f32,
+                width: h.width,
+                line: h
+                    .points
+                    .iter()
+                    .map(|&[x, y]| Sample { x, y, pressure: 1. })
+                    .collect(),
+            })
             .collect();
         let mut stops: Vec<f32> = marks.iter().map(|m| m.end).collect();
         stops.sort_by(f32::total_cmp);
@@ -139,14 +205,28 @@ impl Recording {
         let gaze = demo
             .gaze
             .iter()
-            .map(|g| (g.at_ms as f32, g.x, g.y))
+            .map(|g| (g.at_ms as f32, g.place()))
             .collect();
+        let strokes = marks
+            .iter()
+            .filter_map(|m| Some((m.start, m.caption.clone()?)));
+        let mut captions: Vec<(f32, SharedString)> = demo
+            .captions
+            .iter()
+            .map(|c| (c.at_ms as f32, c.text.clone().into()))
+            .chain(strokes)
+            .collect();
+        // Stable, so a timed caption stays before a stroke's that appears at the same time.
+        captions.sort_by(|a, b| a.0.total_cmp(&b.0));
         Self {
             plate,
             marks,
+            backdrop,
+            lights,
             stops,
             end,
             gaze,
+            captions,
         }
     }
 
@@ -155,13 +235,16 @@ impl Recording {
         self.marks.iter().filter(|m| m.end <= t).count()
     }
 
-    /// The caption in force at `t`: the last captioned stroke that has started.
+    /// Every caption with the time it appears, in order: the strokes' and the timed ones.
+    fn all_captions(&self) -> &[(f32, SharedString)] {
+        &self.captions
+    }
+
+    /// The caption in force at `t`: the last to appear by then, a stroke's or a timed one. Asked
+    /// on every frame, so it searches the merged list instead of building it.
     fn caption(&self, t: f32) -> Option<SharedString> {
-        self.marks
-            .iter()
-            .filter(|m| m.start <= t)
-            .filter_map(|m| m.caption.clone())
-            .next_back()
+        let shown = self.captions.partition_point(|(at, _)| *at <= t);
+        shown.checked_sub(1).map(|i| self.captions[i].1.clone())
     }
 
     /// The stroke being drawn at `t`, the latest begun if several are.
@@ -169,12 +252,10 @@ impl Recording {
         self.marks.iter().rfind(|m| m.start <= t && t < m.end)
     }
 
-    /// Where the illustrator looks at `t`, once the first gaze entry has come.
+    /// Where the illustrator looks at `t`, once the first gaze entry has come, unless the
+    /// entry in force took the dot off the plate.
     fn gaze(&self, t: f32) -> Option<(f32, f32)> {
-        self.gaze
-            .iter()
-            .rfind(|g| g.0 <= t)
-            .map(|&(_, x, y)| (x, y))
+        self.gaze.iter().rfind(|g| g.0 <= t).and_then(|g| g.1)
     }
 
     /// The next place stepping forward stops: the end of the next stroke to finish.
@@ -258,12 +339,30 @@ fn smoothstep(a: f32, b: f32, x: f32) -> f32 {
     t * t * (3. - 2. * t)
 }
 
-/// A file stroke resampled along its centre line, with a core ribbon whose width follows the
+/// Where backdrop marks' jitter seeds start, well clear of any stroke's.
+const BACKDROP_SEED: usize = 1 << 20;
+
+/// How a mark of the file is drawn: a stroke's or a backdrop mark's tone, width, lead and points.
+struct Pencil<'a> {
+    tone: f32,
+    width: [f32; 2],
+    lead: Lead,
+    points: &'a [[f32; 3]],
+}
+
+/// A file mark resampled along its centre line, with a core ribbon whose width follows the
 /// file's pressure and three fainter ribbons jittered about it, as the prototype drew them.
-fn mark(n: usize, stroke: &studio_curriculum::demo::Stroke, diagonal: f32) -> Mark {
-    let [thin, wide] = stroke.width;
+/// `n` seeds the jitter and `(start, end)` is when it is drawn.
+fn mark(
+    n: usize,
+    pencil: Pencil,
+    (start, end): (f32, f32),
+    caption: Option<SharedString>,
+    diagonal: f32,
+) -> Mark {
+    let [thin, wide] = pencil.width;
     let wide = wide.max(0.05);
-    let points = &stroke.points;
+    let points = pencil.points;
     let length: f32 = points
         .windows(2)
         .map(|p| (p[1][0] - p[0][0]).hypot(p[1][1] - p[0][1]))
@@ -300,7 +399,7 @@ fn mark(n: usize, stroke: &studio_curriculum::demo::Stroke, diagonal: f32) -> Ma
             (-dy / l, dx / l)
         })
         .collect();
-    let tone = stroke.tone;
+    let tone = pencil.tone;
     let mut rng = Rng(0x5eed_0f0d ^ (n as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
     let last_sample = (core.len() - 1).max(1) as f32;
     let mut ribbons = vec![Ribbon {
@@ -340,10 +439,10 @@ fn mark(n: usize, stroke: &studio_curriculum::demo::Stroke, diagonal: f32) -> Ma
         });
     }
     Mark {
-        start: stroke.start_ms as f32,
-        end: stroke.end_ms() as f32,
-        lead: stroke.lead,
-        caption: stroke.caption.clone().map(Into::into),
+        start,
+        end,
+        lead: pencil.lead,
+        caption,
         index,
         last: (points.len() - 1) as f32,
         ribbons,
@@ -376,10 +475,14 @@ pub(crate) struct Source {
 impl Source {
     /// A recorded stroke demonstration with its declared stills.
     pub(crate) fn strokes(demo: &Demo) -> Self {
-        let file = &demo.demonstration;
+        Self::recorded(&demo.demonstration, &demo.description)
+    }
+
+    /// A demonstration file with the description its lesson gives it.
+    fn recorded(file: &Demonstration, description: &str) -> Self {
         Self {
             title: file.title.clone().into(),
-            description: demo.description.clone().into(),
+            description: description.to_string().into(),
             recording: Some(Recording::new(file)),
             stills: file
                 .stills
@@ -486,19 +589,41 @@ struct PathStore {
     source: Rc<Source>,
     place: Option<Place>,
     built: Vec<Option<StrokePaths>>,
+    backdrop: Option<StrokePaths>,
 }
 
 impl PathStore {
-    fn finished(&mut self, i: usize, place: Place) -> StrokePaths {
-        let Some(recording) = &self.source.recording else {
-            return Rc::new([]);
-        };
+    fn at(&mut self, place: Place, strokes: usize) {
         if self.place != Some(place) {
             self.place = Some(place);
-            self.built = vec![None; recording.marks.len()];
+            self.built = vec![None; strokes];
+            self.backdrop = None;
         }
+    }
+
+    fn finished(&mut self, i: usize, place: Place) -> StrokePaths {
+        let source = self.source.clone();
+        let Some(recording) = &source.recording else {
+            return Rc::new([]);
+        };
+        self.at(place, recording.marks.len());
         self.built[i]
             .get_or_insert_with(|| mark_paths(&recording.marks[i], None, place).into())
+            .clone()
+    }
+
+    /// Every backdrop mark's paths.
+    fn backdrop(&mut self, place: Place) -> StrokePaths {
+        let source = self.source.clone();
+        let Some(recording) = &source.recording else {
+            return Rc::new([]);
+        };
+        self.at(place, recording.marks.len());
+        self.backdrop
+            .get_or_insert_with(|| {
+                let marks = recording.backdrop.iter();
+                marks.flat_map(|m| mark_paths(m, None, place)).collect()
+            })
             .clone()
     }
 
@@ -536,6 +661,53 @@ impl Render for Chunk {
         .size_full()
     }
 }
+
+/// A cached view holding the backdrop. Nothing notifies it, so GPUI replays its paths on every
+/// frame and builds them again only when the plate moves or changes size.
+struct BackdropLayer {
+    store: Rc<RefCell<PathStore>>,
+    plate: (f32, f32),
+}
+
+impl Render for BackdropLayer {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let (store, plate) = (self.store.clone(), self.plate);
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                let paths = store.borrow_mut().backdrop(Place::of(bounds, plate));
+                for (path, colour) in paths.iter() {
+                    window.paint_path(path.clone(), *colour)
+                }
+            },
+        )
+        .size_full()
+    }
+}
+
+/// The highlights shown at `t`: a band of construction colour along each, under the marks.
+fn paint_lights(recording: &Recording, t: f32, place: Place, window: &mut Window) {
+    for light in recording.lights.iter().filter(|l| l.shown(t)) {
+        let line: Vec<Sample> = light
+            .line
+            .iter()
+            .map(|s| Sample {
+                x: place.x + s.x * place.scale,
+                y: place.y + s.y * place.scale,
+                pressure: 1.,
+            })
+            .collect();
+        let width = light.width * place.scale;
+        if let Some(path) = triangle_path(&ribbon_triangles(&line, width, width)) {
+            let mut wash = rgb(crate::theme::DEMO_GUIDE);
+            wash.a = LIGHT_ALPHA;
+            window.paint_path(path, wash);
+        }
+    }
+}
+
+/// How strongly a highlight tints the paper: enough to find, faint enough to read marks through.
+const LIGHT_ALPHA: f32 = 0.16;
 
 /// Paper tooth: paper-coloured specks whose alpha lifts graphite out of the valleys and which
 /// are invisible on bare paper. `width` by `height` device pixels at `scale` device pixels per
@@ -639,6 +811,7 @@ pub(crate) struct TechniqueDemo {
     source: Rc<Source>,
     store: Rc<RefCell<PathStore>>,
     chunks: Vec<Entity<Chunk>>,
+    backdrop: Option<Entity<BackdropLayer>>,
     plate_focus: FocusHandle,
     scrub_focus: FocusHandle,
     buttons: HashMap<&'static str, FocusHandle>,
@@ -664,12 +837,16 @@ pub(crate) struct TechniqueDemo {
 }
 
 impl TechniqueDemo {
-    pub(crate) fn new(source: Source, cx: &mut Context<Self>) -> Self {
+    /// A demonstration paused at its start, or at still `start` (counted from 0) when the
+    /// lesson step asks to open it there: under motion the playhead sits at that still's time
+    /// with the plate drawn up to it, and under stills that still shows.
+    pub(crate) fn new(source: Source, start: Option<usize>, cx: &mut Context<Self>) -> Self {
         let source = Rc::new(source);
         let store = Rc::new(RefCell::new(PathStore {
             source: source.clone(),
             place: None,
             built: Vec::new(),
+            backdrop: None,
         }));
         let strokes = source.recording.as_ref().map_or(0, |r| r.marks.len());
         let plate = source.plate();
@@ -684,20 +861,30 @@ impl TechniqueDemo {
                 })
             })
             .collect();
-        Self {
+        let backdrop = source
+            .recording
+            .as_ref()
+            .filter(|r| !r.backdrop.is_empty())
+            .map(|_| {
+                let store = store.clone();
+                cx.new(|_| BackdropLayer { store, plate })
+            });
+        let (still, playhead) = opening(&source, start);
+        let demo = Self {
             source,
             store,
             chunks,
+            backdrop,
             plate_focus: cx.focus_handle().tab_stop(true),
             scrub_focus: cx.focus_handle().tab_stop(true),
             buttons: HashMap::new(),
             playing: false,
-            playhead: 0.,
+            playhead,
             last_frame: None,
             speed: remembered_speed(),
             repeat: false,
             show_stills: false,
-            still: 0,
+            still,
             width: 480.,
             max_plate_height: 320.,
             grain: None,
@@ -707,7 +894,9 @@ impl TechniqueDemo {
             log: FrameLog::from_env(),
             probe: Rc::new(Cell::new(None)),
             was_moving: None,
-        }
+        };
+        demo.sync_chunks(playhead, cx);
+        demo
     }
 
     /// Lay the demonstration out `width` pixels wide, its plate at most `max_plate_height` tall.
@@ -719,6 +908,13 @@ impl TechniqueDemo {
     /// The plate's focus handle: there Space plays and the arrows step.
     pub(crate) fn plate_focus(&self) -> FocusHandle {
         self.plate_focus.clone()
+    }
+
+    /// Whether focus is on the plate, the scrubber or one of the demonstration's buttons.
+    pub(crate) fn holds_focus(&self, window: &Window) -> bool {
+        self.plate_focus.is_focused(window)
+            || self.scrub_focus.is_focused(window)
+            || self.buttons.values().any(|b| b.is_focused(window))
     }
 
     fn end(&self) -> f32 {
@@ -1077,6 +1273,29 @@ impl TechniqueDemo {
         cx: &mut Context<Self>,
     ) -> (Vec<AnyElement>, usize) {
         let mut layers = Vec::new();
+        if let Some(backdrop) = &self.backdrop {
+            layers.push(
+                backdrop
+                    .clone()
+                    .cached(StyleRefinement::default().absolute().inset_0())
+                    .into_any_element(),
+            );
+        }
+        if recording.lights.iter().any(|l| l.shown(t)) {
+            let (source, plate) = (self.source.clone(), recording.plate);
+            layers.push(
+                canvas(
+                    |_, _, _| (),
+                    move |bounds, _, window, _| {
+                        let recording = source.recording.as_ref().expect("recorded");
+                        paint_lights(recording, t, Place::of(bounds, plate), window)
+                    },
+                )
+                .absolute()
+                .inset_0()
+                .into_any_element(),
+            );
+        }
         let mut live: Vec<usize> = Vec::new();
         let mut held = 0;
         for chunk in &self.chunks {
@@ -1122,7 +1341,7 @@ impl TechniqueDemo {
             .filter(|(_, m)| m.start <= t && t < m.end)
             .map(|(i, m)| (i, m.at(t)))
             .collect();
-        let paths = RIBBONS * (held + live.len() + drawing.len());
+        let paths = RIBBONS * (recording.backdrop.len() + held + live.len() + drawing.len());
         let (store, source, plate) = (self.store.clone(), self.source.clone(), recording.plate);
         layers.push(
             canvas(
@@ -1292,6 +1511,20 @@ impl TechniqueDemo {
             cx,
         );
     }
+}
+
+/// Where a demonstration opens: the still on show under stills, and the playhead under motion.
+/// With no `start` that is the first still and the very beginning; with one, that still and its
+/// time, so the plate is drawn up to the part the step teaches.
+fn opening(source: &Source, start: Option<usize>) -> (usize, f32) {
+    let still = start
+        .unwrap_or(0)
+        .min(source.stills.len().saturating_sub(1));
+    let playhead = match source.stills.get(still).map(|s| &s.frame) {
+        Some(Frame::At(t)) if start.is_some() => *t,
+        _ => 0.,
+    };
+    (still, playhead)
 }
 
 /// How many leading strokes of the chunk starting at `first` are finished at `t`.
@@ -1635,13 +1868,25 @@ impl Render for TechniqueDemo {
 
 // Stills for the reading view and the printed card.
 
-/// The recording at `t` as SVG named `label`: each stroke's core ribbon as one polygon, at the
-/// tone its four paths build together.
+/// The recording at `t` as SVG named `label`: the backdrop, then the highlights shown at `t`,
+/// then each stroke's core ribbon as one polygon at the tone its four paths build together, and
+/// the gaze ring where the illustrator looks, so a printed card keeps the looking.
 fn still_svg(recording: &Recording, t: f32, label: &str) -> String {
     let (w, h) = recording.plate;
+    let mut lights = String::new();
+    for light in recording.lights.iter().filter(|l| l.shown(t)) {
+        let triangles = ribbon_triangles(&light.line, light.width, light.width);
+        if let Some(points) = outline(&triangles) {
+            lights.push_str(&format!("<path d=\"{}\"/>", path_data(&points)));
+        }
+    }
     let mut body = String::new();
-    for mark in recording.marks.iter().filter(|m| m.start <= t) {
-        let u = (t < mark.end).then(|| mark.at(t));
+    let drawn = recording
+        .marks
+        .iter()
+        .filter(|m| m.start <= t)
+        .map(|m| (m, (t < m.end).then(|| m.at(t))));
+    for (mark, u) in recording.backdrop.iter().map(|m| (m, None)).chain(drawn) {
         let core = &mark.ribbons[0];
         let line = match u {
             Some(u) => prefix(&core.samples, &mark.index, u),
@@ -1652,24 +1897,44 @@ fn still_svg(recording: &Recording, t: f32, label: &str) -> String {
             continue;
         };
         let tone = 1. - mark.ribbons.iter().map(|r| 1. - r.alpha).product::<f32>();
-        let mut d = String::new();
-        for (k, (x, y)) in points.iter().enumerate() {
-            d.push_str(&format!(
-                "{}{:.1} {:.1}",
-                if k == 0 { "M" } else { "L" },
-                x,
-                y
-            ));
-        }
-        d.push('Z');
-        body.push_str(&format!("<path d=\"{d}\" fill-opacity=\"{tone:.2}\"/>"));
+        body.push_str(&format!(
+            "<path d=\"{}\" fill-opacity=\"{tone:.2}\"/>",
+            path_data(&points)
+        ));
     }
+    let guide = crate::theme::DEMO_GUIDE;
+    let gaze = recording.gaze(t).map_or(String::new(), |(x, y)| {
+        // About as large on a card as the player's ring is on screen.
+        let r = w.max(h) / 60.;
+        format!(
+            "<g class=\"gaze\"><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{r:.1}\" fill=\"none\" stroke=\"#{:06x}\" stroke-width=\"{:.2}\"/><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{r:.1}\" fill=\"none\" stroke=\"#{guide:06x}\" stroke-width=\"{:.2}\"/><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{:.2}\" fill=\"#{guide:06x}\"/></g>",
+            crate::theme::FOCUS_HALO,
+            r * 0.45,
+            r * 0.2,
+            r * 0.3,
+        )
+    });
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"{}\" viewBox=\"0 0 {w} {h}\" style=\"width:100%;max-width:36em;height:auto\"><rect width=\"{w}\" height=\"{h}\" fill=\"#{:06x}\"/><g fill=\"#{:06x}\" stroke=\"none\">{body}</g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"{}\" viewBox=\"0 0 {w} {h}\" style=\"width:100%;max-width:36em;height:auto\"><rect width=\"{w}\" height=\"{h}\" fill=\"#{:06x}\"/><g fill=\"#{guide:06x}\" fill-opacity=\"{LIGHT_ALPHA}\" stroke=\"none\">{lights}</g><g fill=\"#{:06x}\" stroke=\"none\">{body}</g>{gaze}</svg>",
         html(label),
         crate::theme::DEMO_PAPER,
         crate::theme::DEMO_GRAPHITE,
     )
+}
+
+/// SVG path data for a closed polygon.
+fn path_data(points: &[(f32, f32)]) -> String {
+    let mut d = String::new();
+    for (k, (x, y)) in points.iter().enumerate() {
+        d.push_str(&format!(
+            "{}{:.1} {:.1}",
+            if k == 0 { "M" } else { "L" },
+            x,
+            y
+        ));
+    }
+    d.push('Z');
+    d
 }
 
 /// A ribbon's outline from its triangles: down its left edge and back up its right.
@@ -1709,10 +1974,10 @@ pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
         ));
     }
     out.push_str("</ol>");
-    let captions: Vec<&SharedString> = source
+    let captions: Vec<SharedString> = source
         .recording
         .iter()
-        .flat_map(|r| r.marks.iter().filter_map(|m| m.caption.as_ref()))
+        .flat_map(|r| r.all_captions().iter().map(|(_, c)| c.clone()))
         .collect();
     if !captions.is_empty() {
         out.push_str(&format!(
@@ -1720,7 +1985,7 @@ pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
             sub = (level + 1).min(6)
         ));
         for caption in captions {
-            out.push_str(&format!("<li>{}</li>", html(caption)));
+            out.push_str(&format!("<li>{}</li>", html(&caption)));
         }
         out.push_str("</ol>");
     }
@@ -1731,8 +1996,8 @@ pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        Demo, Frame, Lead, Place, RIBBONS, SPEED_NAMES, SPEEDS, Source, mark_paths, prefix,
-        reading_html, still_svg,
+        Demo, Frame, Lead, Place, RIBBONS, SPEED_NAMES, SPEEDS, Source, mark_paths, opening,
+        prefix, reading_html, still_svg,
     };
     use std::path::PathBuf;
     use studio_curriculum::Pack;
@@ -1869,6 +2134,128 @@ mod tests {
             "x",
         );
         assert!(first.matches("<path").count() < last.matches("<path").count());
+    }
+
+    #[test]
+    fn a_backdrop_is_on_the_plate_from_the_start_and_is_never_counted_or_stepped() {
+        let pack = fixture();
+        let looking = demo(&pack, "demo-looking", "looking");
+        let file = &looking.demonstration;
+        assert!(!file.backdrop.is_empty());
+        let source = Source::strokes(looking);
+        let r = source.recording.as_ref().unwrap();
+        assert_eq!(r.marks.len(), file.strokes.len());
+        assert_eq!(r.backdrop.len(), file.backdrop.len());
+        // Stepping stops only at stroke ends, and nothing counts as finished at the start.
+        assert_eq!(r.finished(0.), 0);
+        assert!(r.stops.len() <= file.strokes.len());
+        assert_eq!(r.next_stop(0.), r.marks[0].end);
+        // Each backdrop mark is drawn whole, with at most four paths, at any time.
+        let place = Place {
+            x: 0.,
+            y: 0.,
+            scale: 1.,
+        };
+        for m in &r.backdrop {
+            let built = mark_paths(m, None, place);
+            assert!(!built.is_empty() && built.len() <= RIBBONS);
+        }
+        // The plate before the first stroke already shows the subject and the sheet.
+        let before = still_svg(r, 0., "x");
+        assert_eq!(before.matches("<path").count(), file.backdrop.len());
+        // A timed caption speaks while the illustrator looks, before any stroke starts, and the
+        // first stroke's caption takes over when it starts.
+        let opening = &file.captions[0];
+        assert!(r.marks[0].start > opening.at_ms as f32);
+        assert_eq!(r.caption(0.).as_deref(), Some(opening.text.as_str()));
+        assert_eq!(r.caption(r.marks[0].start), r.marks[0].caption.clone());
+        let reading = reading_html(looking, 3);
+        let first = reading.find(&escape(&opening.text)).unwrap();
+        let second = reading
+            .find(&escape(file.strokes[0].caption.as_ref().unwrap()))
+            .unwrap();
+        assert!(first < second, "captions read in time order");
+    }
+
+    #[test]
+    fn stills_keep_the_gaze_ring_and_the_highlights() {
+        let pack = fixture();
+        let looking = demo(&pack, "demo-looking", "looking");
+        let source = Source::strokes(looking);
+        let r = source.recording.as_ref().unwrap();
+        let stills: Vec<String> = looking
+            .demonstration
+            .stills
+            .iter()
+            .map(|s| still_svg(r, s.at_ms as f32, &s.text))
+            .collect();
+        let lights = |svg: &str| {
+            let group = svg.split("fill-opacity=\"0.16\"").nth(1).unwrap();
+            group[..group.find("</g>").unwrap()]
+                .matches("<path")
+                .count()
+        };
+        // The ring shows where the illustrator looks on every still but the last, where the
+        // file takes it off the plate.
+        for svg in &stills[..stills.len() - 1] {
+            assert_eq!(svg.matches("class=\"gaze\"").count(), 1, "{svg}");
+        }
+        assert!(!stills.last().unwrap().contains("class=\"gaze\""));
+        // The cup's side lights while the drawn side is made and checked, and the drawn side
+        // lights beside it during the check; neither shows before or after.
+        let lit: Vec<usize> = stills.iter().map(|svg| lights(svg)).collect();
+        assert_eq!(lit, [0, 1, 2, 0, 0]);
+        // The reading view and the printed card use these stills.
+        assert!(reading_html(looking, 3).contains("class=\"gaze\""));
+        let taper = demo(&pack, "demo-marks", "taper");
+        let html = reading_html(taper, 3);
+        assert!(
+            html.contains("class=\"gaze\""),
+            "the taper's gaze track is kept"
+        );
+        if let Some(dir) = std::env::var_os("DLE_DEMO_STILLS_SVG_OUT") {
+            let dir = PathBuf::from(dir);
+            for (n, svg) in stills.iter().enumerate() {
+                std::fs::write(dir.join(format!("looking-{}.svg", n + 1)), svg).unwrap();
+            }
+            let r = Source::strokes(taper);
+            let r = r.recording.as_ref().unwrap();
+            for (n, s) in taper.demonstration.stills.iter().enumerate() {
+                let svg = still_svg(r, s.at_ms as f32, &s.text);
+                std::fs::write(dir.join(format!("taper-{}.svg", n + 1)), svg).unwrap();
+            }
+            // Any other demonstration file's stills, to look at offline.
+            if let Some(file) = std::env::var_os("DLE_DEMO_STILLS_FROM") {
+                let file = studio_curriculum::Demonstration::load(file.as_ref()).unwrap();
+                let source = Source::recorded(&file, "");
+                let r = source.recording.as_ref().unwrap();
+                for (n, s) in file.stills.iter().enumerate() {
+                    let svg = still_svg(r, s.at_ms as f32, &s.text);
+                    std::fs::write(dir.join(format!("from-{}.svg", n + 1)), svg).unwrap();
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_step_opens_its_demonstration_at_the_still_it_names() {
+        let pack = fixture();
+        let lesson = pack.lesson("demo-looking").unwrap();
+        let looking = lesson.demo("looking").unwrap();
+        let source = Source::strokes(looking);
+        let stills = &looking.demonstration.stills;
+        // The first step opens at the beginning; the second at its second still, both under
+        // motion (the playhead) and under stills.
+        assert_eq!(lesson.steps[0].demo_still, None);
+        assert_eq!(opening(&source, None), (0, 0.));
+        let start = lesson.steps[1].demo_still.map(|n| n - 1);
+        assert_eq!(start, Some(1));
+        assert_eq!(opening(&source, start), (1, stills[1].at_ms as f32));
+        // A start past the last still opens at the last.
+        assert_eq!(
+            opening(&source, Some(99)),
+            (stills.len() - 1, stills.last().unwrap().at_ms as f32)
+        );
     }
 
     fn escape(text: &str) -> String {

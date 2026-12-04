@@ -14,6 +14,7 @@ import tarfile
 import tempfile
 import tomllib
 
+from engine_notices import NOTICE as ENGINE_NOTICE, check_library as check_engine_notice
 from notices import generate as third_party_notices
 from profiles import install_curriculum
 
@@ -27,7 +28,7 @@ SHA512 = {
     "darwin-arm64": "wgnzgz8N3h1J4HdPLjIDByMS9Y2kvbZ37j/KyVi1WtxbbcGjr9rVaevBUrE1+E4x6jc/hxaPPDnh3caBi9mekw==",
 }
 APP_ID = "org.drawlikeescher.DrawingStudio"
-# The window sets the same app_id (Wayland) and WM_CLASS (X11), so a running studio
+# Every window sets the same app_id (Wayland) and WM_CLASS (X11), so a running studio
 # shows this entry's icon.
 DESKTOP = f"""[Desktop Entry]
 Type=Application
@@ -74,8 +75,13 @@ def icon_png(size):
     return ICON / f"png/drawing-studio-{size}.png"
 
 
-def install_mac_icon(resources, work):
-    """AppIcon.icns for macOS 11 to 15, and Assets.car for macOS 26. Returns the Info.plist keys."""
+class IconError(ValueError):
+    pass
+
+
+def install_mac_icon(resources, work, release=True):
+    """AppIcon.icns for macOS 11 to 15, and Assets.car for macOS 26. Returns the Info.plist keys.
+    A release stops when Assets.car cannot be compiled; a development assembly warns."""
     iconset = Path(work) / "AppIcon.iconset"
     iconset.mkdir()
     for name, size in ICONSET.items():
@@ -96,9 +102,12 @@ def install_mac_icon(resources, work):
         shutil.copy2(compiled / "Assets.car", resources / "Assets.car")
         keys["CFBundleIconName"] = "AppIcon"
     else:
-        print("warning: Xcode's actool could not compile AppIcon.icon, so macOS 26 will show the icon "
-              "on a grey platter. Install Xcode 26 or later for the native icon.\n"
-              + result.stdout + result.stderr)
+        problem = ("Xcode's actool could not compile AppIcon.icon, so macOS 26 would show the icon "
+                   "on a grey platter. Install Xcode 26 or later for the native icon.\n"
+                   + result.stdout + result.stderr)
+        if release:
+            raise IconError(problem + "\nA release needs it; pass --development to package without it.")
+        print("warning: " + problem)
     return keys
 
 
@@ -161,11 +170,15 @@ def assemble(args):
         resources.mkdir(parents=True)
         native.parent.mkdir(parents=True, exist_ok=True)
         install_engine(args.engine, target, native)
+        # Stops the package when the engine holds a crate its notice does not cover.
+        check_engine_notice(native.read_bytes())
         shutil.copy2(binary, binaries / "drawing-studio")
         install_curriculum(ROOT / "content/studio", resources / "curriculum", args.curriculum)
         notices = resources / "licenses"
         notices.mkdir()
         shutil.copy2(ROOT / "packaging/Relate-LICENSE.txt", notices)
+        # The third-party crates compiled into the engine, from its own dependency list.
+        shutil.copy2(ENGINE_NOTICE, notices)
         # Each bundled typeface's SIL Open Font License (crates/studio/assets/fonts/SOURCES.md).
         for licence in sorted((ROOT / "crates/studio/assets/fonts").glob("*-OFL.txt")):
             shutil.copy2(licence, notices)
@@ -177,7 +190,7 @@ def assemble(args):
         if mac:
             with (ROOT / "crates/studio/Cargo.toml").open("rb") as f:
                 version = tomllib.load(f)["package"]["version"]
-            icon_keys = install_mac_icon(resources, work)
+            icon_keys = install_mac_icon(resources, work, release=not args.development)
             with (contents / "Info.plist").open("wb") as f:
                 plistlib.dump({
                     "CFBundleDevelopmentRegion": "en",
@@ -215,4 +228,6 @@ if __name__ == "__main__":
     parser.add_argument("--engine", type=Path, required=True, help="official platform npm tarball, version 1.5.0")
     parser.add_argument("--output", type=Path, required=True, help="new installation directory or .app path")
     parser.add_argument("--binary", type=Path, help="already-built native drawing-studio (default: locked offline release build)")
+    parser.add_argument("--development", action="store_true",
+                        help="a development package: warn instead of stopping when the macOS 26 icon cannot be compiled")
     assemble(parser.parse_args())

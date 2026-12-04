@@ -21,10 +21,14 @@ pub const MAX_DURATION_MS: u32 = 600_000;
 /// Largest plate side and widest stroke, in plate units.
 pub const MAX_PLATE_SIDE: f32 = 4096.;
 pub const MAX_STROKE_WIDTH: f32 = 64.;
+/// Most highlights in one demonstration, and most points along one.
+pub const MAX_HIGHLIGHTS: usize = 32;
+pub const MAX_POINTS_PER_HIGHLIGHT: usize = 64;
 /// Largest demonstration file read.
 const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
 
-/// What a demonstration file holds. Only recorded strokes exist so far.
+/// What a demonstration file holds. Only recorded strokes exist so far; photographed still
+/// sequences of real hands become a second kind with the photographs (I-hand-photos).
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DemoKind {
@@ -43,6 +47,27 @@ pub struct Demonstration {
     pub stills: Vec<Still>,
     #[serde(default)]
     pub gaze: Vec<Gaze>,
+    /// Marks already on the plate before the first stroke starts, such as the subject the
+    /// illustrator looks at or the edge of the sheet. They are not strokes: nothing draws them,
+    /// stepping and the stroke count pass them by, and every still shows them.
+    #[serde(default)]
+    pub backdrop: Vec<BackdropMark>,
+    /// Places the studio lights up for a while, such as the gap the next hatching stroke halves
+    /// or the segment being checked. Drawn in the studio's construction colour, under the marks.
+    #[serde(default)]
+    pub highlights: Vec<Highlight>,
+    /// Captions at fixed times, for moments when no stroke starts, such as the looking before
+    /// the first mark. Each is shown from `at_ms` until the next caption of either kind.
+    #[serde(default)]
+    pub captions: Vec<TimedCaption>,
+}
+
+/// A caption shown from `at_ms` until the next caption, a stroke's or a timed one.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TimedCaption {
+    pub at_ms: u32,
+    pub text: String,
 }
 
 /// The drawing area in plate units: x grows to the right and y downward from the top left.
@@ -85,6 +110,32 @@ impl Stroke {
     }
 }
 
+/// A mark on the plate from the start: drawn like a finished stroke, but never in motion.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BackdropMark {
+    /// Darkness above 0 and at most 1, as for a stroke. Keep the subject light.
+    pub tone: f32,
+    /// Width at no pressure and at full pressure, in plate units.
+    pub width: [f32; 2],
+    #[serde(default)]
+    pub lead: Lead,
+    /// `[x, y, pressure]` with pressure from 0 to 1.
+    pub points: Vec<[f32; 3]>,
+}
+
+/// A band of the studio's construction colour along `points`, `width` plate units wide, shown
+/// from `from_ms` until `until_ms`, both included.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Highlight {
+    pub from_ms: u32,
+    pub until_ms: u32,
+    pub width: f32,
+    /// `[x, y]` along the middle of the band: two points for a straight band.
+    pub points: Vec<[f32; 2]>,
+}
+
 /// A frame shown without motion: the plate as drawn at `at_ms`, with its text step.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -93,29 +144,52 @@ pub struct Still {
     pub text: String,
 }
 
-/// Where the illustrator looks from `at_ms` until the next entry.
+/// Where the illustrator looks from `at_ms` until the next entry. An entry with neither `x`
+/// nor `y` takes the gaze dot off the plate, as when the illustrator looks away from both.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Gaze {
     pub at_ms: u32,
-    pub x: f32,
-    pub y: f32,
+    #[serde(default)]
+    pub x: Option<f32>,
+    #[serde(default)]
+    pub y: Option<f32>,
+}
+
+impl Gaze {
+    /// The place looked at, or `None` while the dot is off the plate.
+    pub fn place(&self) -> Option<(f32, f32)> {
+        self.x.zip(self.y)
+    }
 }
 
 impl Demonstration {
-    /// Read and check the demonstration file at `file`.
-    pub(crate) fn load(file: &Path) -> Result<Self> {
-        let size = fs::metadata(file)?.len();
+    /// Read and check the demonstration file at `file`, as the pack loader does. Messages name
+    /// the file, then the failing entry.
+    pub fn load(file: &Path) -> Result<Self> {
+        let size = fs::metadata(file)
+            .map_err(|err| anyhow::anyhow!("{}: {err}", file.display()))?
+            .len();
         ensure!(
             size <= MAX_FILE_BYTES,
             "{} is {size} bytes; a demonstration file holds at most {MAX_FILE_BYTES} bytes",
             file.display()
         );
         let bytes = fs::read(file)?;
-        let demo: Self = serde_json::from_slice(&bytes)
-            .map_err(|err| anyhow::anyhow!("{}: {err}", file.display()))?;
-        demo.check()
-            .map_err(|err| anyhow::anyhow!("{}: {err}", file.display()))?;
+        Self::from_json(&bytes).map_err(|err| anyhow::anyhow!("{}: {err}", file.display()))
+    }
+
+    /// Parse and check demonstration JSON that is not in a pack, such as a file an authoring
+    /// tool is about to write. It passes exactly when the same bytes would load in a lesson.
+    /// Messages name the failing entry, such as `strokes[3].points[0]`.
+    pub fn from_json(bytes: &[u8]) -> Result<Self> {
+        let size = bytes.len() as u64;
+        ensure!(
+            size <= MAX_FILE_BYTES,
+            "{size} bytes; a demonstration file holds at most {MAX_FILE_BYTES} bytes"
+        );
+        let demo: Self = serde_json::from_slice(bytes).map_err(|err| anyhow::anyhow!("{err}"))?;
+        demo.check()?;
         Ok(demo)
     }
 
@@ -124,7 +198,8 @@ impl Demonstration {
         self.strokes.iter().map(Stroke::end_ms).max().unwrap_or(0)
     }
 
-    fn check(&self) -> Result<()> {
+    /// Check every rule of the format (content/schema/README.md, "Demonstration files").
+    pub fn check(&self) -> Result<()> {
         ensure!(!self.title.trim().is_empty(), "title is empty");
         let Plate { width, height } = self.plate;
         for (name, side) in [("width", width), ("height", height)] {
@@ -134,12 +209,22 @@ impl Demonstration {
             );
         }
         ensure!(!self.strokes.is_empty(), "strokes must contain an entry");
-        if self.strokes.len() > MAX_STROKES {
+        if self.strokes.len() > MAX_STROKES && self.backdrop.is_empty() {
             bail!(
                 "{} strokes is over the budget of {MAX_STROKES} strokes per demonstration \
                  (each drawn with up to {MAX_PATHS_PER_STROKE} paths). Split it into two \
                  demonstrations or draw it with fewer strokes",
                 self.strokes.len()
+            );
+        }
+        if self.strokes.len() + self.backdrop.len() > MAX_STROKES {
+            // The backdrop is drawn with the same paths as a stroke, so it shares the budget.
+            bail!(
+                "{} strokes and {} backdrop marks are over the budget of {MAX_STROKES} marks per \
+                 demonstration (each drawn with up to {MAX_PATHS_PER_STROKE} paths). Draw the \
+                 backdrop or the demonstration with fewer marks",
+                self.strokes.len(),
+                self.backdrop.len()
             );
         }
         let inside = |x: f32, y: f32| {
@@ -158,39 +243,18 @@ impl Demonstration {
             );
             previous_start = stroke.start_ms;
             ensure!(stroke.duration_ms > 0, "{at}: duration_ms must be above 0");
-            ensure!(
-                stroke.tone.is_finite() && stroke.tone > 0. && stroke.tone <= 1.,
-                "{at}: tone {} must be above 0 and at most 1",
-                stroke.tone
-            );
-            let [thin, wide] = stroke.width;
-            ensure!(
-                thin.is_finite()
-                    && wide.is_finite()
-                    && thin >= 0.
-                    && thin <= wide
-                    && wide > 0.
-                    && wide <= MAX_STROKE_WIDTH,
-                "{at}: width [{thin}, {wide}] must run from at least 0 up to above 0 and at most {MAX_STROKE_WIDTH}"
-            );
             if let Some(caption) = &stroke.caption {
                 ensure!(!caption.trim().is_empty(), "{at}: caption is empty");
             }
-            ensure!(
-                (2..=MAX_POINTS_PER_STROKE).contains(&stroke.points.len()),
-                "{at}: has {} points; a stroke has 2 to {MAX_POINTS_PER_STROKE}",
-                stroke.points.len()
-            );
-            for (k, &[x, y, pressure]) in stroke.points.iter().enumerate() {
-                ensure!(
-                    inside(x, y),
-                    "{at}.points[{k}]: ({x}, {y}) is outside the {width} by {height} plate"
-                );
-                ensure!(
-                    pressure.is_finite() && (0. ..=1.).contains(&pressure),
-                    "{at}.points[{k}]: pressure {pressure} is outside 0 to 1"
-                );
-            }
+            self.check_mark(&at, stroke.tone, stroke.width, &stroke.points)?;
+        }
+        for (n, mark) in self.backdrop.iter().enumerate() {
+            self.check_mark(
+                &format!("backdrop[{n}]"),
+                mark.tone,
+                mark.width,
+                &mark.points,
+            )?;
         }
         let end = self.end_ms();
         ensure!(
@@ -221,12 +285,16 @@ impl Demonstration {
         }
         let mut previous = None;
         for (n, gaze) in self.gaze.iter().enumerate() {
-            ensure!(
-                inside(gaze.x, gaze.y),
-                "gaze[{n}]: ({}, {}) is outside the {width} by {height} plate",
-                gaze.x,
-                gaze.y
-            );
+            match (gaze.x, gaze.y) {
+                (Some(x), Some(y)) => ensure!(
+                    inside(x, y),
+                    "gaze[{n}]: ({x}, {y}) is outside the {width} by {height} plate"
+                ),
+                (None, None) => {}
+                _ => bail!(
+                    "gaze[{n}]: give both x and y, or neither to take the gaze dot off the plate"
+                ),
+            }
             ensure!(
                 gaze.at_ms <= end,
                 "gaze[{n}]: at_ms {} is after the last stroke ends at {end}",
@@ -238,6 +306,98 @@ impl Demonstration {
                 gaze.at_ms
             );
             previous = Some(gaze.at_ms);
+        }
+        let mut previous = None;
+        for (n, caption) in self.captions.iter().enumerate() {
+            ensure!(
+                !caption.text.trim().is_empty(),
+                "captions[{n}]: text is empty"
+            );
+            ensure!(
+                caption.at_ms <= end,
+                "captions[{n}]: at_ms {} is after the last stroke ends at {end}",
+                caption.at_ms
+            );
+            ensure!(
+                previous.is_none_or(|p| caption.at_ms > p),
+                "captions[{n}]: at_ms {} must come after the previous caption",
+                caption.at_ms
+            );
+            previous = Some(caption.at_ms);
+        }
+        ensure!(
+            self.highlights.len() <= MAX_HIGHLIGHTS,
+            "{} highlights; a demonstration has at most {MAX_HIGHLIGHTS}",
+            self.highlights.len()
+        );
+        for (n, light) in self.highlights.iter().enumerate() {
+            let at = format!("highlights[{n}]");
+            ensure!(
+                light.from_ms <= light.until_ms && light.until_ms <= end,
+                "{at}: from_ms {} to until_ms {} must run forward and end no later than the last stroke, at {end}",
+                light.from_ms,
+                light.until_ms
+            );
+            ensure!(
+                light.width.is_finite() && light.width > 0. && light.width <= width.max(height),
+                "{at}: width {} must be above 0 and at most the plate's longer side",
+                light.width
+            );
+            ensure!(
+                (2..=MAX_POINTS_PER_HIGHLIGHT).contains(&light.points.len()),
+                "{at}: has {} points; a highlight has 2 to {MAX_POINTS_PER_HIGHLIGHT}",
+                light.points.len()
+            );
+            for (k, &[x, y]) in light.points.iter().enumerate() {
+                ensure!(
+                    inside(x, y),
+                    "{at}.points[{k}]: ({x}, {y}) is outside the {width} by {height} plate"
+                );
+            }
+        }
+        Ok(())
+    }
+
+    /// The rules a stroke and a backdrop mark share: tone, width and points on the plate.
+    fn check_mark(
+        &self,
+        at: &str,
+        tone: f32,
+        mark_width: [f32; 2],
+        points: &[[f32; 3]],
+    ) -> Result<()> {
+        let Plate { width, height } = self.plate;
+        ensure!(
+            tone.is_finite() && tone > 0. && tone <= 1.,
+            "{at}: tone {tone} must be above 0 and at most 1"
+        );
+        let [thin, wide] = mark_width;
+        ensure!(
+            thin.is_finite()
+                && wide.is_finite()
+                && thin >= 0.
+                && thin <= wide
+                && wide > 0.
+                && wide <= MAX_STROKE_WIDTH,
+            "{at}: width [{thin}, {wide}] must run from at least 0 up to above 0 and at most {MAX_STROKE_WIDTH}"
+        );
+        ensure!(
+            (2..=MAX_POINTS_PER_STROKE).contains(&points.len()),
+            "{at}: has {} points; a stroke has 2 to {MAX_POINTS_PER_STROKE}",
+            points.len()
+        );
+        for (k, &[x, y, pressure]) in points.iter().enumerate() {
+            ensure!(
+                x.is_finite()
+                    && y.is_finite()
+                    && (0. ..=width).contains(&x)
+                    && (0. ..=height).contains(&y),
+                "{at}.points[{k}]: ({x}, {y}) is outside the {width} by {height} plate"
+            );
+            ensure!(
+                pressure.is_finite() && (0. ..=1.).contains(&pressure),
+                "{at}.points[{k}]: pressure {pressure} is outside 0 to 1"
+            );
         }
         Ok(())
     }
