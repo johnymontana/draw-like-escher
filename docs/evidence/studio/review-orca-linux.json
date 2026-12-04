@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-04",
+  "orca": "51.1 (244bdadd9)",
+  "at_spi": "2.62.1",
+  "binaries_sha256": {
+    "before": "2216c7226eb244e0ba7a82a3f1358d52113541daca61c698b6c11a4e32041cfb",
+    "after": "7d988cf584788e824f5b0f522c452cf5f488e822119dcd5eb36bce98d86d2ea1"
+  },
+  "saves": {
+    "before 100%": {
+      "announcements": 2,
+      "orca_utterances": 2,
+      "loose_sheets": 1,
+      "save_escape_trace": [
+        {
+          "time": "13:38:59.112316",
+          "text": "Drawing saved to your sketchbook."
+        },
+        {
+          "time": "13:38:59.439499",
+          "text": "escape"
+        },
+        {
+          "time": "13:38:59.456583",
+          "text": "Drawing saved to your sketchbook."
+        },
+        {
+          "time": "13:39:01.575258",
+          "text": "escape"
+        }
+      ]
+    },
+    "before 200%": {
+      "announcements": 2,
+      "orca_utterances": 2,
+      "loose_sheets": 1,
+      "save_escape_trace": [
+        {
+          "time": "13:40:04.278396",
+          "text": "Drawing saved to your sketchbook."
+        },
+        {
+          "time": "13:40:04.529609",
+          "text": "escape"
+        },
+        {
+          "time": "13:40:04.544923",
+          "text": "Drawing saved to your sketchbook."
+        },
+        {
+          "time": "13:40:06.812573",
+          "text": "escape"
+        }
+      ]
+    },
+    "after 100%": {
+      "announcements": 1,
+      "orca_utterances": 1,
+      "loose_sheets": 1,
+      "save_escape_trace": [
+        {
+          "time": "13:45:43.885631",
+          "text": "Drawing saved to your sketchbook."
+        },
+        {
+          "time": "13:45:44.123842",
+          "text": "escape"
+        }
+      ],
+      "focused_and_covered_record_menu_actions": [
+        [
+          "file-focused",
+          "File",
+          true
+        ],
+        [
+          "record-focused",
+          "Record Drawing",
+          true
+        ],
+        [
+          "covered-file",
+          "File",
+          true
+        ],
+        [
+          "covered-record",
+          "Record Drawing",
+          true
+        ]
+      ],
+      "covered_window_kept_x_focus": true,
+      "record_tree": [
+        "form | Record your drawing",
+        "entry | Notebook page",
+        "check box | No notebook page",
+        "button | Save drawing"
+      ]
+    },
+    "after 200%": {
+      "announcements": 1,
+      "orca_utterances": 1,
+      "loose_sheets": 1,
+      "save_escape_trace": [
+        {
+          "time": "13:46:11.736963",
+          "text": "Drawing saved to your sketchbook."
+        },
+        {
+          "time": "13:46:13.972547",
+          "text": "escape"
+        }
+      ],
+      "focused_and_covered_record_menu_actions": [
+        [
+          "file-focused",
+          "File",
+          true
+        ],
+        [
+          "record-focused",
+          "Record Drawing",
+          true
+        ],
+        [
+          "covered-file",
+          "File",
+          true
+        ],
+        [
+          "covered-record",
+          "Record Drawing",
+          true
+        ]
+      ],
+      "covered_window_kept_x_focus": true,
+      "record_tree": [
+        "form | Record your drawing",
+        "entry | Notebook page",
+        "check box | No notebook page",
+        "button | Save drawing"
+      ]
+    }
+  },
+  "wayland_file_drop": {
+    "record_tree": [
+      "label | Page photo added",
+      "status bar | The studio found the page's edges. Saving straightens the photo to them, so it lines up with your other pages."
+    ],
+    "actions": [
+      [
+        "Mark the corners",
+        true
+      ],
+      [
+        "Top right corner",
+        true
+      ],
+      [
+        "Move right",
+        true
+      ]
+    ],
+    "spoken": [
+      {
+        "time": "13:46:42.674497",
+        "text": "The studio found the page's edges. Saving straightens the photo to them, so it lines up with your other pages."
+      },
+      {
+        "time": "13:46:43.207519",
+        "text": "Top left corner selected. Move it, or click the photo where the corner is. Saving straightens the photo to your corners."
+      },
+      {
+        "time": "13:46:43.950211",
+        "text": "Top right corner selected. Move it, or click the photo where the corner is. Saving straightens the photo to your corners."
+      },
+      {
+        "time": "13:46:44.558388",
+        "text": "Move right button"
+      }
+    ],
+    "status_after_nudge": "Top right corner selected. Move it, or click the photo where the corner is. Saving straightens the photo to your corners."
+  },
+  "historical_sheet": {
+    "version": 3,
+    "paper_page": "1",
+    "judgment": {
+      "source": "geometric-check",
+      "outcome": "observed",
+      "observation": "My marked tracing touched the predicted point."
+    },
+    "actions": [
+      [
+        "room",
+        "Flat file",
+        true
+      ],
+      [
+        "old-sheet",
+        "Predict a quarter turn, 1st attempt · p. 1 · 4 December 2026",
+        true
+      ],
+      [
+        "open-old-sheet",
+        "Open selected sheet",
+        true
+      ],
+      [
+        "old-selfcheck",
+        "Self-check · Rotational repeat",
+        true
+      ]
+    ],
+    "expanded_tree": [
+      "label | My marked tracing touched the predicted point.",
+      "label | With the pivot held still, how far apart are your pencil prediction and the corresponding point after a quarter turn?",
+      "label | Geometric check · Observed"
+    ],
+    "spoken": [
+      {
+        "time": "13:48:27.593232",
+        "text": "First drawing Paper only · 1 My marked tracing touched the predicted point. Geometric check · Observed panel"
+      },
+      {
+        "time": "13:48:27.594753",
+        "text": "Self-check · Rotational repeat button"
+      }
+    ]
+  }
+}
