@@ -203,6 +203,23 @@ pub const GUIDE_HALO: u32 = 0xffffff;
 /// The prediction the learner chose (a selected chip).
 pub const GUIDE_PREDICTION_CHOSEN: u32 = SELECTED;
 
+// Page corners on the record form
+
+/// The page edges the studio found in a photo: the studio's outline, so blue.
+pub const PAGE_EDGE_FOUND: u32 = ACCENT;
+/// The outline and rings on the corners the learner marked.
+pub const PAGE_EDGE_MARKED: u32 = LEARNER;
+/// The selected corner: a focus indicator.
+pub const PAGE_CORNER_CURSOR: u32 = FOCUS_RING;
+/// Halo under the outline and rings so they read on any photo.
+pub const PAGE_EDGE_HALO: u32 = 0xffffff;
+/// Behind a photo that does not fill its panel.
+pub const SURFACE_PAGE_PHOTO: u32 = SURFACE_GUIDE_IMAGE;
+/// Width and height of the panel showing the photo while its corners are chosen, in pixels.
+pub const PAGE_PHOTO_PANEL: (f64, f64) = (360., 270.);
+/// Radius of the ring on each page corner, in pixels.
+pub const PAGE_CORNER_RING: f32 = 6.;
+
 // Terrain tool
 
 /// The learner's transect, its start ring and end square, their ticks and the profile plotted
@@ -464,6 +481,9 @@ pub const BREADCRUMB_PAD_X: Rems = Rems(1.25);
 pub const BREADCRUMB_PAD_Y: Rems = Rems(0.25);
 /// Widest reading column of the Desk and the Bench, in multiples of the base text size.
 pub const ROOM_MEASURE_REMS: f32 = 40.;
+/// Tallest the catalogue's lesson list may be when it stacks over the lesson's detail in a
+/// narrow room, as a share of the window height. The catalogue then scrolls as one page.
+pub const CATALOG_STACKED_LIST_SHARE: f32 = 0.4;
 
 // Lesson stage
 

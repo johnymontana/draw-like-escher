@@ -1,10 +1,11 @@
 #[path = "accessibility.rs"]
 pub(crate) mod accessibility;
-use accessibility::{Presentation, Settle, StudioControl, group, heading, picture, status, words};
+use accessibility::{Presentation, Settle, group, heading, picture, status, words};
 #[path = "browser.rs"]
 mod browser;
 #[path = "clock.rs"]
 mod clock;
+pub(crate) use clock::clock_keys_html;
 #[path = "commands.rs"]
 mod commands;
 #[path = "footer.rs"]
@@ -70,7 +71,9 @@ impl Player {
     pub fn new(pack: Pack, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
-        let presentation = Presentation::load(cx);
+        let mut presentation = Presentation::load(cx);
+        // The system's reduce-motion setting turns reduced motion on as well.
+        presentation.follow_system_motion(cx);
         let mut player = Self {
             desk: StudyDesk::default(),
             rooms: shell::Rooms::new(&presentation.keys, cx),
@@ -93,6 +96,14 @@ impl Player {
             art_ratios: HashMap::new(),
             demo: None,
         };
+        // The system's reduce-motion setting can change while the studio runs: read it again
+        // whenever the window comes forward.
+        cx.observe_window_activation(window, |this, window, cx| {
+            if window.is_window_active() && this.presentation.follow_system_motion(cx) {
+                cx.notify();
+            }
+        })
+        .detach();
         player.open_library(window, cx);
         player
     }
@@ -673,53 +684,20 @@ impl Player {
                 check_card,
             )
         };
-        base.child(
-            div()
-                .flex()
-                .items_center()
-                .justify_between()
-                .flex_wrap()
-                .border_b_1()
-                .border_color(rgb(crate::theme::BORDER))
-                .px(crate::theme::GUTTER)
-                .py(crate::theme::BAND_PAD_Y)
-                .child(self.display_toggle(cx))
-                .child(
-                    self.presentation
-                        .keys
-                        .control("open-sketchbook", "Sketchbook")
-                        .studio_link()
-                        .cursor_pointer()
-                        .text_sm()
-                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
-                        .underline()
-                        .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
-                        .child("Sketchbook"),
+        // The lesson keeps no band of its own: the rail reaches the sketchbook, the breadcrumb
+        // reaches the catalogue and holds the Display toggle.
+        base
+            // A tool that could not open says so, and assistive technology announces it.
+            .when_some(self.tool_error.clone(), |el, error| {
+                el.child(
+                    status("tool-error", error)
+                        .px(crate::theme::GUTTER)
+                        .text_sm(),
                 )
-                .child(
-                    self.presentation
-                        .keys
-                        .control("open-catalog", "All lessons")
-                        .studio_link()
-                        .cursor_pointer()
-                        .text_sm()
-                        .text_color(rgb(crate::theme::TEXT_ON_BENCH))
-                        .underline()
-                        .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx)))
-                        .child("All lessons"),
-                ),
-        )
-        // A tool that could not open says so, and assistive technology announces it.
-        .when_some(self.tool_error.clone(), |el, error| {
-            el.child(
-                status("tool-error", error)
-                    .px(crate::theme::GUTTER)
-                    .text_sm(),
-            )
-        })
-        .child(stage)
-        .children(check_card)
-        .child(footer)
+            })
+            .child(stage)
+            .children(check_card)
+            .child(footer)
     }
 }
 

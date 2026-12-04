@@ -1,0 +1,57 @@
+{
+  "id": "demo-looking",
+  "version": 1,
+  "title": "Look before each mark",
+  "skills": [
+    "line-weight"
+  ],
+  "prerequisites": [],
+  "topic": "foundations",
+  "assets": [],
+  "demos": [
+    {
+      "id": "looking",
+      "path": "looking.demo.json",
+      "creator": "Drawing Studio contributors",
+      "source": "Synthetic strokes written by generate.py for the demonstration player's tests",
+      "rights": "CC0-1.0",
+      "attribution": "Drawing Studio contributors",
+      "description": "A cup on the left and a page on the right. The gaze ring hops from the cup to the page before each dot, the side being checked lights up, and the ring leaves the plate at the end."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "looked",
+      "skill": "line-weight",
+      "prompt": "Did you look at the subject before each mark you placed?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "dots",
+      "kind": "example",
+      "headline": "Look, then dot",
+      "prompt": "Watch the eye go to the cup before each dot lands on the page.",
+      "demo": "looking"
+    },
+    {
+      "id": "side",
+      "kind": "example",
+      "headline": "Check one side",
+      "prompt": "Watch one side drawn lightly, checked against a vertical line, then gone over firmly.",
+      "demo": "looking",
+      "demo_still": 2
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "prompt": "Look at your page: did each dot come after a look at the subject?",
+      "criterion": "looked"
+    }
+  ],
+  "transfer": {
+    "id": "jar",
+    "prompt": "Place three dots for a jar on your desk, looking before each one.",
+    "criterion": "looked"
+  }
+}

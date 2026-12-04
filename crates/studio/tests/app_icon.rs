@@ -45,5 +45,7 @@ fn the_window_app_id_names_the_desktop_entry() {
     let main = std::fs::read_to_string(root().join("crates/studio/src/main.rs")).unwrap();
     let id = "org.drawlikeescher.DrawingStudio";
     assert!(assembler.contains(&format!("APP_ID = \"{id}\"")));
-    assert!(main.contains(&format!("app_id: Some(\"{id}\".into())")));
+    // Every window opens through crate::open_window, which sets this id (see main.rs tests).
+    assert!(main.contains(&format!("pub const APP_ID: &str = \"{id}\";")));
+    assert!(main.contains("app_id: Some(APP_ID.into())"));
 }

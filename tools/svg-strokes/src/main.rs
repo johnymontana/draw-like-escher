@@ -198,8 +198,12 @@ fn build_and_write(plan: &Plan, art: &Art, out: &Path) -> Result<String> {
         fs::create_dir_all(dir)?;
     }
     fs::write(out, &json).with_context(|| format!("writing {}", out.display()))?;
+    let backdrop = match loaded.backdrop.len() {
+        0 => String::new(),
+        n => format!(" and {n} backdrop marks"),
+    };
     Ok(format!(
-        "{}: {} strokes, {} stills, {:.1} s, plate {} by {}; loads under format 2",
+        "{}: {} strokes{backdrop}, {} stills, {:.1} s, plate {} by {}; loads under format 2",
         out.display(),
         loaded.strokes.len(),
         loaded.stills.len(),

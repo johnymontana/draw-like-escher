@@ -70,6 +70,10 @@ actions!(studio, [CloseWindow, FocusNext, FocusPrevious]);
 // The rooms of the one-window shell, in rail order (I-shell-frame).
 actions!(studio, [ShowDesk, ShowEasel, ShowFlatFile, ShowBench]);
 
+// Up and Down along the rail, as in a tab list: they move focus between rooms and show none
+// (I-rail-arrows). Enter or Space on a room shows it.
+actions!(studio, [RailPrevious, RailNext]);
+
 /// Follow the numbered prerequisite of the selected catalog lesson, counting from zero.
 #[derive(Clone, Copy, PartialEq, Debug, Action)]
 #[action(namespace = studio, no_json)]
@@ -145,6 +149,8 @@ const TILE: &str = "TileGrid";
 const CHOICES: &str = "Choices";
 /// A step's demonstration while focus is on its plate, scrubber or buttons.
 const DEMO: &str = crate::demo_player::DEMO_CONTEXT;
+/// The room rail at the main window's left edge, while one of its rooms has focus.
+pub(crate) const RAIL: &str = "Rail";
 /// Every window other than the main studio window.
 pub(crate) const SECONDARY_WINDOW: &str = "SecondaryWindow";
 
@@ -227,7 +233,7 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "escape",
             Dismiss,
             STUDIO,
-            "Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view or close the More tray; on the lesson, open the catalog; on a room's first screen, move focus to the rail",
+            "Back one level: close display controls; else return from portfolio or skill evidence to the sketchbook, close the record form, leave reference view, close the More tray or fold the clock's actions; from a demonstration, return focus to the step; on the lesson, open the catalog; on a room's first screen, move focus to the rail",
         ),
         row("ctrl-enter", SaveDrawing, STUDIO, "Save the record form"),
         row("cmd-enter", SaveDrawing, STUDIO, "Save the record form"),
@@ -541,6 +547,18 @@ fn room_rows() -> Vec<Shortcut> {
             STUDIO,
             "Show the Bench: the workshop tools",
         ),
+        row(
+            "up",
+            RailPrevious,
+            RAIL,
+            "Move to the room above on the rail, without showing it",
+        ),
+        row(
+            "down",
+            RailNext,
+            RAIL,
+            "Move to the room below on the rail, without showing it",
+        ),
     ]
 }
 
@@ -672,9 +690,39 @@ pub fn applies(action: &'static str, context: &'static str) -> bool {
     })
 }
 
-/// Register every studio shortcut with the application.
+/// The contexts of a room's own keys: the lesson, lamp mode, the catalog and the desk screens.
+const ROOM_CONTEXTS: [&str; 4] = ["Lesson", "Reference", "Catalog", "Desk"];
+
+/// While the rail has focus, a room's own keys do nothing: each key bound in a room context
+/// is bound to `NoAction` on the rail, which outranks the room's binding on the window root.
+/// The keys of every room (the `Studio` contexts) still work, and the rail's own Up and Down
+/// keep their actions.
+pub fn rail_guards() -> Vec<KeyBinding> {
+    let all = shortcuts();
+    let rail_keys: Vec<&str> = all
+        .iter()
+        .filter(|s| s.context == Some(RAIL))
+        .map(|s| s.keys)
+        .collect();
+    let mut guarded: Vec<&'static str> = Vec::new();
+    for s in &all {
+        let in_room = s
+            .context
+            .is_some_and(|c| ROOM_CONTEXTS.iter().any(|room| c.contains(room)));
+        if in_room && !rail_keys.contains(&s.keys) && !guarded.contains(&s.keys) {
+            guarded.push(s.keys);
+        }
+    }
+    guarded
+        .into_iter()
+        .map(|keys| KeyBinding::new(host_keys(keys), gpui::NoAction, Some(RAIL)))
+        .collect()
+}
+
+/// Register every studio shortcut with the application, and the rail's guards.
 pub fn bind(cx: &mut App) {
     cx.bind_keys(shortcuts().into_iter().map(|s| s.binding));
+    cx.bind_keys(rail_guards());
 }
 
 #[cfg(test)]
@@ -693,6 +741,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `Catalog` | The lesson catalog |
 | `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
+| `Rail` | The room rail at the main window's left edge, while one of its rooms has focus |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
 | `Terrain` | The terrain profile window |
@@ -702,13 +751,13 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
-The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail.
+The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail. On the rail, Up and Down move between rooms as in a tab list without showing them, and Enter or Space shows the room with focus; while the rail has focus, the keys of the `Lesson`, `Reference`, `Catalog` and `Desk` contexts do nothing, and only the `Studio` keys still act.
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
 Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
 
-A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, and Escape and the letter keys still work as on the lesson.
+A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, Escape returns focus to the step, and the letter keys still work as on the lesson.
 
 ";
 
