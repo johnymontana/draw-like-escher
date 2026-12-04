@@ -456,6 +456,9 @@ impl Player {
             };
             self.desk.draft = Some(Draft {
                 attempt: Attempt {
+                    practice_only: Some(step.is_some_and(|step| {
+                        crate::saved_work::rehearsal(self.pack.format_version, &step.kind)
+                    })),
                     id: Uuid::new_v4(),
                     captured_at_ms: SystemTime::now()
                         .duration_since(SystemTime::UNIX_EPOCH)
@@ -1160,11 +1163,12 @@ impl Player {
         // nothing typed, the offered page.
         let mut titled = draft.attempt.clone();
         titled.paper_page = draft.paper_page(cx);
-        let practice_only = self
-            .pack
-            .lesson(&titled.lesson_id)
-            .and_then(|l| l.steps.iter().find(|step| step.id == titled.exercise_id))
-            .is_some_and(|step| crate::saved_work::rehearsal(self.pack.format_version, &step.kind));
+        let practice_only = titled.practice_only.unwrap_or_else(|| {
+            studio_library::suggestions::NotEvidence::classifies(
+                &titled,
+                &crate::saved_work::practice_only(&self.pack),
+            )
+        });
         div()
             .id("record-form")
             .role(Role::Form)
@@ -2071,6 +2075,7 @@ mod tests {
     fn saved(lesson: &str, at: i64) -> SavedDrawing {
         SavedDrawing {
             attempt: Attempt {
+                practice_only: None,
                 id: Uuid::new_v4(),
                 captured_at_ms: at,
                 lesson_id: lesson.into(),

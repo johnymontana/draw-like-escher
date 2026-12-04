@@ -2,8 +2,9 @@
 //! was saved under, but that version does not choose the lesson: a new picture or reworded
 //! step leaves the drawing with its lesson, and only a removed exercise or a changed check
 //! detaches it. The rule is stated in content/schema/README.md under "Saved work".
+use std::collections::BTreeSet;
 use studio_curriculum::{Lesson, Pack};
-use studio_library::Attempt;
+use studio_library::{Attempt, suggestions::NotEvidence};
 
 pub(crate) fn rehearsal(format: u32, kind: &studio_curriculum::StepKind) -> bool {
     format == 2
@@ -13,18 +14,106 @@ pub(crate) fn rehearsal(format: u32, kind: &studio_curriculum::StepKind) -> bool
         )
 }
 
-/// These format 2 exercises are for rehearsal and remain in the sketchbook.
-pub(crate) fn practice_only(pack: &Pack) -> Vec<studio_library::suggestions::NotEvidence> {
-    pack.lessons
-        .iter()
-        .flat_map(|l| {
-            l.steps
-                .iter()
-                .filter(|step| rehearsal(pack.format_version, &step.kind))
-                .map(|s| studio_library::suggestions::NotEvidence {
-                    lesson: l.id.clone(),
-                    exercise: s.id.clone(),
-                })
+// Format 2 drills and examples in the published studio before captures carried
+// their own classification. This inventory follows first-parent main from 7bcef09
+// through dd3c112. Historical format 1 examples with the same slugs remain eligible.
+// Retain these version/step pairs when a lesson is removed or republished.
+const LEGACY_REHEARSALS: &[(&str, &[u32], &[&str])] = &[
+    ("angles", &[1, 2], &["plumb", "angle", "three-pairs"]),
+    (
+        "atlas-block",
+        &[3],
+        &["route", "specimen", "tile", "retrieval"],
+    ),
+    ("compose", &[2, 3], &["space", "expand"]),
+    (
+        "edges",
+        &[1, 2, 3],
+        &["three-kinds", "feather", "lost-and-found"],
+    ),
+    ("ellipses", &[1, 3, 4], &["axes", "orbit", "twenty"]),
+    ("escher-edge", &[4], &["rectangle", "recognize"]),
+    ("escher-pivot", &[3], &["anchor", "predict"]),
+    ("escher-project", &[3], &["origin"]),
+    ("escher-stairs", &[3], &["build", "bridge"]),
+    ("escher-tile", &[3], &["cut", "translate"]),
+    ("gesture", &[1, 2], &["watch", "five-minutes"]),
+    ("hatching", &[4, 5, 6, 7, 8, 9], &["wrap", "cross"]),
+    (
+        "hold-and-move",
+        &[1],
+        &[
+            "try-two-grips",
+            "float-the-arm",
+            "ghost-the-edge",
+            "six-landings",
+        ],
+    ),
+    ("line-weight-warmup", &[3, 4, 5], &["look"]),
+    ("maps-contours", &[3], &["survey", "crossings", "inspect"]),
+    ("maps-landmarks", &[3], &["survey", "strip"]),
+    ("maps-legend", &[4], &["trace", "separate"]),
+    ("maps-project", &[3], &["structure", "estimate"]),
+    ("maps-scale", &[3], &["bar", "turn"]),
+    (
+        "marks",
+        &[4, 5, 6, 7, 8, 9, 10, 11, 12],
+        &["lift", "repeat"],
+    ),
+    ("marks", &[10, 11, 12], &["taper-set"]),
+    ("materials", &[1, 2], &["prepare", "swatches", "erase"]),
+    ("measure", &[3, 4, 5, 6, 7], &["sight", "block"]),
+    (
+        "mug",
+        &[3, 4, 5, 6],
+        &["see-table", "locate", "connect", "surround"],
+    ),
+    ("mug", &[6], &["grip-minute"]),
+    ("nature-inset", &[3], &["reverse", "enlarge"]),
+    ("nature-observe", &[3], &["choose", "detail"]),
+    ("nature-project", &[3], &["evidence"]),
+    ("nature-return", &[3], &["early", "late"]),
+    ("nature-specimens", &[3], &["measure", "scale"]),
+    ("space", &[3, 4, 5], &["box", "ellipses"]),
+    ("sphere-light", &[1, 2], &["build", "bounce", "three"]),
+    ("texture", &[2, 3, 4], &["pattern", "turn"]),
+    ("ui-alternatives", &[4], &["task", "variants"]),
+    ("ui-flow", &[3], &["cards", "branch"]),
+    ("ui-hierarchy", &[4], &["two", "gaps"]),
+    ("ui-project", &[3], &["scenario"]),
+    ("ui-reader", &[3], &["roles", "notes"]),
+    (
+        "values",
+        &[4, 5, 6, 7, 8, 9, 10],
+        &["scale", "three-planes"],
+    ),
+];
+
+/// Unmarked drawings can be identified from the historical studio or their installed
+/// definition. The exercise version is used here only to recover its original kind.
+pub(crate) fn practice_only(pack: &Pack) -> Vec<NotEvidence> {
+    let mut keys = BTreeSet::new();
+    for &(lesson, versions, exercises) in LEGACY_REHEARSALS {
+        for &version in versions {
+            keys.extend(
+                exercises
+                    .iter()
+                    .map(|&exercise| (lesson, version, exercise)),
+            );
+        }
+    }
+    for lesson in &pack.lessons {
+        for step in &lesson.steps {
+            if rehearsal(pack.format_version, &step.kind) {
+                keys.insert((lesson.id.as_str(), lesson.version, step.id.as_str()));
+            }
+        }
+    }
+    keys.into_iter()
+        .map(|(lesson, version, exercise)| NotEvidence {
+            lesson: lesson.to_owned(),
+            version: Some(version),
+            exercise: exercise.to_owned(),
         })
         .collect()
 }
@@ -82,6 +171,7 @@ mod tests {
             .criterion(step.criterion.as_deref().unwrap())
             .unwrap();
         Attempt {
+            practice_only: None,
             id: Uuid::new_v4(),
             captured_at_ms: 1,
             lesson_id: "mug".into(),

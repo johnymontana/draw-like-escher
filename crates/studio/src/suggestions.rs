@@ -114,6 +114,17 @@ fn routes(pack: &Pack) -> Vec<PracticeRoute> {
     result
 }
 
+/// Portfolio pages arrive newest first, including any drawings kept only for practice.
+fn delayed_study<'a>(
+    saved: &'a [Attempt],
+    cutoff: i64,
+    excluded: &[NotEvidence],
+) -> Option<&'a Attempt> {
+    saved.iter().find(|attempt| {
+        attempt.captured_at_ms <= cutoff && !NotEvidence::classifies(attempt, excluded)
+    })
+}
+
 impl DeskPractice {
     async fn load(
         library: &Library,
@@ -155,6 +166,12 @@ impl DeskPractice {
         if saved.is_empty() {
             return Ok(desk);
         }
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis();
+        let cutoff = now.saturating_sub(7 * 24 * 60 * 60 * 1000) as i64;
+        desk.revisit = delayed_study(&saved, cutoff, &excluded).cloned();
         match library.practice_matches_excluding(routes, excluded).await {
             Ok(mut rows) => {
                 let mut seen = HashSet::new();
@@ -168,12 +185,6 @@ impl DeskPractice {
                 ))
             }
         }
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_millis();
-        let cutoff = now.saturating_sub(7 * 24 * 60 * 60 * 1000) as i64;
-        desk.revisit = saved.iter().find(|a| a.captured_at_ms <= cutoff).cloned();
         let shown: Vec<_> = desk
             .options
             .iter()
@@ -601,6 +612,7 @@ mod tests {
 
     fn study(lesson: &str, at: i64, caption: String, page: Option<&str>) -> Attempt {
         Attempt {
+            practice_only: None,
             id: Uuid::new_v4(),
             captured_at_ms: at,
             lesson_id: lesson.into(),
@@ -620,6 +632,28 @@ mod tests {
                 observation: String::new(),
             },
         }
+    }
+
+    #[test]
+    fn a_delayed_revisit_skips_practice_drawings_across_profiles() {
+        // This installed fixture has no mug lesson. The same bundled step was an
+        // assessed format 1 example in version 1 and a format 2 rehearsal in version 3.
+        let small_pack = pack("../../content/schema/fixtures/format-2");
+        let excluded = practice_only(&small_pack);
+        let mut old_example = study("mug", 10, "Format 1 drawing".into(), None);
+        old_example.exercise_id = "locate".into();
+        let mut rehearsal = old_example.clone();
+        rehearsal.version = 3;
+        rehearsal.captured_at_ms = 20;
+        let mut new_practice = study("custom-lesson", 30, "Custom drill".into(), None);
+        new_practice.practice_only = Some(true);
+        let mut new_assessed = rehearsal.clone();
+        new_assessed.practice_only = Some(false);
+        new_assessed.captured_at_ms = 40;
+        let pages = [new_assessed, new_practice, rehearsal, old_example];
+        assert!(super::delayed_study(&pages, 9, &excluded).is_none());
+        assert_eq!(super::delayed_study(&pages, 30, &excluded), Some(&pages[3]));
+        assert_eq!(super::delayed_study(&pages, 40, &excluded), Some(&pages[0]));
     }
 
     /// The practice choices name an earlier study and an older page by their sketchbook titles,
@@ -769,17 +803,19 @@ mod tests {
                 .iter()
                 .any(|e| e.lesson == "edges" && e.exercise == "feather")
         );
-        for e in &excluded {
-            let step = pack.lesson(&e.lesson).unwrap();
-            let step = step.steps.iter().find(|s| s.id == e.exercise).unwrap();
-            assert!(matches!(step.kind, StepKind::Drill | StepKind::Example));
+        for lesson in &pack.lessons {
+            for step in &lesson.steps {
+                assert_eq!(
+                    excluded.iter().any(|e| e.lesson == lesson.id
+                        && e.version == Some(lesson.version)
+                        && e.exercise == step.id),
+                    matches!(step.kind, StepKind::Drill | StepKind::Example),
+                    "{}/{} at version {}",
+                    lesson.id,
+                    step.id,
+                    lesson.version,
+                );
+            }
         }
-        let count = pack
-            .lessons
-            .iter()
-            .flat_map(|l| &l.steps)
-            .filter(|s| matches!(s.kind, StepKind::Drill | StepKind::Example))
-            .count();
-        assert_eq!(excluded.len(), count);
     }
 }
