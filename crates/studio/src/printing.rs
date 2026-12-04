@@ -194,7 +194,8 @@ impl Card {
             prompt,
             words: crate::player::step_html(&crate::player::lesson_step(lesson, stage)),
             criterion: criterion.prompt.clone(),
-            practice_only: lesson.topic.is_some() && step.is_some_and(|s| crate::saved_work::rehearsal(2, &s.kind)),
+            practice_only: lesson.topic.is_some()
+                && step.is_some_and(|s| crate::saved_work::rehearsal(2, &s.kind)),
             transfer: lesson.transfer.prompt.clone(),
             reference,
             demonstration,
@@ -225,7 +226,11 @@ impl Card {
         }
         body.push_str(&format!(
             "<h2>{}</h2><p>{}</p>",
-            if self.practice_only { "Practice check" } else { "Check your drawing" },
+            if self.practice_only {
+                "Practice check"
+            } else {
+                "Check your drawing"
+            },
             escape_html(&self.criterion)
         ));
         if self.prompt != self.transfer {
@@ -599,12 +604,12 @@ mod tests {
         if let Some(path) = std::env::var_os("DLE_DRILL_CARD_OUT") {
             std::fs::write(path, &card).unwrap();
         }
-        // A format 1 prompt that opens with its time says it once too.
+        // The current mug derives its duration from the authored minutes.
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = Pack::load(root).unwrap();
         let mug = pack.lesson("mug").unwrap();
         let card = Card::for_lesson(mug, 0).render().unwrap();
-        assert!(mug.steps[0].prompt.starts_with("3 minutes · "));
+        assert!(!mug.steps[0].prompt.contains("minutes · "));
         assert_eq!(card.matches("3 minutes").count(), 1, "{card}");
     }
     /// A printed card for a step with a demonstration carries its stills and text steps.

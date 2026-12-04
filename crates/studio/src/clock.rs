@@ -496,7 +496,9 @@ mod tests {
             .lessons
             .iter()
             .flat_map(|l| (0..l.steps.len()).map(move |n| (l, n)))
-            .find(|(l, n)| step_text(&l.steps[*n].prompt).duration.is_none())
+            .find(|(l, n)| {
+                l.steps[*n].minutes.is_none() && step_text(&l.steps[*n].prompt).duration.is_none()
+            })
             .expect("some step has no duration");
         assert_eq!(suggested_time(untimed.0, untimed.1), None);
     }

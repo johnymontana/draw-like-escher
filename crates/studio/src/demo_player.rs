@@ -243,6 +243,10 @@ impl Recording {
     }
 
     /// Strokes finished at `t`.
+    fn started(&self, t: f32) -> usize {
+        self.marks.iter().filter(|m| m.start <= t).count()
+    }
+
     fn finished(&self, t: f32) -> usize {
         self.marks.iter().filter(|m| m.end <= t).count()
     }
@@ -781,6 +785,18 @@ fn remembered_speed() -> usize {
         .map_or(SPEEDS.len() - 1, |s| s.min(SPEEDS.len() - 1))
 }
 
+fn next_speed(current: usize, faster: bool) -> Option<usize> {
+    if faster {
+        (current + 1 < SPEEDS.len()).then_some(current + 1)
+    } else {
+        current.checked_sub(1)
+    }
+}
+
+fn separate_status(message: &str, moving: bool, still_position: &str) -> bool {
+    !message.is_empty() && (moving || message != still_position)
+}
+
 fn remember_speed(speed: usize) {
     let Some(path) = settings_path() else { return };
     let settings = Settings { speed: Some(speed) };
@@ -996,7 +1012,7 @@ impl TechniqueDemo {
         }
         format!(
             "Stroke {} of {}.",
-            recording.finished(self.playhead),
+            recording.started(self.playhead),
             recording.marks.len()
         )
     }
@@ -1031,7 +1047,7 @@ impl TechniqueDemo {
             } else if self.source.stills_only {
                 "Step through this demonstration one still at a time.".into()
             } else if cx.reduce_motion() {
-                "Reduced motion is on, so the demonstration shows its stills. Step through them one at a time.".into()
+                "Use the arrows to choose a still.".into()
             } else {
                 "The stills are on show. Choose Show motion to play the demonstration.".into()
             };
@@ -1123,11 +1139,7 @@ impl TechniqueDemo {
     }
 
     fn change_speed(&mut self, faster: bool, cx: &mut Context<Self>) {
-        let speed = if faster {
-            (self.speed + 1).min(SPEEDS.len() - 1)
-        } else {
-            self.speed.saturating_sub(1)
-        };
+        let speed = next_speed(self.speed, faster).unwrap_or(self.speed);
         self.status = if speed == self.speed {
             format!("Already at {}.", SPEED_NAMES[speed]).into()
         } else {
@@ -1753,7 +1765,7 @@ impl Render for TechniqueDemo {
                     "{:.1} of {:.1} seconds, stroke {} of {}",
                     self.playhead.min(r.end) / 1000.,
                     r.end / 1000.,
-                    r.finished(self.playhead),
+                    r.started(self.playhead),
                     r.marks.len()
                 ),
             ),
@@ -1787,16 +1799,20 @@ impl Render for TechniqueDemo {
                     this.step(false, w, cx)
                 }))
                 .child(self.button("demo-next", next, cx, |this, w, cx| this.step(true, w, cx)))
-                .child(self.button("demo-slower", "Slower", cx, |this, _, cx| {
-                    this.change_speed(false, cx)
-                }))
+                .when(next_speed(self.speed, false).is_some(), |row| {
+                    row.child(self.button("demo-slower", "Slower", cx, |this, _, cx| {
+                        this.change_speed(false, cx)
+                    }))
+                })
                 .child(div().text_sm().child(words(
                     "demo-speed",
                     format!("Speed: {}", SPEED_NAMES[self.speed]),
                 )))
-                .child(self.button("demo-faster", "Faster", cx, |this, _, cx| {
-                    this.change_speed(true, cx)
-                }))
+                .when(next_speed(self.speed, true).is_some(), |row| {
+                    row.child(self.button("demo-faster", "Faster", cx, |this, _, cx| {
+                        this.change_speed(true, cx)
+                    }))
+                })
                 .child(
                     self.button(
                         "demo-repeat",
@@ -1932,8 +1948,7 @@ impl Render for TechniqueDemo {
             .child(scrubber)
             .child(controls)
             .when(
-                !self.status.is_empty()
-                    && (recording.is_some() || self.status.as_ref() != self.still_status()),
+                separate_status(self.status.as_ref(), moving, &self.still_status()),
                 |el| {
                     el.child(
                         status("demo-status", self.status.clone())
@@ -2265,6 +2280,9 @@ mod tests {
         assert_eq!(r.backdrop.len(), file.backdrop.len());
         // Stepping stops only at stroke ends, and nothing counts as finished at the start.
         assert_eq!(r.finished(0.), 0);
+        let first = &r.marks[0];
+        let mid = (first.start + first.end) / 2.;
+        assert!(r.started(mid) > r.finished(mid));
         assert!(r.stops.len() <= file.strokes.len());
         assert_eq!(r.next_stop(0.), r.marks[0].end);
         // Each backdrop mark is drawn whole, with at most four paths, at any time.
@@ -2402,6 +2420,23 @@ mod tests {
                 .iter()
                 .all(|s| matches!(s.frame, Frame::Photo { .. }))
         );
+    }
+
+    #[test]
+    fn still_position_is_spoken_once_and_speed_controls_stop_at_each_end() {
+        assert!(!super::separate_status(
+            "Still 3 of 6.",
+            false,
+            "Still 3 of 6."
+        ));
+        assert!(super::separate_status(
+            "Use the arrows to choose a still.",
+            false,
+            "Still 3 of 6."
+        ));
+        assert_eq!(super::next_speed(0, false), None);
+        assert_eq!(super::next_speed(SPEEDS.len() - 1, true), None);
+        assert_eq!(super::next_speed(1, false), Some(0));
     }
 
     #[test]

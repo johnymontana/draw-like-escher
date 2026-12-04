@@ -1067,7 +1067,8 @@ mod tests {
         }
         let mug = pack.lesson("mug").unwrap();
         let first = step_text(&mug.steps[0].prompt);
-        assert_eq!(first.duration, Some("3 minutes"));
+        assert_eq!(first.duration, None);
+        assert_eq!(mug.steps[0].minutes, Some(3.));
         assert_eq!(
             first.headline,
             "Stand a mug on the table so you can see through the handle"
