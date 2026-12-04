@@ -16,10 +16,36 @@ pub struct PracticeMatch {
     pub earlier: Attempt,
 }
 
+/// An exercise of the installed curriculum whose drawings are never skill evidence, such as a
+/// format 2 drill step: it counts repetitions and has no check of its own.
+#[derive(Clone, Debug)]
+pub struct NotEvidence {
+    pub lesson: String,
+    pub exercise: String,
+}
+
 impl Library {
     /// Only the current pack's routes are eligible, including after a curriculum upgrade.
     pub async fn practice_matches(&self, routes: Vec<PracticeRoute>) -> Result<Vec<PracticeMatch>> {
+        self.practice_matches_excluding(routes, Vec::new()).await
+    }
+
+    /// As [`Library::practice_matches`], but a drawing of one of the `excluded` exercises, in
+    /// any lesson version, never counts as the earlier evidence for a route.
+    pub async fn practice_matches_excluding(
+        &self,
+        routes: Vec<PracticeRoute>,
+        excluded: Vec<NotEvidence>,
+    ) -> Result<Vec<PracticeMatch>> {
         self.dispatch(move |repo| {
+            // The engine takes text parameters, not lists: the keys travel space-separated,
+            // and a slug never holds a space or a slash.
+            let mut keys = Vec::with_capacity(excluded.len());
+            for e in &excluded {
+                validate_id(&e.lesson)?;
+                validate_id(&e.exercise)?;
+                keys.push(format!("{}/{}", e.lesson, e.exercise));
+            }
             repo.engine()?.transaction(|engine| {
                 let mut matches = Vec::new();
                 for route in routes {
@@ -37,8 +63,11 @@ impl Library {
                          MERGE (u)-[:TEACHES]->(s) MERGE (p)-[:USES]->(s) RETURN p.id",
                         &params,
                     )?;
-                    let rows =
-                        engine.query(include_str!("../queries/practice_match.cypher"), &params)?;
+                    let [project, lesson, skill] = params;
+                    let rows = engine.query(
+                        include_str!("../queries/practice_match.cypher"),
+                        &[project, lesson, skill, ("excluded", json!(keys.join(" ")))],
+                    )?;
                     if let Some(earlier) = decode_attempts(rows)?.pop() {
                         matches.push(PracticeMatch { route, earlier });
                     }

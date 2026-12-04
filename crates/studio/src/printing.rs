@@ -129,6 +129,8 @@ struct Card {
     /// Where the exercise sits in the lesson, such as "Step 2 · Worked example".
     exercise: String,
     prompt: String,
+    /// The step's headline, supporting text and drill target, as the lesson screen shows them.
+    words: String,
     criterion: String,
     transfer: String,
     reference: Option<(PathBuf, String, String)>,
@@ -171,6 +173,7 @@ impl Card {
             title: lesson.title.clone(),
             exercise,
             prompt,
+            words: crate::player::step_html(&crate::player::lesson_step(lesson, stage)),
             criterion: criterion.prompt.clone(),
             transfer: lesson.transfer.prompt.clone(),
             reference,
@@ -181,10 +184,10 @@ impl Card {
 
     fn render(&self) -> Result<String> {
         let mut body = format!(
-            "<p class=\"meta\">Drawing Studio · Exercise card</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2><p>{}</p>",
+            "<p class=\"meta\">Drawing Studio · Exercise card</p><h1>{}</h1><p class=\"meta\">{}</p><h2>Draw</h2>{}",
             escape_html(&self.title),
             escape_html(&self.exercise),
-            escape_html(&self.prompt)
+            self.words
         );
         if let Some(clock) = &self.clock {
             body.push_str(clock);
@@ -572,7 +575,35 @@ mod tests {
             .render()
             .unwrap();
         assert!(!transfer.contains("data:image/png"));
-        assert!(transfer.contains(&escape_html(&lesson.transfer.prompt)));
+        let words = crate::player::lesson_step(lesson, lesson.steps.len());
+        assert!(transfer.contains(&crate::player::step_html(&words)));
+        assert!(!transfer.contains("Try a fresh subject"));
+    }
+    /// A format 2 drill's card leads with its authored headline and repetition target, and
+    /// says its authored minutes once, in the clock paragraph.
+    #[test]
+    fn a_drill_card_shows_its_headline_minutes_and_target() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/format-2");
+        let pack = Pack::load(root).unwrap();
+        let lesson = &pack.lessons[0];
+        let card = Card::for_lesson(lesson, 1).render().unwrap();
+        assert!(card.contains("Step 2 · Drill"));
+        assert!(card.contains(
+            "<h2>Draw</h2><p><strong>Pull thirty light lines</strong></p><p>Fill a margin"
+        ));
+        assert!(card.contains("<p>Repeat 30 times.</p>"));
+        assert_eq!(card.matches("2 minutes").count(), 1, "{card}");
+        if let Some(path) = std::env::var_os("DLE_DRILL_CARD_OUT") {
+            std::fs::write(path, &card).unwrap();
+        }
+        // A format 1 prompt that opens with its time says it once too.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = Pack::load(root).unwrap();
+        let mug = pack.lesson("mug").unwrap();
+        let card = Card::for_lesson(mug, 0).render().unwrap();
+        assert!(mug.steps[0].prompt.starts_with("3 minutes · "));
+        assert_eq!(card.matches("3 minutes").count(), 1, "{card}");
     }
     /// A printed card for a step with a demonstration carries its stills and text steps.
     #[test]
