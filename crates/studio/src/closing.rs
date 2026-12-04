@@ -6,21 +6,21 @@ use crate::theme::rgb;
 use chrono::{Datelike, Local, NaiveDate, TimeZone};
 use gpui::{prelude::*, *};
 use std::path::PathBuf;
-use studio_curriculum::{Lesson, StepKind};
+use studio_curriculum::{Lesson, Pack, StepKind};
 use studio_library::Attempt;
 
 /// Widest reading column of the lesson close, in multiples of the base text size.
 const CLOSE_MEASURE_REMS: f32 = 66.;
-/// Narrowest content width, in multiples of the base text size, at which the session's first
-/// and last drawings sit side by side; below it they stack.
-const CLOSE_PAIR_MIN_REMS: f32 = 34.;
+/// Minimum comfortable width of a pinned sheet at the current text scale.
+const PINNED_SHEET_REMS: f32 = 14.;
 
 /// The close of the lesson on show, and the session's drawings read for it.
 #[derive(Default)]
 pub(super) struct LessonClose {
     open: bool,
     loading: bool,
-    /// The first and last drawing of the session, oldest first: none, one or two.
+    load_number: u64,
+    /// Every drawing in the latest local practice day, in capture order.
     drawings: Vec<SessionDrawing>,
     error: Option<String>,
 }
@@ -87,9 +87,9 @@ fn workshop_prefix(workshop: &str) -> Option<&'static str> {
         .map(|(_, prefix)| *prefix)
 }
 
-/// The first and last of `lesson`'s drawings from its latest session, oldest first. A session
+/// All of `lesson`'s drawings from its latest session, oldest first. A session
 /// is the drawings saved on the same day, by `day`, as the most recent one.
-fn session_ends<'a>(
+fn session_attempts<'a>(
     attempts: &'a [Attempt],
     lesson: &str,
     day: impl Fn(i64) -> Option<NaiveDate>,
@@ -100,16 +100,8 @@ fn session_ends<'a>(
         return vec![];
     };
     let session = day(last.captured_at_ms);
-    let first = mine
-        .iter()
-        .copied()
-        .find(|a| day(a.captured_at_ms) == session)
-        .unwrap_or(last);
-    if first.id == last.id {
-        vec![last]
-    } else {
-        vec![first, last]
-    }
+    mine.retain(|a| day(a.captured_at_ms) == session);
+    mine
 }
 
 pub(super) fn local_day(ms: i64) -> Option<NaiveDate> {
@@ -146,12 +138,79 @@ pub(super) fn made_at(lesson: Option<&Lesson>, exercise: &str) -> String {
     }
 }
 
-/// A next-step card: what to do, and the lesson it opens, or the catalog without one.
+/// An actionable practice direction and its installed lesson.
 struct NextStep {
     eyebrow: String,
     title: String,
     body: Option<String>,
-    lesson: Option<usize>,
+    lesson: usize,
+}
+
+/// Keep author-directed workshops first, then lessons that build on the current one.
+fn next_cards(pack: &Pack, source: usize, mut following: Vec<usize>) -> Vec<NextStep> {
+    let lesson = &pack.lessons[source];
+    let mut cards = Vec::new();
+    let mut used = std::collections::HashSet::from([source]);
+    for step in lesson
+        .steps
+        .iter()
+        .filter(|step| step.kind == StepKind::Reflection)
+    {
+        for route in directions(&step.prompt) {
+            let Some(prefix) = workshop_prefix(&route.workshop) else {
+                continue;
+            };
+            let Some(position) = following
+                .iter()
+                .position(|&i| pack.lessons[i].id.starts_with(prefix))
+            else {
+                continue;
+            };
+            let index = following.remove(position);
+            used.insert(index);
+            cards.push(NextStep {
+                eyebrow: route.workshop,
+                title: pack.lessons[index].title.clone(),
+                body: Some(route.instruction),
+                lesson: index,
+            });
+            if cards.len() == 3 {
+                return cards;
+            }
+        }
+    }
+    // A terminal lesson may have no direct successors. Prefer shared skills, then the
+    // next lessons in taught order, wrapping once at the end of the catalogue.
+    let mut order = pack.catalogue_order();
+    if let Some(position) = order.iter().position(|&i| i == source) {
+        let count = order.len();
+        order.rotate_left((position + 1) % count);
+    }
+    let related = order.iter().copied().filter(|&i| {
+        pack.lessons[i]
+            .skills
+            .iter()
+            .any(|s| lesson.skills.contains(s))
+    });
+    for (index, label) in following
+        .into_iter()
+        .map(|i| (i, "Build on this lesson"))
+        .chain(related.map(|i| (i, "Practise the same skill")))
+        .chain(order.iter().copied().map(|i| (i, "Explore another lesson")))
+    {
+        if used.insert(index) {
+            cards.push(NextStep {
+                eyebrow: label.into(),
+                title: pack.lessons[index].title.clone(),
+                body: None,
+                lesson: index,
+            });
+            if cards.len() == 3 {
+                break;
+            }
+        }
+    }
+    cards
 }
 
 impl Player {
@@ -207,14 +266,16 @@ impl Player {
         };
         let lesson = self.lesson().id.clone();
         self.desk.close.loading = true;
+        self.desk.close.load_number = self.desk.close.load_number.wrapping_add(1);
+        let load_number = self.desk.close.load_number;
         cx.spawn(async move |this, cx| {
             let result: anyhow::Result<Vec<SessionDrawing>> = async {
                 let attempts = library.portfolio().await?;
                 let mut drawings = vec![];
-                for attempt in session_ends(&attempts, &lesson, local_day) {
+                for attempt in session_attempts(&attempts, &lesson, local_day) {
                     let image = match attempt.media.clone() {
-                        // Straightened photos line up side by side; others show as taken.
-                        Some(media) => library.display_path(media).await.ok(),
+                        // The wall uses cached previews, like the Flat file grid.
+                        Some(media) => library.thumbnail_path(media).await.ok(),
                         None => None,
                     };
                     drawings.push(SessionDrawing {
@@ -227,7 +288,10 @@ impl Player {
             .await;
             let _ = this.update(cx, |this, cx| {
                 // A late answer for a lesson the learner has since left is not this close's.
-                if this.lesson().id != lesson {
+                if this.lesson().id != lesson
+                    || !this.desk.close.open
+                    || load_number != this.desk.close.load_number
+                {
                     return;
                 }
                 let close = &mut this.desk.close;
@@ -251,55 +315,11 @@ impl Player {
         .detach();
     }
 
-    /// The workshop directions of the lesson's reflection steps, each opening the workshop's
-    /// next lesson, then every other lesson that builds on this one.
     fn next_steps(&self) -> Vec<NextStep> {
-        let lesson = self.lesson();
-        let mut following = self.next_lessons(self.lesson);
-        let mut steps = Vec::new();
-        for step in lesson
-            .steps
-            .iter()
-            .filter(|s| s.kind == StepKind::Reflection)
-        {
-            for direction in directions(&step.prompt) {
-                let opens = workshop_prefix(&direction.workshop).and_then(|prefix| {
-                    let at = following
-                        .iter()
-                        .position(|&i| self.pack.lessons[i].id.starts_with(prefix))?;
-                    Some(following.remove(at))
-                });
-                steps.push(NextStep {
-                    eyebrow: direction.workshop,
-                    title: direction.instruction,
-                    body: opens.map(|i| format!("Opens “{}”", self.pack.lessons[i].title)),
-                    lesson: opens,
-                });
-            }
-        }
-        for index in following {
-            steps.push(NextStep {
-                eyebrow: "Next lesson".into(),
-                title: self.pack.lessons[index].title.clone(),
-                body: None,
-                lesson: Some(index),
-            });
-        }
-        if steps.is_empty() {
-            steps.push(NextStep {
-                eyebrow: "Next lesson".into(),
-                title: "Choose any lesson".into(),
-                body: Some("Opens the lesson list".into()),
-                lesson: None,
-            });
-        }
-        steps
+        next_cards(&self.pack, self.lesson, self.next_lessons(self.lesson))
     }
 
-    fn open_next_step(&mut self, lesson: Option<usize>, cx: &mut Context<Self>) {
-        let Some(index) = lesson else {
-            return self.show_browser(cx);
-        };
+    fn open_next_step(&mut self, index: usize, cx: &mut Context<Self>) {
         self.lesson = index;
         self.go_to(0);
         self.refocus = true;
@@ -352,7 +372,7 @@ impl Player {
             // cannot override the box's height.
             Some(image) => picture("photo", format!("Photo of the page, {label}"))
                 .w(px(inner))
-                .h_48()
+                .h(crate::theme::PINNED_PHOTO_HEIGHT)
                 .relative()
                 .overflow_hidden()
                 .bg(rgb(crate::theme::SURFACE_STAGE))
@@ -368,7 +388,7 @@ impl Player {
             None => div()
                 .id("on-paper")
                 .w(px(inner))
-                .h_48()
+                .h(crate::theme::PINNED_PHOTO_HEIGHT)
                 .flex()
                 .flex_col()
                 .justify_center()
@@ -377,7 +397,14 @@ impl Player {
                 .border_1()
                 .border_dashed()
                 .border_color(rgb(crate::theme::BORDER))
-                .child(words("on-paper-label", "On paper"))
+                .child(words(
+                    "on-paper-label",
+                    if a.media.is_some() {
+                        "Photo unavailable"
+                    } else {
+                        "On paper"
+                    },
+                ))
                 .child(div().text_xl().child(words(
                     "on-paper-page",
                     page.clone().unwrap_or("No page noted".into()),
@@ -418,25 +445,22 @@ impl Player {
             [] => "Lesson practised".into(),
         };
         let close = &self.desk.close;
-        // Two drawings sit side by side when each still has a readable width.
-        let paired = content >= CLOSE_PAIR_MIN_REMS * rem;
-        let panel_width = if paired {
-            (content - rem) / 2.
-        } else {
-            content
-        };
+        let columns = ((content / (PINNED_SHEET_REMS * rem)).floor() as usize)
+            .clamp(1, 3)
+            .min(close.drawings.len().max(1));
+        let sheet_width = ((content - (columns - 1) as f32 * margin) / columns as f32 - 1.).floor();
         let drawings = div()
             .w(px(content))
             .flex()
+            .flex_wrap()
             .gap(crate::theme::GAP_SECTION)
-            .when(!paired, |row| row.flex_col())
             .children(close.drawings.iter().enumerate().map(|(n, drawing)| {
-                let label = match (close.drawings.len(), n) {
-                    (1, _) => "Your drawing",
-                    (_, 0) => "First drawing",
-                    _ => "Latest drawing",
-                };
-                self.drawing_panel(label, drawing, panel_width, rem)
+                self.drawing_panel(
+                    &format!("Sheet {} of {}", n + 1, close.drawings.len()),
+                    drawing,
+                    sheet_width,
+                    rem,
+                )
             }));
         let keep_page = div()
             .w(px(content))
@@ -567,7 +591,7 @@ impl Player {
                         el.child(status("close-status", error))
                     })
                     .when(!close.loading && !close.drawings.is_empty(), |el| {
-                        el.child(drawings)
+                        el.child(heading("pin-up-heading", 2, "Your session pin-up").font_family(crate::theme::DISPLAY_FAMILY).text_xl()).child(drawings)
                     })
                     .when(!close.loading && close.drawings.is_empty(), |el| {
                         el.child(keep_page)
@@ -581,6 +605,46 @@ impl Player {
                     .child(cards),
             )
             .into_any_element()
+    }
+
+    pub(in crate::player) fn pinup_reading_view(&self) -> anyhow::Result<(String, String)> {
+        use crate::printing::escape_html as html;
+        let title = format!("Your session pin-up · {}", self.lesson().title);
+        let mut body = format!("<h1>{}</h1>", html(&title));
+        if self.desk.close.drawings.is_empty() {
+            body.push_str("<p>Record a drawing to pin your page here.</p>");
+        }
+        for (n, sheet) in self.desk.close.drawings.iter().enumerate() {
+            let a = &sheet.attempt;
+            body.push_str(&format!(
+                "<h2>Sheet {} of {}</h2><p>{}</p>",
+                n + 1,
+                self.desk.close.drawings.len(),
+                html(&when(a.captured_at_ms))
+            ));
+            if let Some(page) = &a.paper_page {
+                body.push_str(&format!("<p>Notebook page {}</p>", html(page)));
+            }
+            if let Some(image) = &sheet.image {
+                body.push_str(&crate::player::accessibility::reading_image(
+                    image,
+                    &format!("Sheet {}", n + 1),
+                )?);
+            }
+            if !a.judgment.observation.is_empty() {
+                body.push_str(&format!("<p>{}</p>", html(&a.judgment.observation)));
+            }
+        }
+        body.push_str("<h2>Choose what to draw next</h2><ul>");
+        for route in self.next_steps() {
+            body.push_str(&format!(
+                "<li>{} · {}</li>",
+                html(&route.eyebrow),
+                html(&route.title)
+            ));
+        }
+        body.push_str("</ul>");
+        Ok((title, body))
     }
 
     /// The close's footer: record another drawing, or go back to the last step.
@@ -622,7 +686,7 @@ impl Player {
 
 #[cfg(test)]
 mod tests {
-    use super::{Direction, directions, session_ends, workshop_prefix};
+    use super::{Direction, directions, session_attempts, workshop_prefix};
     use chrono::{DateTime, NaiveDate};
     use studio_curriculum::Pack;
     use studio_library::{Attempt, Judgment, JudgmentSource, Outcome, PracticeMode, Uuid};
@@ -667,16 +731,42 @@ mod tests {
             attempt("mug", monday + DAY + 11 * HOUR),
             attempt("mug", monday + DAY + 10 * HOUR + 30),
         ];
-        let ends = session_ends(&saved, "mug", utc_day);
-        assert_eq!(ends.len(), 2);
+        let ends = session_attempts(&saved, "mug", utc_day);
+        assert_eq!(ends.len(), 3);
         assert_eq!(
             ends[0].id, saved[1].id,
             "first of the latest day, not of all time"
         );
-        assert_eq!(ends[1].id, saved[3].id, "the latest drawing");
+        assert_eq!(ends[1].id, saved[4].id, "the middle drawing stays pinned");
+        assert_eq!(ends[2].id, saved[3].id, "the latest drawing");
         let one = [attempt("mug", monday)];
-        assert_eq!(session_ends(&one, "mug", utc_day).len(), 1);
-        assert!(session_ends(&saved, "values", utc_day).is_empty());
+        assert_eq!(session_attempts(&one, "mug", utc_day).len(), 1);
+        assert!(session_attempts(&saved, "values", utc_day).is_empty());
+    }
+
+    #[test]
+    fn every_bundled_close_has_three_distinct_lesson_destinations() {
+        let pack = Pack::load(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio"),
+        )
+        .unwrap();
+        for (i, lesson) in pack.lessons.iter().enumerate() {
+            let following = pack
+                .lessons
+                .iter()
+                .enumerate()
+                .filter(|(_, l)| l.prerequisites.contains(&lesson.id))
+                .map(|(index, _)| index)
+                .collect();
+            let cards = super::next_cards(&pack, i, following);
+            let ids = cards
+                .iter()
+                .map(|card| card.lesson)
+                .collect::<std::collections::HashSet<_>>();
+            assert_eq!(cards.len(), 3, "{}", lesson.id);
+            assert_eq!(ids.len(), 3);
+            assert!(!ids.contains(&i));
+        }
     }
 
     #[test]
