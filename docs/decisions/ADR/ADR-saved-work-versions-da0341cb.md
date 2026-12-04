@@ -1,10 +1,13 @@
 ---
 type: ADR
+decided_by: Project owner
+decided_on: 2026-12-03
+decision_ref: Owner's answers to the planning coordinator on 2026-12-03 (the rule, then this note), recorded on issue I-lesson-version-policy
 issue_ids:
   - I-lesson-version-policy
 name: ADR-saved-work-versions-da0341cb
 proposed_on: 2026-12-03
-status: proposed
+status: accepted
 title: Match saved work to a lesson by its exercise and check, not by its version
 REFINES:
   - "[[ADR/ADR-learner-library-e4fb4238]]"
@@ -29,3 +32,5 @@ Authors break the link only on purpose. They give a step a new ID when its task 
 ## Consequences and verification
 
 The studio's lookups in the sketchbook, comparison, lesson close, portfolio and review window follow the rule through one helper. The loader exposes `Lesson::stage_of` and `Lesson::keeps_saved_work`. Moving a step keeps the link, and resume lands on the same step at its new position. An author who changes a step's task but keeps its ID would keep the link, as the existing ID rule already implies. No check yet detects that mistake. The rule is stated in `content/schema/README.md` under "Saved work across versions" and in `crates/library/STORAGE.md`. `crates/library/tests/lesson_versions.rs` verifies it on the native engine, and the curriculum and studio unit tests verify the matching. Evidence from the running studio is recorded on I-lesson-version-policy.
+
+Outcome (2026-12-03): accepted by the project owner, including the judgement that a reworded self-check prompt is a changed check and detaches earlier drawings from that check.

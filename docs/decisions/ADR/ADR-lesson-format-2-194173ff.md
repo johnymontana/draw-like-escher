@@ -1,5 +1,8 @@
 ---
 type: ADR
+decided_by: Project owner
+decided_on: 2026-12-03
+decision_ref: Owner's answer to the planning coordinator on 2026-12-03 after seeing the graphite prototype's captures and macOS frame times, recorded on issue I-demo-format-decision
 issue_ids:
   - I-graphite-prototype
   - I-demo-format-decision
@@ -10,7 +13,7 @@ issue_ids:
   - I-hand-photos
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
-status: proposed
+status: accepted
 title: Add stroke-data demonstrations in lesson format 2, under the learner's control
 REFINES:
   - "[[ADR/ADR-offline-studio-5cb7ce60]]"
@@ -53,3 +56,10 @@ The graphite look relies on overlapping translucent paths building up tone. That
 **Evidence (I-graphite-prototype, macOS only, 2026-12-03).** The prototype found the following on an M4 Max under macOS 26 with `gpui-pre` 0.3.15. Separate translucent paths build up tone exactly as source-over predicts: k paths at alpha 0.25 measure 1 − 0.75^k to within 0.003. Overlaps inside one path do not add, so every sub-ribbon must be its own path. A single ribbon never darkens where it folds or crosses itself, which is unlike graphite where it crosses or retraces. Such strokes should be authored as separate strokes. In a release build, with finished strokes kept in cached views, every count tried held 60 fps, up to 2400 strokes of 4 paths (3.3 ms of main-thread time per frame). Without view caching the limit was 600 strokes, and rebuilding every path every frame it was 300. The proposed budget is 300 strokes of 4 paths per demonstration until slower machines are measured. The look reads as pencil hatching at viewing distance and as a digital pencil brush up close. Reduced motion shows six stills with text steps and requests no frames. Linux with Intel and with AMD graphics has not been measured, so the evidence for this decision is incomplete. [Method, numbers and captures](../../evidence/graphite-prototype.md)
 
 Verify that a format 1 pack loads, that a malformed demonstration file is rejected with a clear message, that every demonstration can be operated by keyboard, and that reduced motion shows stills. Revisit if the prototype cannot hold a steady frame rate, or if a later framework release adds a video decoder that works on both platforms.
+
+Outcome (2026-12-03): accepted by the project owner on the macOS evidence above, with these terms.
+
+- **Budget.** A demonstration holds at most 300 strokes of 4 paths until Linux with Intel and with AMD graphics, and a slower Mac, have been measured. Those measurements are an outstanding check for the demonstrations milestone, and demonstrations do not ship on Linux before them.
+- **What a demonstration is for.** It shows how a mark is made: speed, taper, direction and order. It is not a tonal target. A stroke that crosses or retraces itself is authored as separate strokes.
+- **Real hands.** Grip, sharpening, measuring and lifting are photographed still sequences, stepped by the same player.
+- **Clock.** On a timed step the studio clock is visible and silent by default, and one key hides it. It never advances the lesson and never records lateness.
