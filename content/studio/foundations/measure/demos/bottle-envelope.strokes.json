@@ -1,0 +1,253 @@
+{
+  "svg": "bottle-envelope.strokes.svg",
+  "title": "Place the longest bottle edges first",
+  "speed": 340,
+  "pause_ms": 400,
+  "strokes": [
+    {
+      "shape": "#wall-one",
+      "tone": 0.76,
+      "pressure": [
+        0.55,
+        0.8,
+        0.74,
+        0.55
+      ],
+      "width": [
+        1,
+        3.6
+      ],
+      "pace": "steady",
+      "duration_ms": 1050,
+      "pause_ms": 150,
+      "caption": "Begin at the left. The body wall is one of the two longest straight directions. Draw its full height with a light HB."
+    },
+    {
+      "shape": "#n1",
+      "tone": 0.83,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2,
+        2
+      ],
+      "duration_ms": 220,
+      "pause_ms": 0,
+      "still": "First wall: one uninterrupted guide establishes the body height."
+    },
+    {
+      "shape": "#wall-two",
+      "tone": 0.76,
+      "pressure": [
+        0.55,
+        0.8,
+        0.74,
+        0.55
+      ],
+      "width": [
+        1,
+        3.6
+      ],
+      "pace": "steady",
+      "duration_ms": 1050,
+      "pause_ms": 450,
+      "caption": "Place the other long wall the measured width away. Compare the space between them with the height."
+    },
+    {
+      "shape": "#n2",
+      "tone": 0.83,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2,
+        2
+      ],
+      "duration_ms": 220,
+      "pause_ms": 0
+    },
+    {
+      "shape": "#base",
+      "tone": 0.76,
+      "pressure": [
+        0.55,
+        0.8,
+        0.74,
+        0.55
+      ],
+      "width": [
+        1,
+        3.6
+      ],
+      "pace": "steady",
+      "duration_ms": 700,
+      "pause_ms": 450,
+      "caption": "Join the two feet with the next longest segment, the base."
+    },
+    {
+      "shape": "#n3",
+      "tone": 0.83,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2,
+        2
+      ],
+      "duration_ms": 220,
+      "pause_ms": 0,
+      "still": "The first three numbered segments establish the height and body width before any shoulders or label."
+    },
+    {
+      "shape": "#shoulder-one",
+      "tone": 0.76,
+      "pressure": [
+        0.55,
+        0.8,
+        0.74,
+        0.55
+      ],
+      "width": [
+        1,
+        3.6
+      ],
+      "pace": "steady",
+      "duration_ms": 700,
+      "pause_ms": 450,
+      "caption": "Angle the first shoulder inside the measured width. Its length is shorter than the base."
+    },
+    {
+      "shape": "#n4",
+      "tone": 0.83,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2,
+        2
+      ],
+      "duration_ms": 220,
+      "pause_ms": 0
+    },
+    {
+      "shape": "#shoulder-two",
+      "tone": 0.76,
+      "pressure": [
+        0.55,
+        0.8,
+        0.74,
+        0.55
+      ],
+      "width": [
+        1,
+        3.6
+      ],
+      "pace": "steady",
+      "duration_ms": 700,
+      "pause_ms": 450,
+      "caption": "Compare the far shoulder with the first. Check the level of the two top corners."
+    },
+    {
+      "shape": "#n5",
+      "tone": 0.83,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2,
+        2
+      ],
+      "duration_ms": 220,
+      "pause_ms": 0
+    },
+    {
+      "shape": "#cap",
+      "tone": 0.76,
+      "pressure": [
+        0.55,
+        0.8,
+        0.74,
+        0.55
+      ],
+      "width": [
+        1,
+        3.6
+      ],
+      "pace": "steady",
+      "duration_ms": 700,
+      "pause_ms": 450,
+      "caption": "Close the short top last. Now the whole bottle fits in six ranked straight strokes."
+    },
+    {
+      "shape": "#n6",
+      "tone": 0.83,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2,
+        2
+      ],
+      "duration_ms": 220,
+      "pause_ms": 0,
+      "still": "Six segments form the envelope. The two long walls, base, two shoulders and short top are numbered in drawing order."
+    },
+    {
+      "shape": "#label",
+      "tone": 0.7,
+      "pressure": [
+        0.6,
+        0.8,
+        0.7
+      ],
+      "width": [
+        1,
+        3.2
+      ],
+      "duration_ms": 1650,
+      "pause_ms": 900,
+      "caption": "The example on the right starts at the label. There is no boundary to stop it growing.",
+      "still": "The label alone on the right already spans farther than the measured body on the left."
+    },
+    {
+      "shape": "#stripe",
+      "tone": 0.7,
+      "pressure": [
+        0.6,
+        0.8,
+        0.7
+      ],
+      "width": [
+        1,
+        3.2
+      ],
+      "duration_ms": 1650,
+      "pause_ms": 900,
+      "caption": "An extra detail on the label fixes attention on its pattern instead of the whole bottle."
+    },
+    {
+      "shape": "#wide",
+      "tone": 0.7,
+      "pressure": [
+        0.6,
+        0.8,
+        0.7
+      ],
+      "width": [
+        1,
+        3.2
+      ],
+      "duration_ms": 1650,
+      "pause_ms": 900,
+      "caption": "To fit the label, the body spreads sideways. Compare the two envelopes at their midpoints; start the next attempt with the two long walls.",
+      "still": "The right-hand bottle is too wide for the same height. The smaller left envelope preserved the observed ratio before any label was added."
+    }
+  ]
+}

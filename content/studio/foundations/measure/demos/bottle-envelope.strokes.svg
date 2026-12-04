@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 319">
+  <title>Number the longest bottle envelope segments first</title>
+  <path id="wall-one" d="M 100 108 L 100 267" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(79 169)"><path id="n1" d="M 0 6 L 5 0 V 14" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path id="wall-two" d="M 232 108 L 232 267" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(241 169)"><path id="n2" d="M 0 2 Q 5 -2 9 2 Q 13 7 1 14 H 10" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path id="base" d="M 100 267 L 232 267" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(162 278)"><path id="n3" d="M 0 1 Q 12 -2 9 5 Q 8 7 3 7 Q 12 7 10 12 Q 8 16 0 13" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path id="shoulder-one" d="M 100 108 L 144 56" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(100 67)"><path id="n4" d="M 7 14 V 0 L 0 9 H 10" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path id="shoulder-two" d="M 232 108 L 188 56" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(223 67)"><path id="n5" d="M 10 0 H 1 V 6 Q 12 4 10 11 Q 8 17 0 13" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path id="cap" d="M 144 56 L 188 56" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(161 28)"><path id="n6" d="M 9 1 Q 1 -1 1 8 Q 1 16 7 14 Q 14 11 8 7 Q 6 5 2 8" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path id="label" d="M 381 146 L 529 146 L 529 201 L 381 201 Z" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="stripe" d="M 396 172 Q 418 157 446 172 T 504 170" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="wide" d="M 357 266 L 357 117 L 404 59 L 485 59 L 554 120 L 554 266 Z" fill="none" stroke="#47463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

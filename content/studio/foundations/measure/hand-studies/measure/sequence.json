@@ -3,6 +3,16 @@
   "title": "Keep a sight measurement with your thumb",
   "photographs": [
     {
+      "right": "elbow-right-0.jpg",
+      "left": "elbow-left-0.jpg",
+      "text": "From the side, check the distance between the eye and pencil. Extend your measuring arm until the elbow is straight. Stand or sit in one place for every sighting."
+    },
+    {
+      "right": "elbow-right-1.jpg",
+      "left": "elbow-left-1.jpg",
+      "text": "Compare this bent elbow. The pencil is closer to the eye and the same thumb span now covers a different part of the subject. Straighten the elbow and take a fresh sighting."
+    },
+    {
       "right": "right-0.jpg",
       "left": "left-0.jpg",
       "text": "Sit in one place and extend your measuring arm fully. Close one eye and sight the upright pencil against the box."
@@ -31,6 +41,11 @@
       "right": "right-5.jpg",
       "left": "left-5.jpg",
       "text": "Sight the point against the side of the box. Use the thumbnail to see where one span ends across its width. Repeat on your own subject."
+    },
+    {
+      "right": "count-right.jpg",
+      "left": "count-left.jpg",
+      "text": "Read the two numbered spans from the pencil tip across the box. The first ends near the thumbnail, and a second of about the same length reaches the far side. On your bottle, count full spans plus any fraction left over."
     }
   ]
 }
