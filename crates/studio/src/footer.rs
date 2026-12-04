@@ -395,7 +395,10 @@ impl Player {
             .items_center()
             .gap(crate::theme::GAP_ROW)
             .child(self.tray_toggle(cx))
-            .when(self.tray, |row| row.child(self.tray(cx)))
+            .when(
+                self.tray || self.presentation.keys.keycaps.is_some(),
+                |row| row.child(self.tray(cx)),
+            )
             .child(div().flex_1())
             .when(self.stage > 0, |row| {
                 row.child(self.key_button("step-back", "Back", Some("←"), Command::Back, false, cx))

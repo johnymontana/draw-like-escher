@@ -115,7 +115,9 @@ impl Player {
         // The system's reduce-motion setting can change while the studio runs: read it again
         // whenever the window comes forward.
         cx.observe_window_activation(window, |this, window, cx| {
-            if window.is_window_active() {
+            if !window.is_window_active() {
+                crate::shortcut_preferences::show_keycaps(false, cx);
+            } else {
                 this.refresh_home_day(cx);
                 if this.presentation.follow_system_motion(cx) {
                     cx.notify();
@@ -415,6 +417,7 @@ impl Render for Player {
                     "Finding your place…",
                 ));
         }
+        self.presentation.keys.keycaps = crate::shortcut_preferences::keycaps(cx);
         let studio = self.studio(window, cx);
         let studio = self.frame(studio, cx);
         // A control met for the first time gets its lasting focus handle, and the window draws

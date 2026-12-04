@@ -115,6 +115,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Window | Minimize | ⌘M | `cmd-m` | `studio::MinimizeWindow` |
 | Help | Keyboard Shortcuts |  |  | `studio::KeyboardShortcuts` |
 | Help | Reading View | F1 | `f1` | `studio::ReadingView` |
+| Help | Show Keycaps | ? | `?` | `studio::ShowKeycaps` |
 
 ## Linux
 
@@ -217,4 +218,5 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Practice | Open Original Study | O | `o` | `studio::OpenOriginalStudy` |
 | Help | Keyboard Shortcuts |  |  | `studio::KeyboardShortcuts` |
 | Help | Reading View | F1 | `f1` | `studio::ReadingView` |
+| Help | Show Keycaps | ? | `?` | `studio::ShowKeycaps` |
 

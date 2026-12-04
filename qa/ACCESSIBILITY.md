@@ -6,6 +6,8 @@ The main window is one window with four rooms on a rail at its left edge: the **
 
 Every shortcut is a named action bound in a key context. [KEYBOARD_ACTIONS.md](KEYBOARD_ACTIONS.md) lists each action, its keys and its context. The table is generated from `crates/studio/src/keymap.rs`, and `cargo test -p drawing-studio` fails when it is stale. The sketchbook, record form, portfolio and skill evidence answer the same global keys as the lesson: **B** sketchbook, **L** all lessons, **S** record a drawing, **F1**, **F2**, the text-size keys, **Page Up**, **Page Down** and **Escape**. **P** opens the portfolio and **E** opens skill evidence from any desk screen. Letters typed into a text field stay in the field.
 
+The table lists the default keys. Under **Display → Keyboard shortcuts**, turn off unmodified letter shortcuts or enter two letters and choose **Swap keys**. A swap applies in every room and survives restarting the studio. Hold **?** in a room to see its current keycaps, then release it to return to the drawing. **Help → Keyboard Shortcuts** lists the active bindings. Test with a disposable learner directory so the test preserves the learner’s keyboard layout.
+
 A letter now means one thing in every window. These shortcuts changed:
 
 | Window | Before | Now | Why |

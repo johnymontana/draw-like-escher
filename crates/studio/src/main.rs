@@ -14,6 +14,7 @@ mod player;
 mod printing;
 mod revision;
 mod saved_work;
+mod shortcut_preferences;
 mod system_motion;
 mod terrain;
 mod theme;
@@ -76,6 +77,7 @@ fn main() -> anyhow::Result<()> {
                     .collect(),
             )
             .expect("load bundled studio typefaces");
+        shortcut_preferences::initialize(cx);
         keymap::bind(cx);
         menus::install(cx);
         cx.on_action(|_: &QuitStudio, cx| cx.quit());

@@ -10,6 +10,7 @@ actions!(
         QuitStudio,
         ReadingView,
         DisplayControls,
+        ShowKeycaps,
         LargerText,
         SmallerText,
         DefaultText,
@@ -161,6 +162,7 @@ const ROOM_TOOL: &str = "Studio > ToolFrame";
 
 /// One row of the keyboard table. The app reads only the binding; the table reads the rest.
 #[cfg_attr(not(test), allow(dead_code))]
+#[derive(Clone)]
 pub struct Shortcut {
     pub keys: &'static str,
     pub context: Option<&'static str>,
@@ -201,6 +203,18 @@ pub(crate) fn host_keys(keys: &'static str) -> &'static str {
 /// The complete keymap, in the order of the generated table.
 pub fn shortcuts() -> Vec<Shortcut> {
     let mut rows = vec![
+        row(
+            "?",
+            ShowKeycaps,
+            STUDIO_KEYS,
+            "Show the current shortcuts on controls while held",
+        ),
+        row(
+            "shift-/",
+            ShowKeycaps,
+            STUDIO_KEYS,
+            "Show keycaps on layouts that report Shift and slash",
+        ),
         row("secondary-q", QuitStudio, "", "Quit the studio"),
         row(
             "f1",
@@ -763,15 +777,19 @@ const ROOM_CONTEXTS: [&str; 4] = ["Lesson", "Reference", "Catalog", "Desk"];
 /// is bound to `NoAction` on the rail, which outranks the room's binding on the window root.
 /// The keys of every room (the `Studio` contexts) still work, and the rail's own Up and Down
 /// keep their actions.
+#[cfg(test)]
 pub fn rail_guards() -> Vec<KeyBinding> {
-    let all = shortcuts();
+    guards_for(&shortcuts())
+}
+
+fn guards_for(all: &[Shortcut]) -> Vec<KeyBinding> {
     let rail_keys: Vec<&str> = all
         .iter()
         .filter(|s| s.context == Some(RAIL))
         .map(|s| s.keys)
         .collect();
     let mut guarded: Vec<&'static str> = Vec::new();
-    for s in &all {
+    for s in all {
         let in_room = s
             .context
             .is_some_and(|c| ROOM_CONTEXTS.iter().any(|room| c.contains(room)));
@@ -785,10 +803,42 @@ pub fn rail_guards() -> Vec<KeyBinding> {
         .collect()
 }
 
-/// Register every studio shortcut with the application, and the rail's guards.
+/// Apply only bare-letter preferences. Menu availability still follows the canonical
+/// action table in `applies`, even when a command no longer has a shortcut.
+pub fn configured(cx: &App) -> Vec<Shortcut> {
+    let layout = crate::shortcut_preferences::current(cx);
+    shortcuts()
+        .into_iter()
+        .filter_map(|mut row| {
+            let key = layout.resolve(row.keys)?;
+            if key != row.keys {
+                row.binding = KeyBinding::load(
+                    key,
+                    row.binding.action().boxed_clone(),
+                    row.binding.predicate(),
+                    false,
+                    None,
+                    cx,
+                )
+                .expect("validated shortcut letter");
+                row.keys = key;
+            }
+            Some(row)
+        })
+        .collect()
+}
+
 pub fn bind(cx: &mut App) {
-    cx.bind_keys(shortcuts().into_iter().map(|s| s.binding));
-    cx.bind_keys(rail_guards());
+    let rows = configured(cx);
+    let guards = guards_for(&rows);
+    cx.bind_keys(rows.into_iter().map(|s| s.binding));
+    cx.bind_keys(guards);
+}
+
+/// GPUI dispatches bound actions on press; the matching release ends the transient overlay.
+pub fn releases_keycaps(event: &gpui::KeyUpEvent) -> bool {
+    matches!(event.keystroke.key.as_str(), "?" | "/")
+        || event.keystroke.key_char.as_deref() == Some("?")
 }
 
 #[cfg(test)]
