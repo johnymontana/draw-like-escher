@@ -1,6 +1,6 @@
 {
   "id": "maps-project",
-  "version": 3,
+  "version": 4,
   "title": "A pocket map for someone else",
   "skills": [
     "landmark-selection",
@@ -63,6 +63,12 @@
       "id": "slope-evidence",
       "skill": "contour-spacing",
       "prompt": "Can they show which flank is steeper by comparing the space for the same change in height?"
+    },
+    {
+      "id": "new-destination",
+      "skill": "landmark-selection",
+      "label": "Reach the new destination",
+      "prompt": "Starting with only the new destination, which branch did the reader take at the fork? Did that branch lead to the intended stop? Compare the turn to the first map."
     }
   ],
   "steps": [
@@ -125,6 +131,6 @@
   "transfer": {
     "id": "second-reader",
     "prompt": "Make a new pocket map for a different reader and destination, reversing the required turn at a fork. Only give them the destination. Ask them to trace it and point to the steeper flank without seeing your earlier sheets.",
-    "criterion": "route-test"
+    "criterion": "new-destination"
   }
 }

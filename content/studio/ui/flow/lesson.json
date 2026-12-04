@@ -1,6 +1,6 @@
 {
   "id": "ui-flow",
-  "version": 3,
+  "version": 4,
   "title": "Show what happens after a tap",
   "skills": [
     "interface-flow"
@@ -34,6 +34,12 @@
       "id": "check-flow",
       "skill": "interface-flow",
       "prompt": "Can a reader trace from entry to saved note, and recover a missing location without rewriting their observation?"
+    },
+    {
+      "id": "missing-sketch",
+      "skill": "interface-flow",
+      "label": "Recover a missing sketch",
+      "prompt": "When the map sketch is missing, can a reader keep the note, attach the sketch, and see that the attachment was saved? Trace the recovery and the ordinary path."
     }
   ],
   "steps": [
@@ -84,6 +90,6 @@
   "transfer": {
     "id": "independent",
     "prompt": "Draw a three-card flow for attaching a map sketch to a note. Add a recoverable state for a missing sketch. Trace both paths with a fresh reader or by shuffling.",
-    "criterion": "check-flow"
+    "criterion": "missing-sketch"
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "ui-project",
-  "version": 3,
+  "version": 4,
   "title": "Find yesterday’s note and repair its location",
   "skills": [
     "paper-prototype"
@@ -46,6 +46,12 @@
       "id": "check-project",
       "skill": "paper-prototype",
       "prompt": "Can a reader find yesterday’s observation, change its location and see that the corrected place was saved? What was their first action and where did they hesitate?"
+    },
+    {
+      "id": "landmark-repair",
+      "skill": "paper-prototype",
+      "label": "Correct a landmark",
+      "prompt": "Can a reader find the older map, correct the intended landmark and point to the saved correction? Record their first action and where they hesitated."
     }
   ],
   "steps": [
@@ -100,6 +106,6 @@
   "transfer": {
     "id": "independent",
     "prompt": "Design and test a paper flow for retrieving an older map and correcting a landmark. Save the changed card next to the earlier one.",
-    "criterion": "check-project"
+    "criterion": "landmark-repair"
   }
 }

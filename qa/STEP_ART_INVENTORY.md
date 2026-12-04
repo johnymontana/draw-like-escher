@@ -332,7 +332,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 1 | `build` | example | illustrated | `junction` |
 | 2 | `bridge` | example | illustrated | `junction` |
 | 3 | `walk` | practice | illustrated | `levels` · new, AI-drawn, awaiting illustrator review |
-| 4 | `mistake` | error | illustrated | `steps-down` · new, AI-drawn, awaiting illustrator review |
+| 4 | `mistake` | error | illustrated | `steps-down` · two flights with four equal rises and four equal drops |
 | 5 | `alter` | revision | illustrated | `level-join` · new, AI-drawn, awaiting illustrator review |
 | 6 | `follow` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
