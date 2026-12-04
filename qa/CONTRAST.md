@@ -11,9 +11,9 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 
 | Look | Pairs | Passing | Lowest text | Lowest other |
 | --- | --- | --- | --- | --- |
-| Daylight | 95 | 95 | 5.08:1 | 3.16:1 |
-| Dim | 95 | 95 | 7.06:1 | 3.03:1 |
-| High contrast | 95 | 95 | 8.31:1 | 3.55:1 |
+| Daylight | 96 | 96 | 5.08:1 | 3.16:1 |
+| Dim | 96 | 96 | 7.06:1 | 3.03:1 |
+| High contrast | 96 | 96 | 8.31:1 | 3.55:1 |
 
 ## Daylight
 
@@ -111,6 +111,7 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Mark | `CLOCK_TRACK` #8a8883 | `SHEET` #fbf8f1 | 3.34:1 | 3:1 | The studio clock's ring under the arc |
 | Mark | `DEMO_GRAPHITE` #2e2d2b | `DEMO_PAPER` #fbf8f1 | 12.97:1 | 3:1 | A demonstration's graphite, at full tone, on its plate |
 | Mark | `DEMO_GUIDE` #1f6fa8 | `DEMO_PAPER` #fbf8f1 | 5.08:1 | 3:1 | Pencil glyph and gaze dot over a demonstration |
+| Mark | `DEMO_GUIDE` #1f6fa8 | `DEMO_HALO` #ffffff | 5.39:1 | 3:1 | Pencil glyph outline on its wash, gaze ring on its edge |
 | Mark | `DEMO_GUIDE` #1f6fa8 | `BENCH` #c9c6be | 3.16:1 | 3:1 | A demonstration's pressure bar, on the bench under the plate |
 | Boundary | `DEMO_TRACK` #5f5e5a | `BENCH` #c9c6be | 3.80:1 | 3:1 | Scrubber and pressure tracks on the bench |
 | Selection | `DEMO_PLAYED` #3b3a38 | `BENCH` #c9c6be | 6.66:1 | 3:1 | The scrubber's played part and thumb |
@@ -211,6 +212,7 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Mark | `CLOCK_TRACK` #6f6b63 | `SHEET` #23211d | 3.03:1 | 3:1 | The studio clock's ring under the arc |
 | Mark | `DEMO_GRAPHITE` #2e2d2b | `DEMO_PAPER` #fbf8f1 | 12.97:1 | 3:1 | A demonstration's graphite, at full tone, on its plate |
 | Mark | `DEMO_GUIDE` #1f6fa8 | `DEMO_PAPER` #fbf8f1 | 5.08:1 | 3:1 | Pencil glyph and gaze dot over a demonstration |
+| Mark | `DEMO_GUIDE` #1f6fa8 | `DEMO_HALO` #ffffff | 5.39:1 | 3:1 | Pencil glyph outline on its wash, gaze ring on its edge |
 | Mark | `DEMO_GUIDE` #1f6fa8 | `BENCH` #121110 | 3.50:1 | 3:1 | A demonstration's pressure bar, on the bench under the plate |
 | Boundary | `DEMO_TRACK` #8a857b | `BENCH` #121110 | 5.14:1 | 3:1 | Scrubber and pressure tracks on the bench |
 | Selection | `DEMO_PLAYED` #d9d2c3 | `BENCH` #121110 | 12.54:1 | 3:1 | The scrubber's played part and thumb |
@@ -311,6 +313,7 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Mark | `CLOCK_TRACK` #595959 | `SHEET` #ffffff | 7.00:1 | 3:1 | The studio clock's ring under the arc |
 | Mark | `DEMO_GRAPHITE` #2e2d2b | `DEMO_PAPER` #fbf8f1 | 12.97:1 | 3:1 | A demonstration's graphite, at full tone, on its plate |
 | Mark | `DEMO_GUIDE` #0a4f8f | `DEMO_PAPER` #fbf8f1 | 7.83:1 | 3:1 | Pencil glyph and gaze dot over a demonstration |
+| Mark | `DEMO_GUIDE` #0a4f8f | `DEMO_HALO` #ffffff | 8.31:1 | 3:1 | Pencil glyph outline on its wash, gaze ring on its edge |
 | Mark | `DEMO_GUIDE` #0a4f8f | `BENCH` #d9d9d9 | 5.89:1 | 3:1 | A demonstration's pressure bar, on the bench under the plate |
 | Boundary | `DEMO_TRACK` #000000 | `BENCH` #d9d9d9 | 14.88:1 | 3:1 | Scrubber and pressure tracks on the bench |
 | Selection | `DEMO_PLAYED` #000000 | `BENCH` #d9d9d9 | 14.88:1 | 3:1 | The scrubber's played part and thumb |

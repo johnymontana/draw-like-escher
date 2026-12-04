@@ -1538,7 +1538,7 @@ fn held_prefix(recording: &Recording, first: usize, t: f32) -> usize {
 
 /// The gaze dot: a blue ring with a centre, where the illustrator is looking.
 fn gaze_dot(window: &mut Window, at: Point<Pixels>) {
-    crate::canvas::ring(window, at, 9., crate::theme::FOCUS_HALO);
+    crate::canvas::ring(window, at, 9., crate::theme::DEMO_HALO);
     crate::canvas::ring(window, at, 8., crate::theme::DEMO_GUIDE);
     crate::canvas::dot(window, at, 2.5, crate::theme::DEMO_GUIDE);
 }
@@ -1576,7 +1576,7 @@ fn pencil(window: &mut Window, tip: Point<Pixels>, lead: Lead) {
     }
     body.close();
     if let Ok(path) = body.build() {
-        let mut wash = rgb(crate::theme::FOCUS_HALO);
+        let mut wash = rgb(crate::theme::DEMO_HALO);
         wash.a = 0.75;
         window.paint_path(path, wash);
     }
@@ -1911,7 +1911,7 @@ fn still_svg(recording: &Recording, t: f32, label: &str) -> String {
         let r = w.max(h) / 60.;
         format!(
             "<g class=\"gaze\"><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{r:.1}\" fill=\"none\" stroke=\"#{:06x}\" stroke-width=\"{:.2}\"/><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{r:.1}\" fill=\"none\" stroke=\"#{guide:06x}\" stroke-width=\"{:.2}\"/><circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"{:.2}\" fill=\"#{guide:06x}\"/></g>",
-            crate::theme::FOCUS_HALO.in_look(daylight),
+            crate::theme::DEMO_HALO.in_look(daylight),
             r * 0.45,
             r * 0.2,
             r * 0.3,

@@ -553,6 +553,10 @@ pub const DEMO_PAPER: Colour = colour(0xfbf8f1, 0xfbf8f1, 0xfbf8f1);
 /// how a mark is made, so construction blue: the daylight blue on the lit plate in dim, which
 /// still reaches 3:1 on the dim bench under it.
 pub const DEMO_GUIDE: Colour = colour(0x1f6fa8, 0x1f6fa8, 0x0a4f8f);
+/// The light wash inside the pencil glyph and the edge round the gaze ring. They lie on the lit
+/// plate, so they stay white in every look: the focus halo turns black in dim, which filled the
+/// glyph dark on the plate.
+pub const DEMO_HALO: Colour = colour(0xffffff, 0xffffff, 0xffffff);
 /// The pressure bar's empty track and the scrubber's track, lines on the bench.
 pub const DEMO_TRACK: Colour = BORDER;
 /// The scrubber's played part and its thumb: graphite, like a selected control.
@@ -1077,6 +1081,7 @@ mod contrast {
             Mark CLOCK_TRACK on SHEET: "The studio clock's ring under the arc";
             Mark DEMO_GRAPHITE on DEMO_PAPER: "A demonstration's graphite, at full tone, on its plate";
             Mark DEMO_GUIDE on DEMO_PAPER: "Pencil glyph and gaze dot over a demonstration";
+            Mark DEMO_GUIDE on DEMO_HALO: "Pencil glyph outline on its wash, gaze ring on its edge";
             Mark DEMO_GUIDE on BENCH: "A demonstration's pressure bar, on the bench under the plate";
             Boundary DEMO_TRACK on BENCH: "Scrubber and pressure tracks on the bench";
             Selection DEMO_PLAYED on BENCH: "The scrubber's played part and thumb";
@@ -1299,7 +1304,7 @@ header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:
     fn plates_stay_lit_in_every_look() {
         use super::*;
         for look in Look::ALL {
-            for plate in [DEMO_PAPER, SURFACE_GUIDE_IMAGE] {
+            for plate in [DEMO_PAPER, DEMO_HALO, SURFACE_GUIDE_IMAGE] {
                 assert!(
                     contrast::ratio(plate.in_look(look), 0x000000) > 15.,
                     "{look:?}"
@@ -1308,6 +1313,7 @@ header,.assembly,.notes{padding:3mm 0}.strip{display:grid;grid-template-columns:
             for (mark, plate) in [
                 (DEMO_GUIDE, DEMO_PAPER),
                 (DEMO_GRAPHITE, DEMO_PAPER),
+                (DEMO_GUIDE, DEMO_HALO),
                 (GUIDE_CONSTRUCTION, SURFACE_GUIDE_IMAGE),
                 (GUIDE_REFERENCE, SURFACE_GUIDE_IMAGE),
             ] {
