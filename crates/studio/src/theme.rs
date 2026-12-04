@@ -252,6 +252,25 @@ pub const CLOCK_STROKE: f32 = 1.5;
 /// The clock's diameter.
 pub const CLOCK_DIAMETER: Rems = Rems(2.);
 
+// Technique demonstrations
+
+/// The graphite a demonstration draws with: a warm dark grey, never black, laid down in
+/// translucent layers so tone builds as it does on paper (the graphite prototype's value).
+pub const DEMO_GRAPHITE: u32 = 0x2e2d2b;
+/// The demonstration plate's paper, and the colour of the grain that lifts graphite out of the
+/// paper's tooth.
+pub const DEMO_PAPER: u32 = SHEET;
+/// The pencil glyph and gaze dot over a demonstration, and its pressure bar: the studio showing
+/// how a mark is made, so construction blue.
+pub const DEMO_GUIDE: u32 = ACCENT;
+/// The pressure bar's empty track and the scrubber's track, lines on the bench.
+pub const DEMO_TRACK: u32 = BORDER;
+/// The scrubber's played part and its thumb: graphite, like a selected control.
+pub const DEMO_PLAYED: u32 = PRIMARY;
+/// Tallest a demonstration plate may be, as a share of the window's height, so its controls
+/// stay in view under it.
+pub const DEMO_PLATE_HEIGHT_SHARE: f32 = 0.45;
+
 // Type
 
 /// Display face for window, lesson and plate titles: the decision's "Newsreader Display",

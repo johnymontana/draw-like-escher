@@ -12,6 +12,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `Lesson` | The lesson stage |
 | `Reference` | Lamp mode: the window dimmed to the reference, at the same size and place |
 | `Catalog` | The lesson catalog |
+| `Demo` | A step's demonstration, while focus is on its plate, scrubber or buttons |
 | `Desk && !Input` | Sketchbook, record form, portfolio and skill evidence, outside text fields |
 | `Guides` | The comparison guides window |
 | `Terrain` | The terrain profile window |
@@ -24,6 +25,8 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
 Nothing in a lesson advances on a timer. Left and Right move one step at a time through the whole lesson, and each stage of a worked example is a step. Space and Shift–Space move forward and back through the stages of the worked example on screen and stop at its first and last stage, so they never leave the example.
+
+A demonstration plays only when the learner asks. D moves focus to the step's demonstration; there Space plays and pauses, Left and Right step one stroke, Up and Down change the speed, and Escape and the letter keys still work as on the lesson.
 
 | Keys | Action | Context | What it does |
 | --- | --- | --- | --- |
@@ -117,6 +120,16 @@ Nothing in a lesson advances on a timer. Left and Right move one step at a time 
 | `d` | `studio::DelayedRevisit` | `Choices` | Try a delayed revisit |
 | `o` | `studio::OpenOriginalStudy` | `Choices` | Open the original study |
 | `l` | `studio::AllLessons` | `Choices` | Choose any lesson in the catalog |
+| `d` | `studio::FocusDemonstration` | `Lesson` | Move focus to the step's demonstration |
+| `space` | `studio::DemoPlayPause` | `Demo` | Play or pause the demonstration (a focused button takes Space) |
+| `left` | `studio::DemoPreviousStroke` | `Demo` | Back one stroke, or to the previous still |
+| `right` | `studio::DemoNextStroke` | `Demo` | Forward one stroke, or to the next still |
+| `shift-left` | `studio::DemoBack` | `Demo` | Scrub back a twentieth of the demonstration |
+| `shift-right` | `studio::DemoForward` | `Demo` | Scrub forward a twentieth of the demonstration |
+| `home` | `studio::DemoStart` | `Demo` | Go to the start, or the first still |
+| `end` | `studio::DemoEnd` | `Demo` | Go to the end, or the last still |
+| `up` | `studio::DemoFaster` | `Demo` | Faster, up to full speed |
+| `down` | `studio::DemoSlower` | `Demo` | Slower, down to a quarter speed |
 | `escape` | `studio::Dismiss` | `SecondaryWindow` | Close this window |
 | `tab` | `studio::FocusNext` | `SecondaryWindow` | Move focus to the next control |
 | `shift-tab` | `studio::FocusPrevious` | `SecondaryWindow` | Move focus to the previous control |

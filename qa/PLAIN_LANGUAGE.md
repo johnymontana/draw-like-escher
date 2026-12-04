@@ -5,7 +5,7 @@ Learner-facing text that showed slugs, version labels, file names, pixel sizes, 
 | Screen | Before | Now | Source |
 | --- | --- | --- | --- |
 | Display controls (F2) | Screen-reader view | Reading view | `accessibility.rs` |
-| Display controls (F2) | Reduced motion on / off, with no effect | The same toggle, followed by "With reduced motion on, the studio clock shows its time in words, without the draining arc." | `accessibility.rs` |
+| Display controls (F2) | Reduced motion on / off, with no effect | The same toggle, followed by "With reduced motion on, demonstrations show their stills, each with its text step, instead of moving, and the studio clock shows its time in words, without the draining arc." | `accessibility.rs` |
 | Menu bar, Help | Screen-Reader View | Reading View | `menus.rs` |
 | Keyboard table | Open the local screen-reader view in the browser | Open the reading view, a transcript of the screen, in the browser | `keymap.rs` |
 | Reading view | Lesson version 1. Current stage 2 of 11. | You are on step 2 of 11. | `accessibility.rs` |

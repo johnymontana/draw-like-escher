@@ -9,6 +9,8 @@ mod clock;
 mod commands;
 #[path = "footer.rs"]
 mod footer;
+#[path = "lesson_demo.rs"]
+mod lesson_demo;
 #[path = "study.rs"]
 mod study;
 use browser::Browser;
@@ -56,6 +58,8 @@ pub struct Player {
     scroll: ScrollHandle,
     /// Width-to-height ratio of each piece of lesson art, read once from its file header.
     art_ratios: HashMap<PathBuf, f32>,
+    /// The current step's demonstration, if it has one.
+    demo: Option<lesson_demo::StepDemo>,
 }
 
 impl Player {
@@ -81,6 +85,7 @@ impl Player {
             opened_on_enter: None,
             scroll: ScrollHandle::new(),
             art_ratios: HashMap::new(),
+            demo: None,
         };
         player.open_library(window, cx);
         player
@@ -385,6 +390,7 @@ impl Player {
             .key_context(self.key_context())
             .map(|el| self.studio_actions(el, cx))
             .map(|el| self.clock_actions(el, cx))
+            .map(|el| self.demo_actions(el, cx))
             .size_full()
             .flex()
             .flex_col()
@@ -439,6 +445,7 @@ impl Player {
         }
         let art_ratio = self.art_ratio();
         let clock = self.studio_clock(cx);
+        let demo = self.step_demo(cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
         let (phase, prompt, criterion) = match step {
@@ -450,7 +457,7 @@ impl Player {
             ),
         };
         let active_reference = self.asset().is_some() && !self.hidden;
-        let beside = active_reference
+        let beside = (active_reference || demo.is_some())
             .then(|| instruction_column(f32::from(size.width), text, compact))
             .flatten();
         // The lesson title leads only the opening step; afterwards it is a small breadcrumb and
@@ -545,6 +552,10 @@ impl Player {
             // in view. The instruction column beside it scrolls on its own.
             let plate_width = f32::from(size.width) - STAGE_MARGINS_REMS * text - instruction_width;
             let ratio = art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO);
+            let demo_height = f32::from(size.height) * crate::theme::DEMO_PLATE_HEIGHT_SHARE;
+            let demo = demo
+                .as_ref()
+                .map(|view| lesson_demo::mount(view, plate_width, demo_height, cx));
             div()
                 .id("lesson-stage")
                 .flex_1()
@@ -573,20 +584,26 @@ impl Player {
                 )
                 .child(
                     div()
+                        .id("plate-column")
                         .flex_1()
                         .min_w_0()
                         .flex()
                         .flex_col()
                         .gap(crate::theme::GAP_BLOCK)
-                        .child(
-                            self.reference(
-                                div()
-                                    .w_full()
-                                    .h(px(plate_width / ratio))
-                                    .flex_shrink(1.)
-                                    .min_h_0(),
-                            ),
-                        )
+                        // A demonstration's controls scroll into reach in a short window.
+                        .when(demo.is_some(), |el| el.overflow_y_scroll())
+                        .children(demo)
+                        .when(active_reference, |el| {
+                            el.child(
+                                self.reference(
+                                    div()
+                                        .w_full()
+                                        .h(px(plate_width / ratio))
+                                        .flex_shrink(1.)
+                                        .min_h_0(),
+                                ),
+                            )
+                        })
                         .children(caption.map(|c| c.flex_none()))
                         .children(example_controls.map(|c| c.flex_none())),
                 )
@@ -596,6 +613,10 @@ impl Player {
             let art_width = f32::from(column) - gutters;
             let art_height = (art_width / art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO))
                 .min(f32::from(size.height) * crate::theme::STACKED_ART_HEIGHT_SHARE);
+            let demo_height = f32::from(size.height) * crate::theme::STACKED_ART_HEIGHT_SHARE;
+            let demo = demo
+                .as_ref()
+                .map(|view| lesson_demo::mount(view, art_width, demo_height, cx));
             div()
                 .id("stage-scroll")
                 .when(!whole_page, |el| {
@@ -620,6 +641,7 @@ impl Player {
                         .flex_col()
                         .gap(crate::theme::GAP_BLOCK)
                         .child(instructions)
+                        .children(demo)
                         .when(active_reference, |el| {
                             el.child(self.reference(div().w_full().h(px(art_height.max(0.)))))
                         })

@@ -1,0 +1,68 @@
+//! Where a lesson step mounts its demonstration (I-demo-player). The player itself is
+//! `crate::demo_player`; the lesson only makes it, sizes it and moves focus to it.
+use super::Player;
+use crate::demo_player::{Source, TechniqueDemo};
+use crate::keymap::FocusDemonstration;
+use gpui::{prelude::*, *};
+
+/// The demonstration on show and the lesson step it belongs to.
+pub(super) struct StepDemo {
+    lesson: usize,
+    stage: usize,
+    view: Entity<TechniqueDemo>,
+}
+
+impl Player {
+    /// The current step's demonstration, made when the step is first shown and dropped when the
+    /// step changes, so every step's demonstration opens paused at its start.
+    pub(super) fn step_demo(&mut self, cx: &mut Context<Self>) -> Option<Entity<TechniqueDemo>> {
+        if let Some(shown) = &self.demo
+            && (shown.lesson, shown.stage) == (self.lesson, self.stage)
+        {
+            return Some(shown.view.clone());
+        }
+        let lesson = self.lesson();
+        let demo = lesson
+            .steps
+            .get(self.stage)
+            .and_then(|step| step.demo.as_deref())
+            .and_then(|id| lesson.demo(id));
+        let view = demo.map(|demo| {
+            let source = Source::strokes(demo);
+            cx.new(|cx| TechniqueDemo::new(source, cx))
+        });
+        self.demo = view.clone().map(|view| StepDemo {
+            lesson: self.lesson,
+            stage: self.stage,
+            view,
+        });
+        view
+    }
+
+    /// D moves focus to the step's demonstration, wherever focus is in the lesson.
+    pub(super) fn demo_actions(&self, el: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
+        if !crate::keymap::applies(FocusDemonstration::name_for_type(), self.key_context()) {
+            return el;
+        }
+        el.on_action(cx.listener(|this, _: &FocusDemonstration, window, cx| {
+            match this.demo.as_ref().filter(|_| !this.closing()) {
+                Some(shown) => {
+                    let plate = shown.view.read(cx).plate_focus();
+                    plate.focus(window, cx)
+                }
+                None => cx.propagate(),
+            }
+        }))
+    }
+}
+
+/// The demonstration laid out `width` pixels wide, its plate at most `max_plate_height` tall.
+pub(super) fn mount(
+    view: &Entity<TechniqueDemo>,
+    width: f32,
+    max_plate_height: f32,
+    cx: &mut App,
+) -> AnyElement {
+    view.update(cx, |demo, _| demo.fit(width, max_plate_height));
+    view.clone().into_any_element()
+}

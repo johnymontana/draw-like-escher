@@ -130,6 +130,8 @@ struct Card {
     criterion: String,
     transfer: String,
     reference: Option<(PathBuf, String, String)>,
+    /// The step's demonstration as its stills with their text steps.
+    demonstration: Option<String>,
 }
 
 impl Card {
@@ -157,6 +159,10 @@ impl Card {
             .and_then(|s| s.asset.as_deref())
             .and_then(|id| lesson.asset(id))
             .map(|a| (a.file.clone(), a.description.clone(), a.attribution.clone()));
+        let demonstration = step
+            .and_then(|s| s.demo.as_deref())
+            .and_then(|id| lesson.demo(id))
+            .map(|demo| crate::demo_player::reading_html(demo, 2));
         Self {
             title: lesson.title.clone(),
             exercise,
@@ -164,6 +170,7 @@ impl Card {
             criterion: criterion.prompt.clone(),
             transfer: lesson.transfer.prompt.clone(),
             reference,
+            demonstration,
         }
     }
 
@@ -181,6 +188,9 @@ impl Card {
                 escape_html(description),
                 escape_html(credit)
             ));
+        }
+        if let Some(demonstration) = &self.demonstration {
+            body.push_str(demonstration);
         }
         body.push_str(&format!(
             "<h2>Check your drawing</h2><p>{}</p>",
@@ -540,6 +550,21 @@ mod tests {
             .unwrap();
         assert!(!transfer.contains("data:image/png"));
         assert!(transfer.contains(&escape_html(&lesson.transfer.prompt)));
+    }
+    /// A printed card for a step with a demonstration carries its stills and text steps.
+    #[test]
+    fn a_card_prints_a_demonstration_as_stills() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/demo-player");
+        let pack = Pack::load(root).unwrap();
+        let lesson = pack.lesson("demo-marks").unwrap();
+        let card = Card::for_lesson(lesson, 0).render().unwrap();
+        let stills = &lesson.demo("taper").unwrap().demonstration.stills;
+        assert_eq!(card.matches("<figure>").count(), stills.len());
+        assert!(card.contains(&escape_html(&stills[0].text)));
+        if let Some(path) = std::env::var_os("DLE_DEMO_CARD_OUT") {
+            std::fs::write(path, &card).unwrap();
+        }
     }
     #[test]
     fn a_drill_sheet_is_its_own_document() {

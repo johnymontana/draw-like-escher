@@ -796,6 +796,8 @@ impl Presentation {
             .unwrap_or_default();
         prefs.size = prefs.size.min(FONT_SIZES.len() - 1);
         Theme::global_mut(cx).font_size = px(FONT_SIZES[prefs.size]);
+        // Demonstrations, and GPUI's own animations, read the setting from here.
+        cx.set_reduce_motion(prefs.reduced_motion);
         let keys = MainFocus::default();
         let presentation = Self {
             prefs,
@@ -908,6 +910,13 @@ pub(super) fn lesson_body(
                 ));
             }
         }
+        // A demonstration reads as its stills with their text steps, and its captions.
+        if let Some(demo) = step
+            .and_then(|s| s.demo.as_deref())
+            .and_then(|id| lesson.demo(id))
+        {
+            body.push_str(&crate::demo_player::reading_html(demo, step_level + 1));
+        }
         body.push_str("</section>");
     }
     body.push_str(&crate::kit::reading_html());
@@ -969,6 +978,7 @@ impl Player {
     }
     fn motion(&mut self, cx: &mut Context<Self>) {
         self.presentation.prefs.reduced_motion = !self.presentation.prefs.reduced_motion;
+        cx.set_reduce_motion(self.presentation.prefs.reduced_motion);
         self.save_preferences(cx);
     }
     pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
@@ -993,7 +1003,7 @@ impl Player {
                 .tempfile()?;
             write!(
                 file,
-                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>This page is a transcript of the lesson. To work in the studio, return to the Drawing Studio window. Tab and Shift–Tab move between controls, and Enter or Space activates a focused button. The menu bar lists every command with its shortcut.</p><p>On the lesson, Left and Right move one step at a time, and Space moves through the stages of a worked example. H hides and shows the example, and R dims the window to the reference until you press Escape or R again. The footer holds Back and one main action: Next stage, Next, or Finish lesson on the last step. More, at the footer's left, opens a tray with the lesson's other commands: record a drawing, print the exercise card, the comparison guides, and the lesson's own tools.</p><p>Press S to record a drawing. The notebook page is already filled in with the page after your last drawing, so saving can take one key: Control–Enter on Linux or Command–Enter on Mac. You may add one thing you noticed and a photo of your page first. You can answer the drawing's check later, from the sketchbook.</p><p>After the last step, Finish lesson shows your first and latest drawings of this lesson side by side, with a button to record a drawing and cards for what to draw next. B opens your sketchbook and L lists all lessons. F2 shows display controls for type size, and F1 opens a fresh reading view.</p></aside></body></html>"##,
+                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>This page is a transcript of the lesson. To work in the studio, return to the Drawing Studio window. Tab and Shift–Tab move between controls, and Enter or Space activates a focused button. The menu bar lists every command with its shortcut.</p><p>On the lesson, Left and Right move one step at a time, and Space moves through the stages of a worked example. On a step with a demonstration, D moves to it; there Space plays and pauses, Left and Right step one stroke, and Up and Down change the speed. With reduced motion on, it shows the stills listed on this page. H hides and shows the example, and R dims the window to the reference until you press Escape or R again. The footer holds Back and one main action: Next stage, Next, or Finish lesson on the last step. More, at the footer's left, opens a tray with the lesson's other commands: record a drawing, print the exercise card, the comparison guides, and the lesson's own tools.</p><p>Press S to record a drawing. The notebook page is already filled in with the page after your last drawing, so saving can take one key: Control–Enter on Linux or Command–Enter on Mac. You may add one thing you noticed and a photo of your page first. You can answer the drawing's check later, from the sketchbook.</p><p>After the last step, Finish lesson shows your first and latest drawings of this lesson side by side, with a button to record a drawing and cards for what to draw next. B opens your sketchbook and L lists all lessons. F2 shows display controls for type size, and F1 opens a fresh reading view.</p></aside></body></html>"##,
                 html(&title),
                 crate::theme::reading_sheet()
             )?;
@@ -1111,10 +1121,11 @@ impl Player {
                 .studio_pressed(self.presentation.reduced_motion())
                 .on_click(cx.listener(|this, _, _, cx| this.motion(cx))),
             )
-            // Say what the setting changes: the studio clock drops its arc for words.
+            // Say what the setting changes: demonstrations show their stills instead of moving,
+            // and the studio clock drops its arc for words.
             .child(div().text_sm().child(words(
                 "motion-note",
-                "With reduced motion on, the studio clock shows its time in words, without the draining arc.",
+                "With reduced motion on, demonstrations show their stills, each with its text step, instead of moving, and the studio clock shows its time in words, without the draining arc.",
             )))
             .child(
                 self.display_link("reader", "Reading view")
@@ -1216,6 +1227,42 @@ mod tests {
             !body.contains("Lesson version") && !body.contains(">Stage "),
             "{body}"
         );
+    }
+
+    /// A step with a demonstration reads as its stills, each with its text step, so the lesson
+    /// can be followed and completed without the demonstration moving.
+    #[test]
+    fn reading_view_shows_a_demonstration_as_stills_with_text_steps() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../content/schema/fixtures/demo-player");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let lesson = pack.lesson("demo-marks").unwrap();
+        // The reading view is the whole lesson: both demonstrations' stills, under their steps.
+        let body = super::lesson_body(lesson, 0, false, 1).unwrap();
+        let stills = |id: &str| {
+            let stills = &lesson.demo(id).unwrap().demonstration.stills;
+            stills
+                .iter()
+                .map(|s| super::html(&s.text))
+                .collect::<Vec<_>>()
+        };
+        let (taper, hatching) = (stills("taper"), stills("hatching"));
+        assert_eq!(
+            body.matches("<figure>").count(),
+            taper.len() + hatching.len(),
+            "{body}"
+        );
+        for still in taper.iter().chain(&hatching) {
+            assert!(body.contains(still.as_str()), "{still}");
+        }
+        let second = body.find("id=\"stage-1\"").unwrap();
+        let third = body.find("id=\"stage-2\"").unwrap();
+        assert!(body[..second].contains(taper[0].as_str()));
+        assert!(body[second..third].contains(hatching[0].as_str()));
+        assert!(!body[third..].contains("<figure>"));
+        if let Some(path) = std::env::var_os("DLE_DEMO_READING_OUT") {
+            std::fs::write(path, &body).unwrap();
+        }
     }
 
     /// Button labels in the catalog and the tool windows carry no shortcuts, as in the lesson

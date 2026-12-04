@@ -111,6 +111,24 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         Separator,
         item("Scroll Up a Page", ScrollPageUp),
         item("Scroll Down a Page", ScrollPageDown),
+        Separator,
+        // A step's demonstration: its Space and arrow keys work while it has focus, so they
+        // sit apart from the Lesson menu's.
+        Entry::Submenu(
+            "Demonstration",
+            vec![
+                item("Go to Demonstration", FocusDemonstration),
+                item("Play or Pause", DemoPlayPause),
+                item("Previous Stroke", DemoPreviousStroke),
+                item("Next Stroke", DemoNextStroke),
+                item("Scrub Back", DemoBack),
+                item("Scrub Forward", DemoForward),
+                item("Go to Start", DemoStart),
+                item("Go to End", DemoEnd),
+                item("Faster", DemoFaster),
+                item("Slower", DemoSlower),
+            ],
+        ),
     ];
     // macOS appends its own Enter Full Screen item (fn-F) to a menu named View, with a title
     // that follows the window; Control-Command-F still reaches `ToggleFullScreen` there.
@@ -456,6 +474,8 @@ pub fn spoken(keys: &str, platform: Platform) -> String {
         "space" => Some(("Space", "Space")),
         "pageup" => Some(("Page Up", "Page Up")),
         "pagedown" => Some(("Page Down", "Page Down")),
+        "home" => Some(("↖", "Home")),
+        "end" => Some(("↘", "End")),
         _ => None,
     };
     match named {
