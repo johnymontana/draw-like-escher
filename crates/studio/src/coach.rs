@@ -208,9 +208,7 @@ impl SecondLook {
                             .filter(|a| {
                                 a.id != attempt.id
                                     && a.captured_at_ms >= attempt.captured_at_ms
-                                    && a.lesson_id == attempt.lesson_id
-                                    && a.version == attempt.version
-                                    && a.criterion_id == attempt.criterion_id
+                                    && crate::saved_work::same_check(a, &attempt)
                             })
                             .map(|a| (a.id, a.caption))
                             .collect()

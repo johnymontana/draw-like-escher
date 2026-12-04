@@ -115,3 +115,59 @@ fn changes_prompts_on_disk_and_resolves_only_local_media() {
         assert!(format!("{:#}", Pack::load(dir.path()).unwrap_err()).contains("inside"));
     }
 }
+
+/// Work saved under version 1 of the strip lesson: the "draw" step, judged by its only check.
+fn kept(dir: &Path) -> bool {
+    let pack = Pack::load(dir).unwrap();
+    let strip = pack.lesson("strip").unwrap();
+    strip.keeps_saved_work(
+        "draw",
+        "near-edge",
+        "line-weight",
+        "At arm’s length, can you pick out the nearer fold by line weight alone?",
+    )
+}
+
+#[test]
+fn saved_work_follows_a_lesson_across_picture_and_wording_versions_but_not_a_changed_check() {
+    let (dir, path, base) = draft();
+    write(&path, &base);
+    assert_eq!(Pack::load(dir.path()).unwrap().lessons[0].version, 1);
+    assert!(kept(dir.path()));
+    let strip = Pack::load(dir.path()).unwrap();
+    let strip = strip.lesson("strip").unwrap();
+    assert_eq!(strip.stage_of("look"), Some(0));
+    assert_eq!(strip.stage_of("overlap"), Some(strip.steps.len()));
+    assert_eq!(strip.stage_of("gone"), None);
+
+    // Version 2 adds a picture to the step and rewords it and the independent exercise.
+    let mut pictured = base.clone();
+    fs::write(path.with_file_name("sketch.png"), b"local resource").unwrap();
+    pictured["version"] = json!(2);
+    pictured["assets"] = json!([{"id":"sketch","path":"sketch.png","creator":"Studio","source":"Original","rights":"CC0-1.0","attribution":"Studio","description":"Two lines overlap."}]);
+    pictured["steps"][1]["asset"] = json!("sketch");
+    pictured["steps"][1]["prompt"] = json!("Draw the two strips again, nearer edge first.");
+    pictured["transfer"]["prompt"] = json!("Overlap two envelopes and draw the overlap.");
+    write(&path, &pictured);
+    assert!(kept(dir.path()));
+
+    // A step whose task changed gets a new exercise ID; a changed check is a new check.
+    for (pointer, value) in [
+        ("/steps/1/id", json!("draw-again")),
+        (
+            "/criteria/0/prompt",
+            json!("Can you see which fold is nearer?"),
+        ),
+        ("/criteria/0/id", json!("nearer-fold")),
+    ] {
+        let mut changed = pictured.clone();
+        changed["version"] = json!(3);
+        *changed.pointer_mut(pointer).unwrap() = value.clone();
+        if pointer == "/criteria/0/id" {
+            changed["steps"][4]["criterion"] = value.clone();
+            changed["transfer"]["criterion"] = value;
+        }
+        write(&path, &changed);
+        assert!(!kept(dir.path()), "{pointer}");
+    }
+}

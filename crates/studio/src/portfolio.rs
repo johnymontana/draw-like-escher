@@ -347,6 +347,7 @@ impl Player {
         let id = a.id;
         let lesson = a.lesson_id.clone();
         let version = a.version;
+        let example = crate::saved_work::lesson_index(&self.pack, a);
         let mut row=div().border_t_1().border_color(rgb(RULE)).py_3().flex().flex_col().gap_2()
             .child(div().font_family(crate::theme::DISPLAY_FAMILY).text_lg().child(self.attempt_title(a)))
             .child(div().text_sm().text_color(rgb(GREEN)).child(format!("{} · {} · v{} · {}",date(a.captured_at_ms),lesson,version,a.skill_id)))
@@ -356,7 +357,7 @@ impl Player {
                     this.desk.right=Some(id);this.show_screen(Screen::Sketchbook);cx.notify();
                 })))
                 .child(self.link(SharedString::from(format!("portfolio-example-{id}")),"Worked example").on_click(cx.listener(move|this,_,window,cx|{
-                    if let Some(index)=this.pack.lessons.iter().position(|l|l.id==lesson && l.version==version){
+                    if let Some(index)=example{
                         this.lesson=index;let stage=this.lesson().steps.iter().position(|step|step.kind==studio_curriculum::StepKind::Example).unwrap_or(0);
                         this.go_to(stage);this.leave_desk(window,cx);this.checkpoint(cx);
                     }else{this.desk.message=Some("The worked example for this version is unavailable. Your saved criterion is on the study.".into());cx.notify();}

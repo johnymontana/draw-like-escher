@@ -60,6 +60,7 @@ fn default_pair(
     saved: &[SavedDrawing],
     left: Option<Uuid>,
     right: Option<Uuid>,
+    same_lesson: impl Fn(&Attempt, &Attempt) -> bool,
 ) -> (Option<Uuid>, Option<Uuid>) {
     let Some(latest) = saved.first() else {
         return (left, right);
@@ -73,11 +74,7 @@ fn default_pair(
         left = saved
             .iter()
             .rev()
-            .find(|s| {
-                s.attempt.lesson_id == shown.attempt.lesson_id
-                    && s.attempt.version == shown.attempt.version
-                    && Some(s.attempt.id) != right
-            })
+            .find(|s| same_lesson(&s.attempt, &shown.attempt) && Some(s.attempt.id) != right)
             .map(|s| s.attempt.id);
         if left.is_none() {
             left = right.take();
@@ -273,25 +270,18 @@ impl Player {
     }
 
     fn restore_position(&mut self, cursor: &ResumePoint) -> bool {
-        let Some(index) =
-            self.pack.lessons.iter().position(|lesson| {
-                lesson.id == cursor.lesson_id && lesson.version == cursor.version
-            })
+        // The saved version does not choose the lesson: a lesson that only gained pictures or
+        // new wording still has the step (content/schema/README.md, "Saved work").
+        let Some(index) = self
+            .pack
+            .lessons
+            .iter()
+            .position(|lesson| lesson.id == cursor.lesson_id)
         else {
             return false;
         };
-        let lesson = &self.pack.lessons[index];
-        let stage = if cursor.exercise_id == lesson.transfer.id {
-            lesson.steps.len()
-        } else {
-            let Some(stage) = lesson
-                .steps
-                .iter()
-                .position(|step| step.id == cursor.exercise_id)
-            else {
-                return false;
-            };
-            stage
+        let Some(stage) = self.pack.lessons[index].stage_of(&cursor.exercise_id) else {
+            return false;
         };
         self.lesson = index;
         self.go_to(stage);
@@ -487,7 +477,9 @@ impl Player {
                 match result {
                     Ok(saved) => {
                         (this.desk.left, this.desk.right) =
-                            default_pair(&saved, this.desk.left, this.desk.right);
+                            default_pair(&saved, this.desk.left, this.desk.right, |a, b| {
+                                crate::saved_work::same_lesson(&this.pack, a, b)
+                            });
                         this.desk.history = saved;
                     }
                     Err(e) => {
@@ -1086,10 +1078,7 @@ impl Player {
                 let library = library.clone();
                 let image = saved.image.clone();
                 let attempt = a.clone();
-                let illustration = self
-                    .pack
-                    .lesson(&a.lesson_id)
-                    .filter(|lesson| lesson.version == a.version)
+                let illustration = crate::saved_work::lesson_of(&self.pack, a)
                     .and_then(|lesson| lesson.asset("compare"))
                     .map(|asset| asset.file.clone());
                 self.link(
@@ -1482,12 +1471,14 @@ mod tests {
     fn a_lessons_first_save_is_the_first_drawing_and_the_next_is_the_comparison() {
         let first = saved("mug", 1);
         let id = |s: &SavedDrawing| Some(s.attempt.id);
+        let by_version =
+            |a: &Attempt, b: &Attempt| a.lesson_id == b.lesson_id && a.version == b.version;
         // Just saved: the save sets the comparison side and clears the first side.
         let history = vec![first];
-        let pair = default_pair(&history, None, id(&history[0]));
+        let pair = default_pair(&history, None, id(&history[0]), by_version);
         assert_eq!(pair, (id(&history[0]), None));
         // Reopening the sketchbook keeps it there, never on both sides.
-        assert_eq!(default_pair(&history, pair.0, pair.1), pair);
+        assert_eq!(default_pair(&history, pair.0, pair.1, by_version), pair);
         // A second save of the same lesson, after another lesson's drawing.
         let history = vec![
             saved("mug", 3),
@@ -1495,18 +1486,39 @@ mod tests {
             history[0].clone_drawing(),
         ];
         assert_eq!(
-            default_pair(&history, None, id(&history[0])),
+            default_pair(&history, None, id(&history[0]), by_version),
             (id(&history[2]), id(&history[0]))
         );
         // Opening the sketchbook with nothing chosen shows the same pair.
         assert_eq!(
-            default_pair(&history, None, None),
+            default_pair(&history, None, None, by_version),
             (id(&history[2]), id(&history[0]))
         );
         // A first save of another lesson is that lesson's first drawing.
         let history = vec![saved("values", 4), saved("mug", 3)];
         assert_eq!(
-            default_pair(&history, None, id(&history[0])),
+            default_pair(&history, None, id(&history[0]), by_version),
+            (id(&history[0]), None)
+        );
+    }
+
+    #[test]
+    fn a_drawing_saved_before_the_lesson_gained_pictures_is_still_its_first_drawing() {
+        let id = |s: &SavedDrawing| Some(s.attempt.id);
+        let mut later = saved("mug", 3);
+        later.attempt.version = 2;
+        let history = vec![later, saved("marks", 2), saved("mug", 1)];
+        // The studio pairs drawings that the installed lesson still holds, whatever their version.
+        let held = |a: &Attempt, b: &Attempt| a.lesson_id == b.lesson_id;
+        assert_eq!(
+            default_pair(&history, None, None, held),
+            (id(&history[2]), id(&history[0]))
+        );
+        // Without that, the earlier version's drawing is never offered as the first drawing.
+        let by_version =
+            |a: &Attempt, b: &Attempt| a.lesson_id == b.lesson_id && a.version == b.version;
+        assert_eq!(
+            default_pair(&history, None, None, by_version),
             (id(&history[0]), None)
         );
     }

@@ -25,7 +25,16 @@ An asset has `id`, `path`, `creator`, `source`, `rights`, `attribution` and `des
 
 Use IDs matching `[a-z][a-z0-9]*(-[a-z0-9]+)*`. Skill and lesson IDs are unique within their respective pack-wide namespaces. Asset and criterion IDs each have a lesson-local namespace. Steps and the transfer exercise share a lesson-local namespace so recorded exercise IDs stay unambiguous. All fields listed are required unless marked optional. Text is nonblank. Unrecognized object fields are errors.
 
-Keep IDs when rewording text. Increase the lesson version when changing a prompt, criterion, sequence or teaching image in a released lesson. A learner's attempt identifies the stored lesson ID, version and exercise ID. A new version can reuse an ID for the same exercise. Allocate a new exercise ID when its meaning changes.
+Keep IDs when rewording text. Increase the lesson version when changing a prompt, criterion, sequence or teaching image in a released lesson. A learner's attempt identifies the stored lesson ID, version and exercise ID, and the criterion ID, skill and prompt it was judged by. A new version can reuse an ID for the same exercise. Allocate a new exercise ID when its meaning changes.
+
+## Saved work across versions
+
+The version records what the learner saw. It does not decide whether saved work still belongs to the lesson. A picture-only or wording-only change keeps a learner's drawings and resume point with the lesson. Only a change to the lesson's steps or self-check criteria breaks the link.
+
+- **Drawings.** A saved drawing belongs to the installed lesson with its lesson ID while that lesson still has its exercise ID, as a step or the independent exercise, and still defines its criterion ID with the same skill and prompt. The sketchbook, comparison, lesson close, portfolio and kept reviews then treat it as a drawing of the current lesson, whatever version it was saved under.
+- **Resume point.** The studio resumes at the saved exercise ID in the lesson with the saved lesson ID.
+- **Steps.** Keep a step's ID when you reword it, illustrate it or move it. Give it a new ID when its task changes. Drawings of the old task then show as drawings from an earlier version of the lesson, and a resume point at the old step no longer resumes.
+- **Checks.** A criterion whose prompt or skill changes is a different check, even with the same ID. Drawings judged by the old check keep the check they were judged by and stay in the sketchbook, but no longer count as the current lesson's. Give a check that asks something new a new ID. The learner library refuses a second prompt for the same lesson version and criterion ID, so a changed check always needs a new version.
 
 ## Validation fixtures
 
