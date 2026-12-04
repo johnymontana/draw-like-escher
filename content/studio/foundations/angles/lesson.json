@@ -1,0 +1,110 @@
+{
+  "id": "angles",
+  "version": 1,
+  "title": "Sight a plumb and carry an angle",
+  "skills": [
+    "sight-measurement"
+  ],
+  "prerequisites": [
+    "mug",
+    "measure"
+  ],
+  "topic": "foundations",
+  "assets": [
+    {
+      "id": "unmarked",
+      "path": "hand-studies/plumb/right-0.jpg",
+      "description": "An upright pencil hangs from the lip of a pale pitcher. Its foot rests to one side of that vertical.",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated pitcher and hand studies, with generated registration and angle guides, on 2026-12-04. Synthetic subjects. See docs/evidence/generated-hand-sequences.md for inspection and origins.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated hand study"
+    },
+    {
+      "id": "trial",
+      "path": "hand-studies/plumb/right-transfer.jpg",
+      "description": "A short construction line on the page is slightly shallower than the hovering pencil. Their separation grows toward the holding hand.",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated pitcher and hand studies, with generated registration and angle guides, on 2026-12-04. Synthetic subjects. See docs/evidence/generated-hand-sequences.md for inspection and origins.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated hand study"
+    }
+  ],
+  "demos": [
+    {
+      "id": "sight-line",
+      "path": "hand-studies/plumb/sequence.json",
+      "description": "Six stopped views of the spout, upright and level pencil, sloping pencil, a slightly shallow line on paper and a corrected mark.",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Generated pitcher and hand studies, with generated registration and angle guides, on 2026-12-04. Synthetic subjects. See docs/evidence/generated-hand-sequences.md for inspection and origins.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated hand study"
+    },
+    {
+      "id": "carry-angle",
+      "path": "demos/carry-angle.demo.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "Original timed vector recording and its editable source, demos/carry-angle.strokes.svg and demos/carry-angle.strokes.json, authored on 2026-12-04. Drawing educator review pending.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · original stroke demonstration",
+      "description": "A vertical drops from a pitcher’s lip. A level and a measured slant give the same angle on a new sheet. A slipping wrist creates a steeper comparison line."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "same-angle",
+      "skill": "sight-measurement",
+      "prompt": "Does the lower landmark sit on the same side of the hanging pencil in both views? Does the line between your two marks make the observed angle with a horizontal?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "predict",
+      "kind": "practice",
+      "headline": "Predict where a vertical from the lip lands",
+      "prompt": "Sit level with a jug, teapot or mug with a handle. Choose two landmarks, such as a spout and a foot. Before lifting your pencil, predict where a vertical from the upper point passes the lower one. Mark your guess with a faint dot.",
+      "asset": "unmarked"
+    },
+    {
+      "id": "plumb",
+      "kind": "example",
+      "headline": "Hang the pencil through the upper landmark",
+      "prompt": "Hold your HB still near its unsharpened end so the point hangs down. Close one eye. Align the shaft with the upper landmark. Keep your seat fixed and look farther down the shaft to test your prediction. Step through the photographs to check the movement.",
+      "demo": "sight-line"
+    },
+    {
+      "id": "angle",
+      "kind": "example",
+      "headline": "Carry a slant from the rim to the page",
+      "prompt": "Sight along the rim and compare its tilt with a level pencil. Hold that tilt while moving your arm toward the upright page. Mark the two ends before drawing between them. In the demonstration, compare the correct slant with the line made by turning the wrist.",
+      "demo": "carry-angle"
+    },
+    {
+      "id": "three-pairs",
+      "kind": "drill",
+      "headline": "Test three pairs of landmarks",
+      "prompt": "Use one plumb, one level and one slant. For each pair, predict where the second point will fall, sight with a pencil, then place the points on paper. Mark each correction with a short cross. Leave the first dots visible for comparison.",
+      "minutes": 4,
+      "repetitions": 3
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "headline": "Correct the angle at its far end",
+      "prompt": "Compare the trial line in the photograph with the pencil above it. Resight your own subject. Keep one endpoint of your faint line fixed and adjust the other so the opening against horizontal matches what you see.",
+      "asset": "trial"
+    },
+    {
+      "id": "check",
+      "kind": "self_check",
+      "headline": "Check the two points with a hanging pencil",
+      "prompt": "Hold your drawing upright beside the subject. Hang the pencil once through the upper landmark of each. Compare the side and size of the gap at the lower point. Recheck the rim slope against a level pencil.",
+      "criterion": "same-angle"
+    }
+  ],
+  "transfer": {
+    "id": "new-pair",
+    "prompt": "Choose a chair leg and a corner of its seat. Predict their vertical relationship, mark their slant on paper and then use a hanging pencil to test it. Record the first guess beside your correction.",
+    "criterion": "same-angle"
+  }
+}

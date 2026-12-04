@@ -1,0 +1,172 @@
+{
+  "svg": "carry-angle.strokes.svg",
+  "title": "Carry the angle between two landmarks",
+  "speed": 340,
+  "pause_ms": 550,
+  "strokes": [
+    {
+      "shape": "#pitcher",
+      "backdrop": true,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2,
+        2
+      ],
+      "tone": 0.52
+    },
+    {
+      "shape": "#handle",
+      "backdrop": true,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        2.8,
+        2.8
+      ],
+      "tone": 0.5
+    },
+    {
+      "shape": "#base",
+      "backdrop": true,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        1.4,
+        1.4
+      ],
+      "tone": 0.32
+    },
+    {
+      "shape": "#sheet",
+      "backdrop": true,
+      "pressure": [
+        1,
+        1
+      ],
+      "width": [
+        1.4,
+        1.4
+      ],
+      "tone": 0.24
+    },
+    {
+      "shape": "#plumb",
+      "pressure": [
+        0.65,
+        0.72,
+        0.7
+      ],
+      "width": [
+        1.3,
+        2.3
+      ],
+      "tone": 0.5,
+      "pace": "steady",
+      "duration_ms": 1300,
+      "pause_ms": 900,
+      "caption": "Hang a vertical from the spout. Compare where it reaches the table with the footprint of the pitcher.",
+      "still": "The vertical from the spout hits the table beyond the base. The gap to the base is visible.",
+      "look": [
+        42,
+        68
+      ]
+    },
+    {
+      "shape": "#level",
+      "pressure": [
+        0.65,
+        0.72,
+        0.7
+      ],
+      "width": [
+        1,
+        2
+      ],
+      "tone": 0.4,
+      "pace": "steady",
+      "duration_ms": 1300,
+      "pause_ms": 900,
+      "caption": "Carry a level line across the mouth. The far rim sits below that horizontal.",
+      "still": "The horizontal keeps the spout height while the rim falls below it. The gap measures the drop."
+    },
+    {
+      "shape": "#slope",
+      "pressure": [
+        0.65,
+        0.72,
+        0.7
+      ],
+      "width": [
+        2,
+        4
+      ],
+      "tone": 0.88,
+      "pace": "steady",
+      "duration_ms": 1300,
+      "pause_ms": 900,
+      "caption": "Sight the rim from spout to far lip. Its slight downward slant and the level guide form a narrow wedge.",
+      "still": "A dark line connects the two landmarks. Compare its direction with the pale horizontal."
+    },
+    {
+      "shape": "#page-level",
+      "pressure": [
+        0.65,
+        0.72,
+        0.7
+      ],
+      "width": [
+        1.3,
+        2
+      ],
+      "tone": 0.34,
+      "pace": "steady",
+      "duration_ms": 1300,
+      "pause_ms": 900,
+      "caption": "Near the top of the blank sheet, mark a fresh horizontal from the new spout position.",
+      "still": "The sheet has its own level of reference. Keep the paper upright while transferring the pencil angle."
+    },
+    {
+      "shape": "#transfer",
+      "pressure": [
+        0.65,
+        0.72,
+        0.7
+      ],
+      "width": [
+        2,
+        4
+      ],
+      "tone": 0.85,
+      "pace": "steady",
+      "duration_ms": 1300,
+      "pause_ms": 900,
+      "caption": "Keeping the pencil tilt, mark the far lip on the sheet and join the two points.",
+      "still": "The longer line on the sheet has the same downward slope as the original. Changing the length did not change the angle."
+    },
+    {
+      "shape": "#slip",
+      "pressure": [
+        0.65,
+        0.72,
+        0.7
+      ],
+      "width": [
+        1.2,
+        2.2
+      ],
+      "tone": 0.43,
+      "pace": "steady",
+      "duration_ms": 1300,
+      "pause_ms": 900,
+      "caption": "If your wrist turns during the move, the far point drops too low. Compare the pale steep line with the measured dark one.",
+      "still": "The pale lower line makes the wedge too open. Re-sight the two landmarks before reinforcing the darker measured line."
+    }
+  ]
+}

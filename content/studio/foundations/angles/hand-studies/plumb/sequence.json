@@ -1,0 +1,36 @@
+{
+  "kind": "photographs",
+  "title": "Sight a plumb and carry a slant",
+  "photographs": [
+    {
+      "right": "right-0.jpg",
+      "left": "left-0.jpg",
+      "text": "Hold the pencil upright through the pitcher’s spout. Before revealing the guide, predict whether the shaft crosses the foot or misses it."
+    },
+    {
+      "right": "right-vertical.jpg",
+      "left": "left-vertical.jpg",
+      "text": "Look down the marked vertical from the lip to table height. It passes outside the foot. Compare that horizontal gap with the height of the pitcher."
+    },
+    {
+      "right": "right-2.jpg",
+      "left": "left-2.jpg",
+      "text": "Turn the pencil level across the mouth and compare the height of the far rim. Name which rim point sits lower."
+    },
+    {
+      "right": "right-slant.jpg",
+      "left": "left-slant.jpg",
+      "text": "Tilt the pencil to sight an oblique direction. The construction line shows its tilt against the horizontal guide. Compare their opening with the one on your page."
+    },
+    {
+      "right": "right-transfer.jpg",
+      "left": "left-transfer.jpg",
+      "text": "At the page, compare the hovering pencil with the blue trial line. Here the gap grows toward the holding hand. The trial line is slightly shallower; re-sight before correcting it."
+    },
+    {
+      "right": "right-5.jpg",
+      "left": "left-5.jpg",
+      "text": "Mark the corrected far point from the angle you sighted and join the two points. Hold the drawing beside the pitcher for one last comparison."
+    }
+  ]
+}

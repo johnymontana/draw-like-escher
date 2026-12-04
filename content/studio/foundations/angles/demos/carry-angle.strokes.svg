@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280">
+  <title>A plumb, a level and the same rim slope on a new sheet</title>
+  <path id="pitcher" d="M 42 68 Q 72 67 101 76 Q 124 83 153 88 C 154 108 149 114 154 129 C 179 156 172 208 153 235 Q 126 245 87 235 C 65 197 63 174 76 146 Q 88 119 74 102 Q 60 82 42 68 Z" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="handle" d="M 153 88 Q 181 66 196 90 Q 217 121 166 167" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="base" d="M 31 242 H 222" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="sheet" d="M 313 42 H 555 V 252 H 313 Z" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="plumb" d="M 42 68 V 241" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="level" d="M 42 68 H 153" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="slope" d="M 42 68 L 153 88" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="page-level" d="M 361 100 H 516" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="transfer" d="M 361 100 L 516 128" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="slip" d="M 361 100 L 516 175" stroke="#3e403d" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
