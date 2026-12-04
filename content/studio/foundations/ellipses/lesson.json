@@ -53,7 +53,7 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator and a drawing educator. Editable vector source in art/check.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "A learner's ellipse, drawn round twice, with two light 2H lines through it: the long axis through its widest span and the short axis crossing at right angles in the middle. Green arrows just under the long axis compare the two halves. The left end turns round, but the right end is pinched almost to a point, and a small pencil tick sits beside it. Numbered notes at the right give the four steps: draw the long axis, draw the short axis, compare the halves, tick a pointed end. A schematic diagram, not a graphite drawing."
+      "description": "A learner's ellipse, drawn round twice, with two light 2H lines through it: the long axis through its widest span and the short axis crossing at right angles in the middle. Green arrows just under the long axis compare the two halves. The left end turns round and is labelled round. The right end is pinched almost to a point: a small pencil cross sits beside it, and it is labelled pointed. Numbered notes at the right give the four steps: draw the long axis, draw the short axis, compare the halves, put a cross beside a pointed end. A schematic diagram, not a graphite drawing."
     }
   ],
   "demos": [
@@ -130,7 +130,7 @@
       "id": "axes-check",
       "kind": "self_check",
       "headline": "Check your best new ellipse with its axes",
-      "prompt": "Check your best new ellipse with its axes. With your 2H, draw the long axis lightly through the widest span, then the short axis at right angles through the middle. Compare the halves on each side of each line, and put a small tick beside any end that comes to a point.",
+      "prompt": "Check your best new ellipse with its axes. With your 2H, draw the long axis lightly through the widest span, then the short axis at right angles through the middle. Compare the halves on each side of each line, and put a small cross beside any end that comes to a point.",
       "minutes": 2,
       "asset": "check",
       "criterion": "round-ends"

@@ -128,7 +128,7 @@
   ],
   "transfer": {
     "id": "white-cup",
-    "prompt": "Without the examples, set a white cup on a pale cloth with the lamp at one side. Draw it with a hard edge at its contact shadow, a soft edge where its side turns into shadow, and a lost edge where its lit side meets the pale cloth or wall. Trace the cup and your drawing with the blunt end of your pencil to check.",
+    "prompt": "Without the examples, set a white cup on a pale cloth with the lamp at one side. Draw it with your HB and 2B: a hard edge at its contact shadow, a soft edge where its side turns into shadow, and a lost edge where its lit side meets the pale cloth or wall. Trace the cup and your drawing with the blunt end of your pencil to check.",
     "criterion": "three-edges"
   }
 }
