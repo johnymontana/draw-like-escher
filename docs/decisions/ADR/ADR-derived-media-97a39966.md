@@ -1,10 +1,15 @@
 ---
 type: ADR
+decided_by: Project owner
+decided_on: 2026-12-04
+decision_ref: Owner's answer to the planning coordinator on 2026-12-04, after the note was written to record a choice the code already made; recorded with the wave 13 verification pass
+issue_ids:
+  - I-thumbnails
+  - I-photo-align
 name: ADR-derived-media-97a39966
-title: "Keep thumbnails and straightened photos as rebuildable files beside the original"
-status: proposed
-proposed_on: "2026-12-04"
-issue_ids: ["I-thumbnails", "I-photo-align"]
+proposed_on: 2026-12-04
+status: accepted
+title: Keep thumbnails and straightened photos as rebuildable files beside the original
 REFINES:
   - "[[ADR/ADR-learner-library-e4fb4238]]"
 ---
@@ -57,3 +62,5 @@ Not yet verified:
 - Real phone photos have not been measured. Lens distortion, shadows, patterned surfaces and EXIF-rotated JPEGs are untested, and no EXIF orientation is applied to an original or a derivative.
 
 Revisit if a derived image ever has to carry information that cannot be recomputed from the original and graph, or if rebuild time after a restore becomes a problem for learners.
+
+Outcome (2026-12-04): accepted by the project owner as a record of what the library already does. The checks named above as outstanding stay outstanding: nothing has been run on Linux, the corner panel's on-screen check belongs to I-photo-align, and real phone photos have not been measured.

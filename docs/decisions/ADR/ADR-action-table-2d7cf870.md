@@ -1,13 +1,20 @@
 ---
 type: ADR
+decided_by: Project owner
+decided_on: 2026-12-04
+decision_ref: Owner's answer to the planning coordinator on 2026-12-04, after the note was written to record a choice the code already made; recorded with the wave 13 verification pass
+issue_ids:
+  - I-action-layer
+  - I-menu-bar
+  - I-menu-keyboard
+  - I-rail-arrows
 name: ADR-action-table-2d7cf870
-title: "Derive every key, menu item and shortcut table from one action table"
-status: proposed
-proposed_on: "2026-12-04"
-issue_ids: ["I-action-layer", "I-menu-bar", "I-menu-keyboard", "I-rail-arrows"]
+proposed_on: 2026-12-04
+status: accepted
+title: Derive every key, menu item and shortcut table from one action table
 RELATES_TO:
-  - "[[ADR/ADR-single-window-shell-c273288f]]"
   - "[[ADR/ADR-accessibility-architecture-e60c29ea]]"
+  - "[[ADR/ADR-single-window-shell-c273288f]]"
 ---
 
 ## Context
@@ -56,3 +63,5 @@ Not yet verified:
 - No screen reader has been used. VoiceOver and Orca announcements of the bar, the menus and the rail are unchecked.
 - I-rail-arrows remains open until its on-screen check is run on the Mac.
 - No test guards the `ui::SelectDown` action name that `MenuBar` uses to highlight a menu's first item.
+
+Outcome (2026-12-04): accepted by the project owner as a record of what the studio already does. Since this note was written, I-rail-arrows was closed on its macOS on-screen check. Linux, Wayland, X11 and screen-reader checks stay outstanding.

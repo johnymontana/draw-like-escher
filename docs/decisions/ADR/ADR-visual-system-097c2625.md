@@ -73,3 +73,7 @@ These are implementation choices under the accepted decision, recorded in `crate
 - **Text fields are filled white** (`FIELD_FILL`, `#FFFFFF`), so a field reads as a slot in the sheet. The edge is graphite `#5F5E5A`, 6.49:1 against white and 6.12:1 against the sheet.
 - **Lesson art is shown as painted.** Plates keep their baked paper colour and the earlier green until they are repainted. The studio frames a plate as a sheet with a graphite edge and does not tint it.
 - **Printed pages are unchanged.** The print, drill, atlas and reading stylesheets keep their earlier palette and faces. The decision covers the screen.
+
+## Dim and high-contrast looks (2026-12-04)
+
+Outcome (2026-12-04): the project owner saw the comparison built under `I-themes` (real captures of 18 screens in each look, with 96 contrast pairs passing in every look) and accepted both looks as shown. In the dim look the sheets go dark with the bench and lesson plates stay lit paper. The high-contrast look is black ink on white sheets on a light grey bench, with text at 7:1 or better. Daylight stays the default look. The learner chooses a look under Display, where Match system is one of the choices; the studio does not follow the system's appearance unless the learner picks it. The values live in `crates/studio/src/theme.rs` behind `theme::rgb(role)` and are checked by `qa/CONTRAST.md`. Linux, a Mac in dark appearance with Match system, and the in-window menu's colours in the two new looks have not been checked.
