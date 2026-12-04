@@ -57,3 +57,15 @@ def install_curriculum(source: Path, destination: Path, profile: str) -> None:
         pack["topics"] = [topic for topic in pack["topics"] if topic["id"] in selected_topics]
     pack["lessons"] = selected_files
     (destination / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n")
+
+
+def limit_linux_playback(destination: Path) -> None:
+    """Ship the captioned storyboard while Linux playback qualification is pending."""
+    index = json.loads((destination / "pack.json").read_text())
+    for entry in index["lessons"]:
+        path = destination / entry
+        lesson = json.loads(path.read_text())
+        if lesson.get("demos"):
+            for demo in lesson["demos"]:
+                demo["stills_only"] = True
+            path.write_text(json.dumps(lesson, ensure_ascii=False, indent=2) + "\n")

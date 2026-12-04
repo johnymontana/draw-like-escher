@@ -470,21 +470,23 @@ pub(crate) struct Source {
     title: SharedString,
     description: SharedString,
     recording: Option<Recording>,
+    stills_only: bool,
     stills: Vec<Still>,
 }
 
 impl Source {
     /// A recorded stroke demonstration with its declared stills.
     pub(crate) fn strokes(demo: &Demo) -> Self {
-        Self::recorded(&demo.demonstration, &demo.description)
+        Self::recorded(&demo.demonstration, &demo.description, demo.stills_only)
     }
 
     /// A demonstration file with the description its lesson gives it.
-    fn recorded(file: &Demonstration, description: &str) -> Self {
+    fn recorded(file: &Demonstration, description: &str, stills_only: bool) -> Self {
         Self {
             title: file.title.clone().into(),
             description: description.to_string().into(),
             recording: Some(Recording::new(file)),
+            stills_only,
             stills: file
                 .stills
                 .iter()
@@ -509,6 +511,7 @@ impl Source {
             title: title.into(),
             description: description.into(),
             recording: None,
+            stills_only: true,
             stills: photos
                 .into_iter()
                 .map(|(file, text)| Still {
@@ -925,7 +928,7 @@ impl TechniqueDemo {
     /// Whether the demonstration moves now: it is recorded, reduced motion is off and the
     /// learner has not chosen stills.
     fn moving(&self, cx: &App) -> bool {
-        self.source.recording.is_some() && !cx.reduce_motion() && !self.show_stills
+        !self.source.stills_only && !cx.reduce_motion() && !self.show_stills
     }
 
     /// The time the plate shows.
@@ -999,6 +1002,8 @@ impl TechniqueDemo {
         if !self.moving(cx) {
             self.status = if self.source.recording.is_none() {
                 "These photographs do not move: step through them one at a time.".into()
+            } else if self.source.stills_only {
+                "Step through this demonstration one still at a time.".into()
             } else if cx.reduce_motion() {
                 "Reduced motion is on, so the demonstration shows its stills. Step through them one at a time.".into()
             } else {
@@ -1768,7 +1773,7 @@ impl Render for TechniqueDemo {
                         .text_sm()
                         .child(words("demo-position", self.still_status())),
                 )
-                .when(recording.is_some() && !reduced, |row| {
+                .when(!source.stills_only && !reduced, |row| {
                     row.child(
                         self.button("demo-stills", "Show motion", cx, |this, w, cx| {
                             this.toggle_stills(w, cx)
@@ -2230,7 +2235,7 @@ mod tests {
             // Any other demonstration file's stills, to look at offline.
             if let Some(file) = std::env::var_os("DLE_DEMO_STILLS_FROM") {
                 let file = studio_curriculum::Demonstration::load(file.as_ref()).unwrap();
-                let source = Source::recorded(&file, "");
+                let source = Source::recorded(&file, "", false);
                 let r = source.recording.as_ref().unwrap();
                 for (n, s) in file.stills.iter().enumerate() {
                     let svg = still_svg(r, s.at_ms as f32, &s.text);

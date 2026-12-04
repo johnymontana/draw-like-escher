@@ -99,6 +99,9 @@ pub struct Asset {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Demo {
+    /// Present only the captioned storyboard when a distribution has not qualified playback.
+    #[serde(default)]
+    pub stills_only: bool,
     pub id: String,
     pub path: String,
     pub creator: String,

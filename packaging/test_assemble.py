@@ -1,6 +1,7 @@
 """Checks for the assembler. Run: python3 -m unittest discover -s packaging"""
 import contextlib
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,28 @@ def tools(actool_succeeds: bool):
         code = 1 if command[:2] == ["xcrun", "actool"] and not actool_succeeds else 0
         return subprocess.CompletedProcess(command, code, "", "actool: no Icon Composer support")
     return run
+
+
+class DemoDistribution(unittest.TestCase):
+    def test_linux_profiles_retain_all_stills_and_disable_playback(self):
+        source = assemble.ROOT / "content/studio"
+        for profile in ("pilot", "core", "studio"):
+            with self.subTest(profile=profile), tempfile.TemporaryDirectory() as work:
+                dest = Path(work) / "curriculum"
+                assemble.install_curriculum(source, dest, profile)
+                entries = json.loads((dest / "pack.json").read_text())["lessons"]
+                assemble.limit_linux_playback(dest)
+                count = 0
+                for entry in entries:
+                    lesson = json.loads((dest / entry).read_text())
+                    original = json.loads((source / entry).read_text())
+                    self.assertEqual(lesson["steps"], original["steps"])
+                    for demo, authored in zip(lesson.get("demos", []), original.get("demos", []), strict=True):
+                        self.assertEqual(demo, dict(authored, stills_only=True))
+                        path = Path(entry).parent / demo["path"]
+                        self.assertEqual((source / path).read_bytes(), (dest / path).read_bytes())
+                        count += 1
+                self.assertGreater(count, 0)
 
 
 class MacIcon(unittest.TestCase):

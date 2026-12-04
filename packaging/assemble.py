@@ -16,7 +16,7 @@ import tomllib
 
 from engine_notices import NOTICE as ENGINE_NOTICE, check_library as check_engine_notice
 from notices import generate as third_party_notices
-from profiles import install_curriculum
+from profiles import install_curriculum, limit_linux_playback
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE_VERSION = "1.5.0"
@@ -174,6 +174,8 @@ def assemble(args):
         check_engine_notice(native.read_bytes())
         shutil.copy2(binary, binaries / "drawing-studio")
         install_curriculum(ROOT / "content/studio", resources / "curriculum", args.curriculum)
+        if not mac:
+            limit_linux_playback(resources / "curriculum")
         notices = resources / "licenses"
         notices.mkdir()
         shutil.copy2(ROOT / "packaging/Relate-LICENSE.txt", notices)

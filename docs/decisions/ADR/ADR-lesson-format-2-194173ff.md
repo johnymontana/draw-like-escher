@@ -10,6 +10,7 @@ issue_ids:
   - I-stroke-converter
   - I-demo-player
   - I-studio-clock
+  - I-linux-demo-gate
   - I-hand-photos
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
@@ -63,3 +64,5 @@ Outcome (2026-12-03): accepted by the project owner on the macOS evidence above,
 - **What a demonstration is for.** It shows how a mark is made: speed, taper, direction and order. It is not a tonal target. A stroke that crosses or retraces itself is authored as separate strokes.
 - **Real hands.** Grip, sharpening, measuring and lifting are photographed still sequences, stepped by the same player.
 - **Clock.** On a timed step the studio clock is visible and silent by default, and one key hides it. It never advances the lesson and never records lateness.
+
+Implementation (2026-12-04, I-linux-demo-gate). Linux packages retain the authored, manually stepped storyboards. The assembler marks each installed demonstration as stills-only across all profiles. The source pack stays available for frame-time measurements. [Release rule and qualification](../../../packaging/README.md#linux-demonstration-playback)
