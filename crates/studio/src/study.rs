@@ -1734,15 +1734,23 @@ impl Player {
             let pair = default_pair(&self.desk.history, None, Some(id), |a, b| {
                 crate::saved_work::same_lesson(&self.pack, a, b)
             });
-            if pair.0.is_some() && pair.1.is_some() {
-                actions = actions.child(
-                    self.link("flat-early", "Compare with first attempt")
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            (this.desk.left, this.desk.right) = pair;
-                            this.load_history(cx);
-                            cx.notify();
-                        })),
-                );
+            if let (Some(other), Some(selected)) = pair {
+                let first =
+                    self.desk.history.iter().rev().find(|drawing| {
+                        drawing.attempt.id == other || drawing.attempt.id == selected
+                    });
+                let label = if first.is_some_and(|drawing| drawing.attempt.id == selected) {
+                    "Compare with next attempt"
+                } else {
+                    "Compare with first attempt"
+                };
+                actions = actions.child(self.link("flat-early", label).on_click(cx.listener(
+                    move |this, _, window, cx| {
+                        (this.desk.left, this.desk.right) = pair;
+                        this.show_selected_pair(window, cx);
+                        cx.notify();
+                    },
+                )));
             }
         }
         panel.child(actions).child(self.revision_control(cx)).child(

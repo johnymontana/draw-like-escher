@@ -39,6 +39,7 @@ On 2026-12-03 the project owner decided to "assume a full spectrum kit of pencil
 | Meet your graphite kit | new-papers | HB, 4B, 6B |
 | Four marks across the pencil range | sample | 2H |
 | Four marks across the pencil range | lift | HB |
+| Four marks across the pencil range | taper-set | HB |
 | Four marks across the pencil range | repeat | HB |
 | Four marks across the pencil range | roll | 4B |
 | Four marks across the pencil range | adjust | 4B |
