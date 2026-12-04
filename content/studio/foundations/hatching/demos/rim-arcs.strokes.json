@@ -1,0 +1,308 @@
+{
+  "svg": "rim-arcs.strokes.svg",
+  "title": "Wrap the rim and cross only the shadow",
+  "speed": 370,
+  "pause_ms": 250,
+  "strokes": [
+    {
+      "shape": "#rim",
+      "width": [
+        2,
+        2
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.53,
+      "backdrop": true
+    },
+    {
+      "shape": "#left",
+      "width": [
+        2,
+        2
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.53,
+      "backdrop": true
+    },
+    {
+      "shape": "#right",
+      "width": [
+        2,
+        2
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.53,
+      "backdrop": true
+    },
+    {
+      "shape": "#base",
+      "width": [
+        2,
+        2
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.53,
+      "backdrop": true
+    },
+    {
+      "shape": "#arc0",
+      "width": [
+        2.8,
+        2.8
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.68,
+      "duration_ms": 730,
+      "pause_ms": 230,
+      "pace": "steady",
+      "caption": "Look at the near edge of the rim. Pull a single 2B arc below it, swinging from the shoulder.",
+      "still": "The first arc dips in the middle, echoing the near half of the rim."
+    },
+    {
+      "shape": "#arc1",
+      "width": [
+        2.8,
+        2.8
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.68,
+      "duration_ms": 730,
+      "pause_ms": 230,
+      "pace": "steady"
+    },
+    {
+      "shape": "#arc2",
+      "width": [
+        2.8,
+        2.8
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.68,
+      "duration_ms": 730,
+      "pause_ms": 230,
+      "pace": "steady",
+      "still": "Three separate pulls bend in the same direction. The space between them stays open."
+    },
+    {
+      "shape": "#arc3",
+      "width": [
+        2.8,
+        2.8
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.68,
+      "duration_ms": 730,
+      "pause_ms": 230,
+      "pace": "steady"
+    },
+    {
+      "shape": "#arc4",
+      "width": [
+        2.8,
+        2.8
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.68,
+      "duration_ms": 730,
+      "pause_ms": 230,
+      "pace": "steady"
+    },
+    {
+      "shape": "#arc5",
+      "width": [
+        2.8,
+        2.8
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.68,
+      "duration_ms": 730,
+      "pause_ms": 230,
+      "pace": "steady"
+    },
+    {
+      "shape": "#arc6",
+      "width": [
+        2.8,
+        2.8
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.68,
+      "duration_ms": 730,
+      "pause_ms": 230,
+      "pace": "steady",
+      "caption": "Keep the whole arc in one pull. The lit side stays open as these marks wrap toward the shadow.",
+      "still": "The first family runs down the cylinder. Its repeated dip describes the round surface."
+    },
+    {
+      "shape": "#shadow0",
+      "width": [
+        2.5,
+        2.5
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.6,
+      "duration_ms": 700,
+      "pause_ms": 230,
+      "caption": "Start the crossing family only where the can turns away from the lamp. Leave the bright half untouched.",
+      "still": "The first crossing stroke appears on the shadow side. The opposite side keeps its single family."
+    },
+    {
+      "shape": "#shadow1",
+      "width": [
+        2.74,
+        2.74
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.635,
+      "duration_ms": 700,
+      "pause_ms": 230
+    },
+    {
+      "shape": "#shadow2",
+      "width": [
+        2.98,
+        2.98
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.6699999999999999,
+      "duration_ms": 700,
+      "pause_ms": 230
+    },
+    {
+      "shape": "#shadow3",
+      "width": [
+        3.2199999999999998,
+        3.2199999999999998
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.705,
+      "duration_ms": 700,
+      "pause_ms": 230,
+      "caption": "Bring the crossing strokes closer as the surface turns farther away. Read the curve through the gaps."
+    },
+    {
+      "shape": "#shadow4",
+      "width": [
+        3.46,
+        3.46
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.74,
+      "duration_ms": 700,
+      "pause_ms": 230
+    },
+    {
+      "shape": "#shadow5",
+      "width": [
+        3.7,
+        3.7
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.775,
+      "duration_ms": 700,
+      "pause_ms": 230
+    },
+    {
+      "shape": "#shadow6",
+      "width": [
+        3.94,
+        3.94
+      ],
+      "pressure": [
+        0.66,
+        0.8,
+        0.76,
+        0.72
+      ],
+      "tone": 0.81,
+      "duration_ms": 700,
+      "pause_ms": 230,
+      "still": "A tighter crossing family deepens only the far side. Cover the outline: the arcs and changing spacing still show the turn."
+    }
+  ]
+}
