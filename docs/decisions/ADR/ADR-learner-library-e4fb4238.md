@@ -8,6 +8,8 @@ issue_ids:
   - I-attempt-store
   - I-media-import
   - I-portable-library
+  - I-drill-evidence
+  - I-confirm-practice-self-checks
 name: ADR-learner-library-e4fb4238
 proposed_on: 2026-12-02
 status: accepted
@@ -33,3 +35,7 @@ The project owner specified Relate and approved the Native experience and storag
 ## Implementation and verification
 
 Each attempt has a stable UUID. A pending save survives a restart, and retrying the same drawing creates one committed attempt. A portable sketchbook archive captures a closed Relate store and its referenced images under one library lease. Restoration verifies file hashes and the study inventory in a staging directory before publishing the restored library. The committed Linux-origin fixture contains synthetic studies. The Mac check restores that fixture and produces an archive for the return trip. [Storage contract and tests](../../../crates/library/STORAGE.md) · [Cross-platform verification](../../../packaging/README.md#run-the-mac-qualification)
+
+## Practice self-checks
+
+On December 4, 2026, the project owner chose to “Keep the self-check for practice.” When learners save a drawing from a format 2 drill or worked example, they can answer the self-check or skip it. The sketchbook keeps their answer with that drawing so they can revisit what they noticed. Skill evidence and practice recommendations exclude both kinds of drawing, including those marked as observed. The embedded library test saves both kinds, reads their judgments back and verifies that only the separately assessed drawing contributes evidence. [Curriculum rule](../../../content/schema/README.md#pack-format-2) · [Native library regression](../../../crates/library/tests/practice_matches.rs)
