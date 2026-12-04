@@ -1573,6 +1573,10 @@ impl Player {
                 .flex()
                 .flex_col()
                 .gap(crate::theme::GAP_ROW)
+                .child(words(
+                    "corner-instructions",
+                    "Choose a corner and use the Move buttons, or click its location on the photo. Saving straightens the photo to your corners.",
+                ))
                 .child(corner_buttons)
                 .child(moves)
         });
@@ -1582,6 +1586,9 @@ impl Player {
             .gap(crate::theme::GAP_ROW)
             .child(stage)
             .child(status("page-corners-status", marks.summary()))
+            .when_some(marks.problem(), |el, problem| {
+                el.child(status("page-corners-problem", problem))
+            })
             .child(choices)
             .children(marking)
     }

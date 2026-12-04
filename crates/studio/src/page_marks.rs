@@ -40,6 +40,8 @@ pub(super) struct PageMarks {
     pub selected: usize,
     pub choice: Choice,
     pub small_steps: bool,
+    /// Feedback about the last nudge that reached or tried to cross an edge.
+    edge_note: Option<String>,
 }
 
 impl PageMarks {
@@ -73,6 +75,7 @@ impl PageMarks {
                 Choice::AsTaken
             },
             small_steps: false,
+            edge_note: None,
         }
     }
 
@@ -93,8 +96,7 @@ impl PageMarks {
 
     /// Start marking from the corners shown now, with the top left corner selected.
     pub fn mark(&mut self) {
-        self.choice = Choice::Marked;
-        self.selected = 0;
+        self.select(0);
     }
 
     pub fn keep_as_taken(&mut self) {
@@ -104,6 +106,7 @@ impl PageMarks {
     pub fn select(&mut self, corner: usize) {
         self.choice = Choice::Marked;
         self.selected = corner % 4;
+        self.edge_note = None;
     }
 
     pub fn toggle_small_steps(&mut self) {
@@ -116,6 +119,19 @@ impl PageMarks {
             * if self.small_steps { SMALL_STEP } else { STEP };
         let [x, y] = self.corners[self.selected];
         self.set(x + f64::from(dx) * step, y + f64::from(dy) * step);
+        let [new_x, new_y] = self.corners[self.selected];
+        let edge = match (dx, dy) {
+            (-1, 0) if new_x == 0. => "left",
+            (1, 0) if new_x == f64::from(self.width) => "right",
+            (0, -1) if new_y == 0. => "top",
+            (0, 1) if new_y == f64::from(self.height) => "bottom",
+            _ => return,
+        };
+        self.edge_note = Some(if [x, y] == [new_x, new_y] {
+            format!("Already at the {edge} edge.")
+        } else {
+            format!("Reached the {edge} edge.")
+        });
     }
 
     /// Put the selected corner where the learner clicked, in the photo's pixels, and select
@@ -127,6 +143,7 @@ impl PageMarks {
 
     fn set(&mut self, x: f64, y: f64) {
         self.choice = Choice::Marked;
+        self.edge_note = None;
         self.corners[self.selected] = [
             x.clamp(0., f64::from(self.width)),
             y.clamp(0., f64::from(self.height)),
@@ -160,7 +177,7 @@ impl PageMarks {
         })
     }
 
-    /// One sentence for the status line: what saving will do with the photo.
+    /// Text of the live region. A repaint at the same position keeps the same announcement.
     pub fn summary(&self) -> String {
         match self.choice {
             Choice::Found => {
@@ -172,13 +189,22 @@ impl PageMarks {
                 ),
                 None => "The photo is kept as taken.".into(),
             },
-            Choice::Marked => match self.problem() {
-                Some(problem) => problem.into(),
-                None => format!(
-                    "{} corner selected. Move it, or click the photo where the corner is. Saving straightens the photo to your corners.",
-                    CORNER_NAMES[self.selected]
-                ),
-            },
+            Choice::Marked => {
+                let [x, y] = self.corners[self.selected];
+                let percent = |value: f64, extent: u32| {
+                    let tenths = (value * 1000. / f64::from(extent)).round();
+                    (tenths / 10.).to_string()
+                };
+                let mut position = format!(
+                    "{} corner. {}% from the left, {}% from the top.",
+                    CORNER_NAMES[self.selected], percent(x, self.width), percent(y, self.height),
+                );
+                if let Some(note) = &self.edge_note {
+                    position.push(' ');
+                    position.push_str(note);
+                }
+                position
+            }
         }
     }
 
@@ -276,11 +302,61 @@ mod tests {
         }
         assert_eq!(marks.corners[1], [1000., 0.]);
         assert!(marks.to_save().is_some());
-        assert!(marks.summary().starts_with("Top right corner selected."));
+        assert!(
+            marks
+                .summary()
+                .starts_with("Top right corner. 100% from the left, 0% from the top.")
+        );
         assert!(marks.describe().ends_with("top right corner selected"));
         // Selection wraps to the four corners.
         marks.select(6);
         assert_eq!(marks.selected, 2);
+    }
+
+    #[test]
+    fn spoken_positions_distinguish_small_steps_clamping_and_stopping_on_every_edge() {
+        let mut marks = PageMarks::new("/p.jpg".into(), declined());
+        for (index, expected) in [
+            "Top left corner. 10% from the left, 10% from the top.",
+            "Top right corner. 90% from the left, 10% from the top.",
+            "Bottom right corner. 90% from the left, 90% from the top.",
+            "Bottom left corner. 10% from the left, 90% from the top.",
+        ]
+        .iter()
+        .enumerate()
+        {
+            marks.select(index);
+            assert_eq!(&marks.summary(), expected);
+        }
+        marks.toggle_small_steps();
+        marks.nudge(1, 0);
+        assert!(marks.summary().contains("10.2% from the left"));
+        marks.nudge(1, 0);
+        assert!(marks.summary().contains("10.4% from the left"));
+        marks.nudge(0, -1);
+        assert!(marks.summary().contains("89.8% from the top"));
+        for (index, point, dx, dy, edge) in [
+            (0, [0.5, 80.], -1, 0, "left"),
+            (1, [999.5, 80.], 1, 0, "right"),
+            (2, [900., 799.5], 0, 1, "bottom"),
+            (3, [100., 0.5], 0, -1, "top"),
+        ] {
+            marks.select(index);
+            marks.set(point[0], point[1]);
+            marks.nudge(dx, dy);
+            assert!(
+                marks
+                    .summary()
+                    .ends_with(&format!("Reached the {edge} edge."))
+            );
+            marks.nudge(dx, dy);
+            let stopped = marks.summary();
+            assert!(stopped.ends_with(&format!("Already at the {edge} edge.")));
+            marks.nudge(dx, dy);
+            assert_eq!(marks.summary(), stopped);
+            marks.nudge(-dx, -dy);
+            assert!(!marks.summary().contains("edge."));
+        }
     }
 
     #[test]
@@ -308,7 +384,7 @@ mod tests {
         assert_eq!(marks.to_save(), None);
         let problem = marks.problem().unwrap();
         assert!(problem.starts_with("These corners do not outline a page."));
-        assert_eq!(marks.summary(), problem);
+        assert!(marks.summary().starts_with("Top right corner."));
         // Keeping the photo as taken is always possible.
         marks.keep_as_taken();
         assert_eq!(marks.problem(), None);
