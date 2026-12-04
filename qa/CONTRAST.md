@@ -96,3 +96,5 @@ The focus ring is 2 px of `FOCUS_RING` drawn outside the control with a 1 px `FO
 | Mark | `GUIDE_REFERENCE` #1f6fa8 | `SURFACE_GUIDE_IMAGE` #efebe2 | 4.53:1 | 3:1 | Vertical reference beside the image |
 | Mark | `TILE_SEAM_ERROR` #1f6fa8 | `TILE_FILL_EVEN` #d9d6ce | 3.71:1 | 3:1 | Unmatched seam on a shaded tile |
 | Mark | `TILE_SEAM_ERROR` #1f6fa8 | `TILE_FILL_ODD` #efebe2 | 4.53:1 | 3:1 | Unmatched seam on a light tile |
+| Mark | `CLOCK_ARC` #b5432a | `SHEET` #fbf8f1 | 5.21:1 | 3:1 | The studio clock's arc of time left, on the instruction sheet |
+| Mark | `CLOCK_TRACK` #8a8883 | `SHEET` #fbf8f1 | 3.34:1 | 3:1 | The studio clock's ring under the arc |

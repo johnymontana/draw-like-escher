@@ -58,6 +58,10 @@ actions!(
     ]
 );
 
+// The studio clock on a timed step (I-studio-clock): hide or show it for the session, pause or
+// resume it, and add a minute. None of them moves the lesson.
+actions!(studio, [ToggleClock, PauseClock, ExtendClock]);
+
 // Secondary windows: Esc and the platform close shortcut close them; Tab moves focus. The close
 // shortcut is bound globally with the menu bar commands below, so it closes the front window,
 // the main window included.
@@ -408,9 +412,25 @@ pub fn shortcuts() -> Vec<Shortcut> {
             "Move focus to the previous control",
         ),
     ]);
+    rows.extend(clock_rows());
     rows.extend(in_window_menu_rows());
     rows.extend(menu_bar_rows());
     rows
+}
+
+/// The studio clock's keys, on the lesson. M (minutes) hides it for the session or shows it
+/// again, W (wait) pauses or resumes it, and X adds an extra minute.
+fn clock_rows() -> Vec<Shortcut> {
+    vec![
+        row(
+            "m",
+            ToggleClock,
+            LESSON,
+            "Hide the studio clock for this session, or show it again",
+        ),
+        row("w", PauseClock, LESSON, "Pause or resume the studio clock"),
+        row("x", ExtendClock, LESSON, "Add a minute to the studio clock"),
+    ]
 }
 
 /// Keys of the in-window menu bar, which Linux shows in place of a native one: F10 opens the

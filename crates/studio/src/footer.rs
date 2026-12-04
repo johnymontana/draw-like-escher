@@ -199,6 +199,12 @@ impl Player {
                 };
                 this.apply(command, window, cx)
             }))
+            // The studio clock reached the step's suggested time: the step stays, and the way on
+            // stands out.
+            .when(self.clock_reached(), |el| {
+                el.px(crate::theme::PRIMARY_EMPHASIS_PAD_X)
+                    .font_weight(FontWeight::BOLD)
+            })
             .when_some(keycap, |el, key| {
                 el.flex()
                     .items_center()

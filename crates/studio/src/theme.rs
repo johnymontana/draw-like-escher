@@ -241,6 +241,17 @@ pub const GRID_MARK_SIZE: f32 = 11.;
 /// Outline grid cell under the pointer.
 pub const GRID_HOVER: u32 = 0xc9d9e6;
 
+// Studio clock
+
+/// The arc of time left on a timed step: sanguine, the learner's time.
+pub const CLOCK_ARC: u32 = LEARNER;
+/// The faint full ring under the arc, which stays when the suggested time is reached.
+pub const CLOCK_TRACK: u32 = RULE_ON_PAPER;
+/// Width of the clock's arc and ring, in pixels: a hairline.
+pub const CLOCK_STROKE: f32 = 1.5;
+/// The clock's diameter.
+pub const CLOCK_DIAMETER: Rems = Rems(2.);
+
 // Type
 
 /// Display face for window, lesson and plate titles: the decision's "Newsreader Display",
@@ -314,6 +325,9 @@ pub const GAP_STAGE: Rems = Rems(2.);
 pub const CONTROL_PAD_X: Rems = Rems(0.75);
 /// Inside a button or link control, down.
 pub const CONTROL_PAD_Y: Rems = Rems(0.5);
+/// Extra width on each side of the primary action when the studio clock has reached the step's
+/// suggested time, so the way on stands out.
+pub const PRIMARY_EMPHASIS_PAD_X: Rems = Rems(1.5);
 /// Inside a small bordered control (the Display toggle, the guides and terrain buttons, a
 /// keyboard help row), across.
 pub const SMALL_CONTROL_PAD_X: Rems = Rems(0.5);
@@ -716,6 +730,8 @@ mod contrast {
             Mark GUIDE_REFERENCE on SURFACE_GUIDE_IMAGE: "Vertical reference beside the image";
             Mark TILE_SEAM_ERROR on TILE_FILL_EVEN: "Unmatched seam on a shaded tile";
             Mark TILE_SEAM_ERROR on TILE_FILL_ODD: "Unmatched seam on a light tile";
+            Mark CLOCK_ARC on SHEET: "The studio clock's arc of time left, on the instruction sheet";
+            Mark CLOCK_TRACK on SHEET: "The studio clock's ring under the arc";
         ]
     }
 
