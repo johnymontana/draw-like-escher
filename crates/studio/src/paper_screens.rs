@@ -442,9 +442,17 @@ impl Render for Screens {
                                 "reader-drawing",
                                 "Paper screen drawing",
                             )
+                            .relative()
                             .w_full()
                             .h(window.viewport_size().height * 0.58)
-                            .child(img(path.clone()).size_full().object_fit(ObjectFit::Contain))
+                            .child(
+                                img(path.clone())
+                                    .absolute()
+                                    .top_0()
+                                    .left_0()
+                                    .size_full()
+                                    .object_fit(ObjectFit::Contain),
+                            )
                         }))
                     },
                     |el| el.child("Use the paper drawing your facilitator shows you."),
