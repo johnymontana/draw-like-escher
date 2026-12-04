@@ -24,7 +24,7 @@ mod tile;
 mod trouble;
 
 use gpui::{
-    App, Bounds, Entity, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,
+    AnyView, App, Bounds, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,
     prelude::*, px, size,
 };
 use gpui_component::{Root, Theme, ThemeMode};
@@ -39,12 +39,15 @@ use studio_curriculum::{Pack, studio_resources};
 pub const APP_ID: &str = "org.drawlikeescher.DrawingStudio";
 
 /// Opens a studio window. Every window opens through here so that each carries the app id.
-pub fn open_window<V: 'static + Render>(
+pub fn open_window(
     cx: &mut App,
     options: WindowOptions,
-    build_root_view: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
-) -> anyhow::Result<WindowHandle<V>> {
-    cx.open_window(with_app_id(options), build_root_view)
+    build_content: impl FnOnce(&mut Window, &mut App) -> AnyView,
+) -> anyhow::Result<WindowHandle<Root>> {
+    cx.open_window(with_app_id(options), move |window, cx| {
+        let view = build_content(window, cx);
+        cx.new(|cx| window_root(view, window, cx))
+    })
 }
 
 fn with_app_id(options: WindowOptions) -> WindowOptions {
@@ -108,7 +111,7 @@ fn main() -> anyhow::Result<()> {
                         theme::follow_system(window.appearance(), cx)
                     })
                     .detach();
-                cx.new(|cx| studio_root(pack, window, cx))
+                cx.new(|cx| Player::new(pack, window, cx)).into()
             },
         )
         .expect("open the Drawing Studio window");
@@ -120,12 +123,13 @@ fn main() -> anyhow::Result<()> {
 /// The application root is rebuilt the same way when a restored sketchbook becomes active.
 fn studio_root(pack: Pack, window: &mut Window, cx: &mut gpui::Context<Root>) -> Root {
     let studio = cx.new(|cx| Player::new(pack, window, cx));
-    if menus::in_window() {
-        let shell = menus::Shell::new(studio.into(), cx);
-        Root::new(cx.new(|_| shell), window, cx)
-    } else {
-        Root::new(studio, window, cx)
-    }
+    window_root(studio.into(), window, cx)
+}
+
+/// Every studio window mounts the platform menu and external file-drag handling together.
+fn window_root(view: AnyView, window: &mut Window, cx: &mut gpui::Context<Root>) -> Root {
+    let shell = menus::Shell::new(view, cx);
+    Root::new(cx.new(|_| shell), window, cx)
 }
 
 #[cfg(test)]
@@ -184,7 +188,7 @@ mod tests {
         }
         assert_eq!(
             direct,
-            ["cx.open_window(with_app_id(options), build_root_view)"]
+            ["cx.open_window(with_app_id(options), move |window, cx| {"]
                 .map(|line| format!("{dir}/main.rs: {line}")),
             "open windows with crate::open_window so that each carries the app id"
         );
