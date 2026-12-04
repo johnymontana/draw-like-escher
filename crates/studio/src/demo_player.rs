@@ -140,7 +140,9 @@ pub(crate) struct Recording {
     end: f32,
     /// From when, and where the illustrator looks; `None` while the dot is off the plate.
     gaze: Vec<(f32, Option<(f32, f32)>)>,
-    /// Captions at fixed times, for moments when no stroke starts.
+    /// Every caption with the time it appears, in order: the strokes' and the timed ones, merged
+    /// once here rather than on every frame. At the same time a stroke's caption comes after a
+    /// timed one, so it is the one in force.
     captions: Vec<(f32, SharedString)>,
 }
 
@@ -205,11 +207,17 @@ impl Recording {
             .iter()
             .map(|g| (g.at_ms as f32, g.place()))
             .collect();
-        let captions = demo
+        let strokes = marks
+            .iter()
+            .filter_map(|m| Some((m.start, m.caption.clone()?)));
+        let mut captions: Vec<(f32, SharedString)> = demo
             .captions
             .iter()
             .map(|c| (c.at_ms as f32, c.text.clone().into()))
+            .chain(strokes)
             .collect();
+        // Stable, so a timed caption stays before a stroke's that appears at the same time.
+        captions.sort_by(|a, b| a.0.total_cmp(&b.0));
         Self {
             plate,
             marks,
@@ -227,22 +235,16 @@ impl Recording {
         self.marks.iter().filter(|m| m.end <= t).count()
     }
 
-    /// Every caption with the time it appears, in order: the strokes' and the timed ones. At
-    /// the same time a stroke's caption comes after a timed one, so it is the one in force.
-    fn all_captions(&self) -> Vec<(f32, SharedString)> {
-        let strokes = self
-            .marks
-            .iter()
-            .filter_map(|m| Some((m.start, m.caption.clone()?)));
-        let mut all: Vec<_> = self.captions.iter().cloned().chain(strokes).collect();
-        all.sort_by(|a, b| a.0.total_cmp(&b.0));
-        all
+    /// Every caption with the time it appears, in order: the strokes' and the timed ones.
+    fn all_captions(&self) -> &[(f32, SharedString)] {
+        &self.captions
     }
 
-    /// The caption in force at `t`: the last to appear by then, a stroke's or a timed one.
+    /// The caption in force at `t`: the last to appear by then, a stroke's or a timed one. Asked
+    /// on every frame, so it searches the merged list instead of building it.
     fn caption(&self, t: f32) -> Option<SharedString> {
-        let all = self.all_captions();
-        all.into_iter().rfind(|(at, _)| *at <= t).map(|(_, c)| c)
+        let shown = self.captions.partition_point(|(at, _)| *at <= t);
+        shown.checked_sub(1).map(|i| self.captions[i].1.clone())
     }
 
     /// The stroke being drawn at `t`, the latest begun if several are.
@@ -1975,7 +1977,7 @@ pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
     let captions: Vec<SharedString> = source
         .recording
         .iter()
-        .flat_map(|r| r.all_captions().into_iter().map(|(_, c)| c))
+        .flat_map(|r| r.all_captions().iter().map(|(_, c)| c.clone()))
         .collect();
     if !captions.is_empty() {
         out.push_str(&format!(

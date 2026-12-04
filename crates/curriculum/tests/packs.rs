@@ -484,6 +484,31 @@ fn a_backdrop_highlights_and_a_gaze_off_the_plate_load_and_are_checked() {
             json!(10),
             "gaze[1]: give both x and y, or neither",
         ),
+        // Malformed files found by hand-fuzzing in review: each is refused with its entry.
+        (
+            "/backdrop/0/width",
+            json!([2, 1]),
+            "backdrop[0]: width [2, 1] must run",
+        ),
+        (
+            "/highlights/0/from_ms",
+            json!(601),
+            "highlights[0]: from_ms 601 to until_ms 600 must run forward",
+        ),
+        (
+            "/highlights",
+            Value::Array(
+                (0..33)
+                    .map(|_| json!({ "from_ms": 0, "until_ms": 1, "width": 1, "points": [[1, 1], [2, 2]] }))
+                    .collect(),
+            ),
+            "33 highlights; a demonstration has at most 32",
+        ),
+        (
+            "/captions",
+            json!([{ "at_ms": 10, "text": "a" }, { "at_ms": 10, "text": "b" }]),
+            "captions[1]: at_ms 10 must come after the previous caption",
+        ),
         ("/captions/0/text", json!(" "), "captions[0]: text is empty"),
         ("/captions/0/at_ms", json!(end + 1), "captions[0]: at_ms"),
     ] {
