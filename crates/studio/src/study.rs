@@ -1909,7 +1909,13 @@ impl Player {
                     .text_2xl(),
             )
             .child(controls);
-        let desk = div().on_drop(cx.listener(Self::drop_photo));
+        // Keep one live region mounted as the learner moves between a sheet and its drawer.
+        let desk = div()
+            .on_drop(cx.listener(Self::drop_photo))
+            .child(header)
+            .when_some(self.desk.message.clone(), |el, message| {
+                el.child(status("desk-message", message))
+            });
         if self.desk.screen == Some(Screen::Sketchbook)
             && !self.desk.flat.inspecting
             && !self.desk.history.is_empty()
@@ -1919,10 +1925,6 @@ impl Player {
                 .min_h_0()
                 .flex()
                 .flex_col()
-                .child(header)
-                .when_some(self.desk.message.clone(), |el, message| {
-                    el.child(status("flat-message", message))
-                })
                 .child(self.flat_grid(compact, window, cx));
         }
         // The header stays put unless the whole page scrolls; the body always scrolls.
@@ -1984,30 +1986,21 @@ impl Player {
                         .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(retry).child(copy)),
                 )
             })
-            // Saves, errors and other news on the desk, announced as they change.
-            .when_some(self.desk.message.clone(), |el, message| {
-                el.child(status("desk-message", message))
-            })
             .child(content);
         if compact {
             // The whole page scrolls; the desk still reaches the bottom of the window,
             // so a drop below short content lands on it.
-            return desk.min_h_full().child(header).child(body);
+            return desk.min_h_full().child(body);
         }
-        desk.size_full()
-            .min_h_0()
-            .flex()
-            .flex_col()
-            .child(header)
-            .child(
-                div()
-                    .id("study-scroll")
-                    .track_scroll(&self.desk.scroll)
-                    .overflow_y_scroll()
-                    .flex_1()
-                    .min_h_0()
-                    .child(body),
-            )
+        desk.size_full().min_h_0().flex().flex_col().child(
+            div()
+                .id("study-scroll")
+                .track_scroll(&self.desk.scroll)
+                .overflow_y_scroll()
+                .flex_1()
+                .min_h_0()
+                .child(body),
+        )
     }
 }
 
