@@ -127,6 +127,10 @@ def run(destination, check_print=False):
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("initial_attempts", "Attempt", 2)
         running = launch()
+        checkpoint("returning_shell", "On the returning Desk, press Return on Continue lesson. Press F8 for the large across-desk instruction, then Escape. "
+                   "Use Command+= until Display (F2) shows 200%. Check that the long heading wraps, that Page Down reaches the rest of the step and the footer stays reachable. "
+                   "Close Display, press Command+0 and Command+4 for the Bench. Tab to Tile preview, press Return, then Escape. "
+                   "Does the same studio window show the Bench again, with Tile preview focused? Press Command+1 to return to the Desk.")
         checkpoint("comparison_after_restart", "This launch opens on the Desk. Choose Flat file on the rail at the left (or press B), place the two drawings on opposite sides and read both page numbers. Do both match?")
         missing = work / "arriving.png"
         print(f"Press S to record a third drawing. Open More details and type this exact path under Or type the photo's full path, before the file exists:\n{missing}")
