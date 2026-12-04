@@ -1,0 +1,98 @@
+{
+  "id": "sphere-light",
+  "version": 1,
+  "title": "Turn light around a sphere",
+  "skills": [
+    "value-grouping"
+  ],
+  "prerequisites": [
+    "values"
+  ],
+  "topic": "foundations",
+  "assets": [
+    {
+      "id": "sphere",
+      "path": "art/sphere.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated studio reference made for this curriculum on 2026-12-04 from a written prompt. See docs/evidence/generated-drawing-references.md in the project for the prompt and tonal check.",
+      "rights": "Created for redistribution in Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · generated reference",
+      "description": "A pale sphere catches light high on the left. The grey deepens around its right side and base. Its darkest shadow lies on the table just below it and extends right."
+    },
+    {
+      "id": "graphite-sphere",
+      "path": "art/graphite-sphere.jpg",
+      "creator": "Drawing Studio using OpenAI image generation",
+      "source": "Original generated illustration of a graphite study made for Drawing Studio on 2026-12-04. See docs/evidence/generated-drawing-references.md for the generation brief and inspection.",
+      "rights": "Created for redistribution with Drawing Studio and its printed exercises.",
+      "attribution": "Drawing Studio · generated graphite illustration",
+      "description": "One drawn sphere in upper-left light. Hatching bends around the turning form. A dark core separates the light from a quieter grey along the lower right. The deepest accent touches the sphere and table. The cast shadow extends to the right."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "shadow-family",
+      "skill": "value-grouping",
+      "prompt": "When you squint, does the reflected light stay darker than the lit face? With your eyes open, can you follow the cast shadow from the base onto the table?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "kind": "practice",
+      "headline": "Trace where the light turns away",
+      "prompt": "Look at the reference sphere from the side-light set. Without drawing its outline, trace in the air where the bright face turns away from the light. Follow the cast shadow out across the table. Use an HB to mark just the top, the base and the tip of the shadow.",
+      "asset": "sphere"
+    },
+    {
+      "id": "build",
+      "kind": "example",
+      "headline": "Join the shadow side before darkening its core",
+      "prompt": "In the worked drawing, the dark curved band sits on the sphere. This is the core shadow. With 2B, lay in the entire shadow side as one middle grey. Build the core one layer darker. Let the hatch strokes turn with the form.",
+      "asset": "graphite-sphere"
+    },
+    {
+      "id": "bounce",
+      "kind": "example",
+      "headline": "Keep reflected light inside the shadow family",
+      "prompt": "Look along the bottom-right curve in the worked drawing. Light bounced up from the table leaves a softer grey beyond the core. Reserve that strip as you deepen the core. Compare its value with the lit face before reaching for the eraser.",
+      "asset": "graphite-sphere"
+    },
+    {
+      "id": "cast",
+      "kind": "practice",
+      "headline": "Anchor the cast shadow at the contact point",
+      "prompt": "At the base place a small 4B accent where the sphere touches the table. Carry the cast shadow to the right, softening its far edge. Set down the pencil and point to one dark on the sphere and one on the table.",
+      "asset": "sphere"
+    },
+    {
+      "id": "three",
+      "kind": "drill",
+      "headline": "Repeat the shadow family in three thumbnails",
+      "prompt": "Draw three small spheres with the same upper-left light. In the first thumbnail group the darks, in the second add the core and reflected light, and in the third connect the cast shadow. Use the final thumbnail to read all three relationships at once.",
+      "minutes": 3,
+      "repetitions": 3,
+      "asset": "graphite-sphere"
+    },
+    {
+      "id": "repair",
+      "kind": "revision",
+      "headline": "Return a white shadow rim to soft grey",
+      "prompt": "Squint at the lower-right edge. If it flashes as brightly as the lit face, glaze it lightly with a 2B. Keep the contact accent. Touch a kneaded eraser to a small part of the reflected light only if it has disappeared.",
+      "asset": "graphite-sphere"
+    },
+    {
+      "id": "squint",
+      "kind": "self_check",
+      "headline": "Squint until the hatching disappears",
+      "prompt": "Hold the drawing beside the reference and narrow your eyes. Point to the big light shape, then to the joined shadow side. Open your eyes to locate the core, reflected light and cast shadow separately.",
+      "criterion": "shadow-family",
+      "asset": "sphere"
+    }
+  ],
+  "transfer": {
+    "id": "turn-light",
+    "prompt": "Set an egg or a plain ball near a window. Turn the setup so light comes from the other side. Draw the light family, core and cast shadow without the example, then squint beside the real object.",
+    "criterion": "shadow-family"
+  }
+}
