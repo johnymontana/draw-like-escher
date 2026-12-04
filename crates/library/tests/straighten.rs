@@ -212,3 +212,208 @@ fn two_angles_of_one_page_overlay_after_import_and_the_originals_stay_untouched(
         library.close().await
     })
 }
+
+/// A camera raster with red, green, blue and yellow quarter-page landmarks, clockwise
+/// from its top left. EXIF marker construction avoids a dependency on a camera or editor.
+fn landmark_jpeg(path: &Path, orientation: u8) -> anyhow::Result<()> {
+    let colors = [[220, 25, 25], [25, 205, 25], [25, 25, 220], [220, 205, 25]];
+    let raw = image::RgbImage::from_fn(120, 80, |x, y| {
+        image::Rgb(
+            colors[match (x >= 60, y >= 40) {
+                (false, false) => 0,
+                (true, false) => 1,
+                (true, true) => 2,
+                (false, true) => 3,
+            }],
+        )
+    });
+    let mut jpg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpg, 95).encode_image(&raw)?;
+    let mut app1 = b"Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0".to_vec();
+    app1.extend([orientation, 0, 0, 0, 0, 0, 0, 0]);
+    let mut tagged = jpg[..2].to_vec();
+    tagged.extend([0xff, 0xe1]);
+    tagged.extend(((app1.len() + 2) as u16).to_be_bytes());
+    tagged.extend(app1);
+    tagged.extend(&jpg[2..]);
+    std::fs::write(path, tagged)?;
+    Ok(())
+}
+
+fn quarter(x: f64, y: f64, w: f64, h: f64) -> PageCorners {
+    PageCorners {
+        points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]],
+    }
+}
+
+fn landmark(picture: &DynamicImage, fx: f64, fy: f64) -> usize {
+    use image::{GenericImageView, Pixel};
+    let [r, g, b] = picture
+        .get_pixel(
+            (fx * f64::from(picture.width())) as u32,
+            (fy * f64::from(picture.height())) as u32,
+        )
+        .to_rgb()
+        .0;
+    match (r > 125, g > 125, b > 125) {
+        (true, false, false) => 0,
+        (false, true, false) => 1,
+        (false, false, true) => 2,
+        (true, true, false) => 3,
+        _ => panic!("Missing landmark at {fx}/{fy}: {r} {g} {b}"),
+    }
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+fn all_camera_orientations_agree_in_capture_display_thumbnail_and_marked_corners()
+-> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let lib = Library::open(temp.path().join("library")).await?;
+        // Independently specify clockwise visible landmark labels for the eight EXIF tags.
+        let expected = [
+            [0, 1, 2, 3],
+            [1, 0, 3, 2],
+            [2, 3, 0, 1],
+            [3, 2, 1, 0],
+            [0, 3, 2, 1],
+            [3, 0, 1, 2],
+            [2, 1, 0, 3],
+            [1, 2, 3, 0],
+        ];
+        for (idx, labels) in expected.into_iter().enumerate() {
+            let orientation = (idx + 1) as u8;
+            let source = temp.path().join(format!("orientation-{orientation}.jpg"));
+            landmark_jpeg(&source, orientation)?;
+            let original = std::fs::read(&source)?;
+            let (capture, preview) = studio_library::straighten::examine_for_capture(&source)?;
+            let size = if orientation < 5 {
+                (120, 80)
+            } else {
+                (80, 120)
+            };
+            assert_eq!((capture.width, capture.height), size);
+            let id = lib
+                .import_and_save(photo_attempt(idx as i64), source.clone())
+                .await?;
+            let media = lib.attempt(id).await?.unwrap().media.unwrap();
+            let mut views = vec![
+                open_picture(&lib.drawing_display_path(id, media.clone()).await?)?,
+                open_picture(&lib.drawing_thumbnail_path(id, media.clone()).await?)?,
+            ];
+            views.push(match preview {
+                Some(bytes) => image::load_from_memory(&bytes)?,
+                None => open_picture(&source)?,
+            });
+            for view in &views {
+                assert_eq!((view.width(), view.height()), size);
+                assert_eq!(
+                    [
+                        landmark(view, 0.25, 0.25),
+                        landmark(view, 0.75, 0.25),
+                        landmark(view, 0.75, 0.75),
+                        landmark(view, 0.25, 0.75)
+                    ],
+                    labels
+                );
+            }
+            let upright = quarter(0., 0., f64::from(size.0) / 2., f64::from(size.1) / 2.);
+            let raw = studio_library::raster_corners(upright, size.0, size.1, capture.orientation);
+            let crop = lib
+                .import_framed(photo_attempt(20 + idx as i64), source, Some(raw))
+                .await?;
+            assert_eq!(
+                landmark(
+                    &open_picture(&lib.drawing_thumbnail_path(crop, media.clone()).await?)?,
+                    0.5,
+                    0.5
+                ),
+                labels[0]
+            );
+            assert_eq!(std::fs::read(lib.media_path(media).await?)?, original);
+        }
+        lib.close().await
+    })
+}
+
+#[test]
+#[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+fn drawing_framing_survives_shared_bytes_retries_reopen_and_legacy_archive() -> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path().join("library");
+        let source = temp.path().join("camera.jpg");
+        landmark_jpeg(&source, 6)?;
+        let lib = Library::open(root.clone()).await?;
+        let red = quarter(3., 3., 36., 26.);
+        let green = quarter(67., 4., 36., 26.);
+        let mut ids = Vec::new();
+        for (n, frame) in [None, Some(red), Some(green), None].into_iter().enumerate() {
+            let a = photo_attempt(n as i64);
+            ids.push(lib.import_framed(a.clone(), source.clone(), frame).await?);
+            assert_eq!(
+                lib.import_framed(a.clone(), source.clone(), frame).await?,
+                a.id
+            );
+            let other = if frame.is_some() { None } else { Some(green) };
+            assert!(lib.import_framed(a, source.clone(), other).await.is_err());
+        }
+        let media = lib.attempt(ids[0]).await?.unwrap().media.unwrap();
+        let legacy = lib
+            .import_and_save(photo_attempt(7), source.clone())
+            .await?;
+        lib.straighten(media.clone(), red).await?;
+        lib.close().await?;
+        // Drop the new property only on this fixture entry to model a previous release:
+        // its encoded-coordinate crop lives on the Media node, shared by old drawings.
+        let status = Command::new("relate")
+            .args(["query", "--database"])
+            .arg(root.join("learner"))
+            .arg("--param")
+            .arg(format!("id=\"{legacy}\""))
+            .arg("MATCH (:Attempt {id:$id})-[r:SHOWS]->(:Media) REMOVE r.framing RETURN count(r)")
+            .output()?;
+        anyhow::ensure!(
+            status.status.success(),
+            "{}",
+            String::from_utf8_lossy(&status.stderr)
+        );
+        let lib = Library::open(root.clone()).await?;
+        let archive = temp.path().join("sketchbook.zip");
+        lib.export_archive(archive.clone()).await?;
+        let restored = temp.path().join("restored");
+        Library::restore_archive(archive, restored.clone()).await?;
+        let portable = Library::open(restored).await?;
+        for library in [&lib, &portable] {
+            for (id, expected) in [
+                (ids[0], None),
+                (ids[1], Some(0)),
+                (ids[2], Some(1)),
+                (ids[3], None),
+                (legacy, Some(0)),
+            ] {
+                for path in [
+                    library.drawing_display_path(id, media.clone()).await?,
+                    library.drawing_thumbnail_path(id, media.clone()).await?,
+                ] {
+                    let picture = open_picture(&path)?;
+                    if let Some(label) = expected {
+                        assert!(picture.height() > picture.width());
+                        assert_eq!(landmark(&picture, 0.5, 0.5), label);
+                    } else {
+                        assert_eq!((picture.width(), picture.height()), (80, 120));
+                        assert_eq!(landmark(&picture, 0.25, 0.25), 3);
+                        assert_eq!(landmark(&picture, 0.75, 0.75), 1);
+                    }
+                }
+            }
+            assert_eq!(
+                std::fs::read(library.media_path(media.clone()).await?)?,
+                std::fs::read(&source)?
+            );
+        }
+        portable.close().await?;
+        lib.close().await
+    })
+}

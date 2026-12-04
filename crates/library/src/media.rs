@@ -57,7 +57,9 @@ pub(crate) fn stage(root: &Path, source: &Path) -> Result<MediaRef> {
         _ => bail!("Select a JPEG or PNG drawing"),
     };
     // Full decode validates the contents; the original bytes remain untouched.
-    let picture = reader.decode().context("Decode selected drawing")?;
+    let mut picture = reader.decode().context("Decode selected drawing")?;
+    let orientation = crate::orientation::read(temp.path())?;
+    picture.apply_orientation(orientation);
     let digest = hash_file(temp.path())?;
     let name = format!("{digest}.{ext}");
     let path = dir.join(&name);
@@ -65,13 +67,14 @@ pub(crate) fn stage(root: &Path, source: &Path) -> Result<MediaRef> {
         digest,
         relative_path: format!("media/{name}"),
     };
+    let preview_key = thumbnail::cache_key(&media.digest, orientation);
     if path.try_exists()? {
         ensure!(
             path.symlink_metadata()?.is_file() && hash_file(&path)? == media.digest,
             "Existing library image does not match its digest"
         );
         // A preview is derived data: failing to make one never fails the import.
-        let _ = thumbnail::write(root, &media.digest, &picture);
+        let _ = thumbnail::write(root, &preview_key, &picture);
         return Ok(media);
     }
     temp.as_file_mut().sync_all()?;
@@ -89,7 +92,7 @@ pub(crate) fn stage(root: &Path, source: &Path) -> Result<MediaRef> {
     File::open(&dir)?.sync_all()?;
     temp.persist_noclobber(path)?;
     File::open(&dir)?.sync_all()?;
-    let _ = thumbnail::write(root, &media.digest, &picture);
+    let _ = thumbnail::write(root, &preview_key, &picture);
     Ok(media)
 }
 
@@ -133,8 +136,9 @@ pub(crate) fn reconcile(root: &Path, referenced: HashSet<String>) -> Result<()> 
         }
     }
     File::open(dir)?.sync_all()?;
-    // Previews are rebuilt on request, so their cleanup never blocks opening.
+    // Evict unreferenced and interrupted caches after their sources were reconciled.
     let _ = thumbnail::reconcile(root);
+    let _ = crate::orientation::reconcile(root);
     Ok(())
 }
 
@@ -220,6 +224,7 @@ mod tests {
             ("attempt_id", "photo"),
             ("digest", staged.digest.as_str()),
             ("relative_path", staged.relative_path.as_str()),
+            ("framing", "null"),
         ];
         let attach = include_str!("../queries/attach_media.cypher");
         let save = format!("MERGE (a:Attempt {{id:$attempt_id}});{attach}");

@@ -9,7 +9,7 @@ pub(super) struct FlatFile {
     drawers: BTreeMap<String, Vec<usize>>,
     labels: Vec<(String, String)>,
     active: String,
-    previews: HashMap<String, Preview>,
+    previews: HashMap<Uuid, Preview>,
     scroll: UniformListScrollHandle,
     pub(super) inspecting: bool,
 }
@@ -103,25 +103,26 @@ impl Player {
         cx.notify();
     }
 
-    fn request_preview(&mut self, media: studio_library::MediaRef, cx: &mut Context<Self>) {
+    fn request_preview(
+        &mut self,
+        id: Uuid,
+        media: studio_library::MediaRef,
+        cx: &mut Context<Self>,
+    ) {
         let Some(library) = self.desk.library.clone() else {
             return;
         };
-        let digest = media.digest.clone();
-        if self.desk.flat.previews.contains_key(&digest) {
+        if self.desk.flat.previews.contains_key(&id) {
             return;
         }
-        self.desk
-            .flat
-            .previews
-            .insert(digest.clone(), Preview::Loading);
+        self.desk.flat.previews.insert(id, Preview::Loading);
         cx.spawn(async move |this, cx| {
-            let preview = match library.thumbnail_path(media).await {
+            let preview = match library.drawing_thumbnail_path(id, media).await {
                 Ok(path) => Preview::Ready(path),
                 Err(_) => Preview::Missing,
             };
             let _ = this.update(cx, |this, cx| {
-                this.desk.flat.previews.insert(digest, preview);
+                this.desk.flat.previews.insert(id, preview);
                 cx.notify();
             });
         })
@@ -129,11 +130,12 @@ impl Player {
     }
 
     pub(super) fn file_preview(&self, a: &Attempt, cx: &mut Context<Self>) -> Div {
+        let id = a.id;
         let media = a.media.clone();
         let paper = a.paper_page.clone().unwrap_or_else(|| "Paper study".into());
         let thumb = media
             .as_ref()
-            .and_then(|m| self.desk.flat.previews.get(&m.digest));
+            .and_then(|_| self.desk.flat.previews.get(&id));
         let preview = div()
             .relative()
             .w_full()
@@ -157,7 +159,7 @@ impl Player {
             if thumb.is_none() {
                 let player = cx.weak_entity();
                 cx.defer(move |cx| {
-                    let _ = player.update(cx, |this, cx| this.request_preview(media, cx));
+                    let _ = player.update(cx, |this, cx| this.request_preview(id, media, cx));
                 });
             }
             preview.child(div().text_sm().child("Photo preview"))

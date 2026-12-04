@@ -255,7 +255,9 @@ impl Player {
                         this.desk.opened_once = true;
                         if this.desk.position_changed { this.checkpoint(cx); }
                         if let Some(pending) = pending {
+                            let photo = pending.photo.clone();
                             this.desk.draft = Some(Draft::recover(pending, window, cx));
+                            if let Some(path) = photo { this.examine_photo(path,cx); }
                             this.watch_typed_photo(cx);
                             this.show_screen(Screen::Capture);
                             this.restore_focus = Some(this.presentation.keys.handle("save-drawing",cx));
@@ -587,10 +589,12 @@ impl Player {
                         .clone()
                         .filter(|_| portfolio || selected.contains(&Some(attempt.id)))
                     {
-                        Some(media) => match library.display_path(media).await {
-                            Ok(path) => (Some(path), None),
-                            Err(err) => (None, Some(crate::trouble::plain(&err))),
-                        },
+                        Some(media) => {
+                            match library.drawing_display_path(attempt.id, media).await {
+                                Ok(path) => (Some(path), None),
+                                Err(err) => (None, Some(crate::trouble::plain(&err))),
+                            }
+                        }
                         None => (None, None),
                     };
                     let previous_answers = if selected.contains(&Some(attempt.id)) {
@@ -729,12 +733,12 @@ impl Player {
         let request = (draft.attempt.id, draft.photo_request);
         let examined = cx.background_spawn({
             let path = path.clone();
-            async move { studio_library::straighten::examine(&path) }
+            async move { studio_library::straighten::examine_for_capture(&path) }
         });
         cx.spawn(async move |this, cx| {
             let examined = examined.await;
             let _ = this.update(cx, |this, cx| {
-                let Some(draft) = this.desk.draft.as_mut().filter(|d| d.pending.is_none()) else {
+                let Some(draft) = this.desk.draft.as_mut() else {
                     return;
                 };
                 if (draft.attempt.id, draft.photo_request) != request {
@@ -744,9 +748,13 @@ impl Player {
                 if draft.photo.read(cx).value().trim() != path.to_string_lossy() {
                     return;
                 }
-                draft.marks = examined
-                    .ok()
-                    .map(|examined| page_marks::PageMarks::new(path, examined));
+                draft.marks = examined.ok().map(|(examined, preview)| {
+                    let mut marks = page_marks::PageMarks::new(path, examined);
+                    marks.preview = preview.map(|bytes| {
+                        std::sync::Arc::new(Image::from_bytes(ImageFormat::Png, bytes))
+                    });
+                    marks
+                });
                 cx.notify();
             });
         })
@@ -852,26 +860,17 @@ impl Player {
             let saved: anyhow::Result<Uuid> = async {
                 library.prepare_save(pending.clone()).await?;
                 let id = match pending.photo {
-                    Some(path) => library.import_and_save(pending.attempt, path).await?,
+                    Some(path) => {
+                        library
+                            .import_framed(pending.attempt, path, page_corners)
+                            .await?
+                    }
                     None => library.save(pending.attempt).await?,
                 };
                 library.clear_pending(id).await?;
                 Ok(id)
             }
             .await;
-            // The drawing is saved; straightening its photo is extra, and a failure only
-            // leaves the photo as taken.
-            let mut straightened = Ok(());
-            if let (Ok(id), Some(corners)) = (&saved, page_corners) {
-                straightened = async {
-                    let media = library.attempt(*id).await?.and_then(|a| a.media);
-                    if let Some(media) = media {
-                        library.straighten(media, corners).await?;
-                    }
-                    anyhow::Ok(())
-                }
-                .await;
-            }
             let next_page = library.next_page().await.ok();
             let _ = this.update(cx, |this, cx| {
                 this.desk.saving = false;
@@ -881,15 +880,11 @@ impl Player {
                 match saved {
                     Ok(id) => {
                         this.show_saved(id, cx);
-                        if let Err(e) = straightened {
-                            this.desk.message = Some(format!(
-                                "Drawing saved to your sketchbook. Its photo is kept as taken because it could not be straightened. {}", crate::trouble::plain(&e)
-                            ));
-                        }
                     }
                     Err(e) => {
                         this.desk.message = Some(format!(
-                            "Drawing could not be confirmed. Retry the same drawing. {}", crate::trouble::plain(&e)
+                            "Drawing could not be confirmed. Retry the same drawing. {}",
+                            crate::trouble::plain(&e)
                         ));
                     }
                 }
@@ -1378,21 +1373,26 @@ impl Player {
         let marks = draft
             .marks
             .as_ref()
-            .filter(|marks| !frozen && path.is_file() && marks.is_for(&path));
+            .filter(|marks| path.is_file() && marks.is_for(&path));
         row.child(
             div()
                 .flex()
                 .flex_wrap()
                 .items_center()
                 .gap(crate::theme::GAP_BLOCK)
-                .when(path.is_file() && marks.is_none(), |el| {
+                .when_some(marks.filter(|_| frozen), |el, marks| {
+                    let source = marks
+                        .preview
+                        .clone()
+                        .map(ImageSource::from)
+                        .unwrap_or_else(|| path.clone().into());
                     el.child(
                         picture("draft-photo", "Photo of your page")
                             .relative()
                             .w(px(160.))
                             .h(px(120.))
                             .child(
-                                img(path.clone())
+                                img(source)
                                     .absolute()
                                     .top_0()
                                     .left_0()
@@ -1424,7 +1424,7 @@ impl Player {
                     )
                 }),
         )
-        .when_some(marks, |el, marks| {
+        .when_some(marks.filter(|_| !frozen), |el, marks| {
             el.child(self.page_marks_panel(marks, path.clone(), draft, cx))
         })
     }
@@ -1473,7 +1473,11 @@ impl Player {
         });
         let stage = crate::canvas::image_stage(
             "page-photo",
-            path,
+            marks
+                .preview
+                .clone()
+                .map(ImageSource::from)
+                .unwrap_or_else(|| path.into()),
             dims,
             panel,
             frame,

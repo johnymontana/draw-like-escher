@@ -27,15 +27,6 @@ fn file_name(digest: &str) -> String {
     format!("{digest}.jpg")
 }
 
-fn digest_name(name: &str) -> Option<&str> {
-    name.strip_suffix(".jpg").filter(|digest| {
-        digest.len() == 64
-            && digest
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    })
-}
-
 /// Scale to fit the preview box without changing the aspect ratio, then lay any
 /// transparency on white paper so the preview encodes as an opaque JPEG.
 fn preview(picture: &DynamicImage) -> DynamicImage {
@@ -104,16 +95,40 @@ fn usable(path: &Path) -> bool {
 /// original when it is missing, for example after a restore.
 pub(crate) fn ensure_for(root: &Path, media: &MediaRef) -> Result<PathBuf> {
     let original = media_path(root, media)?;
-    let root = &root.canonicalize()?;
-    let target = dir(root)?.join(file_name(&media.digest));
+    from_path(root, &original, crate::orientation::read(&original)?)
+}
+
+/// A crop or upright derivative has its own stable stem, so two views of a shared
+/// original never collide with each other or with an older unoriented thumbnail.
+pub(crate) fn from_path(
+    root: &Path,
+    source: &Path,
+    orientation: image::metadata::Orientation,
+) -> Result<PathBuf> {
+    let key = source
+        .file_stem()
+        .and_then(|name| name.to_str())
+        .context("Missing thumbnail key")?;
+    let key = cache_key(key, orientation);
+    let root = root.canonicalize()?;
+    let target = dir(&root)?.join(file_name(&key));
     if usable(&target) {
         return Ok(target);
     }
-    let picture = ImageReader::open(&original)?
+    let mut picture = ImageReader::open(source)?
         .with_guessed_format()?
         .decode()
         .context("Decode drawing for its thumbnail")?;
-    write(root, &media.digest, &picture)
+    picture.apply_orientation(orientation);
+    write(&root, &key, &picture)
+}
+
+pub(crate) fn cache_key(stem: &str, orientation: image::metadata::Orientation) -> String {
+    if orientation == image::metadata::Orientation::NoTransforms {
+        stem.into()
+    } else {
+        format!("{stem}-upright")
+    }
 }
 
 /// Remove interrupted preview writes and previews whose original is gone.
@@ -134,12 +149,11 @@ pub(crate) fn reconcile(root: &Path) -> Result<()> {
         let Some(name) = name.to_str() else { continue };
         let stale = if let Some(suffix) = name.strip_prefix(".thumb-") {
             suffix.len() == 6 && suffix.bytes().all(|b| b.is_ascii_alphanumeric())
-        } else if let Some(digest) = digest_name(name) {
-            !["jpg", "png"]
-                .iter()
-                .any(|ext| root.join(format!("media/{digest}.{ext}")).is_file())
         } else {
-            false
+            name.strip_suffix(".jpg")
+                .map(|stem| stem.strip_suffix("-upright").unwrap_or(stem))
+                .and_then(|stem| crate::orientation::cache_source_exists(root, stem))
+                == Some(false)
         };
         if stale {
             fs::remove_file(entry.path())?;

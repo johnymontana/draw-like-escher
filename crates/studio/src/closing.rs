@@ -290,7 +290,7 @@ impl Player {
                 for attempt in session_attempts(&attempts, &lesson, local_day) {
                     let image = match attempt.media.clone() {
                         // The wall uses cached previews, like the Flat file grid.
-                        Some(media) => library.thumbnail_path(media).await.ok(),
+                        Some(media) => library.drawing_thumbnail_path(attempt.id, media).await.ok(),
                         None => None,
                     };
                     drawings.push(SessionDrawing {

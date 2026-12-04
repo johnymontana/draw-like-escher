@@ -43,7 +43,7 @@ type Point = [f64; 2];
 
 /// The four corners of the page in a photo: top left, top right, bottom right and bottom
 /// left as the learner reads the page, in the original's pixels from its top-left corner.
-/// No EXIF orientation is applied, which matches how the studio shows the original.
+/// The persisted coordinates use the encoded raster, including for EXIF-oriented pictures.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PageCorners {
     pub points: [Point; 4],
@@ -354,21 +354,40 @@ pub struct PagePhoto {
     pub width: u32,
     pub height: u32,
     pub detection: Detection,
+    pub orientation: image::metadata::Orientation,
 }
 
 /// Decode a photo and look for the page in it. Nothing is written.
 pub fn examine(path: &Path) -> Result<PagePhoto> {
-    let picture = ImageReader::open(path)
-        .context("Open the photo")?
-        .with_guessed_format()?
-        .decode()
-        .context("Decode the photo")?;
+    Ok(examine_for_capture(path)?.0)
+}
+
+/// Decode the source once for detection. A rotated/mirrored camera image also gets a
+/// bounded, upright preview for the corner picker, which retains full-size coordinates.
+pub fn examine_for_capture(path: &Path) -> Result<(PagePhoto, Option<Vec<u8>>)> {
+    let orientation = crate::orientation::read(path)?;
+    let mut picture = decode(path)?;
+    picture.apply_orientation(orientation);
     let (width, height) = picture.dimensions();
-    Ok(PagePhoto {
-        width,
-        height,
-        detection: detect(&picture),
-    })
+    let detection = detect(&picture);
+    let preview = if orientation == image::metadata::Orientation::NoTransforms {
+        None
+    } else {
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        picture
+            .thumbnail(width.min(1000), height.min(1000))
+            .write_to(&mut bytes, image::ImageFormat::Png)?;
+        Some(bytes.into_inner())
+    };
+    Ok((
+        PagePhoto {
+            width,
+            height,
+            detection,
+            orientation,
+        },
+        preview,
+    ))
 }
 
 /// Find a light page on a darker, plain surface.
@@ -768,6 +787,17 @@ pub(crate) fn write(
     let original = media_path(root, media)?;
     let picture = decode(&original)?;
     let (w, h) = picture.dimensions();
+    let record = framing_record(media, corners, w, h)?;
+    let path = publish(root, &record, &picture)?;
+    Ok((record, path))
+}
+
+pub(crate) fn framing_record(
+    media: &MediaRef,
+    corners: &PageCorners,
+    w: u32,
+    h: u32,
+) -> Result<Straightened> {
     corners.validate(w, h)?;
     let thousandths = corners
         .points
@@ -792,8 +822,7 @@ pub(crate) fn write(
         width,
         height,
     };
-    let path = publish(root, &record, &picture)?;
-    Ok((record, path))
+    Ok(record)
 }
 
 /// Return the derivative a Media node records, rebuilding it from the original when it is
@@ -805,6 +834,13 @@ pub(crate) fn ensure_for(root: &Path, media: &MediaRef, record: &Straightened) -
             .path
             .starts_with(&format!("media/straightened/{}-", media.digest)),
         "The straightened photo does not belong to this original"
+    );
+    ensure!(
+        record
+            .path
+            .strip_prefix("media/straightened/")
+            .is_some_and(derived_name),
+        "Invalid straightened photo path"
     );
     let root = &root.canonicalize()?;
     let target = root.join(&record.path);

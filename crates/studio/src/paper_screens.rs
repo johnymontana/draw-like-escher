@@ -91,7 +91,7 @@ impl Deck {
             }
             if let Some(study) = library.attempt(id).await? {
                 let image = match study.media.clone() {
-                    Some(media) => Some(library.media_path(media).await?),
+                    Some(media) => Some(library.drawing_display_path(study.id, media).await?),
                     None => None,
                 };
                 let names = namer(&study, &saved);
