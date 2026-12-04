@@ -212,8 +212,8 @@ opening step, the reading view and the printed exercise card read it from there,
 fails when this page is stale or a lesson names a pencil grade the kit lacks.
 
 **Status: proposed by the implementing agent; an educator has not reviewed it yet.** \
-Reviewers: strike or add items in `kit.rs` and regenerate this page. The marks, hatching and \
-values lessons name the grade each drawing step expects, so a change to the grades needs a \
+Reviewers: strike or add items in `kit.rs` and regenerate this page. The marks, hatching, \
+values, ellipses and edges lessons name the grade each drawing step expects, so a change to the grades needs a \
 matching change there.
 
 | Group | Item | Why the course needs it |
@@ -244,7 +244,7 @@ matching change there.
     out
 }
 
-/// Each step of the bundled pack's marks, hatching and values lessons with the grades its
+/// Each step of the bundled pack's graded lessons with the grades its
 /// prompt names, in pack order.
 #[cfg(test)]
 fn graded_steps() -> Vec<(String, String, Vec<&'static str>)> {
@@ -273,7 +273,8 @@ pub(crate) mod tests {
     use studio_curriculum::Pack;
 
     /// The lessons whose drawing steps must name the pencil they expect.
-    pub(super) const GRADED_LESSONS: [&str; 3] = ["marks", "hatching", "values"];
+    pub(super) const GRADED_LESSONS: [&str; 5] =
+        ["marks", "hatching", "values", "ellipses", "edges"];
 
     /// The steps of those lessons that put graphite on paper, each of which names a grade.
     /// Steps that only compare examples, cover a drawing or set up a subject are left out.
@@ -289,6 +290,21 @@ pub(crate) mod tests {
         (
             "values",
             &["scale", "three-planes", "join", "turn-the-fold"],
+        ),
+        (
+            "ellipses",
+            &[
+                "first-try",
+                "orbit",
+                "twenty",
+                "round-again",
+                "axes-check",
+                "jar-rim",
+            ],
+        ),
+        (
+            "edges",
+            &["try-first", "feather", "soften", "trace", "white-cup"],
         ),
     ];
 
@@ -337,7 +353,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn every_drawing_step_in_the_marks_hatching_and_values_lessons_names_a_grade() {
+    fn every_drawing_step_in_the_graded_lessons_names_a_grade() {
         let pack = pack();
         for (lesson_id, steps) in DRAWING_STEPS {
             let lesson = pack.lesson(lesson_id).unwrap();

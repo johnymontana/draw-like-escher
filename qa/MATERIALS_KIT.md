@@ -5,7 +5,7 @@
 
 On 2026-12-03 the project owner decided to "assume a full spectrum kit of pencils and supplies", replacing the promise that a pencil and ordinary paper are enough for the course. This is the one kit list. It is defined in `crates/studio/src/kit.rs`; the first lesson's opening step, the reading view and the printed exercise card read it from there, and a test fails when this page is stale or a lesson names a pencil grade the kit lacks.
 
-**Status: proposed by the implementing agent; an educator has not reviewed it yet.** Reviewers: strike or add items in `kit.rs` and regenerate this page. The marks, hatching and values lessons name the grade each drawing step expects, so a change to the grades needs a matching change there.
+**Status: proposed by the implementing agent; an educator has not reviewed it yet.** Reviewers: strike or add items in `kit.rs` and regenerate this page. The marks, hatching, values, ellipses and edges lessons name the grade each drawing step expects, so a change to the grades needs a matching change there.
 
 | Group | Item | Why the course needs it |
 | --- | --- | --- |
@@ -46,3 +46,15 @@ On 2026-12-03 the project owner decided to "assume a full spectrum kit of pencil
 | Group light and shadow | three-planes | HB, 2B |
 | Group light and shadow | join | 2B |
 | Group light and shadow | turn-the-fold | HB, 2B, 4B |
+| Ellipses with round ends | first-try | HB |
+| Ellipses with round ends | orbit | HB |
+| Ellipses with round ends | twenty | HB |
+| Ellipses with round ends | round-again | HB |
+| Ellipses with round ends | axes-check | 2H |
+| Ellipses with round ends | jar-rim | 2H, HB |
+| Hard, soft and lost edges | try-first | HB, 2B |
+| Hard, soft and lost edges | feather | 2H, HB |
+| Hard, soft and lost edges | lost-and-found | HB, 2B, 4B |
+| Hard, soft and lost edges | soften | 2H, 4B |
+| Hard, soft and lost edges | trace | HB |
+| Hard, soft and lost edges | white-cup | HB, 2B |
