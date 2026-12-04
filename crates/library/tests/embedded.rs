@@ -740,3 +740,166 @@ fn practice_designations_survive_recovery_review_and_portable_archives() -> anyh
         library.close().await
     })
 }
+
+#[test]
+#[ignore = "requires the embedded engine and Relate CLI"]
+fn atlas_shared_checks_contribute_across_projects_for_new_and_legacy_pages() -> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let path = temp.path().join("studio");
+        let library = Library::open(path.clone()).await?;
+        let atlas: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../content/studio/atlas/block/lesson.json"
+        ))?;
+        let workshops = [
+            "maps-project",
+            "nature-project",
+            "escher-project",
+            "ui-project",
+        ];
+        let mut pairs = Vec::new();
+        for (index, (criterion, project)) in atlas["criteria"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .skip(1)
+            .zip(workshops)
+            .enumerate()
+        {
+            let mut capstone = example();
+            capstone.lesson_id = "atlas-block".into();
+            capstone.exercise_id = "new-block".into();
+            capstone.version = atlas["version"].as_u64().unwrap() as u32;
+            capstone.criterion_id = criterion["id"].as_str().unwrap().into();
+            capstone.skill_id = criterion["skill"].as_str().unwrap().into();
+            capstone.criterion_prompt = criterion["prompt"].as_str().unwrap().into();
+            capstone.mode = PracticeMode::Independent;
+            if index != 0 {
+                capstone.project_id = Some("atlas-block".into());
+            }
+            let mut workshop = capstone.clone();
+            workshop.id = Uuid::new_v4();
+            workshop.project_id = Some(project.into());
+            workshop.lesson_id = project.into();
+            workshop.exercise_id = "reader-check".into();
+            workshop.mode = PracticeMode::Guided;
+            let mut rehearsal = capstone.clone();
+            rehearsal.id = Uuid::new_v4();
+            rehearsal.practice_only = Some(true);
+            for drawing in [&capstone, &workshop, &rehearsal] {
+                library.save(drawing.clone()).await?;
+            }
+            pairs.push((capstone, workshop));
+        }
+        library.close().await?;
+        // Recreate precisely the missing IN_PROJECT edge of a pre-change attempt.
+        let old_id = pairs[0].0.id;
+        let out = std::process::Command::new("relate")
+            .args(["query", "--database"])
+            .arg(path.join("learner"))
+            .arg(format!(
+                "MATCH (:Attempt {{id:'{old_id}'}})-[r:IN_PROJECT]->(:Project) DELETE r"
+            ))
+            .output()?;
+        anyhow::ensure!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let library = Library::open(path).await?;
+        let evidence = library.progress().await?;
+        assert_eq!(evidence.len(), 4);
+        for (atlas, workshop) in pairs {
+            let row = evidence
+                .iter()
+                .find(|r| r.skill_id == atlas.skill_id)
+                .unwrap();
+            assert_eq!(row.across_projects.len(), 2);
+            for page in &row.across_projects {
+                assert!(page.id == atlas.id || page.id == workshop.id);
+                assert_eq!(library.attempt(page.id).await?.as_ref(), Some(page));
+            }
+            assert_eq!(row.independent, [atlas.clone()]);
+            assert_eq!(atlas.project_context(), Some("atlas-block"));
+            library
+                .register_project_skill("atlas-block".into(), atlas.skill_id.clone())
+                .await?;
+        }
+        assert!(
+            library
+                .prior_studies("atlas-block".into(), 8)
+                .await?
+                .iter()
+                .all(|a| a.lesson_id != "atlas-block")
+        );
+        assert_eq!(example().project_context(), None);
+        library.close().await
+    })
+}
+
+#[test]
+#[ignore = "requires the embedded engine"]
+fn reassessment_preserves_uncertainty_and_resolves_the_same_drawing_across_backup()
+-> anyhow::Result<()> {
+    block_on(async {
+        let temp = tempfile::tempdir()?;
+        let library = Library::open(temp.path().join("library")).await?;
+        let mut drawing = example();
+        drawing.mode = PracticeMode::Independent;
+        drawing.judgment.outcome = Outcome::Uncertain;
+        drawing.judgment.observation = "The reader has not tried the turn yet.".into();
+        let uncertain = drawing.judgment.clone();
+        let mut practice = drawing.clone();
+        practice.id = Uuid::new_v4();
+        practice.practice_only = Some(true);
+        let mut miss = drawing.clone();
+        miss.id = Uuid::new_v4();
+        miss.judgment.outcome = Outcome::NotObserved;
+        miss.judgment.observation = "The reader took the other turn.".into();
+        for page in [&drawing, &practice, &miss] {
+            library.save(page.clone()).await?;
+        }
+        let initial = library.progress().await?.remove(0);
+        assert_eq!(initial.pending, [drawing.clone()]);
+        assert!(initial.saved.contains(&miss));
+        assert!(initial.independent.is_empty());
+        let observation = Judgment {
+            source: JudgmentSource::ReaderTest,
+            outcome: Outcome::Observed,
+            observation: "The reader chose the trail at the fork.".into(),
+        };
+        for page in [&drawing, &practice] {
+            library
+                .reassess_judgment(page.id, uncertain.clone(), observation.clone())
+                .await?;
+            assert!(
+                library
+                    .reassess_judgment(page.id, uncertain.clone(), miss.judgment.clone())
+                    .await
+                    .is_err()
+            );
+        }
+        let archive = temp.path().join("reassessment.zip");
+        library.export_archive(archive.clone()).await?;
+        library.close().await?;
+        let restored = temp.path().join("restored");
+        Library::restore_archive(archive, restored.clone()).await?;
+        let library = Library::open(restored).await?;
+        let evidence = library.progress().await?.remove(0);
+        assert!(evidence.pending.is_empty());
+        assert_eq!(evidence.independent.len(), 1);
+        assert_eq!(evidence.independent[0].id, drawing.id);
+        assert!(!evidence.saved.iter().any(|a| a.id == practice.id));
+        for page in [&drawing, &practice] {
+            assert_eq!(
+                library.previous_answers(page.id).await?,
+                [uncertain.clone()]
+            );
+            assert_eq!(
+                library.attempt(page.id).await?.unwrap().judgment,
+                observation
+            );
+        }
+        library.close().await
+    })
+}

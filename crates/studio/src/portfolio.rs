@@ -219,9 +219,9 @@ impl Player {
                     Field::Skill => drawing.attempt.skill_id.clone(),
                     Field::Project => drawing
                         .attempt
-                        .project_id
-                        .clone()
-                        .unwrap_or_else(|| "Foundations".into()),
+                        .project_context()
+                        .unwrap_or("Foundations")
+                        .to_owned(),
                 })
                 .collect();
             let current = match field {
@@ -631,7 +631,7 @@ impl Player {
                     .as_ref()
                     .is_none_or(|skill| s.attempt.skill_id == *skill)
                     && filters.project.as_ref().is_none_or(|project| {
-                        s.attempt.project_id.as_deref().unwrap_or("Foundations") == project
+                        s.attempt.project_context().unwrap_or("Foundations") == project
                     })
             })
             .collect();

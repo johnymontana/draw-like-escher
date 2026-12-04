@@ -21,6 +21,7 @@ pub enum JudgmentSource {
 #[serde(rename_all = "kebab-case")]
 pub enum Outcome {
     Observed,
+    NotObserved,
     Uncertain,
     Unreviewed,
 }
@@ -71,6 +72,13 @@ pub(crate) fn validate_id(id: &str) -> Result<()> {
 }
 
 impl Attempt {
+    /// Older Atlas captures omitted their project. Keep the original payload for safe retries.
+    pub fn project_context(&self) -> Option<&str> {
+        self.project_id
+            .as_deref()
+            .or_else(|| (self.lesson_id == "atlas-block").then_some("atlas-block"))
+    }
+
     pub(crate) fn validate(&self) -> Result<()> {
         for id in [
             &self.lesson_id,
