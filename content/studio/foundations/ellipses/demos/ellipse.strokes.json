@@ -1,0 +1,193 @@
+{
+  "svg": "ellipse.strokes.svg",
+  "title": "Ellipse rhythm",
+  "speed": 700,
+  "pause_ms": 250,
+  "strokes": [
+    {
+      "shape": "1",
+      "skip": true,
+      "note": "The page colour, not a mark."
+    },
+    {
+      "shape": "#ghost-1",
+      "pressure": [0, 0],
+      "pace": "steady",
+      "duration_ms": 950,
+      "pause_ms": 0,
+      "tone": 0.12,
+      "width": [0.7, 0.7],
+      "caption": "Hold the HB loosely and swing from the shoulder, wrist still. Circle just above the paper without touching it.",
+      "note": "Ghosted loop: pressure 0 throughout, so the pressure bar and the spoken pressure read lifted. The faint trail only shows the path; the stills say it leaves nothing on paper. Each loop is a separate stroke because a closed loop drawn twice in one path overlaps itself."
+    },
+    {
+      "shape": "#ghost-2",
+      "pressure": [0, 0],
+      "pace": "steady",
+      "duration_ms": 950,
+      "pause_ms": 0,
+      "tone": 0.12,
+      "width": [0.7, 0.7],
+      "caption": "Keep circling in the air. Let each loop settle closer to the shape you want.",
+      "note": "No pause: the hand never stops between loops."
+    },
+    {
+      "shape": "#ghost-3",
+      "pressure": [0, 0],
+      "pace": "steady",
+      "duration_ms": 950,
+      "pause_ms": 0,
+      "tone": 0.12,
+      "width": [0.7, 0.7],
+      "caption": "One more loop in the air, at the same speed through the ends as along the sides.",
+      "still": "Three loops in the air above the paper. The faint rings only show where the hand has travelled: the pencil has not touched the page, so on your paper there is nothing yet."
+    },
+    {
+      "shape": "#lap-1",
+      "pressure": [0, 0.2, 0.4, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45],
+      "pace": "steady",
+      "duration_ms": 950,
+      "pause_ms": 0,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "Without slowing, drop the point onto the paper at the top and keep going round.",
+      "note": "Drop in on a long side, not at an end, so both ends are drawn at full speed. Pressure rises over the first sixth of the lap and then holds light."
+    },
+    {
+      "shape": "#lap-2",
+      "pressure": [0.45, 0.45],
+      "pace": "steady",
+      "duration_ms": 950,
+      "pause_ms": 0,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "Go round a second time, close over the first line, still light.",
+      "note": "Continues the first lap with no pause; separate so that the overlap darkens as graphite does."
+    },
+    {
+      "shape": "#lift-1",
+      "pressure": [0.45, 0.3, 0.12, 0],
+      "pace": "steady",
+      "duration_ms": 160,
+      "pause_ms": 0,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "Lift off while the hand is still moving.",
+      "still": "Twice round and off: two light lines lie close together and fade out at the top left where the pencil rose. Both ends are round, like the ends of a running track."
+    },
+    {
+      "shape": "#long-axis",
+      "pressure": "even",
+      "pace": "ease",
+      "duration_ms": 900,
+      "pause_ms": 1400,
+      "tone": 0.22,
+      "width": [0.4, 1.6],
+      "caption": "Now check it. With the 2H, draw the long axis lightly through the widest span.",
+      "note": "Pulled left to right, as a right-handed illustrator draws a horizontal line."
+    },
+    {
+      "shape": "#short-axis",
+      "pressure": "even",
+      "pace": "ease",
+      "duration_ms": 650,
+      "pause_ms": 500,
+      "tone": 0.22,
+      "width": [0.4, 1.6],
+      "caption": "Then the short axis, at right angles to it, through the middle.",
+      "still": "The long axis runs through the widest span and the short axis crosses it at right angles in the middle. The halves on each side of each line mirror each other, and the curve stays round where the long axis leaves it."
+    },
+    {
+      "shape": "#thin-ghost",
+      "pressure": [0, 0],
+      "pace": "steady",
+      "duration_ms": 760,
+      "pause_ms": 1600,
+      "tone": 0.12,
+      "width": [0.7, 0.7],
+      "caption": "A thin ellipse, like a rim close to eye level. Ghost it in the air first.",
+      "note": "One ghosted loop is enough once the rhythm is going."
+    },
+    {
+      "shape": "#thin-lap-1",
+      "pressure": [0, 0.2, 0.4, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45],
+      "pace": "steady",
+      "duration_ms": 720,
+      "pause_ms": 0,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "Drop in on the move and go round.",
+      "note": "Faster than the open ellipse: the path is shorter."
+    },
+    {
+      "shape": "#thin-lap-2",
+      "pressure": [0.45, 0.45],
+      "pace": "steady",
+      "duration_ms": 720,
+      "pause_ms": 0,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "Round once more without slowing at the ends."
+    },
+    {
+      "shape": "#thin-lift",
+      "pressure": [0.45, 0.3, 0.12, 0],
+      "pace": "steady",
+      "duration_ms": 120,
+      "pause_ms": 0,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "And lift off."
+    },
+    {
+      "shape": "#thin-axis",
+      "pressure": "even",
+      "pace": "ease",
+      "duration_ms": 800,
+      "pause_ms": 1100,
+      "tone": 0.22,
+      "width": [0.4, 1.6],
+      "caption": "Its long axis: the ends are tight, but they still turn round.",
+      "still": "A thin ellipse at the top right, drawn the same way. Its ends turn tightly where the long axis leaves them, but they are still curves, not points."
+    },
+    {
+      "shape": "#pointed-top",
+      "pressure": [0.35, 0.45, 0.45, 0.45, 0.5, 0.6],
+      "pace": "ease",
+      "duration_ms": 1400,
+      "pause_ms": 1800,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "A common mistake: the top drawn as one arc, slowing to a stop at the end.",
+      "note": "The error. Ease pace so the pencil visibly slows into the end, and pressure rising there, as a stopping hand presses."
+    },
+    {
+      "shape": "#pointed-bottom",
+      "pressure": [0.35, 0.45, 0.45, 0.45, 0.5, 0.6],
+      "pace": "ease",
+      "duration_ms": 1400,
+      "pause_ms": 450,
+      "tone": 0.55,
+      "width": [0.4, 3.4],
+      "caption": "Then the bottom as a second arc. Where the two arcs meet, the ends come to points.",
+      "still": "The mistake, at the bottom right: the top and bottom were drawn as two separate arcs, each slowing to a stop, so they meet at a sharp point at each end, like a lemon."
+    },
+    {
+      "shape": "#pointed-axis",
+      "pressure": "even",
+      "pace": "ease",
+      "duration_ms": 800,
+      "pause_ms": 1000,
+      "tone": 0.22,
+      "width": [0.4, 1.6],
+      "caption": "Its long axis leaves the shape at a corner, not a curve.",
+      "still": "Finished. Left and top right: ellipses drawn round twice in one movement, round at both ends. Bottom right: the pointed shape, where the long axis leaves through a corner. That corner is the mistake to look for in your own ellipses."
+    }
+  ],
+  "stills": [
+    {
+      "at_ms": 3250,
+      "text": "Still moving, the point has dropped onto the paper at the top. The line begins light and is already travelling round to the left."
+    }
+  ]
+}

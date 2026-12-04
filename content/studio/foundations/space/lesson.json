@@ -6,7 +6,8 @@
     "perspective"
   ],
   "prerequisites": [
-    "measure"
+    "measure",
+    "ellipses"
   ],
   "topic": "foundations",
   "assets": [
