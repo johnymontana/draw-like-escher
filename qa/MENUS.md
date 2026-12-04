@@ -107,6 +107,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Tools | Start Again | N | `n` | `studio::StartAgain` |
 | Tools | West–East Example Path | W | `w` | `studio::WestEast` |
 | Tools | Copy Recorded Profiles | C | `c` | `studio::CopyProfiles` |
+| Practice | Follow-along Warm-up | F9 | `f9` | `studio::FollowAlong` |
 | Practice | Show Another Choice | ↓ | `down` | `studio::NextChoice` |
 | Practice | Open Suggestion | T | `t` | `studio::OpenSuggested` |
 | Practice | Open Project | P | `p` | `studio::OpenProject` |
@@ -212,6 +213,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Tools | Start Again | N | `n` | `studio::StartAgain` |
 | Tools | West–East Example Path | W | `w` | `studio::WestEast` |
 | Tools | Copy Recorded Profiles | C | `c` | `studio::CopyProfiles` |
+| Practice | Follow-along Warm-up | F9 | `f9` | `studio::FollowAlong` |
 | Practice | Show Another Choice | Down | `down` | `studio::NextChoice` |
 | Practice | Open Suggestion | T | `t` | `studio::OpenSuggested` |
 | Practice | Open Project | P | `p` | `studio::OpenProject` |

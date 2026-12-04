@@ -249,6 +249,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
     bar.push(section(
         "Practice",
         vec![
+            item("Follow-along Warm-up", FollowAlong),
             item("Show Another Choice", NextChoice),
             item("Open Suggestion", OpenSuggested),
             item("Open Project", OpenProject),

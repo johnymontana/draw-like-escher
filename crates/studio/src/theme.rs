@@ -790,6 +790,8 @@ pub const CATALOG_STACKED_LIST_SHARE: f32 = 0.4;
 /// Share of the lesson stage's width that the art plate takes when the instructions sit
 /// beside it. The plate runs the full height of the stage and the art scales to fit inside it.
 pub const STAGE_PLATE_SHARE: f32 = 0.64;
+/// Height reserved for a tool demonstration so captions and transport remain in view.
+pub const TECHNIQUE_PLATE_HEIGHT: f32 = 0.34;
 /// Vertical pointer target for each segment of the lesson navigator.
 pub const STEP_STRIP_HIT: Rems = Rems(1.5);
 pub const STEP_DIVIDER_INSET: Pixels = px(1.);

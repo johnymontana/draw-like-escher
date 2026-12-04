@@ -45,6 +45,7 @@ pub(crate) struct Techniques {
     selected: Option<Entry>,
     demo: Option<Entity<TechniqueDemo>>,
     listing: bool,
+    warmup: bool,
     focus: FocusHandle,
     keys: WindowKeys,
     scroll: ScrollHandle,
@@ -59,24 +60,44 @@ impl Techniques {
         cx: &mut Context<Self>,
     ) -> Self {
         let selected = relevant(&pack, lesson, stage);
+        let start = selected.and_then(|(i, j)| {
+            let step = pack.lessons[lesson].steps.get(stage)?;
+            (i == lesson && step.demo.as_ref() == Some(&pack.lessons[i].demos[j].id))
+                .then_some(step.demo_still)
+                .flatten()
+                .map(|n| n.saturating_sub(1))
+        });
+        Self::at(pack, selected, start, false, scroll, cx)
+    }
+
+    pub(crate) fn warmup(
+        pack: Arc<Pack>,
+        entry: Entry,
+        scroll: ScrollHandle,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        Self::at(pack, Some(entry), None, true, scroll, cx)
+    }
+
+    fn at(
+        pack: Arc<Pack>,
+        selected: Option<Entry>,
+        start: Option<usize>,
+        warmup: bool,
+        scroll: ScrollHandle,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let mut view = Self {
             pack,
             selected: None,
             demo: None,
             listing: false,
+            warmup,
             focus: cx.focus_handle(),
             keys: WindowKeys::for_room(scroll.clone()),
             scroll,
         };
         if let Some(entry) = selected {
-            let step = view.pack.lessons[lesson].steps.get(stage);
-            let start = step
-                .filter(|s| {
-                    entry.0 == lesson
-                        && s.demo.as_ref() == Some(&view.pack.lessons[entry.0].demos[entry.1].id)
-                })
-                .and_then(|s| s.demo_still)
-                .map(|n| n.saturating_sub(1));
             view.select(entry, start, cx);
         }
         view
@@ -112,9 +133,17 @@ impl Render for Techniques {
             .bg(rgb(theme::SHEET))
             .text_color(rgb(theme::TEXT))
             .child(
-                heading("technique-title", 1, "Technique library")
-                    .font_family(theme::DISPLAY_FAMILY)
-                    .text_2xl(),
+                heading(
+                    "technique-title",
+                    1,
+                    if self.warmup {
+                        "One-minute warm-up"
+                    } else {
+                        "Technique library"
+                    },
+                )
+                .font_family(theme::DISPLAY_FAMILY)
+                .text_2xl(),
             );
         let Some((lesson, index)) = self.selected else {
             return body.child(words(
@@ -127,19 +156,23 @@ impl Render for Techniques {
         } else {
             format!("Choose a technique · {count}")
         };
-        body = body.child(
-            self.keys
-                .control("browse-techniques", label.clone(), cx)
-                .map(button)
-                .self_start()
-                .aria_expanded(self.listing)
-                .child(label)
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.listing = !this.listing;
-                    this.scroll.set_offset(Default::default());
-                    cx.notify();
-                })),
-        );
+        if self.warmup {
+            body = body.child(words("warmup-instructions", "Three lines, then three ellipses. Rehearse twice in the air and draw on three. Choose Play when ready, or advance the counted stills at your own pace."));
+        } else {
+            body = body.child(
+                self.keys
+                    .control("browse-techniques", label.clone(), cx)
+                    .map(button)
+                    .self_start()
+                    .aria_expanded(self.listing)
+                    .child(label)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.listing = !this.listing;
+                        this.scroll.set_offset(Default::default());
+                        cx.notify();
+                    })),
+            );
+        }
         if self.listing {
             for (i, unit) in self
                 .pack
@@ -174,14 +207,16 @@ impl Render for Techniques {
             }
         } else if let Some(player) = &self.demo {
             let current = &self.pack.lessons[lesson];
-            body = body.child(
-                div()
-                    .text_sm()
-                    .child(words("technique-lesson-title", current.title.clone())),
-            );
+            if !self.warmup {
+                body = body.child(
+                    div()
+                        .text_sm()
+                        .child(words("technique-lesson-title", current.title.clone())),
+                );
+            }
             let rem = f32::from(window.rem_size());
             let width = (crate::player::framed_room_width(window) - 4. * rem).max(4. * rem);
-            let height = f32::from(window.viewport_size().height) * theme::STAGE_PLATE_SHARE;
+            let height = f32::from(window.viewport_size().height) * theme::TECHNIQUE_PLATE_HEIGHT;
             player.update(cx, |view, _| view.fit(width, height));
             body = body
                 .child(player.clone())

@@ -792,6 +792,34 @@ impl Player {
         self.mount_easel_tool("Pencil comparison", view, window, cx);
     }
 
+    pub(super) fn open_warmup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((lesson, index)) =
+            self.pack
+                .lessons
+                .iter()
+                .enumerate()
+                .find_map(|(lesson, unit)| {
+                    unit.demos
+                        .iter()
+                        .position(|d| unit.id == "marks" && d.id == "follow-along")
+                        .map(|index| (lesson, index))
+                })
+        else {
+            self.tool_error = Some("This pack does not include the one-minute warm-up.".into());
+            cx.notify();
+            return;
+        };
+        let view = cx.new(|cx| {
+            crate::technique_library::Techniques::warmup(
+                self.pack.clone(),
+                (lesson, index),
+                self.rooms.scroll.clone(),
+                cx,
+            )
+        });
+        self.mount_easel_tool("Follow-along warm-up", view, window, cx);
+    }
+
     pub(super) fn open_techniques(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let view = cx.new(|cx| {
             crate::technique_library::Techniques::new(

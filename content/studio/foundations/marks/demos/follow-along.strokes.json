@@ -1,0 +1,1434 @@
+{
+  "svg": "follow-along.strokes.svg",
+  "title": "A minute of lines and ellipses",
+  "speed": 350,
+  "pause_ms": 0,
+  "strokes": [
+    {
+      "shape": "#guide-0-0",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-0-1",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-1-0",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-1-1",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-2-0",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-2-1",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-3-0",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-3-1",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-4-0",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-4-1",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-5-0",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#guide-5-1",
+      "backdrop": true,
+      "width": [
+        4,
+        4
+      ],
+      "tone": 0.45,
+      "pressure": [
+        1,
+        1
+      ]
+    },
+    {
+      "shape": "#line-1",
+      "width": [
+        3,
+        3
+      ],
+      "pressure": [
+        0.55,
+        0.68,
+        0.5
+      ],
+      "tone": 0.76,
+      "pause_ms": 5000,
+      "duration_ms": 2000
+    },
+    {
+      "shape": "#line-2",
+      "width": [
+        3,
+        3
+      ],
+      "pressure": [
+        0.55,
+        0.68,
+        0.5
+      ],
+      "tone": 0.76,
+      "pause_ms": 8000,
+      "duration_ms": 2000
+    },
+    {
+      "shape": "#line-3",
+      "width": [
+        3,
+        3
+      ],
+      "pressure": [
+        0.55,
+        0.68,
+        0.5
+      ],
+      "tone": 0.76,
+      "pause_ms": 8000,
+      "duration_ms": 2000
+    },
+    {
+      "shape": "#ellipse-1",
+      "width": [
+        3,
+        3
+      ],
+      "pressure": [
+        0.55,
+        0.68,
+        0.5
+      ],
+      "tone": 0.76,
+      "pause_ms": 8000,
+      "duration_ms": 2000
+    },
+    {
+      "shape": "#ellipse-2",
+      "width": [
+        3,
+        3
+      ],
+      "pressure": [
+        0.55,
+        0.68,
+        0.5
+      ],
+      "tone": 0.76,
+      "pause_ms": 8000,
+      "duration_ms": 2000
+    },
+    {
+      "shape": "#ellipse-3",
+      "width": [
+        3,
+        3
+      ],
+      "pressure": [
+        0.55,
+        0.68,
+        0.5
+      ],
+      "tone": 0.76,
+      "pause_ms": 8000,
+      "duration_ms": 2000
+    },
+    {
+      "shape": "#finish",
+      "width": [
+        2,
+        3
+      ],
+      "tone": 0.65,
+      "pressure": [
+        0.5,
+        0.6
+      ],
+      "pause_ms": 2700,
+      "duration_ms": 300
+    }
+  ],
+  "highlights": [
+    {
+      "from_ms": 200,
+      "until_ms": 1195,
+      "points": [
+        [
+          65.0,
+          85.0
+        ],
+        [
+          78.4,
+          82.8
+        ],
+        [
+          91.9,
+          80.6
+        ],
+        [
+          105.3,
+          78.4
+        ],
+        [
+          118.8,
+          76.2
+        ],
+        [
+          132.2,
+          74.1
+        ],
+        [
+          145.6,
+          71.9
+        ],
+        [
+          159.1,
+          69.7
+        ],
+        [
+          172.5,
+          67.5
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 1200,
+      "until_ms": 2195,
+      "points": [
+        [
+          172.5,
+          67.5
+        ],
+        [
+          185.9,
+          65.3
+        ],
+        [
+          199.4,
+          63.1
+        ],
+        [
+          212.8,
+          60.9
+        ],
+        [
+          226.2,
+          58.8
+        ],
+        [
+          239.7,
+          56.6
+        ],
+        [
+          253.1,
+          54.4
+        ],
+        [
+          266.6,
+          52.2
+        ],
+        [
+          280.0,
+          50.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 2700,
+      "until_ms": 3695,
+      "points": [
+        [
+          65.0,
+          85.0
+        ],
+        [
+          78.4,
+          82.8
+        ],
+        [
+          91.9,
+          80.6
+        ],
+        [
+          105.3,
+          78.4
+        ],
+        [
+          118.8,
+          76.2
+        ],
+        [
+          132.2,
+          74.1
+        ],
+        [
+          145.6,
+          71.9
+        ],
+        [
+          159.1,
+          69.7
+        ],
+        [
+          172.5,
+          67.5
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 3700,
+      "until_ms": 4695,
+      "points": [
+        [
+          172.5,
+          67.5
+        ],
+        [
+          185.9,
+          65.3
+        ],
+        [
+          199.4,
+          63.1
+        ],
+        [
+          212.8,
+          60.9
+        ],
+        [
+          226.2,
+          58.8
+        ],
+        [
+          239.7,
+          56.6
+        ],
+        [
+          253.1,
+          54.4
+        ],
+        [
+          266.6,
+          52.2
+        ],
+        [
+          280.0,
+          50.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 10200,
+      "until_ms": 11195,
+      "points": [
+        [
+          65.0,
+          163.0
+        ],
+        [
+          78.4,
+          160.8
+        ],
+        [
+          91.9,
+          158.6
+        ],
+        [
+          105.3,
+          156.4
+        ],
+        [
+          118.8,
+          154.2
+        ],
+        [
+          132.2,
+          152.1
+        ],
+        [
+          145.6,
+          149.9
+        ],
+        [
+          159.1,
+          147.7
+        ],
+        [
+          172.5,
+          145.5
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 11200,
+      "until_ms": 12195,
+      "points": [
+        [
+          172.5,
+          145.5
+        ],
+        [
+          185.9,
+          143.3
+        ],
+        [
+          199.4,
+          141.1
+        ],
+        [
+          212.8,
+          138.9
+        ],
+        [
+          226.2,
+          136.8
+        ],
+        [
+          239.7,
+          134.6
+        ],
+        [
+          253.1,
+          132.4
+        ],
+        [
+          266.6,
+          130.2
+        ],
+        [
+          280.0,
+          128.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 12700,
+      "until_ms": 13695,
+      "points": [
+        [
+          65.0,
+          163.0
+        ],
+        [
+          78.4,
+          160.8
+        ],
+        [
+          91.9,
+          158.6
+        ],
+        [
+          105.3,
+          156.4
+        ],
+        [
+          118.8,
+          154.2
+        ],
+        [
+          132.2,
+          152.1
+        ],
+        [
+          145.6,
+          149.9
+        ],
+        [
+          159.1,
+          147.7
+        ],
+        [
+          172.5,
+          145.5
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 13700,
+      "until_ms": 14695,
+      "points": [
+        [
+          172.5,
+          145.5
+        ],
+        [
+          185.9,
+          143.3
+        ],
+        [
+          199.4,
+          141.1
+        ],
+        [
+          212.8,
+          138.9
+        ],
+        [
+          226.2,
+          136.8
+        ],
+        [
+          239.7,
+          134.6
+        ],
+        [
+          253.1,
+          132.4
+        ],
+        [
+          266.6,
+          130.2
+        ],
+        [
+          280.0,
+          128.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 20200,
+      "until_ms": 21195,
+      "points": [
+        [
+          65.0,
+          241.0
+        ],
+        [
+          78.4,
+          238.8
+        ],
+        [
+          91.9,
+          236.6
+        ],
+        [
+          105.3,
+          234.4
+        ],
+        [
+          118.8,
+          232.2
+        ],
+        [
+          132.2,
+          230.1
+        ],
+        [
+          145.6,
+          227.9
+        ],
+        [
+          159.1,
+          225.7
+        ],
+        [
+          172.5,
+          223.5
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 21200,
+      "until_ms": 22195,
+      "points": [
+        [
+          172.5,
+          223.5
+        ],
+        [
+          185.9,
+          221.3
+        ],
+        [
+          199.4,
+          219.1
+        ],
+        [
+          212.8,
+          216.9
+        ],
+        [
+          226.2,
+          214.8
+        ],
+        [
+          239.7,
+          212.6
+        ],
+        [
+          253.1,
+          210.4
+        ],
+        [
+          266.6,
+          208.2
+        ],
+        [
+          280.0,
+          206.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 22700,
+      "until_ms": 23695,
+      "points": [
+        [
+          65.0,
+          241.0
+        ],
+        [
+          78.4,
+          238.8
+        ],
+        [
+          91.9,
+          236.6
+        ],
+        [
+          105.3,
+          234.4
+        ],
+        [
+          118.8,
+          232.2
+        ],
+        [
+          132.2,
+          230.1
+        ],
+        [
+          145.6,
+          227.9
+        ],
+        [
+          159.1,
+          225.7
+        ],
+        [
+          172.5,
+          223.5
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 23700,
+      "until_ms": 24695,
+      "points": [
+        [
+          172.5,
+          223.5
+        ],
+        [
+          185.9,
+          221.3
+        ],
+        [
+          199.4,
+          219.1
+        ],
+        [
+          212.8,
+          216.9
+        ],
+        [
+          226.2,
+          214.8
+        ],
+        [
+          239.7,
+          212.6
+        ],
+        [
+          253.1,
+          210.4
+        ],
+        [
+          266.6,
+          208.2
+        ],
+        [
+          280.0,
+          206.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 30200,
+      "until_ms": 31195,
+      "points": [
+        [
+          556.0,
+          67.0
+        ],
+        [
+          547.8,
+          77.7
+        ],
+        [
+          524.4,
+          86.8
+        ],
+        [
+          489.3,
+          92.9
+        ],
+        [
+          448.0,
+          95.0
+        ],
+        [
+          406.7,
+          92.9
+        ],
+        [
+          371.6,
+          86.8
+        ],
+        [
+          348.2,
+          77.7
+        ],
+        [
+          340.0,
+          67.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 31200,
+      "until_ms": 32195,
+      "points": [
+        [
+          340.0,
+          67.0
+        ],
+        [
+          348.2,
+          56.3
+        ],
+        [
+          371.6,
+          47.2
+        ],
+        [
+          406.7,
+          41.1
+        ],
+        [
+          448.0,
+          39.0
+        ],
+        [
+          489.3,
+          41.1
+        ],
+        [
+          524.4,
+          47.2
+        ],
+        [
+          547.8,
+          56.3
+        ],
+        [
+          556.0,
+          67.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 32700,
+      "until_ms": 33695,
+      "points": [
+        [
+          556.0,
+          67.0
+        ],
+        [
+          547.8,
+          77.7
+        ],
+        [
+          524.4,
+          86.8
+        ],
+        [
+          489.3,
+          92.9
+        ],
+        [
+          448.0,
+          95.0
+        ],
+        [
+          406.7,
+          92.9
+        ],
+        [
+          371.6,
+          86.8
+        ],
+        [
+          348.2,
+          77.7
+        ],
+        [
+          340.0,
+          67.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 33700,
+      "until_ms": 34695,
+      "points": [
+        [
+          340.0,
+          67.0
+        ],
+        [
+          348.2,
+          56.3
+        ],
+        [
+          371.6,
+          47.2
+        ],
+        [
+          406.7,
+          41.1
+        ],
+        [
+          448.0,
+          39.0
+        ],
+        [
+          489.3,
+          41.1
+        ],
+        [
+          524.4,
+          47.2
+        ],
+        [
+          547.8,
+          56.3
+        ],
+        [
+          556.0,
+          67.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 40200,
+      "until_ms": 41195,
+      "points": [
+        [
+          556.0,
+          148.0
+        ],
+        [
+          547.8,
+          158.7
+        ],
+        [
+          524.4,
+          167.8
+        ],
+        [
+          489.3,
+          173.9
+        ],
+        [
+          448.0,
+          176.0
+        ],
+        [
+          406.7,
+          173.9
+        ],
+        [
+          371.6,
+          167.8
+        ],
+        [
+          348.2,
+          158.7
+        ],
+        [
+          340.0,
+          148.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 41200,
+      "until_ms": 42195,
+      "points": [
+        [
+          340.0,
+          148.0
+        ],
+        [
+          348.2,
+          137.3
+        ],
+        [
+          371.6,
+          128.2
+        ],
+        [
+          406.7,
+          122.1
+        ],
+        [
+          448.0,
+          120.0
+        ],
+        [
+          489.3,
+          122.1
+        ],
+        [
+          524.4,
+          128.2
+        ],
+        [
+          547.8,
+          137.3
+        ],
+        [
+          556.0,
+          148.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 42700,
+      "until_ms": 43695,
+      "points": [
+        [
+          556.0,
+          148.0
+        ],
+        [
+          547.8,
+          158.7
+        ],
+        [
+          524.4,
+          167.8
+        ],
+        [
+          489.3,
+          173.9
+        ],
+        [
+          448.0,
+          176.0
+        ],
+        [
+          406.7,
+          173.9
+        ],
+        [
+          371.6,
+          167.8
+        ],
+        [
+          348.2,
+          158.7
+        ],
+        [
+          340.0,
+          148.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 43700,
+      "until_ms": 44695,
+      "points": [
+        [
+          340.0,
+          148.0
+        ],
+        [
+          348.2,
+          137.3
+        ],
+        [
+          371.6,
+          128.2
+        ],
+        [
+          406.7,
+          122.1
+        ],
+        [
+          448.0,
+          120.0
+        ],
+        [
+          489.3,
+          122.1
+        ],
+        [
+          524.4,
+          128.2
+        ],
+        [
+          547.8,
+          137.3
+        ],
+        [
+          556.0,
+          148.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 50200,
+      "until_ms": 51195,
+      "points": [
+        [
+          556.0,
+          229.0
+        ],
+        [
+          547.8,
+          239.7
+        ],
+        [
+          524.4,
+          248.8
+        ],
+        [
+          489.3,
+          254.9
+        ],
+        [
+          448.0,
+          257.0
+        ],
+        [
+          406.7,
+          254.9
+        ],
+        [
+          371.6,
+          248.8
+        ],
+        [
+          348.2,
+          239.7
+        ],
+        [
+          340.0,
+          229.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 51200,
+      "until_ms": 52195,
+      "points": [
+        [
+          340.0,
+          229.0
+        ],
+        [
+          348.2,
+          218.3
+        ],
+        [
+          371.6,
+          209.2
+        ],
+        [
+          406.7,
+          203.1
+        ],
+        [
+          448.0,
+          201.0
+        ],
+        [
+          489.3,
+          203.1
+        ],
+        [
+          524.4,
+          209.2
+        ],
+        [
+          547.8,
+          218.3
+        ],
+        [
+          556.0,
+          229.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 52700,
+      "until_ms": 53695,
+      "points": [
+        [
+          556.0,
+          229.0
+        ],
+        [
+          547.8,
+          239.7
+        ],
+        [
+          524.4,
+          248.8
+        ],
+        [
+          489.3,
+          254.9
+        ],
+        [
+          448.0,
+          257.0
+        ],
+        [
+          406.7,
+          254.9
+        ],
+        [
+          371.6,
+          248.8
+        ],
+        [
+          348.2,
+          239.7
+        ],
+        [
+          340.0,
+          229.0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "from_ms": 53700,
+      "until_ms": 54695,
+      "points": [
+        [
+          340.0,
+          229.0
+        ],
+        [
+          348.2,
+          218.3
+        ],
+        [
+          371.6,
+          209.2
+        ],
+        [
+          406.7,
+          203.1
+        ],
+        [
+          448.0,
+          201.0
+        ],
+        [
+          489.3,
+          203.1
+        ],
+        [
+          524.4,
+          209.2
+        ],
+        [
+          547.8,
+          218.3
+        ],
+        [
+          556.0,
+          229.0
+        ]
+      ],
+      "width": 6
+    }
+  ],
+  "captions": [
+    {
+      "at_ms": 0,
+      "text": "Line 1 of 3. Count one: rehearse just above your paper."
+    },
+    {
+      "at_ms": 2500,
+      "text": "Count two: repeat the same path in the air."
+    },
+    {
+      "at_ms": 5000,
+      "text": "Count three: lower the pencil and make one continuous mark."
+    },
+    {
+      "at_ms": 7000,
+      "text": "Your turn. Make the same mark once on paper, then lift."
+    },
+    {
+      "at_ms": 10000,
+      "text": "Line 2 of 3. Count one: rehearse just above your paper."
+    },
+    {
+      "at_ms": 12500,
+      "text": "Count two: repeat the same path in the air."
+    },
+    {
+      "at_ms": 15000,
+      "text": "Count three: lower the pencil and make one continuous mark."
+    },
+    {
+      "at_ms": 17000,
+      "text": "Your turn. Make the same mark once on paper, then lift."
+    },
+    {
+      "at_ms": 20000,
+      "text": "Line 3 of 3. Count one: rehearse just above your paper."
+    },
+    {
+      "at_ms": 22500,
+      "text": "Count two: repeat the same path in the air."
+    },
+    {
+      "at_ms": 25000,
+      "text": "Count three: lower the pencil and make one continuous mark."
+    },
+    {
+      "at_ms": 27000,
+      "text": "Your turn. Make the same mark once on paper, then lift."
+    },
+    {
+      "at_ms": 30000,
+      "text": "Ellipse 1 of 3. Count one: rehearse just above your paper."
+    },
+    {
+      "at_ms": 32500,
+      "text": "Count two: repeat the same path in the air."
+    },
+    {
+      "at_ms": 35000,
+      "text": "Count three: lower the pencil and make one continuous mark."
+    },
+    {
+      "at_ms": 37000,
+      "text": "Your turn. Make the same mark once on paper, then lift."
+    },
+    {
+      "at_ms": 40000,
+      "text": "Ellipse 2 of 3. Count one: rehearse just above your paper."
+    },
+    {
+      "at_ms": 42500,
+      "text": "Count two: repeat the same path in the air."
+    },
+    {
+      "at_ms": 45000,
+      "text": "Count three: lower the pencil and make one continuous mark."
+    },
+    {
+      "at_ms": 47000,
+      "text": "Your turn. Make the same mark once on paper, then lift."
+    },
+    {
+      "at_ms": 50000,
+      "text": "Ellipse 3 of 3. Count one: rehearse just above your paper."
+    },
+    {
+      "at_ms": 52500,
+      "text": "Count two: repeat the same path in the air."
+    },
+    {
+      "at_ms": 55000,
+      "text": "Count three: lower the pencil and make one continuous mark."
+    },
+    {
+      "at_ms": 57000,
+      "text": "Your turn. Make the same mark once on paper, then lift."
+    },
+    {
+      "at_ms": 59700,
+      "text": "Lift. Compare your last ellipse with your first one."
+    }
+  ],
+  "stills": [
+    {
+      "at_ms": 900,
+      "text": "Line 1 of 3. Follow the indicated path twice in the air, counting one, two."
+    },
+    {
+      "at_ms": 7100,
+      "text": "Line 1 of 3. Count one and two while rehearsing in the air. On three, draw the mark once, then lift and take a breath."
+    },
+    {
+      "at_ms": 17100,
+      "text": "Line 2 of 3. Count one and two while rehearsing in the air. On three, draw the mark once, then lift and take a breath."
+    },
+    {
+      "at_ms": 27100,
+      "text": "Line 3 of 3. Count one and two while rehearsing in the air. On three, draw the mark once, then lift and take a breath."
+    },
+    {
+      "at_ms": 37100,
+      "text": "Ellipse 1 of 3. Count one and two while rehearsing in the air. On three, draw the mark once, then lift and take a breath."
+    },
+    {
+      "at_ms": 47100,
+      "text": "Ellipse 2 of 3. Count one and two while rehearsing in the air. On three, draw the mark once, then lift and take a breath."
+    },
+    {
+      "at_ms": 57100,
+      "text": "Ellipse 3 of 3. Count one and two while rehearsing in the air. On three, draw the mark once, then lift and take a breath."
+    }
+  ]
+}

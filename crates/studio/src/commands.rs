@@ -84,6 +84,12 @@ impl Player {
             }));
         el.on_action_in(
             ctx,
+            cx.listener(|this, _: &crate::keymap::FollowAlong, window, cx| {
+                this.open_warmup(window, cx)
+            }),
+        )
+        .on_action_in(
+            ctx,
             cx.listener(|this, _: &crate::keymap::TechniqueLibrary, window, cx| {
                 this.open_techniques(window, cx);
             }),

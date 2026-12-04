@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <path id="line-1" d="M 65 85 l 215 -35" fill="none" stroke="#44403b" stroke-width="3"/>
+  <path id="line-2" d="M 65 163 l 215 -35" fill="none" stroke="#44403b" stroke-width="3"/>
+  <path id="line-3" d="M 65 241 l 215 -35" fill="none" stroke="#44403b" stroke-width="3"/>
+  <path id="ellipse-1" d="M 556 67 a108 28 0 1 1 -216 0 a108 28 0 1 1 216 0" fill="none" stroke="#44403b" stroke-width="3"/>
+  <path id="ellipse-2" d="M 556 148 a108 28 0 1 1 -216 0 a108 28 0 1 1 216 0" fill="none" stroke="#44403b" stroke-width="3"/>
+  <path id="ellipse-3" d="M 556 229 a108 28 0 1 1 -216 0 a108 28 0 1 1 216 0" fill="none" stroke="#44403b" stroke-width="3"/>
+  <path id="finish" d="M582 289 l5 5 l11 -14" fill="none" stroke="#44403b" stroke-width="3"/>
+  <path id="guide-0-0" d="M65 85 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-0-1" d="M280 50 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-1-0" d="M65 163 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-1-1" d="M280 128 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-2-0" d="M65 241 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-2-1" d="M280 206 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-3-0" d="M340 67 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-3-1" d="M556 67 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-4-0" d="M340 148 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-4-1" d="M556 148 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-5-0" d="M340 229 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+  <path id="guide-5-1" d="M556 229 l4 0" fill="none" stroke="#777" stroke-width="4"/>
+</svg>
