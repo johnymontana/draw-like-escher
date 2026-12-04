@@ -378,17 +378,18 @@ pub const ACCENT_CARD_LABEL: Colour = ACCENT;
 
 // Controls
 
-/// The one primary action's fill and edge: graphite.
+/// The one primary action's fill and edge: graphite (cream in dim, black in high contrast).
 pub const PRIMARY: Colour = colour(0x3b3a38, 0xd9d2c3, 0x000000);
 /// The primary action under the pointer.
 pub const PRIMARY_HOVER: Colour = colour(0x1e1e1d, 0xf3eee3, 0x333333);
-/// Text and keycap edges on the primary action: cream.
+/// Text and keycap edges on the primary action: cream (graphite in dim).
 pub const ON_PRIMARY: Colour = colour(0xfbf8f1, 0x1b1a18, 0xffffff);
 /// A secondary control's fill, on the bench and on paper.
 pub const CONTROL_FILL: Colour = SHEET;
 /// A secondary control's label.
 pub const ON_CONTROL: Colour = TEXT;
-/// A text field's fill: white, a shade lighter than the sheet it lies on.
+/// A text field's fill: white, a shade lighter than the sheet it lies on; in dim a shade darker,
+/// a slot in the dark sheet.
 pub const FIELD_FILL: Colour = colour(0xffffff, 0x161513, 0xffffff);
 
 // Boundaries
@@ -439,10 +440,12 @@ pub const HOVER_CONTROL: Colour = colour(0xefebe2, 0x35322d, 0xe6e6e6);
 pub const HOVER_DESK_CONTROL: Colour = HOVER_CONTROL;
 /// Paper screen control under the pointer.
 pub const HOVER_SCREENS_CONTROL: Colour = HOVER_CONTROL;
-/// Keyboard focus ring; also the tile grid cursor: construction blue.
+/// Keyboard focus ring; also the tile grid cursor: construction blue (sky blue in dim; the
+/// daylight blue in high contrast, where it must read on white, the bench and black controls).
 pub const FOCUS_RING: Colour = colour(0x1f6fa8, 0x8cc0e6, 0x1f6fa8);
 /// The light edge on both sides of the focus ring and under every keyboard cursor, so the
-/// ring reads against any ground, fill or image, the lamp bench included.
+/// ring reads against any ground, fill or image, the lamp bench included. In dim the ring is
+/// light, so its edge is black.
 pub const FOCUS_HALO: Colour = colour(0xffffff, 0x000000, 0xffffff);
 /// Stroke width of the keyboard cursors in the tile, terrain and guides tools, in pixels.
 pub const CURSOR_STROKE: f32 = 3.;
@@ -456,7 +459,8 @@ pub const INPUT_INSET: f32 = 12.;
 
 // Comparison guides
 
-/// The measured angle the studio draws between the learner's points.
+/// The measured angle the studio draws between the learner's points. The image backdrop stays
+/// lit in every look, so the line keeps a dark blue.
 pub const GUIDE_CONSTRUCTION: Colour = colour(0x1f6fa8, 0x1f6fa8, 0x0a4f8f);
 /// The vertical reference through the corner: the studio's line, so blue, and thinner than the
 /// measured angle.
@@ -465,7 +469,7 @@ pub const GUIDE_REFERENCE: Colour = colour(0x1f6fa8, 0x1f6fa8, 0x0a4f8f);
 pub const GUIDE_MARK: Colour = LEARNER;
 /// The marking cursor: a focus indicator.
 pub const GUIDE_CURSOR: Colour = FOCUS_RING;
-/// Halo under each vertex ring so it reads on any image.
+/// Halo under each vertex ring so it reads on any image: black in dim, under the light sanguine.
 pub const GUIDE_HALO: Colour = colour(0xffffff, 0x000000, 0xffffff);
 /// The prediction the learner chose (a selected chip).
 pub const GUIDE_PREDICTION_CHOSEN: Colour = SELECTED;
@@ -525,10 +529,11 @@ pub const CLOCK_DIAMETER: Rems = Rems(2.);
 /// translucent layers so tone builds as it does on paper (the graphite prototype's value).
 pub const DEMO_GRAPHITE: Colour = colour(0x2e2d2b, 0x2e2d2b, 0x2e2d2b);
 /// The demonstration plate's paper, and the colour of the grain that lifts graphite out of the
-/// paper's tooth.
+/// paper's tooth. A lit sheet in every look.
 pub const DEMO_PAPER: Colour = colour(0xfbf8f1, 0xfbf8f1, 0xfbf8f1);
 /// The pencil glyph and gaze dot over a demonstration, and its pressure bar: the studio showing
-/// how a mark is made, so construction blue.
+/// how a mark is made, so construction blue: the daylight blue on the lit plate in dim, which
+/// still reaches 3:1 on the dim bench under it.
 pub const DEMO_GUIDE: Colour = colour(0x1f6fa8, 0x1f6fa8, 0x0a4f8f);
 /// The pressure bar's empty track and the scrubber's track, lines on the bench.
 pub const DEMO_TRACK: Colour = BORDER;
