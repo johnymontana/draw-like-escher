@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import shutil
 
-FOUNDATIONS = ("mug", "materials", "marks", "gesture", "measure", "angles", "values", "sphere-light", "hatching", "ellipses", "space", "texture", "edges", "compose")
+FOUNDATIONS = ("mug", "materials", "hold-and-move", "marks", "gesture", "measure", "angles", "values", "sphere-light", "hatching", "ellipses", "space", "texture", "edges", "compose")
 WORKSHOPS = (
     ("escher-edge", "escher-tile", "escher-pivot", "escher-stairs", "escher-project"),
     ("ui-alternatives", "ui-hierarchy", "ui-flow", "ui-reader", "ui-project"),

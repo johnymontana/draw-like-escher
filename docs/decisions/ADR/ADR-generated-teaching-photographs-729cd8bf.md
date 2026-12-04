@@ -7,7 +7,7 @@ proposed_on: "2026-12-04"
 decided_on: "2026-12-04"
 decided_by: Project owner
 decision_ref: "Owner instruction to the implementation coordinator on 2026-12-04 to generate images where photographs are needed. The reference pack and hand sequences are tracked in I-reference-packs and I-hand-photos."
-issue_ids: ["I-reference-packs", "I-hand-photos", "I-materials-lesson", "I-graphite-plates"]
+issue_ids: ["I-reference-packs", "I-hand-photos", "I-materials-lesson", "I-graphite-plates", "I-hold-move-lesson"]
 REFINES:
   - "[[ADR/ADR-lesson-format-2-194173ff]]"
 ---
@@ -27,3 +27,6 @@ An author can keep the lighting, framing and materials consistent across the ref
 The materials foundation uses this decision for the long-point preparation sequence and a close view of the same graphite band crossing smooth and textured paper. The learner makes the two-paper comparison with their own pencil and uses that sample for the check. [Materials images and inspection](../../evidence/generated-hand-sequences.md#materials-foundation)
 
 Graphite examples can use the same generation and inspection workflow. Their credits identify them as generated illustrations. A claim about the mark a particular pencil can make requires a physical sample under comparable lighting. The graphite plate issue retains the drawing, scan and educator checks. [Generated graphite examples and tonal inspection](../../evidence/generated-graphite-plates.md)
+
+
+The Hold and Move lesson pairs existing grip close-ups with two generated views of the shoulder, elbow and wrist. One shows the tip hovering at a dot, and the other shows the landing after a long stroke. These static, letter-free views have reflected counterparts for the other hand. The same six-frame study is available for one minute after the first unaided mug drawing. The photographs depict the exercise and carry the same AI-generated provenance in both lessons. The separate educator review covers grip and shoulder instruction.

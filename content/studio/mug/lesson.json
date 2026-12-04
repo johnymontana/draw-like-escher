@@ -1,6 +1,6 @@
 {
   "id": "mug",
-  "version": 4,
+  "version": 5,
   "title": "The shape inside a handle",
   "skills": [
     "negative-space"
@@ -114,6 +114,15 @@
   },
   "demos": [
     {
+      "id": "grip-minute",
+      "path": "grip-minute/sequence.json",
+      "creator": "Drawing Studio using OpenAI Codex",
+      "source": "The grip close-ups reuse the original generated photographs from Four marks across the pencil range. The wide shoulder views were generated with OpenAI ImageGen for this lesson. The left-handed shoulder views are horizontal reflections of the corresponding originals. Educator review is pending.",
+      "rights": "Created for redistribution with the offline studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated studio photography",
+      "description": "Six photographs show the pencil point and side, a pass above the sheet, and one long light stroke. Give each frame about ten seconds."
+    },
+    {
       "id": "opening-gaze",
       "path": "opening-gaze.demo.json",
       "creator": "Claude, an AI agent, for the Draw Like Escher project",
@@ -147,6 +156,14 @@
       "minutes": 0.5,
       "asset": "observe",
       "demo": "opening-gaze"
+    },
+    {
+      "id": "grip-minute",
+      "kind": "example",
+      "headline": "Try a grip for the next marks",
+      "prompt": "Take about ten seconds per photograph. Use the tripod grip to place a dot and turn the pencil low to feel the side of the lead. Rehearse one longer edge from the shoulder. Continue when you are ready to mark the opening.",
+      "minutes": 1,
+      "demo": "grip-minute"
     },
     {
       "id": "locate",
