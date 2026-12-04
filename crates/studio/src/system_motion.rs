@@ -8,7 +8,7 @@
 //!   Accessibility > Display > Reduce motion), asked through the Objective-C runtime that the
 //!   windowing layer already links, so no dependency is added.
 //! - Linux: GNOME's `org.gnome.desktop.interface enable-animations`, read with `gsettings`
-//!   when it is installed. Other desktops are not read.
+//!   when it is installed, waiting at most 300 ms for it. Other desktops are not read.
 //! - Elsewhere, or when the setting cannot be read, the studio cannot tell and follows only
 //!   its own setting.
 
@@ -77,12 +77,9 @@ fn platform() -> Option<bool> {
 
 #[cfg(target_os = "linux")]
 fn platform() -> Option<bool> {
-    let out = std::process::Command::new("gsettings")
-        .args(["get", "org.gnome.desktop.interface", "enable-animations"])
-        .stdin(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .output()
-        .ok()?;
+    let mut command = std::process::Command::new("gsettings");
+    command.args(["get", "org.gnome.desktop.interface", "enable-animations"]);
+    let out = output_within(command, GSETTINGS_LIMIT)?;
     if !out.status.success() {
         return None;
     }
@@ -90,6 +87,40 @@ fn platform() -> Option<bool> {
         "false" => Some(true),
         "true" => Some(false),
         _ => None,
+    }
+}
+
+/// How long the window waits for `gsettings`. It is asked on the main thread whenever the
+/// window comes forward, so a settings service that hangs must not freeze the studio.
+#[cfg(target_os = "linux")]
+const GSETTINGS_LIMIT: std::time::Duration = std::time::Duration::from_millis(300);
+
+/// Run `command` quietly and return its output, or `None` when it cannot start, or has not
+/// finished within `limit`, in which case it is stopped.
+#[cfg(any(target_os = "linux", all(test, unix)))]
+fn output_within(
+    mut command: std::process::Command,
+    limit: std::time::Duration,
+) -> Option<std::process::Output> {
+    use std::process::Stdio;
+    use std::time::{Duration, Instant};
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let deadline = Instant::now() + limit;
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return child.wait_with_output().ok(),
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(5)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+        }
     }
 }
 
@@ -116,6 +147,30 @@ mod tests {
             assert_eq!(read, stored);
         }
         println!("macOS reduce motion: {read}, stored preference: {stored:?}");
+    }
+
+    /// The Linux reading asks `gsettings`: a missing program, or one that hangs, gives no
+    /// answer instead of an error or a frozen window.
+    #[cfg(unix)]
+    #[test]
+    fn a_settings_program_that_is_missing_or_hangs_gives_no_answer() {
+        use std::{process::Command, time::Duration, time::Instant};
+        let limit = Duration::from_millis(200);
+        let mut echo = Command::new("echo");
+        echo.arg("true");
+        let out = super::output_within(echo, limit).expect("echo runs");
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "true");
+        let missing = Command::new("dle-no-such-settings-program");
+        assert!(super::output_within(missing, limit).is_none());
+        let started = Instant::now();
+        let mut hang = Command::new("sleep");
+        hang.arg("10");
+        assert!(super::output_within(hang, limit).is_none());
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "{:?}",
+            started.elapsed()
+        );
     }
 
     #[cfg(debug_assertions)]
