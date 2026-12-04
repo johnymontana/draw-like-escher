@@ -87,12 +87,14 @@
     {
       "id": "sample",
       "kind": "practice",
+      "headline": "Draw the faintest continuous line your 2H allows",
       "prompt": "Draw four thumb-length boxes. In the first make the faintest continuous line your 2H pencil can leave. Keep this first strip.",
       "demo": "ramp"
     },
     {
       "id": "lift",
       "kind": "example",
+      "headline": "Pull three HB tapers lifting over the last third",
       "prompt": "Look at the taper under the construction line. Pull your HB pencil toward you. Let it rise gradually from the paper at the last third. Draw three tapers with the point finishing in different places.",
       "asset": "taper",
       "demo": "taper"
@@ -100,6 +102,7 @@
     {
       "id": "repeat",
       "kind": "example",
+      "headline": "Hatch box three, then glide the 4B's side",
       "prompt": "Fill box three with parallel HB strokes. Place two guide strokes, then divide the interval by eye. For the fourth box, bare a long lead on your 4B with the craft knife and sandpaper block. Lower the pencil and glide the long side of the graphite across the paper. Rotate the pencil until the band broadens.",
       "asset": "families",
       "demo": "hatching"
@@ -107,6 +110,7 @@
     {
       "id": "compare",
       "kind": "error",
+      "headline": "Find two ways the middle band misses the target",
       "prompt": "Cover the right-hand band on the example. Decide which two differences keep the middle band from matching the target. Compare the widths at the midpoint, then squint to compare darkness.",
       "asset": "match",
       "criterion": "match-strip"
@@ -114,12 +118,14 @@
     {
       "id": "adjust",
       "kind": "revision",
+      "headline": "Set the width by angle, then match the tone",
       "prompt": "Make a fresh band below your first side stroke with the same 4B. Change the angle to set its width. Keep that angle and adjust pressure, or make one additional light pass, to match the tone.",
       "criterion": "match-strip"
     },
     {
       "id": "inspect",
       "kind": "self_check",
+      "headline": "Fold the bands together and mark where widths part",
       "prompt": "Fold the page so the new band touches the target edge to edge. Mark the point where the width diverges with your HB and name one pressure change that worked.",
       "asset": "pleat",
       "criterion": "match-strip"
