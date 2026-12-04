@@ -61,10 +61,10 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `sample` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. P5-6 plans real graphite plates for this lesson; those are for a person, not an agent. |
-| 2 | `lift` | example | illustrated | `taper` |
-| 3 | `repeat` | example | illustrated | `families` |
-| 4 | `roll` | practice | illustrated | `families` · side-of-lead demonstration |
+| 1 | `sample` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. The learner compares this first attempt with the later examples. |
+| 2 | `lift` | example | illustrated | `taper` · generated graphite illustration |
+| 3 | `repeat` | example | illustrated | `families` · generated graphite illustration |
+| 4 | `roll` | practice | illustrated | `families` · generated graphite illustration and side-of-lead demonstration |
 | 5 | `compare` | error | illustrated | `match` |
 | 6 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
 | 7 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
@@ -156,7 +156,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
 | 1 | `set-light` | practice | illustrated | `lamp-plan` · new, AI-drawn, awaiting illustrator review |
-| 2 | `scale` | example | illustrated | `scale` |
+| 2 | `scale` · generated graphite illustration | example | illustrated | `scale` · generated graphite illustration |
 | 3 | `three-planes` | example | illustrated | `fold` · generated reference |
 | 4 | `spotty` | error | illustrated | `masses` |
 | 5 | `join` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`masses`) |
@@ -196,11 +196,11 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
 | 1 | `set-up` | practice | illustrated | `can-setup` · new, AI-drawn, awaiting illustrator review |
-| 2 | `wrap` | example | illustrated | `wrap` |
-| 3 | `cross` | example | illustrated | `cross` |
+| 2 | `wrap` · generated graphite illustration and contour demonstration | example | illustrated | `wrap` · generated graphite illustration and contour demonstration |
+| 3 | `cross` · generated graphite illustration and shadow demonstration | example | illustrated | `cross` · generated graphite illustration and shadow demonstration |
 | 4 | `flat` | error | illustrated | `flat` |
-| 5 | `reshape` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`flat`) |
-| 6 | `mask` | self-check | illustrated | `cross` · existing picture, now also shown at this step |
+| 5 | `reshape` | revision | exception | The six-stage kneaded eraser sequence shows contact and lift. |
+| 6 | `mask` | self-check | illustrated | `cross` · generated graphite illustration with the second silhouette masked |
 
 ## `ellipses` · Ellipses with round ends
 
@@ -248,11 +248,11 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `samples` | practice | illustrated | `surfaces` |
+| 1 | `samples` | practice | illustrated | `surfaces` · generated graphite illustration |
 | 2 | `pattern` | example | illustrated | `clues` |
-| 3 | `turn` | example | illustrated | `surfaces` |
+| 3 | `turn` | example | illustrated | `surfaces` · generated graphite illustration |
 | 4 | `stamp` | error | illustrated | `regular` |
-| 5 | `edit` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`regular`) |
+| 5 | `edit` | revision | exception | The scumbling and stippling demonstration shows how the two patches approach one value. |
 | 6 | `back-up` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `edges` · Hard, soft and lost edges
@@ -423,7 +423,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | --- | --- | --- | --- | --- |
 | 1 | `pair` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
 | 2 | `measure` | example | illustrated | `equal-bars` |
-| 3 | `scale` | example | illustrated | `realign` |
+| 3 | `scale` · generated graphite illustration | example | illustrated | `realign` |
 | 4 | `confound` | error | illustrated | `mixed-bars` |
 | 5 | `restore` | revision | illustrated | `realign` · existing picture, now also shown at this step |
 | 6 | `read` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
