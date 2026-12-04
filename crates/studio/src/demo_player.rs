@@ -871,6 +871,8 @@ pub(crate) struct TechniqueDemo {
     grain: Option<((u32, u32), Arc<Image>)>,
     grain_wanted: Option<(u32, u32)>,
     scrubber: CachedBounds,
+    scroll_region: Option<ScrollHandle>,
+    revealed_focus: Rc<RefCell<Option<FocusHandle>>>,
     status: SharedString,
     log: Option<FrameLog>,
     probe: Rc<Cell<Option<Instant>>>,
@@ -933,6 +935,8 @@ impl TechniqueDemo {
             grain: None,
             grain_wanted: None,
             scrubber: CachedBounds::default(),
+            scroll_region: None,
+            revealed_focus: Rc::default(),
             status: "".into(),
             log: FrameLog::from_env(),
             probe: Rc::new(Cell::new(None)),
@@ -946,6 +950,46 @@ impl TechniqueDemo {
     pub(crate) fn fit(&mut self, width: f32, max_plate_height: f32) {
         self.width = width.max(120.);
         self.max_plate_height = max_plate_height.max(80.);
+    }
+
+    pub(crate) fn set_scroll_region(&mut self, scroll: &ScrollHandle) {
+        self.scroll_region = Some(scroll.clone());
+    }
+
+    /// Bring the actual focused part of the demonstration into the lesson viewport once.
+    /// Measuring on prepaint accounts for both the stacked sheet and the separate plate column.
+    fn follow_focus(&self, focus: &FocusHandle) -> impl IntoElement + use<> {
+        let focus = focus.clone();
+        let region = self.scroll_region.clone();
+        let last = self.revealed_focus.clone();
+        canvas(
+            move |bounds, window, _| {
+                let Some(scroll) = &region else { return };
+                let mut shown = last.borrow_mut();
+                if !focus.is_focused(window) {
+                    if shown.as_ref() == Some(&focus) {
+                        *shown = None;
+                    }
+                    return;
+                }
+                if shown.as_ref() == Some(&focus) {
+                    return;
+                }
+                *shown = Some(focus.clone());
+                if let Some(offset) = crate::player::accessibility::revealed(
+                    scroll.bounds(),
+                    bounds,
+                    scroll.offset(),
+                    crate::player::accessibility::max_offset(scroll),
+                ) {
+                    scroll.set_offset(offset);
+                    window.on_next_frame(|window, _| window.refresh());
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .inset_0()
     }
 
     /// The plate's focus handle: there Space plays and the arrows step.
@@ -1209,6 +1253,8 @@ impl TechniqueDemo {
         div()
             .id(id)
             .track_focus(&focus)
+            .relative()
+            .child(self.follow_focus(&focus))
             .studio_control(label.clone())
             .cursor_pointer()
             .px(crate::theme::CONTROL_PAD_X)
@@ -1476,6 +1522,7 @@ impl TechniqueDemo {
         div()
             .id("demo-scrubber")
             .track_focus(&self.scrub_focus)
+            .child(self.follow_focus(&self.scrub_focus))
             .role(Role::Slider)
             .aria_label(if moving {
                 "Demonstration position"
@@ -1731,6 +1778,7 @@ impl Render for TechniqueDemo {
         };
         let plate = picture("demo-plate", alternative)
             .track_focus(&self.plate_focus)
+            .child(self.follow_focus(&self.plate_focus))
             .relative()
             .overflow_hidden()
             .w(px(size.0))

@@ -70,8 +70,7 @@ pub struct Player {
     scroll: ScrollHandle,
     /// The plate column beside the instructions, which scrolls under a demonstration.
     plate_scroll: ScrollHandle,
-    /// Whether focus was in the step's demonstration at the last render.
-    demo_focused: bool,
+    display_scroll: ScrollHandle,
     /// Width-to-height ratio of each piece of lesson art, read once from its file header.
     art_ratios: HashMap<PathBuf, f32>,
     /// The current step's demonstration, if it has one.
@@ -108,7 +107,7 @@ impl Player {
             opened_on_enter: None,
             scroll: ScrollHandle::new(),
             plate_scroll: ScrollHandle::new(),
-            demo_focused: false,
+            display_scroll: ScrollHandle::new(),
             art_ratios: HashMap::new(),
             demo: None,
         };
@@ -502,7 +501,18 @@ impl Player {
                 })
         });
         let base = base.when(self.presentation.controls_open, |el| {
-            el.child(self.display_controls(cx))
+            self.presentation.keys.region(Some(&self.display_scroll));
+            let display = self.display_controls(cx);
+            self.presentation.keys.region(page.as_ref());
+            el.child(
+                div()
+                    .id("display-scroll")
+                    .flex_none()
+                    .max_h(size.height * 0.34)
+                    .overflow_y_scroll()
+                    .track_scroll(&self.display_scroll)
+                    .child(display),
+            )
         });
         if self.room_key_context().is_some() {
             return base.child(self.room_view(window, cx));
@@ -571,7 +581,6 @@ impl Player {
         let art_ratio = self.art_ratio();
         let clock = self.studio_clock(cx);
         let demo = self.step_demo(cx);
-        self.reveal_focused_demo(window, cx);
         let lesson = self.lesson();
         let step = lesson.steps.get(self.stage);
         let (phase, criterion) = match step {
@@ -709,9 +718,9 @@ impl Player {
             let plate_width = f32::from(size.width) - STAGE_MARGINS_REMS * text - instruction_width;
             let ratio = art_ratio.unwrap_or(crate::theme::ART_FALLBACK_RATIO);
             let demo_height = f32::from(size.height) * crate::theme::DEMO_PLATE_HEIGHT_SHARE;
-            let demo = demo
-                .as_ref()
-                .map(|view| lesson_demo::mount(view, plate_width, demo_height, cx));
+            let demo = demo.as_ref().map(|view| {
+                lesson_demo::mount(view, plate_width, demo_height, &self.plate_scroll, cx)
+            });
             let art_shrinks = reference_gives_up_height(demo.is_some());
             div()
                 .id("lesson-stage")
@@ -779,7 +788,7 @@ impl Player {
             let demo_height = f32::from(size.height) * crate::theme::STACKED_ART_HEIGHT_SHARE;
             let demo = demo
                 .as_ref()
-                .map(|view| lesson_demo::mount(view, art_width, demo_height, cx));
+                .map(|view| lesson_demo::mount(view, art_width, demo_height, &self.scroll, cx));
             div()
                 .id("stage-scroll")
                 .when(!whole_page, |el| {
