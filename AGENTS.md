@@ -42,7 +42,7 @@ relate query --database "$DLE_ISSUES" --read-only --mode table \
 
 ## Versioning the issue graph and ADRs
 
-Both `.rl` files in `project-tracking/` are ordinary Git-tracked binary files. [initial-backlog.rl](project-tracking/initial-backlog.rl) preserves the original 76-issue plan and serves as a test fixture. [implementation-checkpoint.rl](project-tracking/implementation-checkpoint.rl) is the restorable implementation handoff. The December 3, 2026 checkpoint has 182 issues across eleven milestones, with 94 done, 82 open, and six waiting. It adds the six studio redesign milestones planned in [STUDIO_REDESIGN_PLAN.md](STUDIO_REDESIGN_PLAN.md). Read the live graph for subsequent changes.
+Both `.rl` files in `project-tracking/` are ordinary Git-tracked binary files. [initial-backlog.rl](project-tracking/initial-backlog.rl) preserves the original 76-issue plan and serves as a test fixture. [implementation-checkpoint.rl](project-tracking/implementation-checkpoint.rl) is the restorable implementation handoff. The December 3, 2026 checkpoint has 187 issues across eleven milestones, with 102 done, 79 open, and six waiting. It adds the six studio redesign milestones planned in [STUDIO_REDESIGN_PLAN.md](STUDIO_REDESIGN_PLAN.md). Read the live graph for subsequent changes.
 
 When sharing a new checkpoint, coordinate with writers so that the export matches the intended handoff. From the project root, with `DLE_ISSUES` set to the live directory, run:
 
