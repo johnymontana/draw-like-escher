@@ -615,20 +615,19 @@ pub(super) fn reading_image(path: &Path, description: &str) -> Result<String> {
 fn lesson_body(lesson: &Lesson, index: usize, hidden: bool) -> Result<String> {
     let len = lesson.steps.len() + 1;
     let mut body = format!(
-        "<h1>{}</h1><p>Lesson version {}. Current stage {} of {len}.</p><nav aria-label=\"Lesson stages\"><ol>",
+        "<h1>{}</h1><p>You are on step {} of {len}.</p><nav aria-label=\"Lesson steps\"><ol>",
         html(&lesson.title),
-        lesson.version,
         index + 1
     );
     for (i, step) in lesson.steps.iter().enumerate() {
         body.push_str(&format!(
-            "<li><a href=\"#stage-{i}\">Stage {} · {}</a></li>",
+            "<li><a href=\"#stage-{i}\">Step {} · {}</a></li>",
             i + 1,
             stage_name(&step.kind)
         ));
     }
     body.push_str(&format!(
-        "<li><a href=\"#stage-{}\">Stage {len} · Independent drawing</a></li></ol></nav>",
+        "<li><a href=\"#stage-{}\">Step {len} · Independent drawing</a></li></ol></nav>",
         len - 1
     ));
     for n in 0..len {
@@ -646,7 +645,7 @@ fn lesson_body(lesson: &Lesson, index: usize, hidden: bool) -> Result<String> {
                 lesson.transfer.prompt.as_str(),
                 Some(&lesson.transfer.criterion),
             ));
-        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h2 id=\"stage-{n}\" tabindex=\"-1\">Stage {} · {name}</h2><p>{}</p>",n+1,html(prompt)));
+        body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h2 id=\"stage-{n}\" tabindex=\"-1\">Step {} · {name}</h2><p>{}</p>",n+1,html(prompt)));
         if let Some(c) = criterion.and_then(|id| lesson.criterion(id)) {
             body.push_str(&format!(
                 "<p><strong>Check your drawing.</strong> {}</p>",
@@ -757,7 +756,7 @@ impl Player {
                 .tempfile()?;
             write!(
                 file,
-                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>Return to the Drawing Studio window. Tab and Shift–Tab move between controls. Enter or Space activates a focused button. On the lesson, Left and Right change stages, H hides and reveals the example, and R dims the window to a quiet reference. Escape returns to drawing. Press S to record a page, enter a notebook and page number, and press Control–Enter on Linux or Command–Enter on Mac to save. B opens your sketchbook. F2 opens display controls for type size and reduced motion. F1 opens a fresh reading view.</p></aside></body></html>"##,
+                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>This page is a transcript of the lesson. To work in the studio, return to the Drawing Studio window. Tab and Shift–Tab move between controls, and Enter or Space activates a focused button. The menu bar lists every command with its shortcut.</p><p>On the lesson, Left and Right move one step at a time, and Space moves through the stages of a worked example. H hides and shows the example, and R dims the window to the reference until you press Escape or R again. The footer holds Back and one main action: Next stage, Next, or Finish lesson on the last step. More, at the footer's left, opens a tray with the lesson's other commands: record a drawing, print the exercise card, the comparison guides, and the lesson's own tools.</p><p>Press S to record a drawing. The notebook page is already filled in with the page after your last drawing, so saving can take one key: Control–Enter on Linux or Command–Enter on Mac. You may add one thing you noticed and a photo of your page first. You can answer the drawing's check later, from the sketchbook.</p><p>After the last step, Finish lesson shows your first and latest drawings of this lesson side by side, with a button to record a drawing and cards for what to draw next. B opens your sketchbook and L lists all lessons. F2 shows display controls for type size, and F1 opens a fresh reading view.</p></aside></body></html>"##,
                 html(&title),
                 crate::theme::READING_SHEET
             )?;
@@ -869,8 +868,12 @@ impl Player {
                 )
                 .on_click(cx.listener(|this, _, _, cx| this.motion(cx))),
             )
+            // Timed playback is gone, so the setting has nothing to change yet: say so.
+            .child(div().text_sm().child(
+                "Nothing in the studio moves on its own yet; this setting is kept for animated demonstrations.",
+            ))
             .child(
-                self.display_link("reader", "Screen-reader view")
+                self.display_link("reader", "Reading view")
                     .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
             )
             .when_some(self.presentation.status.clone(), |row, msg| row.child(msg))
@@ -950,6 +953,60 @@ mod tests {
                     "WindowKeys::frame must withhold {action}"
                 );
             }
+        }
+    }
+
+    /// The reading view names steps as the lesson screen does and shows no version label.
+    #[test]
+    fn reading_view_speaks_of_steps_not_versions() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let lesson = pack.lesson("mug").unwrap();
+        let body = super::lesson_body(lesson, 1, false).unwrap();
+        assert!(body.contains("You are on step 2 of"));
+        assert!(body.contains("Step 1 · Practice"));
+        assert!(
+            !body.contains("Lesson version") && !body.contains(">Stage "),
+            "{body}"
+        );
+    }
+
+    /// Button labels in the catalog and the tool windows carry no shortcuts, as in the lesson
+    /// footer: the menu bar and Help > Keyboard Shortcuts list them.
+    #[test]
+    fn labels_carry_no_shortcuts() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        let keys: Vec<String> = [
+            "Esc",
+            "Enter",
+            "Space",
+            "Backspace",
+            "↵",
+            "↓",
+            "↑",
+            "F1",
+            "F2",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .chain(('A'..='Z').map(String::from))
+        .collect();
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            for key in &keys {
+                let shown = format!(" · {key}\"");
+                assert!(
+                    !source.contains(&shown),
+                    "{} has a label ending in the shortcut{shown}",
+                    path.display()
+                );
+            }
+            assert!(
+                !source.contains(" ↵\""),
+                "{} has a label ending in the return arrow",
+                path.display()
+            );
         }
     }
 

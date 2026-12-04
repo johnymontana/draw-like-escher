@@ -127,7 +127,7 @@ fn when(ms: i64) -> String {
 }
 
 /// Where in `lesson` a drawing was made, such as "Step 1 · Practice".
-fn made_at(lesson: Option<&Lesson>, exercise: &str) -> String {
+pub(super) fn made_at(lesson: Option<&Lesson>, exercise: &str) -> String {
     let Some(lesson) = lesson else {
         return "An earlier version of this lesson".into();
     };

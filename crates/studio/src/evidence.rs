@@ -53,6 +53,18 @@ pub(super) fn source_name(source: &JudgmentSource) -> &'static str {
     }
 }
 
+/// Who checked a drawing and what they found, or that nobody has yet.
+fn checked(judgment: &studio_library::Judgment) -> String {
+    match judgment.outcome {
+        Outcome::Unreviewed => "Not checked yet".into(),
+        _ => format!(
+            "{} · {}",
+            source_name(&judgment.source),
+            outcome_name(&judgment.outcome)
+        ),
+    }
+}
+
 fn outcome_name(outcome: &Outcome) -> &'static str {
     match outcome {
         Outcome::Observed => "Observed",
@@ -190,19 +202,18 @@ impl Player {
                             .flex()
                             .flex_col()
                             .gap_1()
-                            .child(attempt.caption.clone())
+                            .child(self.attempt_title(attempt))
                             .child(div().text_sm().child(format!(
-                                "{} · v{} · {} · {} · {}",
-                                attempt.lesson_id,
-                                attempt.version,
-                                attempt.exercise_id,
-                                source_name(&attempt.judgment.source),
-                                outcome_name(&attempt.judgment.outcome)
+                                "{} · {}",
+                                super::closing::made_at(
+                                    self.pack
+                                        .lesson(&attempt.lesson_id)
+                                        .filter(|l| l.version == attempt.version),
+                                    &attempt.exercise_id
+                                ),
+                                checked(&attempt.judgment)
                             )))
                             .child(attempt.criterion_prompt.clone())
-                            .when_some(attempt.paper_page.as_ref(), |el, page| {
-                                el.child(format!("Notebook · {page}"))
-                            })
                             .when(!attempt.judgment.observation.is_empty(), |el| {
                                 el.child(attempt.judgment.observation.clone())
                             })

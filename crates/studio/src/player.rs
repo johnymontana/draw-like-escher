@@ -792,7 +792,7 @@ pub(crate) fn column_width(window: &Window, max: f32) -> Pixels {
     px(f32::from(window.viewport_size().width).min(max))
 }
 
-fn stage_name(kind: &StepKind) -> &'static str {
+pub(crate) fn stage_name(kind: &StepKind) -> &'static str {
     match kind {
         StepKind::Example => "Worked example",
         StepKind::Practice => "Practice",

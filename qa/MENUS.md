@@ -83,7 +83,7 @@ A menu item shows one shortcut. Some letters mean different things in places tha
 | Practice | Open Original Study | O | `o` | `studio::OpenOriginalStudy` |
 | Window | Minimize | ⌘M | `cmd-m` | `studio::MinimizeWindow` |
 | Help | Keyboard Shortcuts |  |  | `studio::KeyboardShortcuts` |
-| Help | Screen-Reader View | F1 | `f1` | `studio::ReadingView` |
+| Help | Reading View | F1 | `f1` | `studio::ReadingView` |
 
 ## Linux
 
@@ -158,5 +158,5 @@ A menu item shows one shortcut. Some letters mean different things in places tha
 | Practice | Try a Delayed Revisit | D | `d` | `studio::DelayedRevisit` |
 | Practice | Open Original Study | O | `o` | `studio::OpenOriginalStudy` |
 | Help | Keyboard Shortcuts |  |  | `studio::KeyboardShortcuts` |
-| Help | Screen-Reader View | F1 | `f1` | `studio::ReadingView` |
+| Help | Reading View | F1 | `f1` | `studio::ReadingView` |
 

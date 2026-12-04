@@ -1013,10 +1013,6 @@ impl Player {
             );
         }
         let path = PathBuf::from(&value);
-        let name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or(value);
         row.child(
             div()
                 .flex()
@@ -1032,9 +1028,9 @@ impl Player {
                     )
                 })
                 .child(div().child(if path.is_file() {
-                    name
+                    "Page photo added"
                 } else {
-                    format!("{name} · not found yet")
+                    "The photo is not there yet. Choose it again or drop it here."
                 }))
                 .when(!frozen, |el| {
                     el.child(choose("Choose another…")).child(
@@ -1069,7 +1065,11 @@ impl Player {
             .border_color(rgb(RULE))
             .child(div().text_sm().text_color(rgb(GREEN)).child(side));
         let Some(saved) = selected else {
-            return card.child("Choose a drawing below.");
+            return card.child(if self.desk.history.len() < 2 {
+                "Record another drawing of this lesson to compare it here."
+            } else {
+                "Choose a drawing from the list below."
+            });
         };
         let a = &saved.attempt;
         let point = ResumePoint {
@@ -1086,6 +1086,7 @@ impl Player {
                 let library = library.clone();
                 let image = saved.image.clone();
                 let attempt = a.clone();
+                let title = self.attempt_title(a);
                 let illustration = self
                     .pack
                     .lesson(&a.lesson_id)
@@ -1099,6 +1100,7 @@ impl Player {
                 .on_click(cx.listener(move |_, _, _, cx| {
                     crate::coach::study(
                         attempt.clone(),
+                        title.clone(),
                         image.clone(),
                         illustration.clone(),
                         library.clone(),
@@ -1125,7 +1127,6 @@ impl Player {
             }));
         card.child(guides).when_some(review,|el,button|el.child(button)).child(div().font_family(crate::theme::DISPLAY_FAMILY).text_xl().child(heading))
             .when_some(own_caption,|el,caption|el.child(div().text_sm().child(caption)))
-            .when_some(a.paper_page.as_ref(),|el,page|el.child(format!("Notebook · {page}")))
             .when_some(saved.image.as_ref(),|el,image|el.child(img(image.clone()).w_full().h(px(190.)).object_fit(ObjectFit::Contain)))
             .when_some(saved.image_error.as_ref(),|el,error|el.child(format!("Photo unavailable. {error}")))
             .when(!a.judgment.observation.is_empty(),|el|el.child(a.judgment.observation.clone()))
@@ -1148,7 +1149,7 @@ impl Player {
                 .child("Choose two different drawings to review a revision.");
         }
         if left.attempt.skill_id != right.attempt.skill_id {
-            return div().text_sm().child(format!("These drawings check {} and {}. Choose two studies of the same skill for a revision review.",left.attempt.skill_id,right.attempt.skill_id));
+            return div().text_sm().child(format!("These drawings practise {} and {}. Choose two studies of the same skill for a revision review.",self.skill_title(&left.attempt.skill_id),self.skill_title(&right.attempt.skill_id)));
         }
         let Some(library) = self.desk.library.clone() else {
             return div();
@@ -1162,6 +1163,8 @@ impl Player {
             (pair(right), pair(left))
         };
         let titles = (self.attempt_title(&earlier.0), self.attempt_title(&later.0));
+        let skill = self.skill_title(&left.attempt.skill_id);
+        let shared = skill.clone();
         div()
             .flex()
             .gap_2()
@@ -1173,16 +1176,13 @@ impl Player {
                             earlier.clone(),
                             later.clone(),
                             titles.clone(),
+                            skill.clone(),
                             library.clone(),
                             cx,
                         )
                     })),
             )
-            .child(
-                div()
-                    .text_sm()
-                    .child(format!("Skill · {}", left.attempt.skill_id)),
-            )
+            .child(div().text_sm().child(format!("Both practise {shared}")))
     }
 
     fn sketchbook(&self, compact: bool, cx: &mut Context<Self>) -> Div {
@@ -1383,12 +1383,14 @@ impl Player {
             if let Some(drawing) = self.desk.history.iter().find(|d| Some(d.attempt.id) == id) {
                 let a = &drawing.attempt;
                 let caption = &self.attempt_title(a);
+                let lesson = self
+                    .pack
+                    .lesson(&a.lesson_id)
+                    .filter(|lesson| lesson.version == a.version);
                 body.push_str(&format!(
-                    "<h3>{}</h3><p>{}, version {}, exercise {}.</p>",
+                    "<h3>{}</h3><p>Drawn at {}.</p>",
                     html(caption),
-                    html(&a.lesson_id),
-                    a.version,
-                    html(&a.exercise_id)
+                    html(&closing::made_at(lesson, &a.exercise_id))
                 ));
                 if let Some(page) = &a.paper_page {
                     body.push_str(&format!("<p>Notebook and page. {}</p>", html(page)));

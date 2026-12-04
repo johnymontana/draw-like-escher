@@ -46,15 +46,17 @@ pub(crate) fn lesson(lesson: &Lesson, cx: &mut App) {
         cx,
     )
 }
+/// Review a saved drawing. `title` is the drawing's title in the sketchbook.
 pub(crate) fn study(
     attempt: Attempt,
+    title: String,
     image: Option<PathBuf>,
     illustration: Option<PathBuf>,
     library: Library,
     cx: &mut App,
 ) {
     open(
-        attempt.caption.clone(),
+        title,
         attempt.criterion_prompt.clone(),
         illustration,
         image,
@@ -112,6 +114,20 @@ fn open(
         cx.new(|cx| Root::new(tool, window, cx))
     }) {
         eprintln!("Open drawing review: {err}")
+    }
+}
+/// A later drawing offered as a revision, named by when it was drawn and its page.
+fn later_drawing(a: &Attempt) -> String {
+    let day = chrono::DateTime::from_timestamp_millis(a.captured_at_ms)
+        .map(|t| {
+            t.with_timezone(&chrono::Local)
+                .format("%-d %B, %H:%M")
+                .to_string()
+        })
+        .unwrap_or_else(|| "a later day".into());
+    match a.paper_page.as_deref().map(str::trim) {
+        Some(page) if !page.is_empty() => format!("the drawing of {day}, page {page}"),
+        _ => format!("the drawing of {day}"),
     }
 }
 fn button(keys: &WindowKeys, name: &'static str, cx: &mut App) -> Stateful<Div> {
@@ -212,7 +228,7 @@ impl SecondLook {
                                     && a.version == attempt.version
                                     && a.criterion_id == attempt.criterion_id
                             })
-                            .map(|a| (a.id, a.caption))
+                            .map(|a| (a.id, later_drawing(&a)))
                             .collect()
                     }
                     Err(e) => this.status = format!("Read revision choices: {e}"),
@@ -305,7 +321,7 @@ impl SecondLook {
         let reference = val(&self.reference);
         let intent = val(&self.intent);
         if manifest.is_empty() {
-            self.status="Choose a local model pack to try the optional coach. The authored check is available below.".into();
+            self.status="Choose the local coach model to try the optional coach. The authored check is available below.".into();
             cx.notify();
             return;
         }
@@ -384,8 +400,8 @@ impl Render for SecondLook {
                     .child(self.keys.field(&self.intent, cx)),
             )
             .child(self.file_row(
-                "Local vision pack (vision-pack.json)",
-                "Choose pack",
+                "Local coach model (optional)",
+                "Choose model",
                 &self.pack,
                 cx,
             ))
@@ -407,12 +423,12 @@ impl Render for SecondLook {
             body = body.child(self.status.clone())
         }
         match &self.result {
-            Some(Review::Feedback { advice, model, .. }) => {
+            Some(Review::Feedback { advice, .. }) => {
                 body = body
                     .child(
                         div()
                             .font_weight(FontWeight::BOLD)
-                            .child(format!("Local suggestion · {model}")),
+                            .child("Suggestion from the local coach"),
                     )
                     .child(advice.observation.clone())
                     .child(format!("Try this on paper. {}", advice.experiment))
@@ -469,7 +485,7 @@ impl Render for SecondLook {
                 .flex()
                 .flex_col()
                 .gap_1()
-                .child(format!("Kept suggestion · {}", review.model))
+                .child("Kept suggestion")
                 .child(review.observation.clone())
                 .child(review.experiment.clone())
                 .child(review.check.clone());
@@ -481,10 +497,10 @@ impl Render for SecondLook {
                     .get(&rid)
                     .is_some_and(|ids| ids.contains(&aid))
                 {
-                    card = card.child(format!("Attached revision · {caption}"));
+                    card = card.child(format!("Revision attached: {caption}"));
                     continue;
                 }
-                let action = format!("Attach revision · {caption}");
+                let action = format!("Attach revision: {caption}");
                 card = card.child(
                     self.keys
                         .control(SharedString::from(format!("{rid}-{aid}")), cx)

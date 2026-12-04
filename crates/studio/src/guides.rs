@@ -185,10 +185,10 @@ impl Guide {
         let m = measure(&self.marks)?;
         let direction = if m.plumb < 0. { "left of" } else { "right of" };
         Some(format!(
-            "AC is {:.2} × AB. The angle BAC is {:.1}°. B is {:.1} source pixels {direction} the vertical through A.",
+            "AC is {:.2} × AB. The angle BAC is {:.1}°. B is {:.2} × AB {direction} the vertical through A.",
             m.ac / m.ab,
             m.angle,
-            m.plumb.abs()
+            m.plumb.abs() / m.ab
         ))
     }
     fn picture(&self, path: PathBuf, panel: Pixel, cx: &mut Context<Self>) -> impl IntoElement {
@@ -309,17 +309,17 @@ impl Render for Guide {
                 match step.1{-1=>this.cursor.y=(this.cursor.y-step_y).max(0.),1=>this.cursor.y=(this.cursor.y+step_y).min(this.dimensions.y),_=>{}}
                 cx.notify()
             }))
-            .child(div().flex().justify_between().child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Pencil comparison")).child(button(&self.keys, "Close · Esc", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(div().flex().justify_between().child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Pencil comparison")).child(button(&self.keys, "Close", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
             .child(self.title.clone())
             .when_some(image.clone(),|el,path|el.child(self.picture(path,panel,cx))
-                .child(div().text_sm().child(format!("Original raster orientation · {:.0} × {:.0} px · {} view · Arrow keys move the cursor; Space marks it.",self.dimensions.x,self.dimensions.y,if self.zoom{"2×"}else{"fitted"}))))
+                .child(div().text_sm().child(format!("{} The arrow keys move the cursor; Space marks a point.",if self.zoom{"Enlarged twice around your marks."}else{"The whole picture, as it was drawn."}))))
             .when(image.is_none()&&!retry,|el|el.child("Paper check. Choose one corner A and mark B and C on its two edges. Predict which span is longer before you measure."))
             .when(self.phase==Phase::Mark,|el|el.child(div().flex().flex_wrap().gap_2().children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(&self.keys, pred, cx).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN)).text_color(rgb(crate::theme::ON_SELECTED))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
-                .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "Reveal check · Enter", cx).on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
-            .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(format!("Your prediction • {pred}"))).when_some(self.result(),|el,result|el.child(result)).when(image.is_none(),|el|el.child("Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle.")).child(button(&self.keys, "Dismiss and repeat unaided · H", cx).on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
-            .when(image.is_some()&&!retry,|el|el.child(button(&self.keys, "Change zoom · Z", cx).on_click(cx.listener(|this,_,_,cx|{this.zoom();cx.notify()}))))
+                .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "Reveal check", cx).on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
+            .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(format!("Your prediction • {pred}"))).when_some(self.result(),|el,result|el.child(result)).when(image.is_none(),|el|el.child("Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle.")).child(button(&self.keys, "Hide the check and repeat unaided", cx).on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
+            .when(image.is_some()&&!retry,|el|el.child(button(&self.keys, "Change zoom", cx).on_click(cx.listener(|this,_,_,cx|{this.zoom();cx.notify()}))))
             .child(self.message.clone())
-            .child(button(&self.keys, "Start again · N", cx).on_click(cx.listener(|this,_,_,cx|{this.reset();cx.notify()})))
+            .child(button(&self.keys, "Start again", cx).on_click(cx.listener(|this,_,_,cx|{this.reset();cx.notify()})))
     }
 }
 

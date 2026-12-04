@@ -140,6 +140,7 @@ mod tests {
     fn paper_study(caption: &str) -> PrintStudy {
         PrintStudy {
             image: None,
+            title: "Walking map, 1st attempt".into(),
             attempt: Attempt {
                 id: Uuid::new_v4(),
                 captured_at_ms: 0,

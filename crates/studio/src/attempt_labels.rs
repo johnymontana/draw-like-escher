@@ -68,6 +68,31 @@ pub(super) fn title(
     )
 }
 
+/// The title of one drawing with its calendar date, for paper that outlives "today".
+pub(super) fn dated_title(
+    subject: &str,
+    number: usize,
+    page: Option<&str>,
+    captured_at_ms: i64,
+) -> String {
+    let mut title = title_in(
+        subject,
+        number,
+        page,
+        captured_at_ms,
+        captured_at_ms,
+        &chrono::Local,
+    );
+    if let Some(date) = DateTime::from_timestamp_millis(captured_at_ms) {
+        let date = date.with_timezone(&chrono::Local).format("%-d %B %Y");
+        // The relative day is always "today" here; give the date instead.
+        if let Some(stem) = title.strip_suffix(" · today") {
+            title = format!("{stem} · {date}");
+        }
+    }
+    title
+}
+
 fn title_in<Tz: TimeZone>(
     subject: &str,
     number: usize,

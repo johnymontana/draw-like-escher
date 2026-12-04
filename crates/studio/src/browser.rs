@@ -266,11 +266,11 @@ impl Player {
                             .items_start()
                             .flex_wrap()
                             .gap_2()
-                            .child(self.catalog_button("open", "Open lesson ↵", true).on_click(
+                            .child(self.catalog_button("open", "Open lesson", true).on_click(
                                 cx.listener(|this, _, _, cx| this.open_catalog_lesson(false, cx)),
                             ))
                             .child(
-                                self.catalog_button("independent", "Independent prompt · I", false)
+                                self.catalog_button("independent", "Independent prompt", false)
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.open_catalog_lesson(true, cx)
                                     })),
@@ -282,25 +282,19 @@ impl Player {
                             .flex_wrap()
                             .gap_2()
                             .child(
-                                self.catalog_button(
-                                    "reference-exercise",
-                                    "Worked example · E",
-                                    false,
-                                )
-                                .on_click(
-                                    cx.listener(|this, _, _, cx| this.open_reference_exercise(cx)),
-                                ),
+                                self.catalog_button("reference-exercise", "Worked example", false)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.open_reference_exercise(cx)
+                                    })),
                             )
                             .when(!self.next_lessons(selected).is_empty(), |row| {
                                 row.child(
-                                    self.catalog_button(
-                                        "next-studies",
-                                        "Use this skill · G",
-                                        false,
-                                    )
-                                    .on_click(
-                                        cx.listener(|this, _, _, cx| this.show_next_lessons(cx)),
-                                    ),
+                                    self.catalog_button("next-studies", "Use this skill", false)
+                                        .on_click(
+                                            cx.listener(|this, _, _, cx| {
+                                                this.show_next_lessons(cx)
+                                            }),
+                                        ),
                                 )
                             }),
                     )
@@ -319,25 +313,17 @@ impl Player {
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 this.follow_prerequisite(index, cx)
                                             }))
-                                            .child(format!(
-                                                "{}  ·  {}",
-                                                prerequisite.title,
-                                                index + 1
-                                            )),
+                                            .child(prerequisite.title.clone()),
                                     )
                                 },
                             ))
                     })
                     .when(!browser.trail.is_empty(), |el| {
                         el.child(
-                            self.catalog_button(
-                                "previous-lesson",
-                                "Previous selection · Backspace",
-                                false,
-                            )
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.catalog_command(CatalogCommand::Back, cx)
-                            })),
+                            self.catalog_button("previous-lesson", "Previous selection", false)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.catalog_command(CatalogCommand::Back, cx)
+                                })),
                         )
                     }),
             );
@@ -368,7 +354,7 @@ impl Player {
                             ),
                     )
                     .child(
-                        self.catalog_button("resume", "Return to drawing · Esc", false)
+                        self.catalog_button("resume", "Return to drawing", false)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.catalog_command(CatalogCommand::Close, cx)
                             })),

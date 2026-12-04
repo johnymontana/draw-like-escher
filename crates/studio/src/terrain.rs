@@ -488,9 +488,9 @@ impl Render for Terrain {
                 match step.1{-1=>this.cursor.1=(this.cursor.1-5.).max(65.),1=>this.cursor.1=(this.cursor.1+5.).min(372.),_=>{}}
                 cx.notify()
             }))
-            .child(div().flex().justify_between().child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Terrain profile")).child(button(&self.keys, "Close · Esc", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
+            .child(div().flex().justify_between().child(div().font_family(crate::theme::DISPLAY_FAMILY).text_3xl().child("Terrain profile")).child(button(&self.keys, "Close", cx).on_click(cx.listener(|_,_,win,_|win.remove_window()))))
             .child("Start in the west and end in the east on the paper hill, or mark two endpoints of your own. Contours rise inward from 100 to 140 m in 10 m steps.")
-            .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "West–east · W", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path · N", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings · Enter", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path · S", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
+            .child(div().flex().flex_wrap().gap_2().child(button(&self.keys, "West to east", cx).on_click(cx.listener(|this,_,_,cx|{this.example();cx.notify()}))).child(button(&self.keys, "New path", cx).on_click(cx.listener(|this,_,_,cx|{this.new_path();cx.notify()}))).child(button(&self.keys, "Check crossings", cx).on_click(cx.listener(|this,_,_,cx|{this.check();cx.notify()}))).child(button(&self.keys, "Record path", cx).on_click(cx.listener(|this,_,_,cx|{this.keep(cx);cx.notify()}))))
             .child(self.plan(cx))
             .child(div().text_sm().child("Green ring = start   ·   Rust square = end   ·   Arrow keys move the cursor   ·   Space marks its position"))
             .child(self.message.clone())
@@ -498,7 +498,7 @@ impl Render for Terrain {
             .child(self.plot())
             .when(self.checked,|el|el.child(div().text_sm().child(self.profile.as_ref().map(|p|p.reading()).unwrap_or_default())))
             .child(div().text_sm().child("Compare the plotted turn with the profile on your paper strip. Straight segments connect the measured points."))
-            .when(!self.saved.is_empty(),|el|el.child(button(&self.keys, "Copy recorded profiles · C", cx).on_click(cx.listener(|this,_,_,cx|{this.copy(cx);cx.notify()}))).children(self.saved.iter().enumerate().map(|(i,p)|div().text_sm().child(format!("Path {}. {}",i+1,p.report())))))
+            .when(!self.saved.is_empty(),|el|el.child(button(&self.keys, "Copy recorded profiles", cx).on_click(cx.listener(|this,_,_,cx|{this.copy(cx);cx.notify()}))).children(self.saved.iter().enumerate().map(|(i,p)|div().text_sm().child(format!("Path {}. {}",i+1,p.report())))))
     }
 }
 
