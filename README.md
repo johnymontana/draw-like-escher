@@ -2,7 +2,7 @@
 
 Drawing Studio teaches pencil drawing on paper. Gather the drawing kit the studio lists before the first lesson, with pencils from 2H to 6B, then start with a mug. Save a notebook page or a photograph, and compare your next attempt with the first. The native Rust app uses GPUI for the interface and embedded Relate for the sketchbook. Lessons, progress, printing, and backups work offline.
 
-The full catalog has 33 units, including ten foundation lessons, a side-lit reference study and four workshops. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
+The full catalog has 38 units. The 35-unit core includes fifteen foundations, sixteen workshop lessons and four independent projects. The full studio also includes the line-weight warm-up, the side-lit reference study and the atlas capstone. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
 
 ## Build and launch
 
@@ -48,7 +48,9 @@ The assembler takes a new output path, verifies the engine archive, and bundles 
 | Print or transfer | **K** exports an exercise card. **Print edition** exports two studies per sheet, with grayscale photos or space to attach a drawing. Print the self-contained HTML from a browser or save it as PDF. **Backup / restore** transfers the graph, photos, and edition together. |
 | Adjust the display | **F2** shows the display controls: type size, reduced motion, and the look (daylight, dim, high contrast, or match the system). **F1** opens the Reading view, an offline transcript with stage headings, image descriptions, and comparison links. **Ctrl–Q** or **Command–Q** quits. |
 
-The mug lesson’s optional vision coach can review a selected drawing and reference with a locally installed model. Model feedback is experimental. For revisions, the app offers a location to inspect when the model and a separate image comparison agree. An authored self-check is always available. [Vision pack setup and evaluation](research/vision/README.md)
+Press **F6** to look up a drawing technique and **F9** for a one-minute warm-up. In **Your lessons**, **Drawing troubleshooting** opens an authored exercise for a specific problem on the page. The Flat file can place two saved drawings side by side or overlay them.
+
+The mug lesson’s optional vision coach can review a selected drawing and reference with a locally installed model. The four experimental workshop reviews were evaluated individually on Linux and remain disabled in the example model pack. Model feedback is experimental. For revisions, the app offers a location to inspect when the model and a separate image comparison agree. An authored self-check is always available. [Vision pack setup and evaluation](research/vision/README.md)
 
 ## Project Desk and the Relate files
 
