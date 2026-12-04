@@ -150,8 +150,8 @@ def run(destination, check_print=False):
         not_photo.write_text("Not a photo\n")
         running = launch()
         subprocess.run(["open", "-R", dropped_png], check=False)
-        checkpoint("photo_drop", "Press S, drag page-drop.png from the Finder window onto the record form and save with Cmd-Return. "
-                   "In the Flat file (the sketchbook), with no draft open, drag page-drop.txt onto the window, then drag page-drop.jpg and save. "
+        checkpoint("photo_drop", "Press S to open the record form. Press Tab in the studio, then drag page-drop.png from Finder directly onto the form. Confirm the photo is attached and save with Cmd-Return. "
+                   "In the Flat file (the sketchbook), with no draft open, press Tab in the studio immediately before dragging page-drop.txt onto the window, then drag page-drop.jpg and save. "
                    "Press S and drag page-drop.txt onto the form. "
                    "Did both photos appear in the sketchbook and did the text file get a plain message both times? Then quit with Cmd-Q.")
         if running.wait(timeout=60) != 0:

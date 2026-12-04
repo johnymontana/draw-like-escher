@@ -338,9 +338,8 @@ impl Player {
 
     /// The room's width: the window's, less the rail's.
     pub(super) fn room_width(&self, window: &Window) -> f32 {
-        let width = f32::from(window.viewport_size().width);
         if !self.framed() {
-            return width;
+            return super::client_width(window);
         }
         super::framed_room_width(window)
     }
@@ -783,13 +782,14 @@ impl Player {
     pub(super) fn guides_for(
         &mut self,
         image: Option<std::path::PathBuf>,
+        reflect: bool,
         title: String,
         reference: Option<(std::path::PathBuf, String)>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
-        let view = crate::guides::stage(image, title, reference, keys, cx);
+        let view = crate::guides::stage(image, reflect, title, reference, keys, cx);
         self.mount_easel_tool("Pencil comparison", view, window, cx);
     }
 

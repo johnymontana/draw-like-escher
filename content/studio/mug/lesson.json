@@ -15,6 +15,7 @@
       "source": "Original studio reference generated with OpenAI ImageGen.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · generated studio reference",
+      "left_hand_description": "Upright matte mug with a left-hand handle. The pale tabletop shows through its sloping handle opening.",
       "description": "Upright matte mug with a right-hand handle. The pale tabletop shows through its sloping handle opening."
     },
     {
@@ -24,6 +25,7 @@
       "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/observe.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
+      "left_hand_description": "The complete mug places the empty handle opening next to the left wall of the cup.",
       "description": "The complete mug places the empty handle opening next to the right wall of the cup."
     },
     {
@@ -33,6 +35,7 @@
       "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/landmarks.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
+      "left_hand_description": "Three dark dots mark the highest edge, lowest edge and left side of the widest span. A dashed horizontal stroke crosses the gap near the top.",
       "description": "Three dark dots mark the highest edge, lowest edge and right side of the widest span. A dashed horizontal stroke crosses the gap near the top."
     },
     {
@@ -42,6 +45,7 @@
       "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/opening.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
+      "left_hand_description": "The opening alone. Its left edge slants inward from top to bottom. It has a broad upper end and a narrow, almost flat base.",
       "description": "The opening alone. Its right edge slants inward from top to bottom. It has a broad upper end and a narrow, almost flat base."
     },
     {
@@ -51,6 +55,7 @@
       "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/rebuild.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
+      "left_hand_description": "The ceramic handle and mug body surround the same green opening. Its size and tilt are preserved.",
       "description": "The ceramic handle and mug body surround the same green opening. Its size and tilt are preserved."
     },
     {
@@ -60,6 +65,7 @@
       "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/compare.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
+      "left_hand_description": "Two openings of equal height. The sloping one on the right is widest high up. The oval on the left is widest at mid-height. Horizontal guides mark the two levels.",
       "description": "Two openings of equal height. The sloping one on the left is widest high up. The oval on the right is widest at mid-height. Horizontal guides mark the two levels."
     },
     {
@@ -69,6 +75,7 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/one-edge.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
+      "left_hand_description": "Right: an earlier opening whose left side drops almost straight down. Left: the same opening drawn again with only that left side changed so it slants inward. The old edge stays as a dashed line and a small arrow shows the move.",
       "description": "Left: an earlier opening whose right side drops almost straight down. Right: the same opening drawn again with only that right side changed so it slants inward. The old edge stays as a dashed line and a small arrow shows the move."
     },
     {
@@ -90,6 +97,21 @@
       "description": "Four small frames. Top left: a dark tile and a light tile share one zigzag boundary, so each has a distinct beak and notch. Top right: two buttons sit close together, a narrow green gap joining them, while a wide green gap sets a third button apart. Bottom left: a route forks toward two stops and the green wedge between its paths shows the split. Bottom right: two twigs cross above a branch and enclose a green patch of daylight."
     }
   ],
+  "left_hand_text": {
+    "The mug on the left, a page on the right. A blue ring shows where the illustrator looks: round the patch of table seen through the handle, then back and forth between mug and page as three dots land on the top, the lowest point and the right end of the widest span. The right side is chosen and lit in blue on the mug and the page, drawn lightly, checked against a vertical line and gone over firmly; then the opening closes and the handle and cup are built around it.": "The mug on the right, a page on the left. A blue ring shows where the illustrator looks: round the patch of table seen through the handle, then back and forth between mug and page as three dots land on the top, the lowest point and the left end of the widest span. The left side is chosen and lit in blue on the mug and the page, drawn lightly, checked against a vertical line and gone over firmly; then the opening closes and the handle and cup are built around it.",
+    "Dot the right end of the widest span. Then look at the short upper edge.": "Dot the left end of the widest span. Then look at the short upper edge.",
+    "Join the top lightly along the short upper edge. Then follow the right side down on the mug.": "Join the top lightly along the short upper edge. Then follow the left side down on the mug.",
+    "Choose one segment, the right side, and draw it lightly. How steep is it?": "Choose one segment, the left side, and draw it lightly. How steep is it?",
+    "Check its angle: drop a light vertical line from the right dot. Compare the lean on the mug and on the page.": "Check its angle: drop a light vertical line from the left dot. Compare the lean on the mug and on the page.",
+    "Then up the left side to where you began. The opening is done.": "Then up the right side to where you began. The opening is done.",
+    "The mug is on the left and your page on the right. The blue ring shows where the illustrator looks: first at the patch of table seen through the handle, following its edge before drawing anything.": "The mug is on the right and your page on the left. The blue ring shows where the illustrator looks: first at the patch of table seen through the handle, following its edge before drawing anything.",
+    "Three dots on the page: the top, the lowest point, and the right end of the widest span, which is near the top. The eye goes back to the mug before any line is drawn.": "Three dots on the page: the top, the lowest point, and the left end of the widest span, which is near the top. The eye goes back to the mug before any line is drawn.",
+    "One segment at a time: the right side was drawn lightly, then checked against a light vertical line from the right dot. It leans in on the mug as it does on the page, so it was gone over more firmly. The eye goes back to the mug for the base.": "One segment at a time: the left side was drawn lightly, then checked against a light vertical line from the left dot. It leans in on the mug as it does on the page, so it was gone over more firmly. The eye goes back to the mug for the base.",
+    "The opening is closed: a broad top, a right side that leans in, and a short, nearly flat base. Only the empty shape is drawn so far. Next the eye moves to the handle.": "The opening is closed: a broad top, a left side that leans in, and a short, nearly flat base. Only the empty shape is drawn so far. Next the eye moves to the handle.",
+    "Left, the mug; right, your page. First look through the handle and follow the edge of the patch of table with your eyes.": "Right, the mug; left, your page. First look through the handle and follow the edge of the patch of table with your eyes.",
+    "Draw only the opening between those marks. On the sample, follow the short upper edge into the sloping right side. Where does the boundary of your shape turn?": "Draw only the opening between those marks. On the sample, follow the short upper edge into the sloping left side. Where does the boundary of your shape turn?",
+    "Find the widest span in each drawing. The oval on the right could be drawn from memory. The dashed guide on the left shows where the example mug is actually widest. Look for this difference on your own page.": "Find the widest span in each drawing. The oval on the left could be drawn from memory. The dashed guide on the right shows where the example mug is actually widest. Look for this difference on your own page."
+  },
   "demos": [
     {
       "id": "opening-gaze",

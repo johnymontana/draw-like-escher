@@ -64,6 +64,9 @@ pub struct Skill {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Lesson {
+    /// Alternative words for directions that change when the teaching plate is reflected.
+    #[serde(default)]
+    pub left_hand_text: std::collections::BTreeMap<String, String>,
     pub id: String,
     pub version: u32,
     pub title: String,
@@ -83,6 +86,8 @@ pub struct Lesson {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Asset {
+    /// Opts a lettering-free reference into reflection with its corresponding description.
+    pub left_hand_description: Option<String>,
     pub id: String,
     pub path: String,
     pub creator: String,
@@ -90,9 +95,18 @@ pub struct Asset {
     pub rights: String,
     pub attribution: String,
     pub description: String,
+    /// An optional five-centimetre copying exercise in the technique library (format 2).
+    pub master_study: Option<MasterStudy>,
     /// Absolute path resolved and checked at load time.
     #[serde(skip)]
     pub file: PathBuf,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MasterStudy {
+    pub title: String,
+    pub prompt: String,
 }
 
 /// Format 2: a demonstration file, declared with the same provenance as an asset.
@@ -305,7 +319,32 @@ impl Pack {
     }
 }
 
+impl Asset {
+    pub fn description_for(&self, left: bool) -> &str {
+        if left {
+            self.left_hand_description
+                .as_deref()
+                .unwrap_or(&self.description)
+        } else {
+            &self.description
+        }
+    }
+    pub fn reflects(&self, left: bool) -> bool {
+        left && self.left_hand_description.is_some()
+    }
+}
+
 impl Lesson {
+    pub fn oriented_text<'a>(&'a self, words: &'a str, left: bool) -> &'a str {
+        if left {
+            self.left_hand_text
+                .get(words)
+                .map(String::as_str)
+                .unwrap_or(words)
+        } else {
+            words
+        }
+    }
     pub fn asset(&self, id: &str) -> Option<&Asset> {
         self.assets.iter().find(|asset| asset.id == id)
     }

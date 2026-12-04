@@ -8,7 +8,7 @@
 //!
 //! Under the reduced-motion setting, or when the learner chooses stills, the plate shows the
 //! demonstration's declared stills, each with its text step. The reading view and the printed
-//! exercise card show the same stills ([`reading_html`]), so a lesson can be completed from
+//! exercise card show the same stills ([`lesson_transcript`]), so a lesson can be completed from
 //! stills alone.
 //!
 //! The stroke look is the one the graphite prototype measured
@@ -482,6 +482,8 @@ pub(crate) struct Still {
 /// Everything the player shows of one demonstration.
 #[derive(Debug)]
 pub(crate) struct Source {
+    left_words: std::collections::BTreeMap<String, String>,
+    smudge_advice: bool,
     title: SharedString,
     description: SharedString,
     recording: Option<Recording>,
@@ -506,9 +508,26 @@ impl Source {
         Self::recorded(&demo.demonstration, &demo.description, demo.stills_only)
     }
 
+    pub(crate) fn for_lesson(lesson: &studio_curriculum::Lesson, demo: &Demo) -> Self {
+        let mut source = Self::from_demo(demo);
+        source.left_words = lesson.left_hand_text.clone();
+        source.smudge_advice = lesson.id == "marks";
+        source
+    }
+
+    fn words(&self, words: &SharedString, left: bool) -> SharedString {
+        if left && let Some(alternate) = self.left_words.get(words.as_ref()) {
+            alternate.clone().into()
+        } else {
+            words.clone()
+        }
+    }
+
     /// A demonstration file with the description its lesson gives it.
     fn recorded(file: &Demonstration, description: &str, stills_only: bool) -> Self {
         Self {
+            left_words: Default::default(),
+            smudge_advice: false,
             title: file.title.clone().into(),
             description: description.to_string().into(),
             recording: Some(Recording::new(file)),
@@ -533,6 +552,8 @@ impl Source {
         photos: Vec<(PathBuf, PathBuf, String)>,
     ) -> Self {
         Self {
+            left_words: Default::default(),
+            smudge_advice: false,
             title: title.into(),
             description: description.into(),
             recording: None,
@@ -560,21 +581,30 @@ impl Source {
 /// Where the plate lies in the window and how many pixels a plate unit spans.
 #[derive(Clone, Copy, PartialEq, Debug)]
 struct Place {
+    reflected: bool,
     x: f32,
     y: f32,
     scale: f32,
 }
 
 impl Place {
-    fn of(bounds: Bounds<Pixels>, plate: (f32, f32)) -> Self {
+    fn of(bounds: Bounds<Pixels>, plate: (f32, f32), reflected: bool) -> Self {
         Self {
-            x: f32::from(bounds.left()),
+            reflected,
+            x: f32::from(if reflected {
+                bounds.right()
+            } else {
+                bounds.left()
+            }),
             y: f32::from(bounds.top()),
             scale: f32::from(bounds.size.width) / plate.0,
         }
     }
+    fn screen_x(self, x: f32) -> f32 {
+        self.x + (if self.reflected { -x } else { x }) * self.scale
+    }
     fn point(self, x: f32, y: f32) -> Point<Pixels> {
-        point(px(self.x + x * self.scale), px(self.y + y * self.scale))
+        point(px(self.screen_x(x)), px(self.y + y * self.scale))
     }
 }
 
@@ -598,7 +628,7 @@ fn mark_paths(mark: &Mark, u: Option<f32>, place: Place) -> Vec<(Path, Rgba)> {
             let on_screen: Vec<Sample> = line
                 .iter()
                 .map(|s| Sample {
-                    x: place.x + s.x * place.scale,
+                    x: place.screen_x(s.x),
                     y: place.y + s.y * place.scale,
                     pressure: s.pressure,
                 })
@@ -681,10 +711,12 @@ impl Render for Chunk {
         let strokes = self.first..self.first + self.shown;
         canvas(
             |_, _, _| (),
-            move |bounds, _, window, _| {
-                store
-                    .borrow_mut()
-                    .paint(strokes, Place::of(bounds, plate), window)
+            move |bounds, _, window, cx| {
+                store.borrow_mut().paint(
+                    strokes,
+                    Place::of(bounds, plate, crate::handedness::left(cx)),
+                    window,
+                )
             },
         )
         .size_full()
@@ -703,8 +735,12 @@ impl Render for BackdropLayer {
         let (store, plate) = (self.store.clone(), self.plate);
         canvas(
             |_, _, _| (),
-            move |bounds, _, window, _| {
-                let paths = store.borrow_mut().backdrop(Place::of(bounds, plate));
+            move |bounds, _, window, cx| {
+                let paths = store.borrow_mut().backdrop(Place::of(
+                    bounds,
+                    plate,
+                    crate::handedness::left(cx),
+                ));
                 for (path, colour) in paths.iter() {
                     window.paint_path(path.clone(), *colour)
                 }
@@ -721,7 +757,7 @@ fn paint_lights(recording: &Recording, t: f32, place: Place, window: &mut Window
             .line
             .iter()
             .map(|s| Sample {
-                x: place.x + s.x * place.scale,
+                x: place.screen_x(s.x),
                 y: place.y + s.y * place.scale,
                 pressure: 1.,
             })
@@ -914,6 +950,17 @@ impl TechniqueDemo {
                 cx.new(|_| BackdropLayer { store, plate })
             });
         let (still, playhead) = opening(&source, start);
+        cx.observe_global::<crate::handedness::DrawingHand>(|this, cx| {
+            this.left_hand = crate::handedness::left(cx);
+            for chunk in &this.chunks {
+                chunk.update(cx, |_, cx| cx.notify());
+            }
+            if let Some(backdrop) = &this.backdrop {
+                backdrop.update(cx, |_, cx| cx.notify());
+            }
+            cx.notify();
+        })
+        .detach();
         let demo = Self {
             source,
             store,
@@ -928,7 +975,7 @@ impl TechniqueDemo {
             speed: remembered_speed(),
             repeat: false,
             show_stills: false,
-            left_hand: false,
+            left_hand: crate::handedness::left(cx),
             still,
             width: 480.,
             max_plate_height: 320.,
@@ -1362,6 +1409,7 @@ impl TechniqueDemo {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> (Vec<AnyElement>, usize) {
+        let reflected = self.left_hand;
         let mut layers = Vec::new();
         if let Some(backdrop) = &self.backdrop {
             layers.push(
@@ -1378,7 +1426,7 @@ impl TechniqueDemo {
                     |_, _, _| (),
                     move |bounds, _, window, _| {
                         let recording = source.recording.as_ref().expect("recorded");
-                        paint_lights(recording, t, Place::of(bounds, plate), window)
+                        paint_lights(recording, t, Place::of(bounds, plate, reflected), window)
                     },
                 )
                 .absolute()
@@ -1437,7 +1485,7 @@ impl TechniqueDemo {
             canvas(
                 |_, _, _| (),
                 move |bounds, _, window, _| {
-                    let place = Place::of(bounds, plate);
+                    let place = Place::of(bounds, plate, reflected);
                     store.borrow_mut().paint(live.into_iter(), place, window);
                     let marks = &source.recording.as_ref().expect("recorded").marks;
                     for (i, u) in drawing {
@@ -1475,12 +1523,12 @@ impl TechniqueDemo {
                 canvas(
                     |_, _, _| (),
                     move |bounds, _, window, _| {
-                        let place = Place::of(bounds, plate);
+                        let place = Place::of(bounds, plate, reflected);
                         if let Some((x, y)) = gaze {
                             gaze_dot(window, place.point(x, y));
                         }
                         if let Some((tip, _, lead)) = tip {
-                            pencil(window, place.point(tip.x, tip.y), lead);
+                            pencil(window, place.point(tip.x, tip.y), lead, reflected);
                         }
                     },
                 )
@@ -1636,7 +1684,7 @@ fn gaze_dot(window: &mut Window, at: Point<Pixels>) {
 /// The pencil glyph leading the stroke, its point at `tip`. The body runs back toward a right
 /// hand, below and to the right. Held for the point it stands steeply and looks short; held for
 /// the side of the lead it lies nearly flat and looks long.
-fn pencil(window: &mut Window, tip: Point<Pixels>, lead: Lead) {
+fn pencil(window: &mut Window, tip: Point<Pixels>, lead: Lead, reflected: bool) {
     let (angle, length): (f32, f32) = match lead {
         Lead::Point => (52f32.to_radians(), 30.),
         Lead::Side => (18f32.to_radians(), 62.),
@@ -1647,7 +1695,7 @@ fn pencil(window: &mut Window, tip: Point<Pixels>, lead: Lead) {
     let cone = 10.;
     let at = |a: f32, c: f32| {
         tip + point(
-            px(along.0 * a + across.0 * c),
+            px((if reflected { -1. } else { 1. }) * (along.0 * a + across.0 * c)),
             px(along.1 * a + across.1 * c),
         )
     };
@@ -1719,7 +1767,7 @@ impl Render for TechniqueDemo {
             (Some(recording), Some(t)) => {
                 if let Some(d) = &recording.dissolve {
                     let layer = |file: PathBuf, opacity| {
-                        img(file)
+                        img(crate::handedness::raster(file, self.left_hand))
                             .absolute()
                             .inset_0()
                             .size_full()
@@ -1757,23 +1805,34 @@ impl Render for TechniqueDemo {
         let caption: SharedString = if moving {
             recording
                 .and_then(|r| r.caption(t.unwrap_or(0.)))
+                .map(|s| source.words(&s, self.left_hand))
                 .unwrap_or_default()
         } else {
             still
                 .map(|s| {
                     if recording.is_none() {
-                        format!("{} {}", self.still_status(), s.text).into()
+                        format!(
+                            "{} {}",
+                            self.still_status(),
+                            source.words(&s.text, self.left_hand)
+                        )
+                        .into()
                     } else {
-                        s.text.clone()
+                        source.words(&s.text, self.left_hand)
                     }
                 })
                 .unwrap_or_default()
         };
         let alternative: SharedString = if moving {
-            format!("{}: {}", source.title, source.description).into()
+            format!(
+                "{}: {}",
+                source.title,
+                source.words(&source.description, self.left_hand)
+            )
+            .into()
         } else {
             still
-                .map(|s| s.text.clone())
+                .map(|s| source.words(&s.text, self.left_hand))
                 .unwrap_or_else(|| source.title.clone())
         };
         let plate = picture("demo-plate", alternative)
@@ -1995,6 +2054,13 @@ impl Render for TechniqueDemo {
             })
             .child(scrubber)
             .child(controls)
+            .when(source.smudge_advice, |el| {
+                el.child(
+                    div()
+                        .text_sm()
+                        .child(words("demo-smudge-advice", smudge_advice(self.left_hand))),
+                )
+            })
             .when(
                 separate_status(self.status.as_ref(), moving, &self.still_status()),
                 |el| {
@@ -2119,41 +2185,73 @@ fn outline(triangles: &[Triangle]) -> Option<Vec<(f32, f32)>> {
 
 /// A demonstration for the reading view and the printed card: its stills, each with its text
 /// step, and the captions it shows stroke by stroke. `level` is the heading level of its title.
+#[cfg(test)]
 pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
-    let source = Source::from_demo(demo);
+    transcript(&Source::from_demo(demo), level, false)
+}
+
+pub(crate) fn lesson_transcript(
+    lesson: &studio_curriculum::Lesson,
+    demo: &Demo,
+    level: usize,
+    left_hand: bool,
+) -> String {
+    transcript(&Source::for_lesson(lesson, demo), level, left_hand)
+}
+fn smudge_advice(left: bool) -> &'static str {
+    if left {
+        "Start at the right and work left. Rest the heel of your left hand on a clean slip sheet when you reach over fresh graphite."
+    } else {
+        "Start at the left and work right. Rest the heel of your right hand on a clean slip sheet when you reach over fresh graphite."
+    }
+}
+
+fn transcript(source: &Source, level: usize, left_hand: bool) -> String {
     let count = source.stills.len();
     let mut out = format!(
         "<section class=\"demonstration\" aria-label=\"Demonstration: {title}\"><h{level}>Demonstration: {title}</h{level}><p>{}</p><ol class=\"stills\">",
-        html(&source.description),
+        html(&source.words(&source.description, left_hand)),
         title = html(&source.title),
     );
     for (n, still) in source.stills.iter().enumerate() {
+        let caption = source.words(&still.text, left_hand);
         let figure = match (&still.frame, &source.recording) {
-            (Frame::At(t), Some(recording)) => still_svg(recording, *t, &still.text),
+            (Frame::At(t), Some(recording)) => {
+                crate::handedness::orient_html(still_svg(recording, *t, &caption), left_hand)
+            }
             (Frame::Photo { right, left }, _) => {
                 let image = |path: &std::path::Path| {
-                    crate::printing::hand_photo(path, &still.text).unwrap_or_else(|_| {
+                    crate::printing::hand_photo(path, &caption).unwrap_or_else(|_| {
                         "<p>Photograph unavailable. Follow the caption below.</p>".into()
                     })
                 };
-                format!(
-                    "<div style=\"display:flex;gap:1em;flex-wrap:wrap\">\
-                        <div style=\"flex:1;min-width:8em\"><strong>Right hand</strong><br>{}</div>\
-                        <div style=\"flex:1;min-width:8em\"><strong>Left hand</strong><br>{}</div>\
-                    </div>",
-                    image(right),
-                    image(left)
-                )
+                let hands = if left_hand {
+                    [("Left hand", left), ("Right hand", right)]
+                } else {
+                    [("Right hand", right), ("Left hand", left)]
+                };
+                let mut pair = String::from("<div style=\"display:flex;gap:1em;flex-wrap:wrap\">");
+                for (label, path) in hands {
+                    pair.push_str(&format!(
+                        "<div style=\"flex:1;min-width:8em\"><strong>{label}</strong><br>{}</div>",
+                        image(path)
+                    ));
+                }
+                pair.push_str("</div>");
+                pair
             }
             _ => String::new(),
         };
         out.push_str(&format!(
             "<li><figure>{figure}<figcaption>Still {} of {count}. {}</figcaption></figure></li>",
             n + 1,
-            html(&still.text)
+            html(&caption)
         ));
     }
     out.push_str("</ol>");
+    if source.smudge_advice {
+        out.push_str(&format!("<p>{}</p>", smudge_advice(left_hand)));
+    }
     let captions: Vec<SharedString> = source
         .recording
         .iter()
@@ -2165,7 +2263,10 @@ pub(crate) fn reading_html(demo: &Demo, level: usize) -> String {
             sub = (level + 1).min(6)
         ));
         for caption in captions {
-            out.push_str(&format!("<li>{}</li>", html(&caption)));
+            out.push_str(&format!(
+                "<li>{}</li>",
+                html(&source.words(&caption, left_hand))
+            ));
         }
         out.push_str("</ol>");
     }
@@ -2181,6 +2282,22 @@ mod tests {
     };
     use std::path::PathBuf;
     use studio_curriculum::Pack;
+
+    #[test]
+    fn reflected_plate_reverses_each_strokes_direction_about_its_own_bounds() {
+        let bounds = gpui::Bounds::new(
+            gpui::point(gpui::px(24.), gpui::px(36.)),
+            gpui::size(gpui::px(240.), gpui::px(160.)),
+        );
+        let right = Place::of(bounds, (120., 80.), false);
+        let left = Place::of(bounds, (120., 80.), true);
+        for (x, y) in [(0., 0.), (120., 80.), (13.5, 19.)] {
+            let (a, b) = (right.point(x, y), left.point(x, y));
+            assert_eq!(a.x + b.x, bounds.left() + bounds.right());
+            assert_eq!(a.y, b.y);
+        }
+        assert!(left.screen_x(12.) > left.screen_x(20.));
+    }
 
     fn fixture() -> Pack {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -2218,6 +2335,7 @@ mod tests {
         let source = Source::from_demo(demo(&pack, "demo-marks", "hatching"));
         let recording = source.recording.as_ref().unwrap();
         let place = Place {
+            reflected: false,
             x: 10.,
             y: 20.,
             scale: 2.,
@@ -2335,6 +2453,7 @@ mod tests {
         assert_eq!(r.next_stop(0.), r.marks[0].end);
         // Each backdrop mark is drawn whole, with at most four paths, at any time.
         let place = Place {
+            reflected: false,
             x: 0.,
             y: 0.,
             scale: 1.,

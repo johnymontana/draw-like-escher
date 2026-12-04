@@ -13,6 +13,18 @@ In a third record form on Wayland, the tester expanded More details and typed th
 
 The shell-polish verification repeated both keyboard paths on Wayland. From a relaunch to the Desk with three saved pages, S followed by Ctrl+Enter saved page 4. A second check restored the same native pending photo draft into two scratch libraries. Before the focus fix, Ctrl+Enter left the draft pending. With focus on Retry save, Ctrl+Enter produced one attempt and cleared the pending drawing. At 200% type, the stacked catalogue kept each shortcut with its instruction. Four Page Downs reached lesson details and the next Down brought the selected list row back into view.
 
+## File drops after keyboard use
+
+The pinned gpui-pre 0.3.15 updates input modality at the start of `Window::dispatch_event`. A key selects keyboard modality. An external file entering the window is then translated into a mouse move, after the modality check. A hover-gated drop target consequently sees no hovered hitbox. To reproduce upstream, render a full-window div with an `on_drop` handler for `ExternalPaths`, press Tab, then drag a file directly into the window and release it. The missing callback can be reproduced without a file manager through the smoke driver's Wayland data-device protocol.
+
+All studio windows share a shell that replays the first active drag movement as a pointer event when the last input was a key. To exercise it on the record form, use a scratch learner library, set `photo` to the absolute path of a PNG, and append these inputs to the Wayland command below.
+
+```sh
+wait s wait tab "holdfile@460,500=$photo" wait dropfile wait 'expect=Page photo added' save wait
+```
+
+The driver sends a Wayland `text/uri-list` offer, transfers the URI over the data-offer pipe and submits the drop. It sends no pointer event between Tab and the file entering. On Linux, the record form accepted the page. The populated Flat file rejected a text file with its PNG/JPEG guidance, then opened a new draft for the next PNG. Both saved attempts were present in the native library after quitting. The macOS package qualification now prompts for the same keyboard-then-Finder sequence.
+
 ## Repeat the checks
 
 Build with the pinned toolchain. Use a fresh output directory, the official Linux x64 engine archive and a scratch learner directory. The executable tested here had SHA-256 `e0e619901c293a903e9786aa43091e96fc56a289e7790d19b381fecee5b506ff`.

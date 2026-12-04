@@ -133,6 +133,8 @@ Build a small educator-annotated set with permission to use the drawings. Includ
 
 ## Build order and release decisions
 
+The December 4 implementation milestones use the live Relate exit tests. Installed Mac runs, target hardware measurements, independent readers, beginners, educator ratings and physical print inspections have their own qualification queue, `M-qualification-followups`. The table below preserves the product outcomes those follow-ups evaluate. A supported-platform or teaching-effectiveness claim requires the relevant observed evidence. [Qualification decision](docs/decisions/ADR/ADR-deferred-verification-78c14e6a.md)
+
 The order below assumes one Rust engineer working with an illustrator or drawing educator. Estimate dates after measuring both the cross-platform packaging work and the time to author and pilot one lesson.
 
 | Milestone | Deliverable | Decision or exit test |

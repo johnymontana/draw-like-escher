@@ -98,6 +98,13 @@
     "prompt": "Turn the rectangular bottle or box until a narrower face shows. Set a fresh envelope before adding details. Compare its new ratio to the first one using the same fixed arm length.",
     "criterion": "envelope-ratio"
   },
+  "left_hand_text": {
+    "Six numbered straight segments establish a bottle, longest first. On the right a decorative label is drawn first and forces the container too wide.": "Six numbered straight segments establish a bottle, longest first. On the left a decorative label is drawn first and forces the container too wide.",
+    "Begin at the left. The body wall is one of the two longest straight directions. Draw its full height with a light HB.": "Begin at the right. The body wall is one of the two longest straight directions. Draw its full height with a light HB.",
+    "The example on the right starts at the label. There is no boundary to stop it growing.": "The example on the left starts at the label. There is no boundary to stop it growing.",
+    "The label alone on the right already spans farther than the measured body on the left.": "The label alone on the left already spans farther than the measured body on the right.",
+    "The right-hand bottle is too wide for the same height. The smaller left envelope preserved the observed ratio before any label was added.": "The left-hand bottle is too wide for the same height. The smaller right envelope preserved the observed ratio before any label was added."
+  },
   "demos": [
     {
       "id": "measure",

@@ -806,6 +806,8 @@ const FONT_SIZES: [f32; 5] = crate::theme::TEXT_SIZE_STEPS;
 struct Preferences {
     size: usize,
     reduced_motion: bool,
+    #[serde(default)]
+    left_handed: bool,
     /// The look chosen under Display; a file from before there was a choice reads as daylight.
     #[serde(default)]
     look: LookChoice,
@@ -856,6 +858,7 @@ impl Presentation {
         prefs.size = prefs.size.min(FONT_SIZES.len() - 1);
         Theme::global_mut(cx).font_size = px(FONT_SIZES[prefs.size]);
         // Demonstrations, and GPUI's own animations, read the setting from here.
+        cx.set_global(crate::handedness::DrawingHand(prefs.left_handed));
         cx.set_reduce_motion(prefs.reduced_motion);
         crate::theme::choose_look(prefs.look, cx);
         let keys = MainFocus::default();
@@ -897,6 +900,10 @@ impl Presentation {
         self.keys.handle(id, cx)
     }
     /// Reduced motion is on: the learner turned it on, or the system asks for it.
+    pub(super) fn left_handed(&self) -> bool {
+        self.prefs.left_handed
+    }
+
     pub(super) fn reduced_motion(&self) -> bool {
         self.prefs.reduced_motion || self.system_reduced_motion
     }
@@ -928,6 +935,7 @@ pub(super) fn lesson_body(
     index: usize,
     hidden: bool,
     level: usize,
+    left_hand: bool,
 ) -> Result<String> {
     let len = lesson.steps.len() + 1;
     let step_level = level + 1;
@@ -964,7 +972,9 @@ pub(super) fn lesson_body(
         body.push_str(&format!("<section aria-labelledby=\"stage-{n}\"><h{step_level} id=\"stage-{n}\" tabindex=\"-1\">{section}</h{step_level}>"));
         // The step's words as the lesson screen shows them; the clock paragraph below says the
         // suggested time, so it is not repeated here.
-        body.push_str(&super::step_html(&super::lesson_step(lesson, n)));
+        body.push_str(&super::step_html(&super::lesson_step_for(
+            lesson, n, left_hand,
+        )));
         if let Some(clock) = super::clock_keys_html(lesson, n) {
             body.push_str(&clock);
         }
@@ -983,8 +993,11 @@ pub(super) fn lesson_body(
             } else {
                 body.push_str(&format!(
                     "<figure>{}<figcaption>{}</figcaption></figure>",
-                    reading_image(&asset.file, &asset.description)?,
-                    html(&asset.description)
+                    crate::handedness::orient_html(
+                        reading_image(&asset.file, asset.description_for(left_hand))?,
+                        asset.reflects(left_hand)
+                    ),
+                    html(asset.description_for(left_hand))
                 ));
             }
         }
@@ -993,7 +1006,12 @@ pub(super) fn lesson_body(
             .and_then(|s| s.demo.as_deref())
             .and_then(|id| lesson.demo(id))
         {
-            body.push_str(&crate::demo_player::reading_html(demo, step_level + 1));
+            body.push_str(&crate::demo_player::lesson_transcript(
+                lesson,
+                demo,
+                step_level + 1,
+                left_hand,
+            ));
         }
         body.push_str("</section>");
     }
@@ -1060,6 +1078,12 @@ impl Player {
         crate::theme::choose_look(choice, cx);
         self.save_preferences(cx);
     }
+    fn change_hand(&mut self, cx: &mut Context<Self>) {
+        let left = !self.presentation.prefs.left_handed;
+        self.presentation.prefs.left_handed = left;
+        cx.set_global(crate::handedness::DrawingHand(left));
+        self.save_preferences(cx);
+    }
     fn motion(&mut self, cx: &mut Context<Self>) {
         self.presentation.follow_system_motion(cx);
         let system = self.presentation.system_reduced_motion;
@@ -1099,7 +1123,13 @@ impl Player {
                 let lesson = self.lesson();
                 (
                     lesson.title.clone(),
-                    lesson_body(lesson, self.stage, self.hidden, 1)?,
+                    lesson_body(
+                        lesson,
+                        self.stage,
+                        self.hidden,
+                        1,
+                        self.presentation.left_handed(),
+                    )?,
                     format!("stage-{}", self.stage),
                 )
             };
@@ -1215,6 +1245,9 @@ impl Player {
                         .on_click(cx.listener(|this, _, _, cx| this.font(1, cx))),
                 )
             })
+            .child(self.display_link("drawing-hand", if self.presentation.left_handed() { "Left-handed drawing on" } else { "Left-handed drawing off" })
+                .studio_pressed(self.presentation.left_handed())
+                .on_click(cx.listener(|this, _, _, cx| this.change_hand(cx))))
             .child(
                 self.display_link(
                     "reduced-motion",
@@ -1348,13 +1381,28 @@ mod tests {
         }
     }
 
+    #[test]
+    fn left_hand_reading_keeps_spatial_words_in_register_and_lettered_sheets_readable() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
+        let pack = studio_curriculum::Pack::load(root).unwrap();
+        let mug = pack.lesson("mug").unwrap();
+        let left = super::lesson_body(mug, 0, false, 1, true).unwrap();
+        let right = super::lesson_body(mug, 0, false, 1, false).unwrap();
+        assert!(left.contains("left-hand handle") && left.contains("sloping left side"));
+        assert!(right.contains("right-hand handle") && right.contains("sloping right side"));
+        assert!(left.contains("Right, the mug; left, your page."));
+        assert!(!right.contains("transform:scaleX"));
+        assert!(!mug.asset("record").unwrap().reflects(true));
+        assert!(left.contains("transform:scaleX(-1)"));
+    }
+
     /// The reading view names steps as the lesson screen does and shows no version label.
     #[test]
     fn reading_view_speaks_of_steps_not_versions() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = studio_curriculum::Pack::load(root).unwrap();
         let lesson = pack.lesson("mug").unwrap();
-        let body = super::lesson_body(lesson, 1, false, 1).unwrap();
+        let body = super::lesson_body(lesson, 1, false, 1, false).unwrap();
         assert!(body.contains("You are on step 2 of"));
         assert!(body.contains("Step 1 · Practice"));
         assert!(body.contains(crate::kit::TITLE));
@@ -1372,7 +1420,7 @@ mod tests {
             .join("../../content/schema/fixtures/format-2");
         let pack = studio_curriculum::Pack::load(root).unwrap();
         let lesson = &pack.lessons[0];
-        let body = super::lesson_body(lesson, 0, false, 1).unwrap();
+        let body = super::lesson_body(lesson, 0, false, 1, false).unwrap();
         let drill =
             &body[body.find("id=\"stage-1\"").unwrap()..body.find("id=\"stage-2\"").unwrap()];
         assert!(drill.contains("Step 2 · Drill"), "{drill}");
@@ -1384,11 +1432,11 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio");
         let pack = studio_curriculum::Pack::load(root).unwrap();
         let ellipses = pack.lesson("ellipses").unwrap();
-        let body = super::lesson_body(ellipses, 0, false, 1).unwrap();
+        let body = super::lesson_body(ellipses, 0, false, 1, false).unwrap();
         assert_eq!(body.matches("Fill a page with twenty ellipses").count(), 1);
         assert!(body.contains("<p>Repeat 20 times.</p>"));
         if let Some(path) = std::env::var_os("DLE_DRILL_READING_OUT") {
-            let fixture = super::lesson_body(lesson, 1, false, 1).unwrap();
+            let fixture = super::lesson_body(lesson, 1, false, 1, false).unwrap();
             std::fs::write(path, format!("{fixture}\n<hr>\n{body}")).unwrap();
         }
     }
@@ -1402,7 +1450,7 @@ mod tests {
         let pack = studio_curriculum::Pack::load(root).unwrap();
         let lesson = pack.lesson("demo-marks").unwrap();
         // The reading view is the whole lesson: both demonstrations' stills, under their steps.
-        let body = super::lesson_body(lesson, 0, false, 1).unwrap();
+        let body = super::lesson_body(lesson, 0, false, 1, false).unwrap();
         let stills = |id: &str| {
             let stills = &lesson.demo(id).unwrap().demonstration.stills;
             stills

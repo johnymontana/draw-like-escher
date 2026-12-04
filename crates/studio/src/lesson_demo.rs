@@ -139,7 +139,7 @@ impl Player {
             .and_then(|step| step.demo_still)
             .map(|still| still.saturating_sub(1));
         let view = demo.map(|demo| {
-            let source = Source::from_demo(demo);
+            let source = Source::for_lesson(lesson, demo);
             cx.new(|cx| TechniqueDemo::new(source, start, cx))
         });
         self.demo = view.clone().map(|view| StepDemo {

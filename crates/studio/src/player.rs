@@ -16,7 +16,7 @@ mod lesson_demo;
 mod shell;
 #[path = "step_words.rs"]
 mod step_words;
-pub(crate) use step_words::{html as step_html, lesson_step};
+pub(crate) use step_words::{html as step_html, lesson_step, lesson_step_for};
 #[path = "study.rs"]
 mod study;
 use crate::theme::rgb;
@@ -140,7 +140,17 @@ impl Player {
             .asset()
             .filter(|_| !self.hidden)
             .map(|asset| asset.file.clone());
-        self.guides_for(image, self.lesson().title.clone(), None, window, cx);
+        let reflect = self
+            .asset()
+            .is_some_and(|a| a.reflects(self.presentation.left_handed()));
+        self.guides_for(
+            image,
+            reflect,
+            self.lesson().title.clone(),
+            None,
+            window,
+            cx,
+        );
     }
 
     fn open_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -345,7 +355,8 @@ impl Player {
     fn reference(&self, plate: Div) -> impl IntoElement {
         let asset = self.asset().expect("visible reference has an asset");
         let scale = 1. + self.zoom as f32 * 0.5;
-        let caption = asset.description.clone();
+        let left = self.presentation.left_handed();
+        let caption = asset.description_for(left).to_owned();
         plate
             .id("reference-scroll")
             .relative()
@@ -356,26 +367,29 @@ impl Player {
             .child(
                 // The picture takes the image's place and size, so zoom and scrolling are as
                 // before; the image fills it.
-                picture("reference-art", asset.description.clone())
+                picture("reference-art", caption.clone())
                     .absolute()
                     .top_0()
                     .left_0()
                     .w(relative(scale))
                     .h(relative(scale))
                     .child(
-                        img(asset.file.clone())
-                            .absolute()
-                            .inset_0()
-                            .size_full()
-                            .min_h_0()
-                            .min_w_0()
-                            .object_fit(ObjectFit::Contain)
-                            .with_fallback(move || {
-                                div()
-                                    .p(crate::theme::CARD_PAD)
-                                    .child(caption.clone())
-                                    .into_any_element()
-                            }),
+                        img(crate::handedness::raster(
+                            asset.file.clone(),
+                            asset.reflects(left),
+                        ))
+                        .absolute()
+                        .inset_0()
+                        .size_full()
+                        .min_h_0()
+                        .min_w_0()
+                        .object_fit(ObjectFit::Contain)
+                        .with_fallback(move || {
+                            div()
+                                .p(crate::theme::CARD_PAD)
+                                .child(caption.clone())
+                                .into_any_element()
+                        }),
                     ),
             )
     }
@@ -535,7 +549,11 @@ impl Player {
         }
         if self.across_desk {
             self.presentation.keys.region(Some(&self.scroll));
-            let instruction = lesson_step(self.lesson(), self.stage);
+            let instruction = step_words::lesson_step_for(
+                self.lesson(),
+                self.stage,
+                self.presentation.left_handed(),
+            );
             let next = if self.at_finish() {
                 "Finish lesson"
             } else {
@@ -610,7 +628,8 @@ impl Player {
         // the step's own instruction is the largest text on screen.
         let opening = self.stage == 0;
         let show_kit = opening && matches!(lesson.id.as_str(), "mug" | "materials");
-        let step_words = lesson_step(lesson, self.stage);
+        let step_words =
+            step_words::lesson_step_for(lesson, self.stage, self.presentation.left_handed());
         let position = std::iter::once(phase.to_string())
             .chain(
                 step_words
@@ -692,9 +711,12 @@ impl Player {
                 .map(|c| self_check_card(self.skill_title(&c.skill), c.prompt.clone())),
         );
         let caption = active_reference.then(|| {
-            div()
-                .text_sm()
-                .child(self.asset().unwrap().description.clone())
+            div().text_sm().child(
+                self.asset()
+                    .unwrap()
+                    .description_for(self.presentation.left_handed())
+                    .to_owned(),
+            )
         });
         // Beside the instructions the example controls stay in view under the plate; stacked,
         // they scroll with the stage. Under a demonstration the plate column scrolls, and a
@@ -738,6 +760,7 @@ impl Player {
             let art_shrinks = reference_gives_up_height(demo.is_some());
             div()
                 .id("lesson-stage")
+                .when(self.presentation.left_handed(), |el| el.flex_row_reverse())
                 .flex_1()
                 .min_h_0()
                 .flex()
@@ -992,9 +1015,14 @@ fn instruction_column(window_width: f32, rem: f32, compact: bool) -> Option<f32>
 }
 
 /// Available stage width beside the shell rail and its one-pixel border.
+/// GPUI's viewport includes the compositor shadow on a client-decorated window.
+pub(crate) fn client_width(window: &Window) -> f32 {
+    let inset = gpui_component::window_paddings(window);
+    f32::from(window.viewport_size().width - inset.left - inset.right).max(0.)
+}
 pub(crate) fn framed_room_width(window: &Window) -> f32 {
     let rail = crate::theme::RAIL_WIDTH.0 * f32::from(window.rem_size()) + 1.;
-    (f32::from(window.viewport_size().width) - rail).max(0.)
+    (client_width(window) - rail).max(0.)
 }
 
 pub(crate) fn stage_name(kind: &StepKind) -> &'static str {

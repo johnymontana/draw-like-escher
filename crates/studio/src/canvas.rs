@@ -13,7 +13,7 @@
 //! once and does not darken, whether the colour is opaque or translucent.
 use crate::theme::{Colour, rgb};
 use gpui::{prelude::*, *};
-use std::{cell::Cell, path::PathBuf, rc::Rc};
+use std::{cell::Cell, rc::Rc};
 
 /// A point in model units: grid sites, survey map units or source-image pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -119,7 +119,7 @@ impl ImageFrame {
 /// A fixed-size panel showing `image` placed by `frame`, ready for an [`overlay`] child.
 pub(crate) fn image_stage(
     id: &'static str,
-    image: PathBuf,
+    image: impl Into<ImageSource>,
     dimensions: Coord,
     panel: Coord,
     frame: ImageFrame,

@@ -441,7 +441,7 @@ Phases 0 and 1 change the app as it stands. The accessibility decision sits befo
 
 ### Tracking this work
 
-Each phase is a milestone in the live Relate issue graph, and each backlog row is one or more issues there. Every milestone has an exit issue that depends on the rest of its members. Use the [issue skill](skills/relate-issues/SKILL.md) to find ready work and claim it.
+Each phase is a milestone in the live Relate issue graph, and each backlog row is one or more issues there. Each implementation milestone has an exit issue. The live exit criteria require the implemented workflow and available verification. Later Mac, hardware, educator, participant and physical checks are linked in `M-qualification-followups`. [Qualification decision](docs/decisions/ADR/ADR-deferred-verification-78c14e6a.md) Use the [issue skill](skills/relate-issues/SKILL.md) to find ready work and claim it.
 
 | Phase | Milestone | Exit issue |
 | --- | --- | --- |

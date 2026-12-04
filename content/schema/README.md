@@ -21,6 +21,8 @@ A pack is a directory distributed with the app. Its UTF-8 JSON index, `pack.json
 
 Use step kinds `example`, `practice`, `error`, `revision`, `self_check` and `reflection`. Several consecutive example steps can show stages. Keep the prompts usable with paper, including a spoken or written way to do each check. The independent exercise should change the subject while retaining the same observable decision.
 
+In format 2 a lesson can supply `left_hand_text`, a map from the exact existing prompt, headline, demonstration description, caption or still text to its left-handed wording. The loader checks the original against the lesson. A reference asset with `left_hand_description` opts into horizontal reflection and supplies its alternative description. Use it only for artwork without embedded lettering. The same wording and orientation appear in the studio, reading view and printouts.
+
 An asset has `id`, `path`, `creator`, `source`, `rights`, `attribution` and `description`. Use the description to explain the marks, arrangement, or comparison the learner needs to perceive. State the creator and terms permitting redistribution, including the attribution that accompanies the work. `source` is provenance text. The runtime loads only the bundled file at `path`. Lesson media paths are relative to the containing lesson file. Use slash-separated relative paths without empty, dot or parent components, drive prefixes or backslashes. Files and symlinks must resolve inside their respective root.
 
 Use IDs matching `[a-z][a-z0-9]*(-[a-z0-9]+)*`. Skill and lesson IDs are unique within their respective pack-wide namespaces. Asset and criterion IDs each have a lesson-local namespace. Steps and the transfer exercise share a lesson-local namespace so recorded exercise IDs stay unambiguous. All fields listed are required unless marked optional. Text is nonblank. Unrecognized object fields are errors.
@@ -43,6 +45,8 @@ Topics need format 2 because a format 1 reader refuses unknown fields: a pack th
 | --- | --- |
 | `topic` | Required: the ID of one of the pack's `topics`. A lesson without a topic, or with a topic the pack does not declare, fails loading with a message listing the pack's topics. Within a topic, lessons appear in the order of the index's `lessons`. Changing a lesson's topic moves it in the catalogue and does not affect saved work. |
 | `demos` | Optional array of demonstration declarations, which have the same fields as an asset: `id`, `path`, `creator`, `source`, `rights`, `attribution` and `description`. `path` names a [demonstration file](#demonstration-files) relative to the lesson file, under the same path rules as an asset. Demonstration IDs have their own lesson-local namespace. Omitting the field means no demonstrations. |
+
+An optional `master_study` object on a lesson asset makes a five-centimetre crop available for copying from the technique library. Supply a nonblank `title` and `prompt`. The surrounding asset supplies the description, source record, creator, rights and credit. The crop dimensions refer to the physical sheet recorded by the collecting institution.
 
 | Step field (format 2) | Meaning |
 | --- | --- |

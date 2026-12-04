@@ -153,6 +153,7 @@ fn catalog_transcript(
     selected: usize,
     title: &str,
     progress: &CatalogueProgress,
+    left_hand: bool,
 ) -> anyhow::Result<String> {
     use crate::printing::escape_html as html;
     let lesson = &pack.lessons[selected];
@@ -167,7 +168,7 @@ fn catalog_transcript(
     if let Some(index) = progress.suggested {
         details.push(format!("Suggested next: {}", pack.lessons[index].title));
     }
-    let transcript = super::accessibility::lesson_body(lesson, 0, false, 2)?;
+    let transcript = super::accessibility::lesson_body(lesson, 0, false, 2, left_hand)?;
     let details = details
         .into_iter()
         .map(|detail| format!("<p>{}</p>", html(&detail)))
@@ -435,6 +436,7 @@ impl Player {
             browser.selected,
             &title,
             &browser.progress,
+            self.presentation.left_handed(),
         )?;
         Ok((title, body, SELECTED_LESSON.to_owned()))
     }
@@ -925,6 +927,7 @@ mod tests {
             before[0],
             "Your lessons",
             &progress,
+            false,
         )
         .unwrap();
         assert!(reader.contains("Guided lesson finished") && reader.contains("Suggested next"));
@@ -940,9 +943,15 @@ mod tests {
             .iter()
             .position(|l| l.id == "escher-edge")
             .unwrap();
-        let html =
-            super::catalog_transcript(&pack, &order, edge, "Your lessons", &Default::default())
-                .unwrap();
+        let html = super::catalog_transcript(
+            &pack,
+            &order,
+            edge,
+            "Your lessons",
+            &Default::default(),
+            false,
+        )
+        .unwrap();
         // One top-level heading, topics at level 2, the selected lesson at level 2 below them.
         assert_eq!(html.matches("<h1>").count(), 1);
         // The page opens at the selected lesson, which the catalogue shows, below the list.
@@ -970,8 +979,9 @@ mod tests {
             .copied()
             .filter(|&i| pack.lessons[i].topic.as_deref() == Some("maps"))
             .collect();
-        let html = super::catalog_transcript(&pack, &maps, maps[0], "From X", &Default::default())
-            .unwrap();
+        let html =
+            super::catalog_transcript(&pack, &maps, maps[0], "From X", &Default::default(), false)
+                .unwrap();
         assert!(html.contains(">Maps</h2>") && !html.contains(">Foundations</h2>"));
     }
 }

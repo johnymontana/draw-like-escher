@@ -14,6 +14,8 @@ issue_ids:
   - I-hand-photos
   - I-demo-values
   - I-drill-reps
+  - I-left-handed
+  - I-master-studies
 name: ADR-lesson-format-2-194173ff
 proposed_on: 2026-12-03
 status: accepted
@@ -77,3 +79,12 @@ Implementation for I-demo-values on 2026-12-04 adds a local photographic dissolv
 For a drill, the pack supplies the target. The learner counts each repetition after making it on paper and can undo a count. The current tally travels with the exercise's local resume point. Completing the set leaves the learner on the same step and awards no evidence by itself. The rule for a saved guided drawing to count as practiced is recorded in the [library storage contract](../../../crates/library/STORAGE.md).
 
 After two distinct drawings saved for a lesson, later attempts open its demonstrations on request. This uses existing sketchbook sheets across lesson versions, so a retry, a replay, or leafing through steps cannot change the default. The technique library keeps its full catalog available at any point. The educator follow-up will assess the practiced threshold and the timing of this change.
+
+### Drawing hand and directional instructions
+
+The Display setting controls the drawing hand across lessons and the technique library. The stroke player reflects the plate coordinates around its center, including the pencil, gaze ring and construction marks. Paired photographs supply the selected hand. Text stays in normal reading order. An author can provide alternate wording for a directional caption or prompt using the optional format 2 field `left_hand_text`. The loader checks that each alternate still has a matching original sentence.
+
+Reference images can contain lettering and ordered panels. Each reference therefore opts into reflection with its own `left_hand_description`. The seven mug study plates use this field. Its written notebook example retains its original orientation. The accessible reading view, exercise card and offline lesson packet use the same choices.
+
+Linux verification used a saved preference, both positions of the mug handle, and the same paused demonstration before and after the toggle. [Native studio comparison](../../evidence/studio/left-handed.webp). A left-handed learner still needs to check the marks demonstrations and layout for `I-left-handed`.
+A format 2 asset may carry a copying prompt for a five-centimetre detail of a historical drawing. The technique library reads that entry from the installed pack, so the image, rights, alternative description and activity travel together in each packaging profile. [Museum records and crop dimensions](../../evidence/master-study-crops.md)

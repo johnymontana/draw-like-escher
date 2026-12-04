@@ -58,34 +58,6 @@ fn accept_drop(paths: &[PathBuf], interrupted: bool) -> Result<PathBuf, &'static
     accept_photo(paths)
 }
 
-/// Makes a file held over the window count as pointer input. GPUI turns an OS file drag
-/// into mouse moves but leaves the input modality as it was, and while the last input was a
-/// key no element counts as hovered: a learner who saved or opened the sketchbook by keyboard
-/// could drop a photo and see nothing happen. The first move of the drag is replayed as an
-/// ordinary mouse move, which switches the modality, so `on_drop` and the drop area's
-/// highlight answer wherever the file is released. Typed drop targets distinguish external files from sheets being rearranged on the portfolio wall.
-fn file_drags_count_as_pointer() -> impl IntoElement {
-    canvas(
-        |_, _, _| {},
-        |_, _, window, _| {
-            window.on_mouse_event(|event: &MouseMoveEvent, phase, window, cx| {
-                if phase == DispatchPhase::Bubble
-                    && event.pressed_button == Some(MouseButton::Left)
-                    && cx.has_active_drag()
-                    && window.last_input_was_keyboard()
-                {
-                    let event = event.clone();
-                    window.defer(cx, move |window, cx| {
-                        window.dispatch_event(PlatformInput::MouseMove(event), cx);
-                    });
-                }
-            });
-        },
-    )
-    .absolute()
-    .size_full()
-}
-
 /// The drawings shown side by side in the sketchbook, newest first in `saved`.
 /// Comparison defaults to the newest drawing and First drawing to the earliest
 /// drawing of the same lesson, so a lesson's only drawing is its first drawing.
@@ -1647,7 +1619,14 @@ impl Player {
             )
             .aria_label(format!("Comparison guides: {title}"))
             .on_click(cx.listener(move |this, _, window, cx| {
-                this.guides_for(image.clone(), title.clone(), reference.clone(), window, cx)
+                this.guides_for(
+                    image.clone(),
+                    false,
+                    title.clone(),
+                    reference.clone(),
+                    window,
+                    cx,
+                )
             }));
         let alternative = format!("Photo of the page, {heading}");
         let revisit = format!("Revisit lesson: {heading}");
@@ -1839,11 +1818,12 @@ impl Player {
                     .text_2xl(),
             )
             .child(controls);
+        let desk = div().on_drop(cx.listener(Self::drop_photo));
         if self.desk.screen == Some(Screen::Sketchbook)
             && !self.desk.flat.inspecting
             && !self.desk.history.is_empty()
         {
-            return div()
+            return desk
                 .size_full()
                 .min_h_0()
                 .flex()
@@ -1918,9 +1898,6 @@ impl Player {
                 el.child(status("desk-message", message))
             })
             .child(content);
-        let desk = div()
-            .on_drop(cx.listener(Self::drop_photo))
-            .child(file_drags_count_as_pointer());
         if compact {
             // The whole page scrolls; the desk still reaches the bottom of the window,
             // so a drop below short content lands on it.

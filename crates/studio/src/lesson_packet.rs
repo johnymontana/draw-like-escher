@@ -1,5 +1,7 @@
 //! A complete lesson the learner can take to the drawing table.
-use crate::player::{lesson_step, stage_name};
+#[cfg(test)]
+use crate::player::lesson_step;
+use crate::player::{lesson_step_for, stage_name};
 use crate::printing::{escape_html as html, image_data, open_export, styled_document};
 use anyhow::Result;
 use gpui::{App, Window};
@@ -13,16 +15,17 @@ pub(crate) fn open(pack: Arc<Pack>, index: usize, window: &mut Window, cx: &mut 
         "{} - lesson packet.html",
         crate::printing::file_title(&pack.lessons[index].title)
     );
+    let left_hand = crate::handedness::left(cx);
     open_export(
         "Print lesson packet",
         &name,
-        move || render(&pack.lessons[index]),
+        move || render(&pack.lessons[index], left_hand),
         window,
         cx,
     );
 }
 
-fn render(lesson: &Lesson) -> Result<String> {
+fn render(lesson: &Lesson, left_hand: bool) -> Result<String> {
     let title = html(&lesson.title);
     let mut body = format!(
         "<header><p class=\"folio\">Drawing Studio · Lesson packet</p><h1>{title}</h1><p>Work through the numbered steps in your sketchbook. Set the examples aside for the independent drawing on the last sheet.</p></header>"
@@ -30,7 +33,7 @@ fn render(lesson: &Lesson) -> Result<String> {
     let mut shown = HashMap::new();
     for (index, step) in lesson.steps.iter().enumerate() {
         let n = index + 1;
-        let words = lesson_step(lesson, index);
+        let words = lesson_step_for(lesson, index, left_hand);
         let details = words
             .line_parts()
             .map(|word| format!(" · {}", html(word)))
@@ -48,10 +51,16 @@ fn render(lesson: &Lesson) -> Result<String> {
         if let Some(reference) = step.asset.as_deref().and_then(|id| lesson.asset(id)) {
             write!(
                 body,
-                "<figure class=\"plate\"><img src=\"{}\" alt=\"{}\"><figcaption>{}<small>{}</small></figcaption></figure>",
-                image_data(&reference.file)?,
-                html(&reference.description),
-                html(&reference.description),
+                "<figure class=\"plate\">{}<figcaption>{}<small>{}</small></figcaption></figure>",
+                crate::handedness::orient_html(
+                    format!(
+                        "<img src=\"{}\" alt=\"{}\">",
+                        image_data(&reference.file)?,
+                        html(reference.description_for(left_hand))
+                    ),
+                    reference.reflects(left_hand)
+                ),
+                html(reference.description_for(left_hand)),
                 html(&reference.attribution)
             )?;
         }
@@ -69,7 +78,9 @@ fn render(lesson: &Lesson) -> Result<String> {
                 )?;
             }
             if first == n {
-                body.push_str(&crate::demo_player::reading_html(demo, 3));
+                body.push_str(&crate::demo_player::lesson_transcript(
+                    lesson, demo, 3, left_hand,
+                ));
                 write!(body, "<small>{}</small>", html(&demo.attribution))?;
             }
         }
@@ -77,9 +88,10 @@ fn render(lesson: &Lesson) -> Result<String> {
     }
     body.push_str("<section class=\"independent\"><p class=\"folio\">Independent drawing</p>");
     write!(body, "<h2>{}</h2>", html(&lesson.title))?;
-    body.push_str(&crate::player::step_html(&lesson_step(
+    body.push_str(&crate::player::step_html(&lesson_step_for(
         lesson,
         lesson.steps.len(),
+        left_hand,
     )));
     body.push_str("<h2>Check your drawing</h2><ul>");
     for criterion in &lesson.criteria {
@@ -103,7 +115,7 @@ mod tests {
             Pack::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/studio")).unwrap();
         for id in ["mug", "marks", "line-weight-warmup"] {
             let lesson = pack.lesson(id).unwrap();
-            let packet = render(lesson).unwrap();
+            let packet = render(lesson, false).unwrap();
             for (index, _) in lesson.steps.iter().enumerate() {
                 assert!(packet.contains(&html(lesson_step(lesson, index).headline)));
             }

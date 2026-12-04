@@ -21,10 +21,11 @@ use crate::keymap::*;
 use crate::player::accessibility::{StudioControl, accessible_name};
 use crate::theme::rgb;
 use gpui::{
-    Action, AnyView, App, AppContext as _, Context, DismissEvent, Entity, FocusHandle, Focusable,
-    HighlightStyle, InteractiveElement, IntoElement, Keymap, Menu, MenuItem, MouseButton,
-    ParentElement, Render, Role, StatefulInteractiveElement, Styled, StyledText, Subscription,
-    SystemMenuType, UnderlineStyle, Window, anchored, deferred, div, prelude::FluentBuilder, px,
+    Action, AnyView, App, AppContext as _, Context, DismissEvent, DispatchPhase, Entity,
+    FocusHandle, Focusable, HighlightStyle, InteractiveElement, IntoElement, Keymap, Menu,
+    MenuItem, MouseButton, MouseMoveEvent, ParentElement, PlatformInput, Render, Role,
+    StatefulInteractiveElement, Styled, StyledText, Subscription, SystemMenuType, UnderlineStyle,
+    Window, anchored, canvas, deferred, div, prelude::FluentBuilder, px,
 };
 use gpui_component::menu::{PopupMenu, PopupMenuItem};
 
@@ -902,6 +903,34 @@ impl Render for MenuBar {
     }
 }
 
+/// Makes a file held over the window count as pointer input. GPUI turns an OS file drag
+/// into mouse moves but leaves the input modality as it was, and while the last input was a
+/// key no element counts as hovered: a learner who saved or opened the sketchbook by keyboard
+/// could drop a photo and see nothing happen. The first move of the drag is replayed as an
+/// ordinary mouse move, which switches the modality, so `on_drop` and the drop area's
+/// highlight answer wherever the file is released.
+fn file_drags_count_as_pointer() -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        |_, _, window, _| {
+            window.on_mouse_event(|event: &MouseMoveEvent, phase, window, cx| {
+                if phase == DispatchPhase::Bubble
+                    && event.pressed_button == Some(MouseButton::Left)
+                    && cx.has_active_drag()
+                    && window.last_input_was_keyboard()
+                {
+                    let event = event.clone();
+                    window.defer(cx, move |window, cx| {
+                        window.dispatch_event(PlatformInput::MouseMove(event), cx);
+                    });
+                }
+            });
+        },
+    )
+    .absolute()
+    .size_full()
+}
+
 /// The main window's content with the in-window menu bar above it.
 pub struct Shell {
     bar: Option<Entity<MenuBar>>,
@@ -959,6 +988,7 @@ impl Render for Shell {
                 )
             })
             .child(div().flex_1().min_h_0().child(self.studio.clone()))
+            .child(file_drags_count_as_pointer())
     }
 }
 
