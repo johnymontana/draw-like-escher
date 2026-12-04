@@ -63,11 +63,12 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | --- | --- | --- | --- | --- |
 | 1 | `sample` | practice | exception | Try-first baseline: the drawing is made before any example, so a picture would set the answer. The learner compares this first attempt with the later examples. |
 | 2 | `lift` | example | illustrated | `taper` · generated graphite illustration |
-| 3 | `repeat` | example | illustrated | `families` · generated graphite illustration |
-| 4 | `roll` | practice | illustrated | `families` · generated graphite illustration and side-of-lead demonstration |
-| 5 | `compare` | error | illustrated | `match` |
-| 6 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
-| 7 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
+| 3 | `taper-set` | drill | exception | Counted paper tapers use the adjacent taper demonstration and the learner’s own sheet. |
+| 4 | `repeat` | example | illustrated | `families` · generated graphite illustration |
+| 5 | `roll` | practice | illustrated | `families` · generated graphite illustration and side-of-lead demonstration |
+| 6 | `compare` | error | illustrated | `match` |
+| 7 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
+| 8 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
 
 ## `gesture` · Capture the movement before the detail
 
