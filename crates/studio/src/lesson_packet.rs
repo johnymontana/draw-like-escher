@@ -181,6 +181,14 @@ mod tests {
         let pack =
             Pack::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/studio")).unwrap();
         for (id, guided_id, transfer_id, subject) in [
+            ("compose", "first-look", "single-value-trial", "one patch"),
+            ("ellipses", "round-ends", "observed-opening", "outer rim"),
+            (
+                "texture",
+                "surface-cues",
+                "fresh-surface-cues",
+                "each surface",
+            ),
             ("escher-pivot", "check-pivot", "half-turn", "half-turn"),
             ("ui-flow", "check-flow", "missing-sketch", "map sketch"),
             (

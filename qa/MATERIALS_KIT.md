@@ -58,6 +58,7 @@ On 2026-12-03 the project owner decided to "assume a full spectrum kit of pencil
 | Ellipses with round ends | orbit | HB |
 | Ellipses with round ends | twenty | HB |
 | Ellipses with round ends | round-again | HB |
+| Ellipses with round ends | rim-views | HB |
 | Ellipses with round ends | axes-check | 2H |
 | Ellipses with round ends | jar-rim | 2H, HB |
 | Hard, soft and lost edges | try-first | HB, 2B |

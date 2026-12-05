@@ -1,6 +1,6 @@
 {
   "id": "compose",
-  "version": 3,
+  "version": 4,
   "title": "Choose the first place the eye lands",
   "skills": [
     "composition"
@@ -36,7 +36,7 @@
       "source": "Original teaching diagram. Editable drawing: art/contrast.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "In the left thumbnail the dark pear stands in front of a pale mug. In the right thumbnail the pear is lighter and the darker mug edge attracts the eye.",
+      "description": "Two equal frames show the same pear in front of a cup. In A the pear is a darker gray than the cup body. In B the cup body is darker than the pear. Both handles and the surrounding paper stay light.",
       "glossary": [
         {
           "term": "Focal point",
@@ -73,6 +73,12 @@
       "id": "first-look",
       "skill": "composition",
       "prompt": "Show the two versions at the same scale. Point to the first place you look in each and identify the edge or value change that moved your attention."
+    },
+    {
+      "id": "single-value-trial",
+      "skill": "composition",
+      "label": "One-change first-look trial",
+      "prompt": "Point to the one patch you changed and one you kept fixed. Where did the first look land in each version? If it stayed in the same place, what still caught your eye?"
     }
   ],
   "steps": [
@@ -80,7 +86,7 @@
       "id": "three",
       "kind": "practice",
       "headline": "Draw three stamp-sized frames in three values",
-      "prompt": "Place a cup and a pear or any small round object on a sheet of paper. Draw three frames the size of postage stamps. In each use only bare paper, middle gray and dark graphite."
+      "prompt": "Place a cup and a pear or any small round object on a sheet. Draw three small frames. In each, place both objects using bare paper, middle gray and dark graphite. Keep one arrangement for each trial."
     },
     {
       "id": "space",
@@ -92,8 +98,8 @@
     {
       "id": "expand",
       "kind": "example",
-      "headline": "Enlarge one thumbnail and group its three tones",
-      "prompt": "Enlarge one thumbnail to palm size. Squint at the objects and group the three tones before adding an edge. Ask yourself where a viewer should look first.",
+      "headline": "Mark your first look in each thumbnail",
+      "prompt": "Cover B and glance at A, then cover A and glance at B. Dot your first look inside two tiny boxes on scrap. Compare the boxes, even if your dots landed together. Enlarge one of your own thumbnails to palm size using three tones.",
       "asset": "contrast"
     },
     {
@@ -108,20 +114,20 @@
       "id": "shift",
       "kind": "revision",
       "headline": "Retrace and change only one edge or value group",
-      "prompt": "Trace your selected composition a second time. Keep all positions fixed and change a single edge or value group. Darken the intended focal edge or soften a competing one. Put the two versions side by side.",
-      "criterion": "first-look"
+      "prompt": "In the example only the cup body changed value. Trace your palm-size arrangement onto a second sheet. Choose one patch to darken or lighten. Keep the edges, positions and all other tones the same. Set both versions side by side.",
+      "criterion": "single-value-trial"
     },
     {
       "id": "read",
       "kind": "self_check",
       "headline": "Glance back and point where your eye lands",
-      "prompt": "Cover the titles and look away. Glance back for one second and point where you landed first. If possible ask a reader to do the same. Note which change moved attention and whether it matched your intention.",
-      "criterion": "first-look"
+      "prompt": "Cover each version in turn. Look away, glance back and dot a scrap where your eye lands first. Swap the order for a reader if one is available. Compare the dots. If both land in one place, circle the feature that still holds your eye.",
+      "criterion": "single-value-trial"
     }
   ],
   "transfer": {
     "id": "new-arrangement",
-    "prompt": "Arrange a spoon and a folded cloth. Make three thumbnails. Enlarge one in three values, then revise a single edge or group to shift the first look to the other object. Compare the pair.",
-    "criterion": "first-look"
+    "prompt": "Arrange a spoon and a folded cloth. Make three thumbnails and enlarge one in three values. Trace a second copy and change only one edge or value patch to direct attention toward the other object. Hide the titles and record where the first look actually lands in each.",
+    "criterion": "single-value-trial"
   }
 }

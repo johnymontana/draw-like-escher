@@ -1,6 +1,6 @@
 {
   "id": "ellipses",
-  "version": 4,
+  "version": 5,
   "title": "Ellipses with round ends",
   "skills": [
     "ellipses"
@@ -82,6 +82,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "A learner's ellipse, drawn round twice, with two light 2H lines through it: the long axis through its widest span and the short axis crossing at right angles in the middle. Blue arrows just under the long axis compare the two halves. The left end turns round and is labelled round. The right end is pinched almost to a point: a small pencil cross sits beside it, and it is labelled pointed. Numbered notes at the right give the four steps: draw the long axis, draw the short axis, compare the halves, put a cross beside a pointed end. A schematic diagram, not a graphite drawing."
+    },
+    {
+      "id": "rim-views",
+      "path": "art/rim-views.jpg",
+      "creator": "Drawing Studio using OpenAI ImageGen",
+      "source": "Generated photographic teaching reference, December 5, 2026. Prompt brief and inspection are recorded in docs/evidence/pencil-observation-studies.md.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated reference photograph",
+      "description": "Two photographs of an upright pale cup. In the lower camera view on the left the far and near edges of the mouth lie close together. From higher up on the right, a broad opening separates them. Both views show the full outer rim."
     }
   ],
   "left_hand_text": {
@@ -108,6 +117,12 @@
       "id": "round-ends",
       "skill": "ellipses",
       "prompt": "Draw the long and short axes through your ellipse with the 2H. Do the halves on each side of each axis match, and does the curve turn round where the long axis leaves it?"
+    },
+    {
+      "id": "observed-opening",
+      "skill": "ellipses",
+      "label": "Observed rim opening",
+      "prompt": "Compare the height of each outer rim with its own width. Which drawing opens more? Point to the spacing between its near and far edges and to the round turn at each end."
     }
   ],
   "steps": [
@@ -145,7 +160,12 @@
       "asset": "drill",
       "demo": "ellipse",
       "troubleshooting": {
-        "phrases": ["uneven ellipses", "crooked ellipse", "ellipse is lopsided", "oval looks crooked"],
+        "phrases": [
+          "uneven ellipses",
+          "crooked ellipse",
+          "ellipse is lopsided",
+          "oval looks crooked"
+        ],
         "symptom": "My ellipses look lopsided",
         "cause": "Starting a second arc at the far end can introduce a corner and leave unequal halves. Swing through both ends in one continuous motion.",
         "drill": "Draw ellipses in boxes"
@@ -169,6 +189,14 @@
       "criterion": "round-ends"
     },
     {
+      "id": "rim-views",
+      "kind": "practice",
+      "headline": "Compare two views of a cup rim",
+      "prompt": "Give two HB rims the same width on paper. Guess each height with a dot. Mark the left outer rim’s height on a scrap. How many times does it fit across its width? Try the right rim too. Draw each rim using what you measured. Which dot would you move?",
+      "asset": "rim-views",
+      "criterion": "observed-opening"
+    },
+    {
       "id": "axes-check",
       "kind": "self_check",
       "headline": "Check your best new ellipse with its axes",
@@ -180,7 +208,7 @@
   ],
   "transfer": {
     "id": "jar-rim",
-    "prompt": "On another day, hide the examples. Set a jar, a roll of tape or a cup on the table below your eye. Ghost the ellipse of its top opening, drop in and go round twice with the HB. Then draw its axes with the 2H and check both ends.",
-    "criterion": "round-ends"
+    "prompt": "Set a round jar, cup or roll of tape on a table. Look across its rim from just above it, then raise your eye. For each view hold your pencil at arm’s length, mark the rim’s apparent height with your thumb and compare that span to the width. Draw both outer rims equally wide with HB. Check the two heights and round ends with 2H.",
+    "criterion": "observed-opening"
   }
 }
