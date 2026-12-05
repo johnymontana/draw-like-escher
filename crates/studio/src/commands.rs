@@ -104,7 +104,7 @@ impl Player {
         )
         .on_action_in(
             ctx,
-            cx.listener(|this, _: &ReadingView, _, cx| this.open_reader(cx)),
+            cx.listener(|this, _: &ReadingView, window, cx| this.open_reader(window, cx)),
         )
         .on_action_in(
             ctx,

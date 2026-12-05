@@ -12,6 +12,7 @@ pub(super) struct FlatFile {
     previews: HashMap<Uuid, Preview>,
     scroll: UniformListScrollHandle,
     pub(super) inspecting: bool,
+    pub(super) tools_open: bool,
 }
 
 enum Preview {
@@ -21,11 +22,39 @@ enum Preview {
 }
 
 impl Player {
-    pub(in crate::player) fn drawer_scroll(&self) -> Option<ScrollHandle> {
-        (self.desk.screen == Some(Screen::Sketchbook)
+    pub(in crate::player) fn populated_drawer(&self) -> bool {
+        self.desk.screen == Some(Screen::Sketchbook)
             && !self.desk.flat.inspecting
-            && self.desk.flat.recall.is_none())
-        .then(|| self.desk.flat.scroll.0.borrow().base_handle.clone())
+            && self.desk.flat.recall.is_none()
+            && !self.desk.history.is_empty()
+    }
+
+    pub(in crate::player) fn browsing_sheets(&self, window: &Window) -> bool {
+        self.populated_drawer() && !(self.compact_studio(window) && self.desk.flat.tools_open)
+    }
+
+    pub(in crate::player) fn drawer_scroll(&self, window: &Window) -> Option<ScrollHandle> {
+        self.browsing_sheets(window)
+            .then(|| self.desk.flat.scroll.0.borrow().base_handle.clone())
+    }
+
+    pub(super) fn drawer_tools_button(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let open = self.desk.flat.tools_open;
+        self.link(
+            "drawer-tools",
+            if open {
+                "Back to sheets"
+            } else {
+                "Drawers & tools"
+            },
+        )
+        .studio_pressed(open)
+        .on_click(cx.listener(|this, _, _, cx| {
+            this.desk.flat.tools_open = !this.desk.flat.tools_open;
+            this.desk.scroll.set_offset(Default::default());
+            this.restore_focus = Some(this.presentation.keys.handle("drawer-tools", cx));
+            cx.notify();
+        }))
     }
 
     pub(super) fn index_drawers(&mut self) {
@@ -76,14 +105,28 @@ impl Player {
             cx.notify();
             return true;
         }
+        if self.desk.flat.tools_open && !self.desk.flat.inspecting {
+            self.desk.flat.tools_open = false;
+            self.restore_focus = Some(self.presentation.keys.handle("drawer-tools", cx));
+            cx.notify();
+            return true;
+        }
         if !self.desk.flat.inspecting {
             return false;
         }
         self.desk.flat.inspecting = false;
         self.desk.review = None;
-        self.desk.right = None;
-        self.desk.left = None;
         self.refocus = true;
+        if self.desk.left.is_some() {
+            self.restore_focus = Some(self.presentation.keys.handle(
+                if self.desk.right.is_some() {
+                    "review-revision"
+                } else {
+                    "flat-inspect"
+                },
+                cx,
+            ));
+        }
         cx.notify();
         true
     }
@@ -182,14 +225,19 @@ impl Player {
         }
     }
 
-    fn sheet_tile(&mut self, index: usize, cx: &mut Context<Self>) -> Stateful<Div> {
+    fn sheet_tile(&mut self, index: usize, compact: bool, cx: &mut Context<Self>) -> Stateful<Div> {
         let drawing = &self.desk.history[index];
         let a = &drawing.attempt;
         let id = a.id;
         let (subject, details) = self.desk.flat.labels[index].clone();
         let label = format!("{subject}, {details}");
         let selected = self.desk.left == Some(id) || self.desk.right == Some(id);
-        let preview = self.file_preview(a, cx);
+        let preview = (!compact || a.media.is_some()).then(|| self.file_preview(a, cx));
+        let medium = if a.media.is_some() {
+            "Photo"
+        } else {
+            "Paper only"
+        };
         let key = SharedString::from(format!("flat-page-{id}"));
         self.presentation.keys.handle(key.clone(), cx);
         self.presentation
@@ -210,11 +258,21 @@ impl Player {
             }))
             .bg(rgb(crate::theme::SHEET))
             .hover(|e| e.border_color(rgb(crate::theme::ACCENT)))
-            .child(preview)
+            .when_some(preview, |el, preview| {
+                if compact {
+                    el.flex_row_reverse()
+                        .items_center()
+                        .child(div().w(relative(0.26)).overflow_hidden().child(preview))
+                } else {
+                    el.child(preview)
+                }
+            })
             .child(
                 div()
                     .flex()
                     .flex_col()
+                    .min_w_0()
+                    .flex_1()
                     .px(crate::theme::CONTROL_PAD_X)
                     .py(crate::theme::LINE_ROW_PAD_Y)
                     .child(
@@ -224,6 +282,7 @@ impl Player {
                             .child(subject),
                     )
                     .child(div().text_xs().child(details))
+                    .when(compact, |el| el.child(div().text_xs().child(medium)))
                     .when(selected, |e| {
                         e.child(
                             div()
@@ -234,6 +293,17 @@ impl Player {
                     }),
             )
             .on_click(cx.listener(move |this, _, window, cx| this.select_sheet(id, window, cx)))
+    }
+
+    fn inspect_button(&self, label: &'static str, cx: &mut Context<Self>) -> Stateful<Div> {
+        self.link("flat-inspect", label)
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.desk.flat.inspecting = true;
+                this.desk.flat.tools_open = false;
+                this.refocus = true;
+                this.load_history(cx);
+                cx.notify();
+            }))
     }
 
     pub(super) fn flat_grid(&self, compact: bool, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -258,6 +328,11 @@ impl Player {
                 )
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.desk.flat.active = skill.clone();
+                    if compact {
+                        this.desk.flat.tools_open = false;
+                        this.restore_focus =
+                            Some(this.presentation.keys.handle("drawer-tools", cx));
+                    }
                     this.desk
                         .flat
                         .scroll
@@ -284,22 +359,14 @@ impl Player {
                 el.child(self.revision_control(cx))
             })
             .when(self.desk.left.is_some(), |el| {
-                el.child(
-                    self.link(
-                        "flat-inspect",
-                        if self.desk.right.is_some() {
-                            "Inspect selected sheets"
-                        } else {
-                            "Open selected sheet"
-                        },
-                    )
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.desk.flat.inspecting = true;
-                        this.refocus = true;
-                        this.load_history(cx);
-                        cx.notify();
-                    })),
-                )
+                el.child(self.inspect_button(
+                    if self.desk.right.is_some() {
+                        "Inspect selected sheets"
+                    } else {
+                        "Open selected sheet"
+                    },
+                    cx,
+                ))
                 .child(
                     self.link("flat-clear", "Clear selection")
                         .on_click(cx.listener(|this, _, _, cx| {
@@ -317,9 +384,37 @@ impl Player {
             .min_h_0()
             .flex_col()
             .gap(crate::theme::GAP_ROW)
-            .py(crate::theme::INSET_PAD)
-            .child(tabs)
-            .child(toolbar);
+            .py(crate::theme::INSET_PAD);
+        if compact && flat.tools_open {
+            return drawer.child(tabs).child(toolbar);
+        }
+        let drawer = if compact {
+            drawer.child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .justify_between()
+                    .gap(crate::theme::GAP_TIGHT)
+                    .child(if self.desk.right.is_some() {
+                        self.revision_control(cx).into_any_element()
+                    } else if self.desk.left.is_some() {
+                        self.inspect_button("Open sheet", cx).into_any_element()
+                    } else {
+                        heading(
+                            "active-drawer",
+                            1,
+                            format!("{} · {sheets}", self.skill_title(&flat.active)),
+                        )
+                        .font_family(crate::theme::DISPLAY_FAMILY)
+                        .text_base()
+                        .into_any_element()
+                    })
+                    .child(self.drawer_tools_button(cx)),
+            )
+        } else {
+            drawer.child(tabs).child(toolbar)
+        };
         self.presentation
             .keys
             .region(Some(&flat.scroll.0.borrow().base_handle));
@@ -346,13 +441,17 @@ impl Player {
                     let count = indices.len();
                     let tiles = indices
                         .into_iter()
-                        .map(|i| this.sheet_tile(i, cx))
+                        .map(|i| this.sheet_tile(i, compact, cx))
                         .collect::<Vec<_>>();
                     rendered.push(
                         div()
                             .flex()
                             .w_full()
-                            .h(crate::theme::FLAT_ROW_HEIGHT)
+                            .h(if compact {
+                                crate::theme::FLAT_COMPACT_ROW_HEIGHT
+                            } else {
+                                crate::theme::FLAT_ROW_HEIGHT
+                            })
                             .gap(crate::theme::GAP_ROW)
                             .pb(crate::theme::GAP_ROW)
                             .children(tiles)
@@ -366,12 +465,10 @@ impl Player {
         .flex_1()
         .min_h_0()
         .w_full();
-        drawer.child(list).when(compact, |el| {
-            el.h(window.viewport_size().height.max(px(480.)) * 0.85)
-        })
+        drawer.child(list)
     }
 
-    pub(super) fn flat_index_reading(&self) -> (String, String) {
+    pub(super) fn flat_index_reading(&self, compact: bool) -> (String, String) {
         use crate::printing::escape_html as html;
         if self.desk.history.is_empty() {
             let hint = if let Some(hint) = self.empty_drawer_hint() {
@@ -391,27 +488,71 @@ impl Player {
                 format!("<h1>Flat file</h1><p>{hint}</p>"),
             );
         }
-        let mut body = String::from(
-            "<h1>Flat file</h1><p>Select two sheets to compare. Page Up and Page Down move through a drawer.</p>",
+        let flat = &self.desk.flat;
+        let tools_open = compact && flat.tools_open;
+        let mut body = format!(
+            "<h1>Flat file</h1><h2>{}</h2>",
+            html(&self.skill_title(&flat.active))
         );
-        for (id, entries) in &self.desk.flat.drawers {
-            body.push_str(&format!("<h2>{}</h2><ul>", html(&self.skill_title(id))));
+        let selected = [self.desk.left, self.desk.right]
+            .into_iter()
+            .flatten()
+            .filter_map(|id| self.desk.history.iter().position(|d| d.attempt.id == id))
+            .collect::<Vec<_>>();
+        if tools_open {
+            body.push_str("<p>Drawers &amp; tools. Choose a drawer, or use Back to sheets to return to this one.</p>");
+        }
+        if selected.is_empty() {
+            body.push_str("<p>Select a sheet to open it, or select two sheets to compare.</p>");
+        } else {
+            body.push_str("<p>Selected sheets</p><ul>");
+            for &index in &selected {
+                self.read_sheet(index, &mut body);
+            }
+            body.push_str("</ul>");
+            body.push_str(if selected.len() == 1 {
+                "<p>Open selected sheet, choose a second sheet to compare, or clear selection.</p>"
+            } else {
+                "<p>Open the Light table, inspect selected sheets, or clear selection.</p>"
+            });
+        }
+        if !tools_open && let Some(entries) = flat.drawers.get(&flat.active) {
+            body.push_str(&format!(
+                "<p>{} sheets. Page Up and Page Down move through this drawer.</p><ul>",
+                entries.len()
+            ));
             for &index in entries {
-                let a = &self.desk.history[index].attempt;
-                let (subject, details) = &self.desk.flat.labels[index];
-                let medium = if a.media.is_some() {
-                    "Photo"
-                } else {
-                    "Paper only"
-                };
-                body.push_str(&format!(
-                    "<li>{}, {} · {medium}</li>",
-                    html(subject),
-                    html(details)
-                ));
+                self.read_sheet(index, &mut body);
             }
             body.push_str("</ul>");
         }
+        body.push_str("<h2>Drawers</h2><ul>");
+        for (id, entries) in &flat.drawers {
+            body.push_str(&format!(
+                "<li>{} · {}</li>",
+                html(&self.skill_title(id)),
+                entries.len()
+            ));
+        }
+        body.push_str("</ul>");
+        if tools_open {
+            body.push_str("<p>Display, Backup / restore, Practice suggestions, Portfolio, Skill evidence, and Return to drawing are available in the studio.</p>");
+        }
         ("Flat file".into(), body)
+    }
+
+    fn read_sheet(&self, index: usize, body: &mut String) {
+        use crate::printing::escape_html as html;
+        let (subject, details) = &self.desk.flat.labels[index];
+        let medium = if self.desk.history[index].attempt.media.is_some() {
+            "Photo"
+        } else {
+            "Paper only"
+        };
+        body.push_str(&format!(
+            "<li>{}, {} · {medium}</li>",
+            html(subject),
+            html(details)
+        ));
     }
 }

@@ -541,6 +541,7 @@ impl Player {
         self.browser = None;
         self.show_screen(Screen::Sketchbook);
         self.desk.flat.inspecting = selected.is_some();
+        self.desk.flat.tools_open = false;
         self.desk.flat.recall = None;
         self.desk.left = selected;
         self.desk.right = None;
@@ -1946,21 +1947,25 @@ impl Player {
         // Keep one live region mounted as the learner moves between a sheet and its drawer.
         let desk = div()
             .on_drop(cx.listener(Self::drop_photo))
-            .child(header)
             .when_some(self.desk.message.clone(), |el, message| {
                 el.child(status("desk-message", message))
             });
-        if self.desk.screen == Some(Screen::Sketchbook)
-            && !self.desk.flat.inspecting
-            && !self.desk.history.is_empty()
-        {
+        if self.populated_drawer() {
+            if compact && self.desk.flat.tools_open {
+                return desk
+                    .child(self.drawer_tools_button(cx))
+                    .child(self.flat_grid(true, window, cx))
+                    .child(header);
+            }
             return desk
                 .size_full()
                 .min_h_0()
                 .flex()
                 .flex_col()
+                .when(!compact, |el| el.child(header))
                 .child(self.flat_grid(compact, window, cx));
         }
+        let desk = desk.child(header);
         // The header stays put unless the whole page scrolls; the body always scrolls.
         self.presentation.keys.region(Some(&self.desk.scroll));
         let content = if self.desk.screen == Some(Screen::Portfolio) {
@@ -2040,7 +2045,7 @@ impl Player {
 
 impl Player {
     /// Read the exact snapshots currently selected in the native window.
-    pub(super) fn desk_reading_view(&self) -> anyhow::Result<(String, String)> {
+    pub(super) fn desk_reading_view(&self, compact: bool) -> anyhow::Result<(String, String)> {
         use crate::printing::escape_html as html;
         if self.desk.screen == Some(Screen::Portfolio) {
             return Ok(self.edition_reading_view());
@@ -2057,16 +2062,30 @@ impl Player {
             }
             return Ok(("Record your drawing".into(), body));
         }
-        if !self.desk.flat.inspecting {
-            return Ok(self.flat_index_reading());
+        if self.desk.screen == Some(Screen::Evidence) {
+            return Ok(self.evidence_reading());
         }
-        let mut body = String::from(
-            "<h1>Your sketchbook</h1><nav aria-label=\"Comparison actions\"><a href=\"#first\">Read first drawing</a> · <a href=\"#comparison\">Read comparison drawing</a></nav><p>Choose Back to drawers to select other sheets.</p>",
-        );
+        if !self.desk.flat.inspecting {
+            return Ok(self.flat_index_reading(compact));
+        }
+        let pair = self.desk.right.is_some();
+        let title = if pair {
+            "Compare your drawings"
+        } else {
+            "Saved drawing"
+        };
+        let mut body = format!("<h1>{title}</h1>");
+        if pair {
+            body.push_str(r##"<nav aria-label="Comparison actions"><a href="#first">Read first drawing</a> · <a href="#comparison">Read comparison drawing</a></nav>"##);
+        }
+        body.push_str("<p>Choose Back to drawers to select other sheets.</p>");
         for (anchor, title, id) in [
             ("first", "First drawing", self.desk.left),
             ("comparison", "Comparison drawing", self.desk.right),
         ] {
+            if id.is_none() {
+                continue;
+            }
             body.push_str(&format!(
                 "<section aria-labelledby=\"{anchor}\"><h2 id=\"{anchor}\">{title}</h2>"
             ));
@@ -2105,7 +2124,7 @@ impl Player {
             }
             body.push_str("</section>");
         }
-        Ok(("Compare your drawings".into(), body))
+        Ok((title.into(), body))
     }
 }
 

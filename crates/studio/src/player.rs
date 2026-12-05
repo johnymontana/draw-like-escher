@@ -505,6 +505,12 @@ impl Player {
         cx.notify();
     }
 
+    fn compact_studio(&self, window: &Window) -> bool {
+        let size = self.room_size(window);
+        let text = f32::from(window.rem_size());
+        f32::from(size.width) / text < 42. || f32::from(size.height) / text < 27.
+    }
+
     fn studio(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
         if std::mem::take(&mut self.refocus) {
             self.focus.focus(window, cx);
@@ -518,12 +524,14 @@ impl Player {
         }
         let size = self.room_size(window);
         let text = f32::from(window.rem_size());
-        let compact = f32::from(size.width) / text < 42. || f32::from(size.height) / text < 27.;
+        let compact = self.compact_studio(window);
         let keys = &self.presentation.keys;
         // After a screen change one control holds focus: the lesson's primary action, the
         // close's record button, or a desk screen's first control.
         let settle = if let Some(settle) = self.room_settle(cx) {
             settle
+        } else if compact && self.populated_drawer() {
+            Settle::Control(keys.handle("drawer-tools", cx))
         } else if self.desk.screen.is_some() {
             Settle::First
         } else if self.browser.is_some() || self.quiet {
@@ -546,6 +554,7 @@ impl Player {
         // The Desk and the Bench keep their title band and scroll their sheet below it.
         let whole_page = !self.across_desk
             && compact
+            && !self.browsing_sheets(window)
             && self.browser.is_none()
             && !self.quiet
             && self.room_key_context().is_none()
@@ -586,7 +595,11 @@ impl Player {
             return base.child(self.room_view(window, cx));
         }
         if self.desk.screen.is_some() {
-            return base.child(self.study_view(whole_page, window, cx));
+            return base.child(self.study_view(
+                whole_page || (compact && self.populated_drawer()),
+                window,
+                cx,
+            ));
         }
         if self.browser.is_some() {
             return base.child(self.catalog(window, cx));
