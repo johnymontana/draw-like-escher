@@ -437,6 +437,65 @@ fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
         .child(label)
 }
 
+const PAPER_CHECK: &str = "Paper check. Choose one corner A and mark B and C on its two edges. Predict which span is longer before you measure.";
+
+const PAPER_PROCEDURE: &str = "Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle.";
+
+impl crate::tool_reading::ReadableTool for Guide {
+    fn reading(&self, _: &App) -> crate::tool_reading::ToolReading {
+        let mut page = crate::tool_reading::ToolReading::new("Measure a proportion");
+        page.paragraph(&self.title);
+        page.paragraph(&self.message);
+        if self.phase == Phase::Unaided {
+            page.paragraph(
+                "Repeat on paper. Start again when you are ready for another prediction.",
+            );
+            return page;
+        }
+        if let Some(path) = &self.image {
+            page.oriented_image(path, "Drawing for the landmark check", self.reflect);
+            page.paragraph(self.describe());
+            page.paragraph(if self.zoom {
+                "Enlarged twice around your marks."
+            } else {
+                "Whole drawing."
+            });
+            if self.phase == Phase::Mark {
+                page.paragraph(format!(
+                    "{} cursor steps. Snap to earlier marks’ axes {}.",
+                    if self.fine { "Fine" } else { "Normal" },
+                    if self.snap { "on" } else { "off" }
+                ));
+            }
+        } else {
+            page.paragraph(PAPER_CHECK);
+        }
+        if let Some(prediction) = self.prediction {
+            page.paragraph(format!("Your prediction: {prediction}."));
+        }
+        match self.phase {
+            Phase::Mark => page.paragraph(format!(
+                "Predict before revealing the check. Choices: {}.",
+                PREDICTIONS.join(", ")
+            )),
+            Phase::Shown => {
+                if let Some(result) = self.result() {
+                    page.heading("Measured on your drawing");
+                    page.paragraph(result);
+                    if let Some((path, alt)) = &self.reference {
+                        page.image(path, alt);
+                    }
+                } else if self.image.is_none() {
+                    page.paragraph(PAPER_PROCEDURE);
+                }
+                page.paragraph("Hide the check and repeat unaided.");
+            }
+            Phase::Unaided => unreachable!(),
+        }
+        page
+    }
+}
+
 impl Render for Guide {
     fn render(&mut self, win: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let image = self.image.clone();
@@ -448,28 +507,161 @@ impl Render for Guide {
             (f64::from(f32::from(win.viewport_size().height)) * 0.47).clamp(150., 460.),
         );
         let retry = self.phase == Phase::Unaided;
-        self.keys.embedded_frame("comparison-guides", &self.focus, Some("Guides")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).flex().flex_col().gap(crate::theme::GAP_ROW).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_GUIDES))
-            .on_action(cx.listener(|this,_:&ToggleZoom,_,cx|{this.zoom();cx.notify()}))
-            .on_action(cx.listener(|this,_:&MarkPoint,_,cx|{this.place(this.cursor);cx.notify()}))
-            .on_action(cx.listener(|this,_:&CheckWork,_,cx|{this.reveal();cx.notify()}))
-            .on_action(cx.listener(|this,_:&RepeatUnaided,_,cx|{this.unaided();cx.notify()}))
-            .on_action(cx.listener(|this,_:&StartAgain,_,cx|{this.reset();cx.notify()}))
-            .on_action(cx.listener(|this,_:&UndoMark,_,cx|if this.phase==Phase::Mark{this.marks.pop();cx.notify()}))
-            .on_action(cx.listener(|this,choice:&Predict,_,cx|if this.phase==Phase::Mark{this.prediction=Some(PREDICTIONS[choice.0]);cx.notify()}))
-            .on_action(cx.listener(|this,step:&MoveCursor,_,cx|{this.move_cursor(step);cx.notify();}))
-            .child(div().flex().justify_between().child(heading("guides-title", 1, "Pencil comparison").font_family(crate::theme::DISPLAY_FAMILY).text_3xl()).child(button(&self.keys, "Close", cx).on_click(|_,win,cx|win.dispatch_action(Box::new(crate::keymap::Dismiss),cx))))
+        self.keys
+            .embedded_frame("comparison-guides", &self.focus, Some("Guides"))
+            .size_full()
+            .p(crate::theme::CANVAS_WINDOW_PAD)
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_ROW)
+            .bg(rgb(crate::theme::SURFACE))
+            .text_color(rgb(crate::theme::TEXT_GUIDES))
+            .on_action(cx.listener(|this, _: &ToggleZoom, _, cx| {
+                this.zoom();
+                cx.notify()
+            }))
+            .on_action(cx.listener(|this, _: &MarkPoint, _, cx| {
+                this.place(this.cursor);
+                cx.notify()
+            }))
+            .on_action(cx.listener(|this, _: &CheckWork, _, cx| {
+                this.reveal();
+                cx.notify()
+            }))
+            .on_action(cx.listener(|this, _: &RepeatUnaided, _, cx| {
+                this.unaided();
+                cx.notify()
+            }))
+            .on_action(cx.listener(|this, _: &StartAgain, _, cx| {
+                this.reset();
+                cx.notify()
+            }))
+            .on_action(cx.listener(|this, _: &UndoMark, _, cx| {
+                if this.phase == Phase::Mark {
+                    this.marks.pop();
+                    cx.notify()
+                }
+            }))
+            .on_action(cx.listener(|this, choice: &Predict, _, cx| {
+                if this.phase == Phase::Mark {
+                    this.prediction = Some(PREDICTIONS[choice.0]);
+                    cx.notify()
+                }
+            }))
+            .on_action(cx.listener(|this, step: &MoveCursor, _, cx| {
+                this.move_cursor(step);
+                cx.notify();
+            }))
+            .child(
+                div()
+                    .flex()
+                    .justify_between()
+                    .child(
+                        heading("guides-title", 1, "Measure a proportion")
+                            .font_family(crate::theme::DISPLAY_FAMILY)
+                            .text_3xl(),
+                    )
+                    .child(button(&self.keys, "Close", cx).on_click(|_, win, cx| {
+                        win.dispatch_action(Box::new(crate::keymap::Dismiss), cx)
+                    })),
+            )
             .child(words("drawing-title", self.title.clone()))
-            .when_some(image.clone(),|el,path|el.child(self.picture(path,panel,cx))
-                .child(div().text_sm().child(words("image-hint", format!("{} The arrow keys move the cursor; Space marks a point.",if self.zoom{"Enlarged twice around your marks."}else{"The whole picture, as it was drawn."})))))
-            .when(image.is_none()&&!retry,|el|el.child(words("paper-check", "Paper check. Choose one corner A and mark B and C on its two edges. Predict which span is longer before you measure.")))
-            .when(self.phase==Phase::Mark && image.is_some(),|el|el.child(self.precision_controls(cx)))
-            .when(self.phase==Phase::Mark,|el|el.child(group("predictions", "Your prediction").role(Role::RadioGroup).flex().flex_wrap().gap(crate::theme::GAP_ROW).children(PREDICTIONS.into_iter().enumerate().map(|(i,pred)|button(&self.keys, pred, cx).studio_choice(self.prediction==Some(pred)).when(self.prediction==Some(pred),|b|b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN)).text_color(rgb(crate::theme::ON_SELECTED))).on_click(cx.listener(move|this,_,_,cx|{this.prediction=Some(PREDICTIONS[i]);cx.notify()})))))
-                .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW).child(button(&self.keys, "Reveal check", cx).on_click(cx.listener(|this,_,_,cx|{this.reveal();cx.notify()}))).when(image.is_some(),|row|row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(|this,_,_,cx|{this.marks.pop();cx.notify()})))) ))
-            .when(self.phase==Phase::Shown,|el|el.when_some(self.prediction,|el,pred|el.child(words("prediction", format!("Your prediction • {pred}")))).when_some(self.result(),|el,result|el.child(self.result_panel(result))).when(image.is_none(),|el|el.child(words("paper-procedure", "Put A at a plumb pencil held upright. Is B to the left or right? Transfer AB onto a paper strip, then compare AC in units of AB. Trace both rays meeting at A onto a corner of scrap to compare the angle."))).child(button(&self.keys, "Hide the check and repeat unaided", cx).on_click(cx.listener(|this,_,_,cx|{this.unaided();cx.notify()}))))
-            .when(image.is_some()&&!retry,|el|el.child(button(&self.keys, "Change zoom", cx).on_click(cx.listener(|this,_,_,cx|{this.zoom();cx.notify()}))))
+            .when_some(image.clone(), |el, path| {
+                el.child(self.picture(path, panel, cx))
+                    .child(div().text_sm().child(words(
+                        "image-hint",
+                        format!(
+                            "{} The arrow keys move the cursor; Space marks a point.",
+                            if self.zoom {
+                                "Enlarged twice around your marks."
+                            } else {
+                                "The whole picture, as it was drawn."
+                            }
+                        ),
+                    )))
+            })
+            .when(image.is_none() && !retry, |el| {
+                el.child(words("paper-check", PAPER_CHECK))
+            })
+            .when(self.phase == Phase::Mark && image.is_some(), |el| {
+                el.child(self.precision_controls(cx))
+            })
+            .when(self.phase == Phase::Mark, |el| {
+                el.child(
+                    group("predictions", "Your prediction")
+                        .role(Role::RadioGroup)
+                        .flex()
+                        .flex_wrap()
+                        .gap(crate::theme::GAP_ROW)
+                        .children(PREDICTIONS.into_iter().enumerate().map(|(i, pred)| {
+                            button(&self.keys, pred, cx)
+                                .studio_choice(self.prediction == Some(pred))
+                                .when(self.prediction == Some(pred), |b| {
+                                    b.bg(rgb(crate::theme::GUIDE_PREDICTION_CHOSEN))
+                                        .text_color(rgb(crate::theme::ON_SELECTED))
+                                })
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.prediction = Some(PREDICTIONS[i]);
+                                    cx.notify()
+                                }))
+                        })),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap(crate::theme::GAP_ROW)
+                        .child(button(&self.keys, "Reveal check", cx).on_click(cx.listener(
+                            |this, _, _, cx| {
+                                this.reveal();
+                                cx.notify()
+                            },
+                        )))
+                        .when(image.is_some(), |row| {
+                            row.child(button(&self.keys, "Undo mark", cx).on_click(cx.listener(
+                                |this, _, _, cx| {
+                                    this.marks.pop();
+                                    cx.notify()
+                                },
+                            )))
+                        }),
+                )
+            })
+            .when(self.phase == Phase::Shown, |el| {
+                el.when_some(self.prediction, |el, pred| {
+                    el.child(words("prediction", format!("Your prediction • {pred}")))
+                })
+                .when_some(self.result(), |el, result| {
+                    el.child(self.result_panel(result))
+                })
+                .when(image.is_none(), |el| {
+                    el.child(words("paper-procedure", PAPER_PROCEDURE))
+                })
+                .child(
+                    button(&self.keys, "Hide the check and repeat unaided", cx).on_click(
+                        cx.listener(|this, _, _, cx| {
+                            this.unaided();
+                            cx.notify()
+                        }),
+                    ),
+                )
+            })
+            .when(image.is_some() && !retry, |el| {
+                el.child(button(&self.keys, "Change zoom", cx).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.zoom();
+                        cx.notify()
+                    },
+                )))
+            })
             // Announced whenever the guidance changes, after a mark, a reveal or a reset.
             .child(status("guide-message", self.message.clone()))
-            .child(button(&self.keys, "Start again", cx).on_click(cx.listener(|this,_,_,cx|{this.reset();cx.notify()})))
+            .child(
+                button(&self.keys, "Start again", cx).on_click(cx.listener(|this, _, _, cx| {
+                    this.reset();
+                    cx.notify()
+                })),
+            )
     }
 }
 

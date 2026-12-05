@@ -216,6 +216,19 @@ fn simple(points: &[Site]) -> bool {
     true
 }
 
+fn seam_message(valid: bool, unmatched_count: usize) -> String {
+    if !valid {
+        "Mark at least three points in order around a simple outline.".to_owned()
+    } else if unmatched_count == 0 {
+        "Every edge of the center tile meets its neighbor.".to_owned()
+    } else {
+        format!(
+            "{} unmatched edge segments on the center tile.",
+            unmatched_count
+        )
+    }
+}
+
 pub(crate) struct Tile {
     points: Vec<Site>,
     cursor: Site,
@@ -297,6 +310,45 @@ fn grid_cursor((x, y): Site) -> impl IntoElement {
         )
 }
 
+impl crate::tool_reading::ReadableTool for Tile {
+    fn reading(&self, _: &App) -> crate::tool_reading::ToolReading {
+        let mut page = crate::tool_reading::ToolReading::new("Tile preview");
+        page.paragraph(grid_words(self.cursor, self.points.len()));
+        page.paragraph(if self.rotated {
+            "Copies turn in quarter turns about the pivot."
+        } else {
+            "Copies slide without turning."
+        });
+        page.paragraph(if self.zoom {
+            "Preview enlarged."
+        } else {
+            "Whole preview."
+        });
+        if !self.points.is_empty() {
+            page.paragraph(format!(
+                "Outline in order: {}.",
+                self.points
+                    .iter()
+                    .copied()
+                    .map(place)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+        let valid = simple(&self.points);
+        let count = if valid {
+            unmatched(&self.points, self.rotated).len()
+        } else {
+            0
+        };
+        page.paragraph(seam_message(valid, count));
+        page.paragraph(
+            "Move on the outline grid with the arrow keys. Press Space to mark a point.",
+        );
+        page
+    }
+}
+
 impl Render for Tile {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let sites = self.points.clone();
@@ -308,16 +360,7 @@ impl Render for Tile {
         } else {
             vec![]
         };
-        let message = if !valid {
-            "Mark at least three points in order around a simple outline.".to_owned()
-        } else if missing.is_empty() {
-            "Every edge of the center tile meets its neighbor.".to_owned()
-        } else {
-            format!(
-                "{} unmatched edge segments on the center tile.",
-                missing.len()
-            )
-        };
+        let message = seam_message(valid, missing.len());
         let cache = self.preview.clone();
         let plot = canvas(
             |_, _, _| (),

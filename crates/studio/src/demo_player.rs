@@ -1057,6 +1057,19 @@ impl TechniqueDemo {
 
     /// Whether the demonstration moves now: it is recorded, reduced motion is off and the
     /// learner has not chosen stills.
+    pub(crate) fn read_current(&self, page: &mut crate::tool_reading::ToolReading, cx: &App) {
+        page.paragraph(if self.moving(cx) {
+            self.stroke_status()
+        } else {
+            self.still_status()
+        });
+        if self.moving(cx) {
+            page.paragraph(if self.playing { "Playing." } else { "Paused." });
+        }
+        page.body
+            .push_str(&transcript(&self.source, 2, crate::handedness::left(cx)));
+    }
+
     fn moving(&self, cx: &App) -> bool {
         !self.source.stills_only && !cx.reduce_motion() && !self.show_stills
     }

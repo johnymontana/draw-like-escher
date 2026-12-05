@@ -782,6 +782,15 @@ impl Comparison {
     }
 }
 
+impl crate::tool_reading::ReadableTool for Comparison {
+    fn reading(&self, cx: &App) -> crate::tool_reading::ToolReading {
+        crate::tool_reading::ToolReading {
+            title: "Light table".into(),
+            body: self.reading_view(cx),
+        }
+    }
+}
+
 impl Render for Comparison {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div().w_full()

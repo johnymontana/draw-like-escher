@@ -130,6 +130,22 @@ impl Frame {
     }
 }
 
+pub(crate) struct ArrangeEdition;
+impl EventEmitter<ArrangeEdition> for Screens {}
+
+pub(crate) fn edition_instruction(count: usize) -> &'static str {
+    match count {
+        0 => {
+            "Choose three drawings in Portfolio, in this order: the starting screen, data entry, then confirmation."
+        }
+        1 => "Your first drawing is the start. Add an entry drawing and a confirmation drawing.",
+        2 => "Add one confirmation drawing after your start and entry.",
+        _ => {
+            "The first three drawings are the start, entry and confirmation. An optional fourth shows a missing field."
+        }
+    }
+}
+
 pub(crate) struct Screens {
     library: Library,
     namer: Namer,
@@ -182,7 +198,7 @@ pub(crate) fn stage(
             keys,
         }
     });
-    tool.update(cx, |this, cx| this.load(cx));
+    tool.update(cx, |this, cx| this.refresh(cx));
     tool
 }
 
@@ -205,7 +221,7 @@ fn button(
 }
 
 impl Screens {
-    fn load(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn refresh(&mut self, cx: &mut Context<Self>) {
         let lib = self.library.clone();
         let namer = self.namer.clone();
         cx.spawn(async move |this, cx| {
@@ -213,11 +229,17 @@ impl Screens {
             let _ = this.update(cx, |this, cx| {
                 match result {
                     Ok(deck) => {
+                        let keep_selection = deck.flows.contains(&this.selected);
                         let first = deck.flows.first().cloned();
                         this.deck = Some(deck);
                         this.message.clear();
-                        if let Some(ids) = first {
-                            this.select(ids, cx);
+                        if !keep_selection {
+                            if let Some(ids) = first {
+                                this.select(ids, cx);
+                            } else {
+                                this.selected.clear();
+                                this.notes.clear();
+                            }
                         }
                     }
                     Err(err) => {
@@ -405,6 +427,89 @@ impl Screens {
         content.child(actions)
     }
 }
+fn reader_prompt(task: &str) -> &str {
+    let task = task.trim();
+    if task.is_empty() {
+        "Point to what you would do next."
+    } else {
+        task
+    }
+}
+
+/// The reading view for a participant only receives the displayed image and their task.
+fn participant_reading(
+    task: &str,
+    image: Option<&std::path::Path>,
+) -> crate::tool_reading::ToolReading {
+    let mut page = crate::tool_reading::ToolReading::new("Reader view");
+    page.paragraph(reader_prompt(task));
+    if let Some(path) = image {
+        page.image(path, "Paper screen drawing");
+    } else {
+        page.paragraph("Use the paper drawing your facilitator shows you.");
+    }
+    page
+}
+
+impl crate::tool_reading::ReadableTool for Screens {
+    fn reading(&self, cx: &App) -> crate::tool_reading::ToolReading {
+        let mut page = crate::tool_reading::ToolReading::new("Paper screens");
+        let Some(deck) = &self.deck else {
+            page.paragraph(&self.message);
+            return page;
+        };
+        let index = self.frame.index();
+        let card = self.selected.get(index).and_then(|id| deck.cards.get(id));
+        let task = self.task.read(cx).value();
+        if self.reader_view {
+            return participant_reading(&task, card.and_then(|card| card.image.as_deref()));
+        }
+        page.paragraph(edition_instruction(deck.edition.len()));
+        for (role, id) in ROLES.iter().zip(&deck.edition) {
+            page.paragraph(format!("{role} · {}", deck.title(*id)));
+        }
+        page.paragraph(if deck.edition.len() < 3 {
+            "Choose drawings in Portfolio."
+        } else {
+            "Arrange drawings in Portfolio."
+        });
+        if !deck.flows.is_empty() {
+            page.heading("Saved flows");
+            for flow in &deck.flows {
+                if let Some(id) = flow.first() {
+                    page.paragraph(deck.title(*id));
+                }
+            }
+        }
+        if !self.selected.is_empty() {
+            page.heading(&format!("Card {} · {}", index + 1, ROLES[index]));
+            if let Some(card) = card {
+                page.paragraph(&card.names.title);
+                if let Some(caption) = &card.names.caption {
+                    page.paragraph(caption);
+                }
+                if let Some(path) = &card.image {
+                    page.image(path, "Paper screen drawing");
+                }
+            } else {
+                page.paragraph(EMPTY_BRANCH);
+            }
+            page.paragraph(format!("Reader’s task: {}", task.trim()));
+            page.paragraph(PAPER_TEST);
+            page.heading("Reader notes for the start study");
+            for note in &self.notes {
+                page.paragraph(note);
+            }
+            let draft = self.editor.read(cx).value();
+            if !draft.trim().is_empty() {
+                page.paragraph(format!("Unsaved note: {draft}"));
+            }
+        }
+        page.paragraph(&self.message);
+        page
+    }
+}
+
 impl Render for Screens {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = self
@@ -422,11 +527,7 @@ impl Render for Screens {
         };
         if self.reader_view {
             let task = self.task.read(cx).value();
-            let prompt = if task.trim().is_empty() {
-                "Point to what you would do next."
-            } else {
-                task.trim()
-            };
+            let prompt = reader_prompt(&task);
             let image = self
                 .selected
                 .get(self.frame.index())
@@ -465,9 +566,20 @@ impl Render for Screens {
                 .font_family(crate::theme::DISPLAY_FAMILY),
         );
         let ids = deck.edition.iter().take(4).copied().collect::<Vec<_>>();
-        if ids.len() < 3 {
-            body=body.child("In Portfolio, add at least three studies to your edition. Order them as start, data entry and confirmation. An optional fourth drawing shows the missing-field error.");
-        } else {
+        body = body.child(edition_instruction(ids.len())).child(
+            button(
+                &self.keys,
+                "prepare-edition",
+                if ids.len() < 3 {
+                    "Choose drawings in Portfolio"
+                } else {
+                    "Arrange drawings in Portfolio"
+                },
+                cx,
+            )
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(ArrangeEdition))),
+        );
+        if ids.len() >= 3 {
             let list = ids
                 .iter()
                 .enumerate()
@@ -476,7 +588,7 @@ impl Render for Screens {
                 .join("     ");
             let same = deck.flows.contains(&ids);
             let replaces = deck.flows.iter().any(|f| f.first() == ids.first());
-            body=body.child("The first three edition drawings supply the start, entry and confirmation screens. A fourth supplies your error screen. Reorder drawings in Portfolio before saving.").child(div().text_sm().child(list));
+            body = body.child(div().text_sm().child(list));
             if !same {
                 body = body.child(
                     button(
@@ -573,6 +685,21 @@ impl Render for Screens {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn participant_transcript_only_shows_the_task_and_current_drawing() {
+        let page = super::participant_reading("  Choose a <field>  ", None);
+        assert_eq!(page.title, "Reader view");
+        assert_eq!(
+            page.body,
+            "<h1>Reader view</h1><p>Choose a &lt;field&gt;</p><p>Use the paper drawing your facilitator shows you.</p>"
+        );
+        let with_photo =
+            super::participant_reading("", Some(std::path::Path::new("/tmp/paper-sheet.png")));
+        assert!(with_photo.body.contains("Point to what you would do next."));
+        assert!(with_photo.body.contains("alt=\"Paper screen drawing\""));
+        assert!(!with_photo.body.contains(super::PAPER_TEST));
+    }
+
     use super::{Card, Names, cut_cards};
 
     fn card(caption: Option<&str>) -> Card {

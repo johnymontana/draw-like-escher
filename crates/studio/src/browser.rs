@@ -139,6 +139,14 @@ pub(super) struct Browser {
 }
 
 impl Browser {
+    pub(super) fn drawing_help_open(&self) -> bool {
+        self.guide.is_some()
+    }
+
+    pub(super) fn page_scroll(&self) -> &ScrollHandle {
+        &self.page
+    }
+
     pub fn new(selected: usize, entries: Vec<usize>) -> Self {
         Self {
             selected,
