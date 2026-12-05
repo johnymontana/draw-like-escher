@@ -42,30 +42,59 @@ fn the_marks_taper_converts_to_a_file_that_loads_under_format_2() {
 #[test]
 fn every_lesson_svg_drafts_to_a_file_that_loads_or_has_no_marks() {
     let mut files = Vec::new();
-    crate::svg_files(&repo().join("content/studio"), &mut files).unwrap();
+    let curriculum = repo().join("content/studio");
+    crate::svg_files(&curriculum, &mut files).unwrap();
     assert!(files.len() >= 64, "found {} SVG sources", files.len());
-    let mut loaded = 0;
-    for f in &files {
-        let art = Art::read(f).unwrap();
+    for file in &files {
+        let art = Art::read(file).unwrap();
+        let relative = file.strip_prefix(&curriculum).unwrap().to_str().unwrap();
         let drawn = draft(&art, String::new(), "art")
             .unwrap()
             .strokes
             .iter()
-            .filter(|e| !e.skip)
-            .count();
-        match draft_and_load(&art) {
-            Ok(demo) => {
-                assert!(demo.strokes.len() <= studio_curriculum::demo::MAX_STROKES);
-                loaded += 1;
-            }
-            Err(e) => assert_eq!(drawn, 0, "{}: {e:#}", f.display()),
+            .any(|entry| !entry.skip);
+        if drawn {
+            let demo = draft_and_load(&art).unwrap_or_else(|e| panic!("{relative}: {e:#}"));
+            assert!(demo.strokes.len() <= studio_curriculum::demo::MAX_STROKES);
+            continue;
+        }
+        // These static teaching plates contain no draftable graphite marks.
+        assert!(
+            matches!(
+                relative,
+                "mug/art/opening.svg"
+                    | "nature/project/art/dated-seed.svg"
+                    | "mug/art/landmarks-study.svg"
+                    | "mug/art/one-edge-study.svg"
+            ),
+            "{relative}: expected drawable graphite marks"
+        );
+    }
+}
+
+#[test]
+fn the_mug_comparisons_pair_the_unmarked_photo_with_the_matching_vector_study() {
+    let folder = repo().join("content/studio/mug/art");
+    for (plate, diagram) in [
+        ("landmarks-study.svg", "landmarks.svg"),
+        ("one-edge-study.svg", "one-edge.svg"),
+    ] {
+        let source = std::fs::read_to_string(folder.join(plate)).unwrap();
+        let doc = roxmltree::Document::parse(&source).unwrap();
+        let images: Vec<_> = doc
+            .descendants()
+            .filter(|node| node.has_tag_name("image"))
+            .map(|node| {
+                node.attribute(("http://www.w3.org/1999/xlink", "href"))
+                    .or_else(|| node.attribute("href"))
+                    .expect("image source")
+            })
+            .collect();
+        assert_eq!(images, ["study.png", diagram], "{plate}");
+        for image in images {
+            assert!(folder.join(image).is_file(), "{plate}: missing {image}");
         }
     }
-    assert!(
-        loaded >= files.len() - 3,
-        "{loaded} of {} load",
-        files.len()
-    );
 }
 
 /// Every `*.strokes.json` plan under `dir`, at any depth, in path order.
