@@ -17,6 +17,7 @@ use super::accessibility::{Settle, StudioControl, group, heading, status, words}
 use super::study::Screen;
 use super::{Command, Player, stage_name};
 use crate::theme::rgb;
+use crate::tool_reading::{ReadableTool, ToolReading};
 use gpui::{prelude::*, *};
 
 struct BenchTool {
@@ -134,22 +135,38 @@ impl LessonLayers {
     }
 }
 
-/// A mounted workshop tool and the Bench control to return to after using it.
-struct BenchStage {
-    title: &'static str,
-    opener: &'static str,
-    view: AnyView,
-    focus: FocusHandle,
-}
-
-/// The lesson or saved drawing stays at its current place while a tool is mounted.
-struct EaselTool {
+/// A tool takes its source and reading view with it, including when opened across rooms.
+struct MountedTool {
     title: &'static str,
     origin: Room,
     screen: Option<Screen>,
     opener: Option<FocusHandle>,
+    from_help: bool,
+    previous_scroll: (ScrollHandle, Point<Pixels>),
     focus: FocusHandle,
     view: AnyView,
+    read: Box<dyn Fn(&App) -> ToolReading>,
+}
+
+impl MountedTool {
+    fn return_label(&self) -> &'static str {
+        if self.from_help {
+            return "Return to drawing help";
+        }
+        match (self.origin, self.screen) {
+            (Room::Bench, _) => "Return to Bench",
+            (Room::FlatFile, Some(Screen::Portfolio)) => "Return to portfolio",
+            (Room::FlatFile, _) => "Return to sketchbook",
+            (Room::Desk, _) => "Return to Desk",
+            _ => "Return to lesson",
+        }
+    }
+}
+
+struct PaperSetup {
+    stage: MountedTool,
+    screens: Entity<crate::paper_screens::Screens>,
+    return_after_save: bool,
 }
 
 /// The shell's own state: the room on show and where each room was left.
@@ -158,8 +175,9 @@ pub(super) struct Rooms {
     pub(super) room: Room,
     /// The Flat file view to show on return: the sketchbook, portfolio or skill evidence.
     shelf: Option<Screen>,
-    bench: Option<BenchStage>,
-    easel_tool: Option<EaselTool>,
+    bench: Option<MountedTool>,
+    paper_setup: Option<PaperSetup>,
+    easel_tool: Option<MountedTool>,
     /// The Desk's and the Bench's scroll area.
     pub(super) scroll: ScrollHandle,
 }
@@ -230,6 +248,7 @@ impl Player {
     /// Close what belongs only to the room on show: the catalogue, lamp mode, the lesson's
     /// tray, the record form and a Flat file view. The lesson keeps its place.
     fn leave_room(&mut self) {
+        self.rooms.paper_setup = None;
         self.rooms.bench = None;
         self.rooms.easel_tool = None;
         self.browser = None;
@@ -245,6 +264,10 @@ impl Player {
     /// Called when a desk screen opens: the record form belongs to the Easel and the other
     /// screens are the Flat file.
     pub(super) fn enter_screen(&mut self, screen: Screen) {
+        if screen != Screen::Portfolio {
+            self.rooms.paper_setup = None;
+        }
+        self.rooms.bench = None;
         self.across_desk = false;
         self.rooms.easel_tool = None;
         if screen == Screen::Capture {
@@ -282,6 +305,10 @@ impl Player {
             && self.desk.screen == Some(Screen::Portfolio)
             && self.close_guide_choices(cx)
         {
+            return;
+        }
+        if self.desk.screen == Some(Screen::Portfolio) && self.rooms.paper_setup.is_some() {
+            self.finish_paper_setup(cx);
             return;
         }
         if self.desk.screen == Some(Screen::Sketchbook) && self.back_to_drawers(cx) {
@@ -536,7 +563,9 @@ impl Player {
             }
             Room::Easel => {
                 if let Some(tool) = &self.rooms.easel_tool {
-                    if tool.origin == Room::FlatFile {
+                    if tool.from_help {
+                        trail.push("Drawing help".into());
+                    } else if tool.origin == Room::FlatFile {
                         trail.push("Sketchbook".into());
                     } else {
                         trail.push("All lessons".into());
@@ -594,7 +623,12 @@ impl Player {
             };
             let item = match (n < last, n, self.rooms.room) {
                 (true, 0, Room::Bench) => link("crumb-bench", crumb)
-                    .on_click(cx.listener(|this, _, _, cx| this.close_bench_stage(cx)))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.rooms.bench = None;
+                        this.rooms.scroll.set_offset(Default::default());
+                        this.refocus = true;
+                        cx.notify();
+                    }))
                     .into_any_element(),
                 (true, _, Room::Easel) if self.rooms.easel_tool.is_some() && n + 1 == last => {
                     link("crumb-easel-tool-origin", crumb)
@@ -615,6 +649,7 @@ impl Player {
             };
             crumbs.push(item);
         }
+        let tool = self.rooms.bench.as_ref().or(self.rooms.easel_tool.as_ref());
         group("breadcrumb", "You are here")
             .flex_none()
             .flex()
@@ -635,6 +670,17 @@ impl Player {
                     .items_center()
                     .gap(crate::theme::GAP_ROW)
                     .children(crumbs),
+            )
+            .when_some(
+                tool.filter(|tool| tool.origin != Room::Bench),
+                |el, tool| {
+                    el.child(
+                        self.button_face("tool-return", tool.return_label(), false)
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.back_one_level(window, cx)),
+                            ),
+                    )
+                },
             )
             .when(self.lesson_on_show(), |el| {
                 el.child(self.display_toggle(cx).flex_none())
@@ -793,37 +839,59 @@ impl Player {
         self.rooms.easel_tool = None;
     }
 
-    fn mount_easel_tool<V: Render + Focusable>(
+    fn mount_tool<V: Render + Focusable + ReadableTool>(
         &mut self,
+        room: Room,
         title: &'static str,
         view: Entity<V>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        // Suspend the sketchbook instead of reopening it. Its scroll and selected drawing
-        // belong to the learner's comparison and must survive the trip to the Easel.
-        self.rooms.easel_tool = Some(EaselTool {
+        let read_view = view.clone();
+        let help = self
+            .browser
+            .as_ref()
+            .filter(|browser| browser.drawing_help_open());
+        let scroll = help
+            .map_or_else(|| self.page_scroll(), |browser| browser.page_scroll())
+            .clone();
+        let offset = scroll.offset();
+        let from_help = help.is_some();
+        let stage = MountedTool {
             title,
             origin: self.rooms.room,
             screen: self.desk.screen.take(),
             opener: window.focused(cx),
+            from_help,
+            previous_scroll: (scroll, offset),
             focus: view.focus_handle(cx),
             view: view.into(),
-        });
-        self.rooms.room = Room::Easel;
+            read: Box::new(move |cx| read_view.read(cx).reading(cx)),
+        };
+        if room == Room::Bench {
+            self.rooms.bench = Some(stage);
+        } else {
+            self.rooms.easel_tool = Some(stage);
+        }
+        self.rooms.room = room;
         self.rooms.scroll.set_offset(Default::default());
         self.restore_focus = None;
         self.refocus = true;
         cx.notify();
     }
 
+    fn restore_tool_origin(&mut self, tool: MountedTool, cx: &mut Context<Self>) {
+        self.rooms.room = tool.origin;
+        self.desk.screen = tool.screen;
+        tool.previous_scroll.0.set_offset(tool.previous_scroll.1);
+        self.refocus = true;
+        self.restore_focus = tool.opener;
+        cx.notify();
+    }
+
     fn close_easel_tool(&mut self, cx: &mut Context<Self>) {
         if let Some(tool) = self.rooms.easel_tool.take() {
-            self.rooms.room = tool.origin;
-            self.desk.screen = tool.screen;
-            self.refocus = true;
-            self.restore_focus = tool.opener;
-            cx.notify();
+            self.restore_tool_origin(tool, cx);
         }
     }
 
@@ -838,7 +906,7 @@ impl Player {
     ) {
         let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
         let view = crate::guides::stage(image, reflect, title, reference, keys, cx);
-        self.mount_easel_tool("Pencil comparison", view, window, cx);
+        self.mount_tool(Room::Easel, "Measure a proportion", view, window, cx);
     }
 
     pub(super) fn open_warmup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -866,7 +934,7 @@ impl Player {
                 cx,
             )
         });
-        self.mount_easel_tool("Follow-along warm-up", view, window, cx);
+        self.mount_tool(Room::Easel, "Follow-along warm-up", view, window, cx);
     }
 
     pub(super) fn open_techniques(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -879,7 +947,7 @@ impl Player {
                 cx,
             )
         });
-        self.mount_easel_tool("Technique library", view, window, cx);
+        self.mount_tool(Room::Easel, "Technique library", view, window, cx);
     }
 
     pub(super) fn open_glossary_term(
@@ -899,7 +967,7 @@ impl Player {
             library.show_term(index);
             library
         });
-        self.mount_easel_tool("Illustrated glossary", view, window, cx);
+        self.mount_tool(Room::Easel, "Illustrated glossary", view, window, cx);
     }
 
     pub(super) fn review_for(
@@ -910,7 +978,7 @@ impl Player {
     ) {
         let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
         let view = subject.stage(keys, window, cx);
-        self.mount_easel_tool("Review a drawing", view, window, cx);
+        self.mount_tool(Room::Easel, "Review this drawing", view, window, cx);
     }
 
     pub(super) fn open_light_table(
@@ -929,53 +997,85 @@ impl Player {
             window,
             cx,
         );
-        self.mount_easel_tool("Light table", view, window, cx);
-    }
-
-    fn mount_bench_stage<V: Render + Focusable>(
-        &mut self,
-        title: &'static str,
-        opener: &'static str,
-        view: Entity<V>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.show_room(Room::Bench, false, window, cx);
-        self.rooms.scroll.set_offset(point(px(0.), px(0.)));
-        self.rooms.bench = Some(BenchStage {
-            title,
-            opener,
-            focus: view.focus_handle(cx),
-            view: view.into(),
-        });
-        cx.notify();
+        self.mount_tool(Room::Easel, "Light table", view, window, cx);
     }
 
     fn close_bench_stage(&mut self, cx: &mut Context<Self>) {
-        if let Some(stage) = self.rooms.bench.take() {
-            self.rooms.scroll.set_offset(point(px(0.), px(0.)));
-            self.restore_focus = Some(self.presentation.keys.handle(stage.opener, cx));
+        if let Some(tool) = self.rooms.bench.take() {
+            self.restore_tool_origin(tool, cx);
+        }
+    }
+
+    pub(super) fn arranging_paper_screens(&self) -> bool {
+        self.rooms.paper_setup.is_some()
+    }
+
+    pub(super) fn finish_paper_setup(&mut self, cx: &mut Context<Self>) {
+        if self.edition_saving() {
+            if let Some(setup) = &mut self.rooms.paper_setup {
+                setup.return_after_save = true;
+                cx.notify();
+                return;
+            }
+        }
+        if let Some(setup) = self.rooms.paper_setup.take() {
+            setup.screens.update(cx, |screens, cx| screens.refresh(cx));
+            self.desk.screen = None;
+            self.rooms.room = Room::Bench;
+            self.rooms.bench = Some(setup.stage);
+            self.rooms.scroll.set_offset(Default::default());
+            self.restore_focus = None;
+            self.refocus = true;
             cx.notify();
+        }
+    }
+
+    pub(super) fn paper_edition_saved(&mut self, successful: bool, cx: &mut Context<Self>) {
+        if let Some(setup) = &mut self.rooms.paper_setup {
+            if !successful {
+                setup.return_after_save = false;
+            } else if setup.return_after_save {
+                self.finish_paper_setup(cx);
+            }
         }
     }
 
     pub(super) fn open_tile(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
         let view = crate::tile::stage(keys, cx);
-        self.mount_bench_stage("Tile preview", "bench-tile", view, window, cx);
+        self.mount_tool(Room::Bench, "Tile preview", view, window, cx);
     }
 
     pub(super) fn open_terrain(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
         let view = crate::terrain::stage(keys, cx);
-        self.mount_bench_stage("Terrain profile", "bench-terrain", view, window, cx);
+        self.mount_tool(Room::Bench, "Terrain profile", view, window, cx);
     }
 
     pub(super) fn open_paper_screens(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(library) = self.desk.library.clone() {
             let keys = super::accessibility::WindowKeys::for_room(self.rooms.scroll.clone());
             let view = crate::paper_screens::stage(library, self.drawing_namer(), keys, window, cx);
-            self.mount_bench_stage("Paper screens", "bench-paper-screens", view, window, cx);
+            cx.subscribe(
+                &view,
+                |this, screens, _: &crate::paper_screens::ArrangeEdition, cx| {
+                    if let Some(stage) = this.rooms.bench.take() {
+                        this.open_portfolio(cx);
+                        this.rooms.paper_setup = Some(PaperSetup {
+                            stage,
+                            screens,
+                            return_after_save: false,
+                        });
+                        this.desk.scroll.set_offset(Default::default());
+                        this.refocus = true;
+                        this.restore_focus =
+                            Some(this.presentation.keys.handle("resume-paper-screens", cx));
+                        cx.notify();
+                    }
+                },
+            )
+            .detach();
+            self.mount_tool(Room::Bench, "Paper screens", view, window, cx);
         }
     }
 
@@ -1070,6 +1170,16 @@ impl Player {
     /// A mounted comparison reads its own state, including edits made after opening it.
     pub(super) fn room_reading_view(&self, cx: &App) -> Option<(String, String)> {
         use crate::printing::escape_html as html;
+        let active = match self.rooms.room {
+            Room::Bench => self.rooms.bench.as_ref(),
+            Room::Easel => self.rooms.easel_tool.as_ref(),
+            _ => None,
+        };
+        if let Some(tool) = active {
+            let mut page = (tool.read)(cx);
+            page.paragraph(format!("{}. Escape returns there.", tool.return_label()));
+            return Some((page.title, page.body));
+        }
         match self.rooms.room {
             Room::Desk => {
                 let lesson = self.lesson();
@@ -1095,12 +1205,7 @@ impl Player {
                 page.push_str("<p>Escape returns to the tool list.</p>");
                 Some(("Bench".into(), page))
             }
-            Room::Easel => {
-                let view = self.rooms.easel_tool.as_ref()?.view.clone();
-                let comparison = view.downcast::<crate::revision::Comparison>().ok()?;
-                Some(("Light table".into(), comparison.read(cx).reading_view(cx)))
-            }
-            Room::FlatFile => None,
+            Room::Easel | Room::FlatFile => None,
         }
     }
 }

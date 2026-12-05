@@ -113,6 +113,10 @@ impl Player {
         cx.notify();
     }
 
+    pub(in crate::player) fn edition_saving(&self) -> bool {
+        self.desk.portfolio.updating
+    }
+
     fn flush_edition(&mut self, cx: &mut Context<Self>) {
         let wall = &mut self.desk.portfolio;
         if wall.updating || wall.edition == wall.saved_order {
@@ -128,6 +132,7 @@ impl Player {
             let _ = this.update(cx, |this, cx| {
                 let wall = &mut this.desk.portfolio;
                 wall.updating = false;
+                let success = result.is_ok();
                 match result {
                     Ok(()) => wall.saved_order = order,
                     Err(error) => {
@@ -141,6 +146,7 @@ impl Player {
                     }
                 }
                 this.flush_edition(cx);
+                this.paper_edition_saved(success, cx);
                 cx.notify();
             });
         })
@@ -468,6 +474,14 @@ impl Player {
                     }
                 })),
         );
+        edition = edition.when(ids.len() >= 3 && !self.arranging_paper_screens(), |panel| {
+            panel.child(
+                self.link("paper-screens", "Paper screen prototype")
+                    .on_click(
+                        cx.listener(|this, _, window, cx| this.open_paper_screens(window, cx)),
+                    ),
+            )
+        });
         let mut wall = div().flex().flex_wrap().gap(crate::theme::GAP_ROW);
         for (position, &id) in ids.iter().enumerate() {
             let Some(drawing) = self.desk.history.iter().find(|d| d.attempt.id == id) else {
@@ -759,7 +773,22 @@ impl Player {
             }
             return ("Field guide panels".into(), body);
         }
-        let mut body = String::from("<h1>Your portfolio</h1><h2>Edition order</h2>");
+        let mut body = String::from("<h1>Your portfolio</h1>");
+        if self.arranging_paper_screens() {
+            body.push_str(&format!("<h2>Choose drawings for paper screens</h2><p>{}</p><p>Return to paper screens when ready.</p>", crate::paper_screens::edition_instruction(self.desk.portfolio.edition.len())));
+        }
+        if self.desk.loading_history {
+            body.push_str("<p>Reading your drawings…</p>");
+            return ("Your portfolio".into(), body);
+        }
+        if self.desk.history.is_empty() {
+            body.push_str("<p>Save a drawing from a lesson to start your portfolio. Open lesson on Easel.</p>");
+            if self.desk.portfolio.loaded {
+                body.push_str("<p>Foldable field guide · blank</p>");
+            }
+            return ("Your portfolio".into(), body);
+        }
+        body.push_str("<h2>Edition order</h2>");
         let ids = &self.desk.portfolio.edition;
         if ids.is_empty() {
             body.push_str("<p>Choose drawings for the edition from the portfolio.</p>");
@@ -797,18 +826,48 @@ impl Player {
                     })
             })
             .collect();
-        let panel = div()
-            .flex()
-            .flex_col()
-            .gap(crate::theme::GAP_BLOCK)
-            .when(self.desk.library.is_some(), |panel| {
-                panel.child(
-                    self.link("paper-screens", "Paper screen prototype")
-                        .on_click(
-                            cx.listener(|this, _, window, cx| this.open_paper_screens(window, cx)),
-                        ),
+        let mut panel = div().flex().flex_col().gap(crate::theme::GAP_BLOCK);
+        if self.arranging_paper_screens() {
+            panel = panel
+                .child(heading(
+                    "setup-paper-screens",
+                    2,
+                    "Choose drawings for paper screens",
+                ))
+                .child(words(
+                    "paper-progress",
+                    crate::paper_screens::edition_instruction(filters.edition.len()),
+                ))
+                .child(
+                    self.link("resume-paper-screens", "Return to paper screens")
+                        .on_click(cx.listener(|this, _, _, cx| this.finish_paper_setup(cx))),
+                );
+        }
+        if self.desk.loading_history {
+            return panel.child(words("loading", "Reading your drawings…"));
+        }
+        if self.desk.history.is_empty() {
+            return panel
+                .child(words(
+                    "portfolio-first-drawing",
+                    "Save a drawing from a lesson to start your portfolio.",
+                ))
+                .child(
+                    self.link("portfolio-easel", "Open lesson on Easel")
+                        .on_click(cx.listener(|this, _, win, cx| {
+                            this.show_room(crate::player::shell::Room::Easel, false, win, cx)
+                        })),
                 )
-            })
+                .when(filters.loaded, |panel| {
+                    panel.child(
+                        self.link("atlas-booklet", "Foldable field guide · blank")
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.export_field_guide(window, cx)
+                            })),
+                    )
+                });
+        }
+        panel = panel
             .child(self.edition_view(cx))
             .child(
                 heading("all-drawings", 2, "All drawings")
@@ -817,9 +876,6 @@ impl Player {
                     .text_xl(),
             )
             .child(self.filter_controls(cx));
-        if self.desk.loading_history {
-            return panel.child(words("loading", "Reading your drawings…"));
-        }
         if visible.is_empty() {
             return panel.child(words("no-match", "No drawings match these filters."));
         }

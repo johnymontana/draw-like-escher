@@ -389,6 +389,69 @@ impl SecondLook {
         cx.notify();
     }
 }
+impl crate::tool_reading::ReadableTool for SecondLook {
+    fn reading(&self, cx: &App) -> crate::tool_reading::ToolReading {
+        let mut page = crate::tool_reading::ToolReading::new("Review this drawing");
+        page.paragraph(&self.lesson_label);
+        if let Some(workshop) = self.workshop {
+            page.paragraph(workshop.paper_test());
+        }
+        for (name, input) in [
+            ("Drawing", &self.drawing),
+            ("Matching reference", &self.reference),
+            ("Local coach model", &self.pack),
+        ] {
+            let selected = !input.read(cx).value().trim().is_empty();
+            page.paragraph(format!(
+                "{name}: {}.",
+                if selected {
+                    "selected"
+                } else {
+                    "none selected"
+                }
+            ));
+        }
+        page.paragraph(format!(
+            "What were you trying to show? {}",
+            self.intent.read(cx).value()
+        ));
+        page.paragraph(&self.status);
+        match &self.result {
+            Some(Review::Feedback { advice, .. }) => {
+                page.heading("Suggestion from the local coach");
+                page.paragraph(&advice.observation);
+                page.paragraph(&advice.experiment);
+                page.paragraph(&advice.check);
+            }
+            Some(Review::ClearerView(message) | Review::AuthoredCheck(message)) => {
+                page.paragraph(message)
+            }
+            None => {}
+        }
+        page.heading("Authored self-check");
+        page.paragraph(&self.criterion);
+        if let Some(image) = &self.illustration {
+            page.image(image, "Self-check illustration");
+        }
+        for review in &self.kept {
+            page.heading("Kept suggestion");
+            page.paragraph(&review.observation);
+            page.paragraph(&review.experiment);
+            page.paragraph(&review.check);
+            for (id, caption) in &self.revisions {
+                if self
+                    .attached
+                    .get(&review.id)
+                    .is_some_and(|ids| ids.contains(id))
+                {
+                    page.paragraph(format!("Revision attached: {caption}"));
+                }
+            }
+        }
+        page
+    }
+}
+
 impl Render for SecondLook {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div()
@@ -399,7 +462,7 @@ impl Render for SecondLook {
             .flex_col()
             .gap(crate::theme::GAP_BLOCK)
             .child(
-                heading("review-title", 1, "Review a drawing")
+                heading("review-title", 1, "Review this drawing")
                     .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_3xl(),
             )

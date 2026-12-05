@@ -42,6 +42,8 @@ fn relevant(pack: &Pack, lesson: usize, stage: usize) -> Option<Entry> {
         .map(|(i, _)| (i, 0))
 }
 
+const WARMUP_INSTRUCTIONS: &str = "Three lines, then three ellipses. Rehearse twice in the air and draw on three. Choose Play when ready, or advance the counted stills at your own pace.";
+
 pub(crate) struct Techniques {
     pack: Arc<Pack>,
     selected: Option<Entry>,
@@ -123,6 +125,72 @@ impl Techniques {
 impl Focusable for Techniques {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()
+    }
+}
+
+impl crate::tool_reading::ReadableTool for Techniques {
+    fn reading(&self, cx: &App) -> crate::tool_reading::ToolReading {
+        if let Some(glossary) = self.glossary {
+            let mut page = crate::tool_reading::ToolReading::new("Illustrated glossary");
+            match glossary {
+                glossary::Page::Index => {
+                    for (term, _) in self.pack.glossary() {
+                        page.paragraph(&term.term);
+                    }
+                }
+                glossary::Page::Term(index) => {
+                    if let Some((term, asset)) = self.pack.glossary().nth(index) {
+                        page.heading(&term.term);
+                        page.paragraph(&term.definition);
+                        page.image(&asset.file, &asset.description);
+                        page.paragraph(&term.observation);
+                        page.paragraph(&asset.attribution);
+                    }
+                }
+            }
+            return page;
+        }
+        if let Some(index) = self.master_study {
+            let mut page = crate::tool_reading::ToolReading::new("Master studies");
+            if let Some((asset, study)) = self
+                .pack
+                .lessons
+                .iter()
+                .flat_map(|unit| &unit.assets)
+                .filter_map(|a| a.master_study.as_ref().map(|s| (a, s)))
+                .nth(index)
+            {
+                page.heading(&study.title);
+                page.paragraph("Copy a 5 cm detail.");
+                page.image(&asset.file, &asset.description);
+                page.paragraph(&study.prompt);
+                page.paragraph(&asset.attribution);
+                page.paragraph(&asset.rights);
+                page.paragraph(&asset.source);
+            }
+            return page;
+        }
+        let mut page = crate::tool_reading::ToolReading::new(if self.warmup {
+            "One-minute warm-up"
+        } else {
+            "Technique library"
+        });
+        if self.warmup {
+            page.paragraph(WARMUP_INSTRUCTIONS);
+        }
+        if self.listing {
+            for unit in self.pack.lessons.iter().filter(|l| !l.demos.is_empty()) {
+                page.heading(&unit.title);
+                for demo in &unit.demos {
+                    page.paragraph(&demo.demonstration.title);
+                }
+            }
+        } else if let Some(demo) = &self.demo {
+            demo.read(cx).read_current(&mut page, cx);
+        } else {
+            page.paragraph("This lesson pack has no demonstrations.");
+        }
+        page
     }
 }
 
@@ -288,7 +356,7 @@ impl Render for Techniques {
             format!("Choose a technique · {count}")
         };
         if self.warmup {
-            body = body.child(words("warmup-instructions", "Three lines, then three ellipses. Rehearse twice in the air and draw on three. Choose Play when ready, or advance the counted stills at your own pace."));
+            body = body.child(words("warmup-instructions", WARMUP_INSTRUCTIONS));
         } else {
             body = body.child(
                 self.keys

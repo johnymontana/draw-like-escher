@@ -21,6 +21,7 @@ mod technique_library;
 mod terrain;
 mod theme;
 mod tile;
+mod tool_reading;
 mod trouble;
 
 use gpui::{

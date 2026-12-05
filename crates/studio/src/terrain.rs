@@ -580,6 +580,25 @@ fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
         .child(label)
 }
 
+impl crate::tool_reading::ReadableTool for Terrain {
+    fn reading(&self, _: &App) -> crate::tool_reading::ToolReading {
+        let mut page = crate::tool_reading::ToolReading::new("Terrain profile");
+        page.paragraph(self.describe());
+        page.paragraph("Use West to east or mark two endpoints for a new path. Arrows move the cursor and Space places a mark.");
+        page.paragraph(format!("{} crossing ticks placed.", self.ticks.len()));
+        page.paragraph(&self.message);
+        if let Some(profile) = self.profile.as_ref().filter(|_| self.checked) {
+            page.heading("Checked profile");
+            page.paragraph(profile.report());
+        }
+        for (i, profile) in self.saved.iter().enumerate() {
+            page.heading(&format!("Recorded path {}", i + 1));
+            page.paragraph(profile.report());
+        }
+        page
+    }
+}
+
 impl Render for Terrain {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.keys.embedded_frame("terrain-tool", &self.focus, Some("Terrain")).size_full().p(crate::theme::CANVAS_WINDOW_PAD).bg(rgb(crate::theme::SURFACE)).text_color(rgb(crate::theme::TEXT_TOOL)).flex().flex_col().gap(crate::theme::GAP_ROW)
