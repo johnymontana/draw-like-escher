@@ -19,6 +19,42 @@ use super::{Command, Player, stage_name};
 use crate::theme::rgb;
 use gpui::{prelude::*, *};
 
+struct BenchTool {
+    id: &'static str,
+    title: &'static str,
+    task: &'static str,
+    example: (&'static str, &'static str),
+    open: fn(&mut Player, &mut Window, &mut Context<Player>),
+    needs_library: bool,
+}
+
+const BENCH_TOOLS: [BenchTool; 3] = [
+    BenchTool {
+        id: "bench-tile",
+        title: "Tile preview",
+        task: "Trace one tile and see where the neighboring edges meet.",
+        example: ("escher-tile", "nine"),
+        open: Player::open_tile,
+        needs_library: false,
+    },
+    BenchTool {
+        id: "bench-terrain",
+        title: "Terrain profile",
+        task: "Mark a path across a hill and compare its rise with your pencil profile.",
+        example: ("maps-contours", "profile"),
+        open: Player::open_terrain,
+        needs_library: false,
+    },
+    BenchTool {
+        id: "bench-paper-screens",
+        title: "Paper screens",
+        task: "Arrange your pencil screens in order and hand the first one to a reader.",
+        example: ("ui-reader", "reader"),
+        open: Player::open_paper_screens,
+        needs_library: true,
+    },
+];
+
 /// One of the studio's four rooms, in rail order.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Room {
@@ -631,7 +667,7 @@ impl Player {
         }
         self.presentation.keys.region(Some(&self.rooms.scroll));
         let (title, body) = match self.rooms.room {
-            Room::Bench => ("Bench", self.bench(cx)),
+            Room::Bench => ("Bench", self.bench(window, cx)),
             _ => ("Desk", self.desk_home(cx)),
         };
         let rem = f32::from(window.rem_size());
@@ -931,17 +967,79 @@ impl Player {
         }
     }
 
-    fn bench(&self, cx: &mut Context<Self>) -> Div {
-        div().flex().flex_col().gap(crate::theme::GAP_SECTION)
-            .child(words("bench-introduction", "Repeat a tile, measure the rise of a hill, or try a paper interface with a reader."))
-            .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW)
-                .child(self.button_face("bench-tile", "Tile preview", false)
-                    .on_click(cx.listener(|this, _, window, cx| this.open_tile(window, cx))))
-                .child(self.button_face("bench-terrain", "Terrain profile", false)
-                    .on_click(cx.listener(|this, _, window, cx| this.open_terrain(window, cx))))
-                .when(self.desk.library.is_some(), |row| row.child(
-                    self.button_face("bench-paper-screens", "Paper screens", false)
-                        .on_click(cx.listener(|this, _, window, cx| this.open_paper_screens(window, cx))))))
+    fn bench_tools(&self) -> impl Iterator<Item = &'static BenchTool> {
+        BENCH_TOOLS
+            .iter()
+            .filter(|t| !t.needs_library || self.desk.library.is_some())
+    }
+
+    fn bench(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let narrow = self.room_width(window) / f32::from(window.rem_size()) < 29.;
+        div()
+            .flex()
+            .flex_col()
+            .gap(crate::theme::GAP_BLOCK)
+            .children(self.bench_tools().map(|tool| {
+                let art = self
+                    .pack
+                    .lesson(tool.example.0)
+                    .and_then(|l| l.asset(tool.example.1));
+                self.presentation
+                    .keys
+                    .control(tool.id, tool.title)
+                    .aria_description(tool.task)
+                    .cursor_pointer()
+                    .map(crate::theme::sheet)
+                    .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
+                    .p(crate::theme::INSET_PAD)
+                    .flex()
+                    .gap(crate::theme::GAP_BLOCK)
+                    .map(|el| {
+                        if narrow {
+                            el.flex_col()
+                        } else {
+                            el.items_center()
+                        }
+                    })
+                    .when_some(art, |el, art| {
+                        el.child(
+                            div()
+                                .relative()
+                                .flex_none()
+                                .map(|el| {
+                                    if narrow {
+                                        el.w_full()
+                                    } else {
+                                        el.w(crate::theme::DESK_PHOTO_WIDTH)
+                                    }
+                                })
+                                .h(crate::theme::DESK_PHOTO_HEIGHT)
+                                .child(
+                                    img(art.file.clone())
+                                        .absolute()
+                                        .inset_0()
+                                        .size_full()
+                                        .object_fit(ObjectFit::Contain),
+                                ),
+                        )
+                    })
+                    .child(
+                        div()
+                            .min_w_0()
+                            .flex_1()
+                            .flex()
+                            .flex_col()
+                            .gap(crate::theme::GAP_TIGHT)
+                            .child(
+                                div()
+                                    .font_family(crate::theme::DISPLAY_FAMILY)
+                                    .text_xl()
+                                    .child(tool.title),
+                            )
+                            .child(div().text_sm().child(tool.task)),
+                    )
+                    .on_click(cx.listener(move |this, _, window, cx| (tool.open)(this, window, cx)))
+            }))
     }
 
     /// The reading view of the Desk or the Bench; `None` in the other rooms.
@@ -960,10 +1058,18 @@ impl Player {
                     ),
                 ))
             }
-            Room::Bench => Some((
-                "Bench".into(),
-                "<h1>Bench</h1><p>The workshop tools for the tessellation, map and paper lessons: Tile preview, Terrain profile and Paper screens. Each tool opens on the Bench. Escape returns to the tool list.</p>".into(),
-            )),
+            Room::Bench => {
+                let mut page = String::from("<h1>Bench</h1>");
+                for tool in self.bench_tools() {
+                    page.push_str(&format!(
+                        "<h2>{}</h2><p>{}</p>",
+                        html(tool.title),
+                        html(tool.task)
+                    ));
+                }
+                page.push_str("<p>Escape returns to the tool list.</p>");
+                Some(("Bench".into(), page))
+            }
             Room::Easel | Room::FlatFile => None,
         }
     }

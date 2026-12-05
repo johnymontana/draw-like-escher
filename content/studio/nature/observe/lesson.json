@@ -1,6 +1,6 @@
 {
   "id": "nature-observe",
-  "version": 3,
+  "version": 4,
   "title": "Look twice at one leaf",
   "skills": [
     "close-observation"
@@ -68,6 +68,16 @@
       "id": "rewrite",
       "kind": "revision",
       "headline": "Rewrite one vague note with a place and count",
+      "troubleshooting": {
+        "symptom": "My field note could describe any leaf",
+        "cause": "A word such as “interesting” gives a reader nowhere to look. Touch one feature with the pencil tip, then count it or locate it along an edge.",
+        "drill": "Locate one field mark",
+        "phrases": [
+          "vague field note",
+          "any leaf",
+          "vague observation"
+        ]
+      },
       "prompt": "Replace one vague phrase with a location and a count, color or length. Point from the words to the feature with a fine leader line.",
       "criterion": "check-observe"
     },

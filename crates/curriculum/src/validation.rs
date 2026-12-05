@@ -84,6 +84,13 @@ pub(crate) fn refuse_format_2(lesson: &serde_json::Value) -> Result<()> {
             }
         }
     }
+    if lesson
+        .get("transfer")
+        .and_then(|t| t.get("supporting_criteria"))
+        .is_some()
+    {
+        needs("transfer.supporting_criteria".to_owned())?;
+    }
     if lesson.get("left_hand_text").is_some() {
         needs("left_hand_text".to_string())?;
     }
@@ -357,7 +364,15 @@ impl Lesson {
             !self.transfer.prompt.trim().is_empty(),
             "transfer prompt is empty"
         );
-        referenced(&criteria, &self.transfer.criterion, "transfer criterion")
+        referenced(&criteria, &self.transfer.criterion, "transfer criterion")?;
+        if let Some(supporting) = &self.transfer.supporting_criteria {
+            let mut used = HashSet::from([self.transfer.criterion.as_str()]);
+            for id in supporting {
+                referenced(&criteria, id, "supporting criterion")?;
+                insert_id(&mut used, id, "supporting criterion")?;
+            }
+        }
+        Ok(())
     }
 }
 

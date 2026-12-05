@@ -198,6 +198,8 @@ pub struct Transfer {
     pub id: String,
     pub prompt: String,
     pub criterion: String,
+    /// Checks that also apply on the independent sheet. Older packs include all other skills.
+    pub supporting_criteria: Option<Vec<String>>,
 }
 
 fn read<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {

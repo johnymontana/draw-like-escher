@@ -109,7 +109,14 @@ fn render(lesson: &Lesson, left_hand: bool) -> Result<String> {
     write!(body, "<li>{}</li>", html(&primary.prompt))?;
     // Keep the other skills in a multi-part project. Guided alternatives for the
     // same skill refer to the example and belong on the preceding sheets.
-    for criterion in lesson.criteria.iter().filter(|c| c.skill != primary.skill) {
+    for criterion in lesson
+        .criteria
+        .iter()
+        .filter(|c| match &lesson.transfer.supporting_criteria {
+            Some(ids) => ids.contains(&c.id),
+            None => c.skill != primary.skill,
+        })
+    {
         write!(body, "<li>{}</li>", html(&criterion.prompt))?;
     }
     body.push_str("</ul><p>Page and date ___________________________</p><p>Which mark would you change on your next attempt?</p></section>");
@@ -163,6 +170,12 @@ mod tests {
         for (id, guided_id, transfer_id, subject) in [
             ("escher-pivot", "check-pivot", "half-turn", "half-turn"),
             ("ui-flow", "check-flow", "missing-sketch", "map sketch"),
+            (
+                "ui-alternatives",
+                "check-alternatives",
+                "refill-choice",
+                "refill",
+            ),
             ("ui-project", "check-project", "landmark-repair", "landmark"),
             (
                 "maps-project",
@@ -190,6 +203,11 @@ mod tests {
             assert!(guided.contains(&html(&old.prompt)));
             assert!(independent.contains(&html(&new.prompt)));
             assert!(!independent.contains(&html(&old.prompt)));
+            if id == "ui-alternatives" {
+                assert!(!independent.contains(&html(
+                    &lesson.criterion("read-negative-space").unwrap().prompt
+                )));
+            }
             if id == "maps-project" {
                 assert!(
                     independent

@@ -606,7 +606,13 @@ mod tests {
     fn a_card_carries_the_check_for_its_own_subject() {
         let pack =
             Pack::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/studio")).unwrap();
-        for id in ["escher-pivot", "ui-flow", "ui-project", "maps-project"] {
+        for id in [
+            "escher-pivot",
+            "ui-flow",
+            "ui-alternatives",
+            "ui-project",
+            "maps-project",
+        ] {
             let lesson = pack.lesson(id).unwrap();
             let guided = escape_html(&lesson.criteria[0].prompt);
             let independent =

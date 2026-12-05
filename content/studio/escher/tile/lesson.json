@@ -1,6 +1,6 @@
 {
   "id": "escher-tile",
-  "version": 3,
+  "version": 4,
   "title": "A tile that travels in a straight line",
   "skills": [
     "translation-tiling"
@@ -78,6 +78,16 @@
       "id": "repair",
       "kind": "revision",
       "headline": "Match the attachment heights and retrace the seams",
+      "troubleshooting": {
+        "symptom": "My tile has a gap",
+        "cause": "The cutout may have turned over or shifted along the edge. Match its two endpoints on a strip of paper, keeping the top arrow upright.",
+        "drill": "Realign the tile seam",
+        "phrases": [
+          "tile has a gap",
+          "tile does not fit",
+          "tile overlaps"
+        ]
+      },
       "prompt": "Compare the two attachment heights with a paper strip. Realign the cutout, repair the seam and trace the center and its neighbors again.",
       "criterion": "check-tile"
     },

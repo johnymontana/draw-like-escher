@@ -1,6 +1,6 @@
 {
   "id": "ui-hierarchy",
-  "version": 4,
+  "version": 5,
   "title": "Make the first action visible",
   "skills": [
     "visual-hierarchy",
@@ -83,6 +83,16 @@
       "id": "change",
       "kind": "revision",
       "headline": "Lift one competing mark and widen one gap",
+      "troubleshooting": {
+        "symptom": "My reader misses the first action",
+        "cause": "Several dark marks may compete. Squint at the thumbnail and point to the first dark shape you see.",
+        "drill": "Quiet a competing mark",
+        "phrases": [
+          "misses the first action",
+          "buttons compete",
+          "misses the button"
+        ]
+      },
       "prompt": "Choose the version whose task was harder to locate. Lift one competing mark and enlarge one gap. Keep the positions of everything else.",
       "criterion": "check-hierarchy"
     },

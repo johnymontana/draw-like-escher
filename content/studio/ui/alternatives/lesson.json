@@ -1,6 +1,6 @@
 {
   "id": "ui-alternatives",
-  "version": 4,
+  "version": 5,
   "title": "Eight ways to save a field note",
   "skills": [
     "interface-alternatives",
@@ -18,7 +18,16 @@
       "source": "Original instructional drawing for this exercise. Editable source in art/eight.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
-      "description": "Eight pencil frames in two rows. Dark blocks denote actions, narrow strokes content. The examples vary top and bottom actions, split panels, grouped controls and an action inside a card."
+      "description": "A landscape sheet opened flat. Three vertical creases and one horizontal crease divide it into two rows of four blank thumbnail spaces."
+    },
+    {
+      "id": "field-thumbnails",
+      "path": "art/field-thumbnails.jpg",
+      "creator": "Drawing Studio using OpenAI ImageGen",
+      "source": "Generated teaching photograph of an imagined graphite design sheet, December 5, 2026. Prompt and inspection recorded in docs/reviews/2026-12-05-studio.md.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated pencil study",
+      "description": "Two graphite thumbnails. On the left a finch fills a note above a dark Save button. On the right a tick belongs to the finch row; two lighter rows below have empty boxes."
     },
     {
       "id": "copies",
@@ -58,6 +67,12 @@
       "id": "read-negative-space",
       "skill": "negative-space",
       "prompt": "Cover the labels. Can you point to a gap that groups Save with the observation and a wider gap separating the next task?"
+    },
+    {
+      "id": "refill-choice",
+      "skill": "interface-alternatives",
+      "label": "Mark a refill stop",
+      "prompt": "Given only the refill task, where was the first touch on each sketch? Show which stop each action would record. What difference in grouping or action made it clear?"
     }
   ],
   "steps": [
@@ -65,35 +80,35 @@
       "id": "task",
       "kind": "example",
       "headline": "Fold a sheet into eight tiny screens",
-      "prompt": "Write the task on a scrap: “I saw a bird. Keep the observation before it flies.” Fold another sheet in half three times. Unfold it to make eight tiny screens.",
+      "prompt": "Turn a sheet sideways. Fold it in half twice in the same direction, then once across. Open it to two rows of four. On a scrap write “Keep this bird sighting before it flies.”",
       "asset": "eight"
     },
     {
       "id": "variants",
       "kind": "example",
-      "headline": "Compare where each example puts its dark action",
-      "prompt": "Read the dark block as an action and the short strokes as content. Compare a top action with a bottom bar. Compare a side panel with an action beside the sketch.",
-      "asset": "eight"
+      "headline": "Trace what a single touch would keep",
+      "prompt": "Trace from the full-page finch to Save. On the list, trace from the tick back to its row. Which bird does it belong to? Does it mean selected or already saved? Keep that question for the reader trial.",
+      "asset": "field-thumbnails"
     },
     {
       "id": "eight",
       "kind": "practice",
-      "headline": "Sketch a different save position in each box",
-      "prompt": "Spend half a minute in each box. Try top, bottom, beside the drawing, inside the note, on a separate card, beside the time, grouped with location, and a two-choice row. Label the save target in each.",
+      "headline": "Invent eight ways to keep the same sighting",
+      "prompt": "In each box draw only enough to try one action. Start with a big mark for a quick capture. In another box attach the action to one item. Invent the others. Vary what gets kept or when you add detail. Leave the bird as a few pencil strokes.",
       "minutes": 4
     },
     {
       "id": "copies",
       "kind": "error",
       "headline": "Circle a box that differs only in decoration",
-      "prompt": "Look for two boxes that differ only in decoration. Cover the text. If the same regions remain in the same positions, circle the duplicate.",
+      "prompt": "Look for two boxes that differ only in decoration. Cover their labels and try the action. If the same action keeps the same thing at the same time, in the same place, circle the duplicate.",
       "asset": "copies"
     },
     {
       "id": "regroup",
       "kind": "revision",
-      "headline": "Redraw the duplicate with Save in a new place",
-      "prompt": "In the duplicate, move Save beside the observation or give it a separate full-width row. Leave the older thumbnail visible.",
+      "headline": "Redraw one duplicate to change the choice",
+      "prompt": "Keep the duplicate. On a scrap put Save beside one sighting, then try a bar that saves the whole page. Use the darker pencil mark for the action. With two sightings on the page, point to what each version would keep.",
       "asset": "regroup",
       "criterion": "check-alternatives"
     },
@@ -108,14 +123,15 @@
     {
       "id": "compare",
       "kind": "self_check",
-      "headline": "Test two thumbnails: ask where a reader would save",
-      "prompt": "Name what moves or belongs together in each of the eight. Show two thumbnails to a reader and ask where they would save. When working alone, trace the route from drawing to action.",
+      "headline": "Test the first touch on two different sketches",
+      "prompt": "Choose two sketches that work differently. Give a reader the task on your scrap and one sketch at a time. Mark the first touch with a dot. Ask what they thought it would keep. Alone, trace both paths and label it a solo trial.",
       "criterion": "check-alternatives"
     }
   ],
   "transfer": {
     "id": "independent",
-    "prompt": "On a blank sheet sketch eight ways to mark a water refill stop on a route. Change grouping or action placement each time. Mark the two most distinct.",
-    "criterion": "check-alternatives"
+    "prompt": "Sketch eight ways to mark a water refill stop on a route. Choose two that work differently, put a second stop on each and ask a reader to mark today’s refill. Record the first touch on each. Working alone, trace the two choices and mark the trial as solo.",
+    "criterion": "refill-choice",
+    "supporting_criteria": []
   }
 }

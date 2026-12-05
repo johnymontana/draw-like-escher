@@ -131,7 +131,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
 | 1 | `task` | example | illustrated | `eight` |
-| 2 | `variants` | example | illustrated | `eight` |
+| 2 | `variants` | example | illustrated | `field-thumbnails` · generated graphite comparison |
 | 3 | `eight` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
 | 4 | `copies` | error | illustrated | `copies` · new, AI-drawn, awaiting illustrator review |
 | 5 | `regroup` | revision | illustrated | `regroup` · new, AI-drawn, awaiting illustrator review |

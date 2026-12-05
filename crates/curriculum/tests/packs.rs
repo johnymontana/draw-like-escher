@@ -563,6 +563,20 @@ fn a_step_opens_its_demonstration_at_a_chosen_still() {
 }
 
 #[test]
+fn independent_packet_checks_reference_distinct_local_criteria() {
+    let (dir, path, mut lesson, _, _) = draft_format_2();
+    let primary = lesson["transfer"]["criterion"].clone();
+    for (checks, error) in [
+        (json!([primary]), "duplicate ID"),
+        (json!(["absent"]), "unknown reference"),
+    ] {
+        lesson["transfer"]["supporting_criteria"] = checks;
+        write(&path, &lesson);
+        assert!(load_error(dir.path()).contains(error));
+    }
+}
+
+#[test]
 fn tools_check_a_demonstration_without_a_pack_and_get_the_loaders_messages() {
     let file = fixtures("format-2").join("strip/near-edge.demo.json");
     let loaded = Demonstration::load(&file).unwrap();
@@ -935,7 +949,26 @@ fn a_question_opens_only_one_matching_authored_check() {
     assert_eq!(pack.lessons[lesson].id, "values");
     assert_eq!(pack.lessons[lesson].steps[step].id, "three-planes");
     assert_eq!(guide.drill, "Group three values");
+    for (phrase, expected_lesson, expected_step) in [
+        ("tile does not fit", "escher-tile", "repair"),
+        ("vague observation", "nature-observe", "rewrite"),
+        ("wrong fork", "maps-landmarks", "swap"),
+        ("buttons compete", "ui-hierarchy", "change"),
+    ] {
+        let (lesson, step, _) = pack
+            .troubleshooting()
+            .nth(pack.question_hint(phrase).unwrap())
+            .unwrap();
+        assert_eq!(
+            (
+                &*pack.lessons[lesson].id,
+                &*pack.lessons[lesson].steps[step].id
+            ),
+            (expected_lesson, expected_step)
+        );
+    }
     for unrelated in [
+        "wrong fork and buttons compete",
         "",
         "What is the tire pressure?",
         "cup looks flattened",

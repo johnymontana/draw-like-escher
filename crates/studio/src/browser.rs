@@ -682,7 +682,24 @@ impl Player {
                 browser.question_events = Some(events);
             }
         }
-        self.show_guide(Some(0), cx);
+        let index = self.browser.as_ref().and_then(|browser| {
+            let selected = browser.selected;
+            let topic = &self.pack.lessons[selected].topic;
+            self.pack
+                .troubleshooting()
+                .enumerate()
+                .min_by_key(|(_, (lesson, _, _))| {
+                    if *lesson == selected {
+                        0
+                    } else if topic.is_some() && &self.pack.lessons[*lesson].topic == topic {
+                        1
+                    } else {
+                        2
+                    }
+                })
+                .map(|(index, _)| index)
+        });
+        self.show_guide(index, cx);
     }
 
     fn find_hint(&mut self, cx: &mut Context<Self>) {
@@ -783,13 +800,6 @@ impl Player {
                             "No single authored check matched. Choose a symptom below.",
                         ))
                     })
-                    .child(
-                        div()
-                            .flex()
-                            .flex_wrap()
-                            .gap(crate::theme::GAP_ROW)
-                            .children(choices),
-                    )
                     .when(!browser.no_hint, |panel| {
                         panel.child(
                             div()
@@ -820,6 +830,13 @@ impl Player {
                                 ),
                         )
                     })
+                    .child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap(crate::theme::GAP_ROW)
+                            .children(choices),
+                    )
                     .child(
                         self.catalog_button("back-to-catalog", "Return to lessons", false)
                             .self_start()

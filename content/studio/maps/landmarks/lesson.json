@@ -1,6 +1,6 @@
 {
   "id": "maps-landmarks",
-  "version": 3,
+  "version": 4,
   "title": "Three marks for a stranger",
   "skills": [
     "landmark-selection"
@@ -77,6 +77,16 @@
       "id": "swap",
       "kind": "revision",
       "headline": "Restore one landmark at the fork and exaggerate it",
+      "troubleshooting": {
+        "symptom": "My reader takes the wrong fork",
+        "cause": "A repeated landmark may identify two places. Use your finger to follow the line to the choice. Check whether one feature distinguishes that turn.",
+        "drill": "Redraw the fork landmark",
+        "phrases": [
+          "wrong fork",
+          "wrong branch",
+          "map is confusing"
+        ]
+      },
       "prompt": "Restore one distinctive landmark at the fork. Exaggerate the one visible feature that lets a stranger recognize it. Keep a thin line for the unused branch.",
       "asset": "clock-fork"
     },
