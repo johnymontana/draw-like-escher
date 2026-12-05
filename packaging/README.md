@@ -34,7 +34,7 @@ cp -R dist/drawing-studio/share/icons/hicolor "$HOME/.local/share/icons/"
 
 Every studio window sets the Wayland app ID and the X11 window class `org.drawlikeescher.DrawingStudio`, so the running app and its tool windows show the same icon. The icon source and its provenance are in `crates/studio/assets/icon`.
 
-The app selects Wayland or X11 from the session and requires a Vulkan driver with presentation support. To check either presentation backend, start the desktop entry on that session, draw two paper studies or import a photo, quit, and reopen the sketchbook. On each session, also drag a PNG and a JPEG from the file manager onto the record form and save each, and drop a text file to see the refusal message. Select each saved study for comparison. For an automated Wayland run, use the repository’s `qa/wayland_smoke.py` on the **installed** executable.
+The app selects Wayland or X11 from the session and requires a Vulkan driver with presentation support. To check either presentation backend, start the desktop entry on that session, draw two paper studies or import a photo, quit, and reopen the sketchbook. On each session, drag a PNG and a JPEG from the file manager onto the record form and save each. Confirm each numbered receipt appears on the same lesson step. Drop a text file to check the refusal message. In the Sketchbook, open one saved page, choose **Compare with another drawing**, then open the second page and verify both on the Light table. For an automated Wayland run, use the repository’s `qa/wayland_smoke.py` on the **installed** executable.
 
 ## macOS
 

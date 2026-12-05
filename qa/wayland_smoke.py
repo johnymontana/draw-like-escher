@@ -25,10 +25,10 @@ GLOBALS = [
     ("wl_compositor", 6), ("wl_seat", 8), ("wl_output", 4),
     ("xdg_wm_base", 5), ("wl_shm", 1), ("wl_data_device_manager", 3),
 ]
-KEYS = {"f9": 67, "f6": 64, "f5": 63, "f8": 66, "f10": 68, "d": 32, "home": 102, "end": 107, "pagedown": 109, "pageup": 104, "tab": 15, "f1": 59, "f2": 60, "left": 105, "right": 106, "h": 35, "r": 19, "esc": 1, "+": 13,
+KEYS = {"f5": 63, "f9": 67, "f6": 64, "f8": 66, "f10": 68, "d": 32, "home": 102, "end": 107, "pagedown": 109, "pageup": 104, "tab": 15, "f1": 59, "f2": 60, "left": 105, "right": 106, "h": 35, "r": 19, "esc": 1, "+": 13,
         "-": 12, "space": 57, "l": 38, "down": 108, "up": 103, "enter": 28, "i": 23,
         "p": 25, "k": 37, "v": 47, "c": 46, "g": 34, "e": 18, "t": 20, "backspace": 14, "s": 31, "b": 48}
-CHORDS = {"desk": (29, 4, 2), "easel": (29, 4, 3), "flat-file": (29, 4, 4), "bench": (29, 4, 5),
+CHORDS = {"desk": (29, 4, 2), "easel": (29, 4, 3), "sketchbook": (29, 4, 4), "flat-file": (29, 4, 4), "bench": (29, 4, 5),
           "alt-f": (56, 8, 33), "alt-t": (56, 8, 20), "alt-c": (56, 8, 46), "quit": (29, 4, 16), "selectall": (29, 4, 30), "save": (29, 4, 28),
           "shift-k": (42, 1, 37), "shift-tab": (42, 1, 15), "larger": (29, 4, 13), "smaller": (29, 4, 12), "normal-type": (29, 4, 11)}
 TYPING = {key: start + index for start, row in
