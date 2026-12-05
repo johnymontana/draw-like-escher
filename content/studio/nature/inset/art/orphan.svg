@@ -1,1 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" role="img" aria-labelledby="title desc"><title id="title">Find the missing connection</title><desc id="desc">The enlarged vein patch sits beside a leaf with no locator box or scale. Its position and enlargement are ambiguous.</desc><rect width="720" height="340" fill="#faf7ef"/><g transform="translate(25 60) scale(1.42)"><path d="M 15 92 Q 12 42 122 7 Q 120 75 15 92 Z" fill="#d4d5c6" stroke="#383831" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M 2 104 L 113 15" fill="none" stroke="#545a4c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M 25 64 L 30 81 L 51 84" fill="none" stroke="#676d5f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M 44 49 L 49 66 L 70 69" fill="none" stroke="#676d5f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M 63 34 L 68 51 L 89 54" fill="none" stroke="#676d5f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M 82 19 L 87 36 L 108 39" fill="none" stroke="#676d5f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /></g><rect x="385" y="88" width="204" height="122" fill="none" stroke="#416956" stroke-width="1.8"/><path d="M 390 195 L 470 133 L 528 130 L 568 97 M 453 145 L 443 111 M 482 132 L 531 157" fill="none" stroke="#383831" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="42" y="282" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#3e443c">An isolated inset loses its location.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Locate a loose detail</title>
+  <desc id="desc">The same whole leaf and a cropped fork sit apart. The crop has no locator, leaders or scale bars. Its branch directions suggest a patch, but its size cannot be recovered from this card.</desc>
+  <rect x="0" y="0" width="720" height="320" fill="#faf8f1" stroke="none" stroke-width="1.3" />
+  <g transform="translate(40 26) scale(1.2)">
+    <path d="M70 4 C88 21 112 40 123 60 L111 59 L126 77 C135 109 114 143 70 160 C38 149 15 129 13 101 C10 66 40 26 70 4 Z" fill="#d6dac3" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M69 180 Q73 146 71 121 Q68 73 70 4" fill="none" stroke="#363a35" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M71 124 Q47 112 29 87" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M70 101 Q48 89 31 61" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M69 77 Q53 65 44 40" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M69 52 Q61 39 58 25" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M71 132 Q97 122 119 92" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M70 99 Q83 88 94 75 Q101 66 108 62" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M94 75 Q94 65 96 56" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M70 71 Q81 56 94 40" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M70 48 Q76 37 83 28" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <defs>
+    <clipPath id="detail">
+      <rect x="417" y="39" width="182.4" height="206.4" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#detail)">
+    <g transform="translate(417 39) scale(4.8) translate(-80 -47)">
+      <path d="M70 4 C88 21 112 40 123 60 L111 59 L126 77 C135 109 114 143 70 160 C38 149 15 129 13 101 C10 66 40 26 70 4 Z" fill="#d6dac3" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M69 180 Q73 146 71 121 Q68 73 70 4" fill="none" stroke="#363a35" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M71 124 Q47 112 29 87" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M70 101 Q48 89 31 61" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M69 77 Q53 65 44 40" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M69 52 Q61 39 58 25" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M71 132 Q97 122 119 92" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M70 99 Q83 88 94 75 Q101 66 108 62" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M94 75 Q94 65 96 56" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M70 71 Q81 56 94 40" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M70 48 Q76 37 83 28" fill="none" stroke="#73756a" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+  </g>
+  <rect x="417" y="39" width="182.4" height="206.4" fill="none" stroke="#363a35" stroke-width="1.3" />
+  <text x="127" y="280" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#363a35">Whole leaf</text>
+  <text x="509" y="280" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#363a35">Loose detail</text>
+</svg>

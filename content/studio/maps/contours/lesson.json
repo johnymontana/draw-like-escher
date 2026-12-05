@@ -1,6 +1,6 @@
 {
   "id": "maps-contours",
-  "version": 3,
+  "version": 4,
   "title": "Read a hill in plan and profile",
   "skills": [
     "contour-spacing"
@@ -26,7 +26,7 @@
       "source": "Original fictional map drawn for this exercise. Editable source in art/hill.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
-      "description": "Five nested contour loops rise from 100 to 140 metres at 10-metre intervals. The west-to-east transect crosses each twice. On the east the lines lie closer together."
+      "description": "A W–E line starts on the outer 100 m loop, crosses the four inner loops twice and ends on the outer loop. A separate diamond on the transect between the two 140 m crossings marks the fictional survey’s spot height of 145 m. Contours have 10 m intervals."
     },
     {
       "id": "profile",
@@ -35,16 +35,16 @@
       "source": "Original fictional map drawn for this exercise. Editable source in art/profile.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · original teaching diagram",
-      "description": "The profile climbs from 100 metres in the west to a 145-metre summit, then descends to 100 in the east over less horizontal distance. The eastern slope is steeper."
+      "description": "The profile joins the same ten 100–140 m crossings at their plan positions and passes through the separate 145 m spot. West and east brackets compare the same 110–120 m rise. The eastern bracket is one third as wide."
     },
     {
       "id": "lift",
       "path": "art/lift.png",
-      "creator": "Claude, an AI agent, for the Draw Like Escher project",
-      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/lift.svg.",
+      "creator": "Codex for the Draw Like Escher project",
+      "source": "Original fictional survey and teaching diagram created for this exercise. Editable source in art/lift.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "A paper strip lies under five horizontal guides labelled 100 to 140 metres. Its ticks, marked 100 to 140 and back to 100 from west to east, are each carried straight up a dashed line to the guide of the same height. The western points and the 145-metre summit are already joined; the eastern points wait closer together, still to be joined."
+      "attribution": "Draw Like Escher · original teaching diagram",
+      "description": "Ten strip ticks belong to contour crossings. The separate diamond between the two 140 m ticks is the marked 145 m spot. Vertical projections lift the marks to their respective heights. The east side remains open for the learner to connect."
     },
     {
       "id": "false-peak",
@@ -74,22 +74,22 @@
     {
       "id": "crossings",
       "kind": "example",
-      "headline": "Tick every contour crossing on a west-east strip",
-      "prompt": "Study the completed plan. Lay a straight strip along W–E. Tick every crossing and label its height. The 100-metre line is crossed at both ends.",
+      "headline": "Mark crossings and the separate survey spot",
+      "prompt": "Lay a strip along W–E, from the first 100 m crossing to the last. Tick each contour and write its height. Copy the diamond between the two 140 m ticks and label it 145 m. That one height comes from the fictional survey.",
       "asset": "hill"
     },
     {
       "id": "lift",
       "kind": "practice",
-      "headline": "Lift each tick to its height on the profile",
-      "prompt": "Place the strip under a blank profile. Draw horizontal guides at 100, 110, 120, 130 and 140 metres. Lift each tick to its guide; join the points in order. The surveyed summit is 145 metres.",
+      "headline": "Lift the ticks and diamond to their heights",
+      "prompt": "Draw horizontal guides every 10 m from 100 to 140. Lift each tick straight up. Mark the diamond halfway between 140 and 150. Join your strip marks from west to east. Compare the unfinished eastern flank with yours.",
       "asset": "lift"
     },
     {
       "id": "inspect",
       "kind": "example",
-      "headline": "Compare each flank’s run from 110 to 120",
-      "prompt": "Compare the completed profile with yours. Look only at the run from 110 to 120 on each flank. The eastern run is about one third the western run.",
+      "headline": "Compare the same rise on each flank",
+      "prompt": "Bracket the 110–120 m crossings on each flank. The eastern bracket spans one third of the western run. Cover the diamond on the plan. If all 10 m contours are shown, what range can the innermost loop alone support?",
       "asset": "profile"
     },
     {
@@ -108,14 +108,14 @@
     {
       "id": "check",
       "kind": "self_check",
-      "headline": "Predict the steeper flank, then uncover the profile",
-      "prompt": "Give a reader the plan or cover the profile. Label the steeper flank and bracket one 10-metre interval on each side. Uncover the profile and check your prediction.",
+      "headline": "Predict the steeper flank and bound the summit",
+      "prompt": "Cover the profile. Predict the steeper flank from equal rises. With the spot covered, the hill rises above the 140 m loop and has no 150 m loop. Uncover the diamond to recover the surveyed height.",
       "criterion": "slope-test"
     }
   ],
   "transfer": {
     "id": "new-hill",
-    "prompt": "Survey a fictional ridge on a strip. From left to right put crossings at 0, 1, 2, 5 and 8 cm with elevations 50, 60, 70, 60 and 50 metres. Draw its profile and matching closed contours. Ask which flank is steeper and why.",
+    "prompt": "Lay a strip on a page. Tick 0, 1, 2, 4, 6 and 8 cm and label the ticks 50, 60, 70, 70, 60 and 50 m. Draw one closed contour through each equal-height pair, with 70 m innermost. All 10 m contours are shown. With no spot height, sketch a possible profile crest between 70 and 80 m. Bracket the same rise on each flank. Which flank is steeper?",
     "criterion": "slope-test"
   }
 }

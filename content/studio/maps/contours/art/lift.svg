@@ -1,5 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-  <title>Lift the strip into a profile</title>
-  <desc>A paper strip lies under five horizontal guides labelled 100 to 140 metres. Its ticks, marked 100 to 140 and back to 100 from west to east, are each carried straight up a dashed line to the guide of the same height. The western points and the 145-metre summit are already joined; the eastern points wait closer together, still to be joined.</desc>
-  <rect width="800" height="450" fill="#faf8f1"/><text x="70" y="48" text-anchor="start" style="font: 21px sans-serif; fill:#333936">Lift each crossing to its height</text><path d="M100 300 H700" stroke="#c4c3b8" stroke-width="1.4"/><text x="88" y="305" text-anchor="end" style="font: 14px sans-serif; fill:#333936">100</text><path d="M100 260 H700" stroke="#c4c3b8" stroke-width="1.4"/><text x="88" y="265" text-anchor="end" style="font: 14px sans-serif; fill:#333936">110</text><path d="M100 220 H700" stroke="#c4c3b8" stroke-width="1.4"/><text x="88" y="225" text-anchor="end" style="font: 14px sans-serif; fill:#333936">120</text><path d="M100 180 H700" stroke="#c4c3b8" stroke-width="1.4"/><text x="88" y="185" text-anchor="end" style="font: 14px sans-serif; fill:#333936">130</text><path d="M100 140 H700" stroke="#c4c3b8" stroke-width="1.4"/><text x="88" y="145" text-anchor="end" style="font: 14px sans-serif; fill:#333936">140</text><text x="52" y="96" text-anchor="start" style="font: 14px sans-serif; fill:#333936">metres</text><rect x="96" y="352" width="608" height="40" fill="#fffdf6" stroke="#9e998b" stroke-width="1.5"/><text x="110" y="416" text-anchor="middle" style="font: 15px sans-serif; fill:#333936">W</text><text x="690" y="416" text-anchor="middle" style="font: 15px sans-serif; fill:#333936">E</text><path d="M110 352 V300" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M110 352 V370" stroke="#333936" stroke-width="2"/><text x="110" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">100</text><circle cx="110" cy="300" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M230 352 V260" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M230 352 V370" stroke="#333936" stroke-width="2"/><text x="230" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">110</text><circle cx="230" cy="260" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M350 352 V220" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M350 352 V370" stroke="#333936" stroke-width="2"/><text x="350" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">120</text><circle cx="350" cy="220" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M440 352 V180" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M440 352 V370" stroke="#333936" stroke-width="2"/><text x="440" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">130</text><circle cx="440" cy="180" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M495 352 V140" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M495 352 V370" stroke="#333936" stroke-width="2"/><text x="495" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">140</text><circle cx="495" cy="140" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M535 352 V140" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M535 352 V370" stroke="#333936" stroke-width="2"/><text x="535" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">140</text><circle cx="535" cy="140" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M560 352 V180" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M560 352 V370" stroke="#333936" stroke-width="2"/><text x="560" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">130</text><circle cx="560" cy="180" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M590 352 V220" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M590 352 V370" stroke="#333936" stroke-width="2"/><text x="590" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">120</text><circle cx="590" cy="220" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M630 352 V260" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M630 352 V370" stroke="#333936" stroke-width="2"/><text x="630" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">110</text><circle cx="630" cy="260" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><path d="M670 352 V300" stroke="#255e55" stroke-width="1.3" stroke-dasharray="4 4"/><path d="M670 352 V370" stroke="#333936" stroke-width="2"/><text x="670" y="386" text-anchor="middle" style="font: 12px sans-serif; fill:#333936">100</text><circle cx="670" cy="300" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><circle cx="515" cy="120" r="4.5" fill="#255e55" stroke="#333936" stroke-width="1.5"/><text x="515" y="108" text-anchor="middle" style="font: 13px sans-serif; fill:#333936">145</text><polyline points="110,300 230,260 350,220 440,180 495,140 515,120" fill="none" stroke="#333936" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">Separate contour ticks and the spot</title>
+  <desc id="desc">Ten strip ticks belong to contour crossings. The separate diamond between the two 140 m ticks is the marked 145 m spot. Vertical projections lift the marks to their respective heights. The east side remains open for the learner to connect.</desc>
+  <rect x="0" y="0" width="800" height="450" fill="#faf8f1" stroke="none" stroke-width="1.3" />
+  <text x="64" y="43" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#363a35">Lift the strip marks</text>
+  <text x="64" y="72" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#363a35">Elevation in metres</text>
+  <path d="M100 294.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="299.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">100</text>
+  <path d="M100 250.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="255.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">110</text>
+  <path d="M100 206.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="211.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">120</text>
+  <path d="M100 162.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="167.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">130</text>
+  <path d="M100 118.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="123.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">140</text>
+  <path d="M110 294.0 L230 250.0 L350 206.0 L440 162.0 L495 118.0 L515 96" fill="none" stroke="#363a35" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round" />
+  <rect x="95" y="337" width="595" height="48" fill="#fffdf7" stroke="#73756a" stroke-width="1.3" />
+  <path d="M110 337 V294.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M110 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="110" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">100</text>
+  <circle cx="110" cy="294.0" r="3.8" fill="#363a35" />
+  <path d="M230 337 V250.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M230 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="230" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">110</text>
+  <circle cx="230" cy="250.0" r="3.8" fill="#363a35" />
+  <path d="M350 337 V206.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M350 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="350" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">120</text>
+  <circle cx="350" cy="206.0" r="3.8" fill="#363a35" />
+  <path d="M440 337 V162.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M440 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="440" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">130</text>
+  <circle cx="440" cy="162.0" r="3.8" fill="#363a35" />
+  <path d="M495 337 V118.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M495 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="495" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">140</text>
+  <circle cx="495" cy="118.0" r="3.8" fill="#363a35" />
+  <path d="M515 337 V96" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M515 334l5 5 -5 5 -5 -5 Z" fill="#80503a" stroke="#80503a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  <path d="M515 91l5 5 -5 5 -5 -5 Z" fill="#80503a" stroke="#80503a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  <path d="M535 337 V118.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M535 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="535" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">140</text>
+  <circle cx="535" cy="118.0" r="3.8" fill="#363a35" />
+  <path d="M560 337 V162.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M560 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="560" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">130</text>
+  <circle cx="560" cy="162.0" r="3.8" fill="#363a35" />
+  <path d="M590 337 V206.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M590 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="590" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">120</text>
+  <circle cx="590" cy="206.0" r="3.8" fill="#363a35" />
+  <path d="M630 337 V250.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M630 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="630" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">110</text>
+  <circle cx="630" cy="250.0" r="3.8" fill="#363a35" />
+  <path d="M670 337 V294.0" fill="none" stroke="#73756a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5" />
+  <path d="M670 337 v10" fill="none" stroke="#363a35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="670" y="363" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#363a35">100</text>
+  <circle cx="670" cy="294.0" r="3.8" fill="#363a35" />
+  <text x="110" y="414" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#363a35">W</text>
+  <text x="670" y="414" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#363a35">E</text>
+  <text x="390" y="414" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#80503a">Diamond = survey spot</text>
+  <text x="543" y="83" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#80503a">145 m spot</text>
+  <path d="M537 80 L519 93" fill="none" stroke="#80503a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
 </svg>

@@ -1,6 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-  <title>A profile cut across the hill</title>
-  <desc>The profile climbs from 100 metres in the west to a 145-metre summit, then descends to 100 in the east over less horizontal distance. The eastern slope is steeper.</desc>
-  <rect width="800" height="450" fill="#faf8f1"/>
-  <text x="65" y="50" text-anchor="start" style="font: 22px sans-serif; fill:#333936">Profile on W–E · elevations in metres</text><polyline points="85,350 705,350" fill="none" stroke="#cac9bc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><text x="74" y="355" text-anchor="end" style="font: 15px sans-serif; fill:#333936">100</text><polyline points="85,300 705,300" fill="none" stroke="#cac9bc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><text x="74" y="305" text-anchor="end" style="font: 15px sans-serif; fill:#333936">110</text><polyline points="85,250 705,250" fill="none" stroke="#cac9bc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><text x="74" y="255" text-anchor="end" style="font: 15px sans-serif; fill:#333936">120</text><polyline points="85,200 705,200" fill="none" stroke="#cac9bc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><text x="74" y="205" text-anchor="end" style="font: 15px sans-serif; fill:#333936">130</text><polyline points="85,150 705,150" fill="none" stroke="#cac9bc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><text x="74" y="155" text-anchor="end" style="font: 15px sans-serif; fill:#333936">140</text><polyline points="110,350 230,300 350,250 440,200 495,150 515,125 535,150 560,200 590,250 630,300 670,350" fill="none" stroke="#333936" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="350" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="230" cy="300" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="350" cy="250" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="440" cy="200" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="495" cy="150" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="515" cy="125" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="535" cy="150" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="560" cy="200" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="590" cy="250" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="630" cy="300" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><circle cx="670" cy="350" r="3.3" fill="#255e55" stroke="#333936" stroke-width="2"/><text x="100" y="382" text-anchor="start" style="font: 16px sans-serif; fill:#333936">W</text><text x="668" y="382" text-anchor="start" style="font: 16px sans-serif; fill:#333936">E</text><text x="402" y="419" text-anchor="middle" style="font: 17px sans-serif; fill:#333936">Horizontal positions match crossings on the plan.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">Compare east and west on the profile</title>
+  <desc id="desc">The profile joins the same ten 100–140 m crossings at their plan positions and passes through the separate 145 m spot. West and east brackets compare the same 110–120 m rise. The eastern bracket is one third as wide.</desc>
+  <rect x="0" y="0" width="800" height="450" fill="#faf8f1" stroke="none" stroke-width="1.3" />
+  <text x="64" y="43" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#363a35">Profile along W–E</text>
+  <text x="64" y="72" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#363a35">Elevation in metres</text>
+  <path d="M100 294.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="299.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">100</text>
+  <path d="M100 250.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="255.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">110</text>
+  <path d="M100 206.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="211.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">120</text>
+  <path d="M100 162.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="167.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">130</text>
+  <path d="M100 118.0H689" fill="none" stroke="#c0c3b6" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="91" y="123.0" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">140</text>
+  <path d="M110 294.0 L230 250.0 L350 206.0 L440 162.0 L495 118.0 L515 96 L535 118.0 L560 162.0 L590 206.0 L630 250.0 L670 294.0" fill="none" stroke="#363a35" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round" />
+  <circle cx="110" cy="294.0" r="3.8" fill="#363a35" />
+  <circle cx="230" cy="250.0" r="3.8" fill="#363a35" />
+  <circle cx="350" cy="206.0" r="3.8" fill="#363a35" />
+  <circle cx="440" cy="162.0" r="3.8" fill="#363a35" />
+  <circle cx="495" cy="118.0" r="3.8" fill="#363a35" />
+  <path d="M515 91l5 5 -5 5 -5 -5 Z" fill="#80503a" stroke="#80503a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  <circle cx="535" cy="118.0" r="3.8" fill="#363a35" />
+  <circle cx="560" cy="162.0" r="3.8" fill="#363a35" />
+  <circle cx="590" cy="206.0" r="3.8" fill="#363a35" />
+  <circle cx="630" cy="250.0" r="3.8" fill="#363a35" />
+  <circle cx="670" cy="294.0" r="3.8" fill="#363a35" />
+  <path d="M230 322 v10 M230 327 H350 M350 322 v10" fill="none" stroke="#315e53" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="290.0" y="359" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#315e53">110–120</text>
+  <path d="M590 322 v10 M590 327 H630 M630 322 v10" fill="none" stroke="#315e53" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="610.0" y="359" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#315e53">110–120</text>
+  <text x="110" y="328" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#363a35">W</text>
+  <text x="670" y="328" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#363a35">E</text>
+  <text x="540" y="84" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#80503a">145 m spot</text>
+  <text x="64" y="411" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Compare the two horizontal brackets for the same rise.</text>
 </svg>

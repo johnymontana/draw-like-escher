@@ -1,6 +1,6 @@
 {
   "id": "escher-project",
-  "version": 3,
+  "version": 4,
   "title": "A key becomes a landscape",
   "skills": [
     "motif-transformation"
@@ -14,13 +14,22 @@
   "topic": "escher",
   "assets": [
     {
+      "id": "covered",
+      "path": "art/covered.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original prediction plate for this exercise. Editable drawing in art/covered.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher · workshop diagrams",
+      "description": "Five aligned frames show a key, a notched tile, a covered center, a ridge and hills. The key tooth, side of the tile and ridge each have two sloping sides. A blank box leaves room for a pencil prediction."
+    },
+    {
       "id": "strip",
       "path": "art/strip.png",
       "creator": "Draw Like Escher project",
       "source": "Original instructional drawing for this exercise. Editable source in art/strip.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
-      "description": "A key tooth becomes the notch of a tile. Matching copies form a repeat. Its angular edge becomes a near hill and a far range."
+      "description": "The four outside frames stay in place. The center now shows nine interlocking tiles. Below, a larger pair shares one boundary. The tooth of the left tile occupies the neighboring notch."
     },
     {
       "id": "nine",
@@ -61,16 +70,16 @@
     {
       "id": "origin",
       "kind": "example",
-      "headline": "Follow the key tooth’s angle across five panels",
-      "prompt": "Trace one distinctive feature of a household object. In this strip a triangular key tooth turns a quarter turn to become a shared tile edge and then the peak in two ranges of hills. Follow the angle across all five panels.",
-      "asset": "strip"
+      "headline": "Predict the missing seam from its neighbors",
+      "prompt": "Start with the center covered. Trace the two sloping sides of the tooth in the tile, then find the corner on the ridge. On scrap, sketch a boundary that could belong to two neighboring tiles. Keep the guess for the reveal.",
+      "asset": "covered"
     },
     {
       "id": "middle",
       "kind": "practice",
-      "headline": "Draw both ends, then test two middle tiles",
-      "prompt": "Fold a sheet into five spaces. Draw the object at one end and the final place at the other. Make two possible middle tiles on scrap. Use translation or a marked pivot to trace three rows of three of each design.",
-      "asset": "nine"
+      "headline": "Uncover the center, then test two tiles",
+      "prompt": "Compare your guess with one seam in the revealed repeat. Another solution can work if both neighbors share the boundary. On a sheet folded into five spaces, draw an object at one end and a place at the other. Test two possible middle tiles in three rows of three.",
+      "asset": "strip"
     },
     {
       "id": "reject",
@@ -82,15 +91,16 @@
     {
       "id": "sequence",
       "kind": "revision",
-      "headline": "Change one feature per panel toward each end",
-      "prompt": "Choose the repeat that fits. Change only one feature at a time between it and each end. Preserve your original thumbnail and a rejected alternative alongside the strip.",
-      "criterion": "check-project"
+      "headline": "Carry one edge from the tile into landscape",
+      "prompt": "Choose your fitting repeat. Trace an inside seam of its center tile. Turn the scrap until that edge can become part of a ridge. Change one feature per panel and keep the rejected version beside your strip.",
+      "criterion": "check-project",
+      "asset": "nine"
     },
     {
       "id": "cover",
       "kind": "self_check",
-      "headline": "Cover panel three and have someone predict it",
-      "prompt": "Cover panel three. Ask a reader to sketch the missing edge and say which angles in panels two and four support that choice. Solo, cover it until tomorrow and draw your prediction from those neighbors.",
+      "headline": "Test a reader’s prediction against the seams",
+      "prompt": "Cover the center of your own strip. Ask a reader to sketch a possible shared edge from its neighbors. Uncover it and trace the center seams. Working alone, return later with the center covered and log your own prediction.",
       "criterion": "check-project"
     },
     {
@@ -102,7 +112,7 @@
   ],
   "transfer": {
     "id": "independent",
-    "prompt": "Use a different household silhouette and a different landscape. Keep the independent strip and explain one lost and one retained feature.",
+    "prompt": "Choose a different object and landscape. Draw a new five-panel strip and a three-by-three test of its middle tile. Cover the center panel for a reader, or put it away and make a later solo prediction. Trace the center tile’s seams. Keep the prediction and name one edge that survived the change.",
     "criterion": "check-project"
   }
 }

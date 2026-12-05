@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 350" width="816" height="350" role="img" aria-labelledby="title desc">
+  <title id="title">Predict the middle panel</title>
+  <desc id="desc">Five aligned frames show a key, a notched tile, a covered center, a ridge and hills. The key tooth, side of the tile and ridge each have two sloping sides. A blank box leaves room for a pencil prediction.</desc>
+  <rect x="0" y="0" width="816" height="350" fill="#faf8f1" stroke="none" stroke-width="1.3" />
+  <rect x="13" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="85.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Key tooth</text>
+  <rect x="173" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="245.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Tile edge</text>
+  <rect x="333" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="405.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Missing panel</text>
+  <rect x="493" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="565.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Ridge</text>
+  <rect x="653" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="725.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Hills</text>
+  <g transform="translate(13 56)">
+    <path d="M29 52 C17 51 12 39 16 29 C20 17 37 15 46 24 Q51 28 51 36 H127 V49 H118 L104 63 L91 49 H78 V60 H68 V49 H50 Q43 59 29 52 Z" fill="#dbd4bd" stroke="#363a35" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M91 49 L104 63 L118 49" fill="none" stroke="#315e53" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="31" cy="35" r="6" fill="#fffdf7" stroke="#363a35" stroke-width="1.5" />
+  </g>
+  <g transform="translate(190 66) scale(1.45)">
+    <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#dbdfcc" stroke="#363a35" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M42 8 L56 21 L42 34" fill="none" stroke="#315e53" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g transform="translate(363 57)">
+    <path d="M5 0 H74 L82 8 V72 H5 Z" fill="#efede3" stroke="#73756a" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M74 0 V8 H82" fill="none" stroke="#73756a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g transform="translate(505 61)">
+    <path d="M0 58 L16 46 L29 50 L57 19 L83 47 L99 37 L121 54" fill="none" stroke="#363a35" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M44 33 L57 19 L70 33" fill="none" stroke="#315e53" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g transform="translate(665 65)">
+    <path d="M0 54 L17 37 L32 45 L55 22 L82 45 L98 33 L121 45" fill="none" stroke="#73756a" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M0 58 L16 46 L29 50 L57 19 L83 47 L99 37 L121 54" fill="none" stroke="#363a35" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M44 33 L57 19 L70 33" fill="none" stroke="#315e53" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <text x="30" y="239" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#363a35">Before the reveal</text>
+  <text x="30" y="275" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Trace the two slanted sides in the tile.</text>
+  <text x="30" y="303" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Find that corner again on the ridge.</text>
+  <rect x="454" y="215" width="250" height="103" fill="#fffdf7" stroke="#73756a" stroke-width="1.4" stroke-dasharray="6 5" />
+  <text x="580" y="277" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#73756a">Sketch one shared edge</text>
+</svg>
