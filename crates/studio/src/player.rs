@@ -1166,7 +1166,7 @@ mod tests {
         let first = step_text(&mug.steps[0].prompt);
         assert_eq!(first.duration, None);
         assert_eq!(mug.steps[0].minutes, Some(3.));
-        assert_eq!(first.headline, "Divide a page into four spaces");
+        assert_eq!(first.headline, "Divide one sheet into four spaces");
         let visible = super::lesson_step(mug, 0);
         assert!(visible.body.contains("see through the handle"));
         assert!(

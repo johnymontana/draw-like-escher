@@ -158,7 +158,7 @@
       "id": "soften",
       "kind": "revision",
       "headline": "Redraw one edge from what you see",
-      "prompt": "Trace the pictured egg from the dark background toward the pale one. Where does its outline get hard to locate? Try the same test on your subject. Redraw one edge beside your first try. Keep a visible boundary as sharp or gradual as you see it. Where tones merge, lift the outline with your eraser.",
+      "prompt": "Trace the pictured egg from the dark background toward the pale one. Where does its outline get hard to locate? Try the same test on your subject. With your HB, redraw one edge beside your first try. Keep a visible boundary as sharp or gradual as you see it. Where tones merge, lift the outline with your eraser.",
       "criterion": "three-edges",
       "minutes": 10,
       "asset": "egg-background"
@@ -167,14 +167,14 @@
       "id": "trace",
       "kind": "self_check",
       "headline": "Trace the egg and the drawing",
-      "prompt": "View the subject and drawing from the same seat. At two places, compare the tones just inside and outside the edge. Mark where the drawing needs a sharper break or a gentler change. If every boundary stays visible on your subject, show that on your page.",
+      "prompt": "View the subject and drawing from the same seat. At two places, compare the tones just inside and outside the edge. Use an HB dot to mark where the drawing needs a sharper break or a gentler change. If every boundary stays visible on your subject, show that on your page.",
       "criterion": "three-edges",
       "minutes": 2
     }
   ],
   "transfer": {
     "id": "white-cup",
-    "prompt": "Place a pale cup on cloth and light it from one side. Draw the rim and base as they appear. Slip a darker scrap behind the rim, keeping the lamp and your seat still. Compare the same short stretch before and after. Add a small second drawing of that edge.",
+    "prompt": "Place a pale cup on cloth and light it from one side. Draw the rim and base with your HB, using your 2B for deeper tones. Slip a darker scrap behind the rim, keeping the lamp and your seat still. Compare the same short stretch before and after. Add a small second drawing of that edge.",
     "criterion": "cup-edges"
   }
 }
