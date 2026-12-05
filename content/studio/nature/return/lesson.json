@@ -1,6 +1,6 @@
 {
   "id": "nature-return",
-  "version": 3,
+  "version": 4,
   "title": "Revisit the same subject",
   "skills": [
     "dated-observation"
@@ -22,11 +22,11 @@
     {
       "id": "evidence",
       "path": "art/evidence.png",
-      "creator": "Draw Like Escher project",
-      "source": "Original teaching diagram. Editable drawing: art/evidence.svg.",
+      "creator": "OpenAI Codex for Drawing Studio, after photographs by Amada44",
+      "source": "Original field-study diagram in art/evidence.svg, drawn from the bundled public-domain references https://commons.wikimedia.org/wiki/File:Date_Seed_sprouting.jpg and https://commons.wikimedia.org/wiki/File:Date_Seed_sprouting-002.jpg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher project",
-      "description": "An illustrative note puts a visible folded tip in the observation column. The other column places a possible bud opening beside a follow-up question."
+      "attribution": "Drawing Studio · studies after Amada44’s two public-domain photographs",
+      "description": "Two dated pencil studies show a horizontal dark seed coat and pale bump on 19 December 2009, then a vertical coat, long bent projection and pointed tip on 6 February 2010. Circles mark where pale tissue meets the coat on each date. Different photo scales leave the growth in millimetres unknown. A ruler is proposed for the next visit."
     },
     {
       "id": "early",
@@ -79,8 +79,8 @@
     {
       "id": "guess",
       "kind": "error",
-      "headline": "Underline only what both dates show",
-      "prompt": "“It grew because the room was warm” gives a possible cause. What did either drawing actually show about temperature? Underline only the feature you can point to on both dates.",
+      "headline": "Point to the evidence in both dated drawings",
+      "prompt": "On 19 December the pale bump met the seed coat. On 6 February a long pale projection met the coat. Find both circled joins with your pencil. Someone writes, “The warm room made it grow.” Which part of that claim could these drawings support?",
       "asset": "evidence",
       "criterion": "change-evidence"
     },
@@ -94,8 +94,8 @@
     {
       "id": "distinguish",
       "kind": "self_check",
-      "headline": "Separate the change you saw from your explanation",
-      "prompt": "Point between the two drawings as you read a statement of change. Write a separate possible explanation beginning “I wonder whether…” and one observation that could help you check it.",
+      "headline": "Choose a question a third visit could settle",
+      "prompt": "The projection changed shape. The camera scale also changed, so its growth in millimetres is unknown. Try asking, “Will the pointed tip pass the top of the coat?” Mark the two points a third drawing should compare. For your own subject, choose your question and the view or measurement that could answer it.",
       "asset": "evidence",
       "criterion": "change-evidence"
     }

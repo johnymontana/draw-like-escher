@@ -1,1 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" role="img" aria-labelledby="title desc"><title id="title">Keep a possible explanation distinct</title><desc id="desc">An illustrative note puts a visible folded tip in the observation column. The other column places a possible bud opening beside a follow-up question.</desc><rect width="720" height="340" fill="#faf7ef"/><text x="50" y="83" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#3e443c">What I can point to</text><text x="392" y="83" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#3e443c">What might explain it</text><path d="M 350.00 60.00 L 350.00 275.00" stroke="#9e998b" stroke-width="1" fill="none" stroke-linecap="round" /><text x="53" y="153" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#3e443c">A new folded tip is visible.</text><text x="392" y="153" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#3e443c">Perhaps the bud opened.</text><text x="52" y="237" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#3e443c">Show its position.</text><text x="392" y="237" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#3e443c">How could I check?</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="title desc">
+  <title id="title">Two drawings of Amada44's sprouting date seed</title>
+  <desc id="desc">On 19 December 2009 a pale bump emerges near the middle of the dark seed coat. On 6 February 2010 the coat hangs beside a long, bent pale projection. A circle marks the attachment area in each sketch. The photos have no common scale.</desc>
+  <rect width="720" height="400" fill="#faf7ef"/>
+  <g font-family="DejaVu Sans,sans-serif" fill="#33392f">
+    <text x="38" y="37" font-size="23" font-weight="bold">19 December 2009</text>
+    <text x="381" y="37" font-size="23" font-weight="bold">6 February 2010</text>
+    <path d="M356 15 V301 M25 305 H695" stroke="#c1b9a5" stroke-width="1.5"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <!-- The December photograph has a horizontal seed; the pale bump sits high on its coat. -->
+      <g transform="translate(32 34) scale(.79)" stroke="#4c4939">
+        <path d="M17 172 Q29 139 77 129 Q107 116 141 114 L152 117 Q171 111 191 116
+          Q243 122 296 124 Q332 127 350 154 Q362 168 351 186 Q327 212 283 224
+          Q227 232 170 231 L129 235 Q84 233 52 218 Q30 204 17 172 Z"
+          fill="#857866" stroke-width="2.6"/>
+        <g fill="none" stroke="#5b5143" stroke-width="2">
+          <path d="M25 173 Q86 148 124 146 M82 207 Q133 215 177 205 T326 184"/>
+          <path d="M95 221 Q106 214 108 203 M123 227 Q132 217 132 207 M161 227 Q166 215 165 206"/>
+          <path d="M192 124 Q245 129 306 133"/>
+        </g>
+        <path d="M210 133 Q216 118 225 127 Q231 138 221 139 Q212 138 210 133 Z"
+              fill="#f5e9c5" stroke-width="1.8"/>
+      </g>
+      <!-- The February photograph shows a vertical coat, a narrow pointed shoot and a bent extension. -->
+      <g transform="translate(390 47) scale(.55)" stroke="#4c4939">
+        <path d="M108 19 Q114 10 120 22 Q137 34 141 60 Q156 122 145 157
+          Q142 171 130 172 Q119 194 110 184 Q94 174 92 145 Q89 123 97 93
+          Q102 61 102 40 Z" fill="#806f5d" stroke-width="3"/>
+        <path d="M113 27 Q119 42 123 56 Q131 86 133 121 Q135 153 124 170 M117 45 L128 42 M125 70 L137 66 M129 91 L140 87 M130 128 L140 122"
+              fill="none" stroke="#413e35" stroke-width="2.4"/>
+        <path d="M99 83 Q80 88 79 120 Q75 144 81 165 Q72 145 67 137
+          Q60 145 65 166 L85 326 Q85 347 71 363 Q60 373 38 380
+          Q16 389 25 405 Q46 421 85 430 Q103 435 115 453
+          Q119 456 118 449 Q108 425 89 419 Q58 410 38 398 Q33 393 48 387
+          Q82 377 91 361 Q101 345 98 318 L88 164 Q83 132 87 112 Q89 96 99 94 Z"
+              fill="#e4d7aa" stroke-width="2.8"/>
+        <path d="M69 148 Q74 168 80 199 M94 304 Q96 328 91 341" fill="none" stroke="#a79764" stroke-width="2"/>
+      </g>
+      <g fill="none" stroke="#354f44" stroke-width="2.2">
+        <ellipse cx="205" cy="138" rx="16" ry="13"/>
+        <ellipse cx="443" cy="95" rx="13" ry="12"/>
+        <path d="M206 152 L196 213 H119 M456 96 L490 83 H509"/>
+      </g>
+    </g>
+    <text x="88" y="241" font-size="22">Pale bump</text>
+    <text x="515" y="87" font-size="21">Meets the coat</text>
+    <text x="37" y="340" font-size="22">Different photo scales leave growth in millimetres unknown.</text>
+    <text x="37" y="375" font-size="22">Next visit, place a ruler beside the seed.</text>
+  </g>
+</svg>
