@@ -33,14 +33,14 @@
     <text x="552" y="151" text-anchor="middle">Where will</text>
     <text x="552" y="181" text-anchor="middle">the tail turn?</text>
     <g transform="translate(0 320)">
-      <g transform="translate(97 84) scale(2.55)" stroke="#30372f" stroke-width="1.15" stroke-linejoin="round">
+      <g transform="translate(150 75) scale(2.6)" stroke="#30372f" stroke-width="1.2" stroke-linejoin="round">
         <use xlink:href="#bird" fill="#dedfce"/>
         <use xlink:href="#bird" x="64" fill="#aab99f"/>
         <use xlink:href="#bird" x="128" fill="#dedfce"/>
         <use xlink:href="#marks"/>
         <!-- Interior details are deliberately absent on the last two birds. -->
-        <path d="M128 18 L142 28 L128 40" fill="none" stroke="#34372d" stroke-width="2.2"/>
-        <use xlink:href="#contact" x="64"/>
+        <path d="M64 18 L78 28 L64 40" fill="none" stroke="#34372d" stroke-width="2.2"/>
+        <use xlink:href="#contact"/>
       </g>
       <text x="360" y="292" text-anchor="middle">One beak and one tail notch meet between the dots.</text>
     </g>
