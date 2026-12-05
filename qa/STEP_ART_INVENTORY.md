@@ -372,7 +372,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
 | 1 | `roles` | example | illustrated | `reader` |
-| 2 | `notes` | example | illustrated | `reader` |
+| 2 | `notes` | example | illustrated | `trial-notes` |
 | 3 | `quiet` | practice | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 | 4 | `leading` | error | exception | Behaviour of a person during a test (what the facilitator says); a drawn scene would be decorative. |
 | 5 | `change` | revision | illustrated | `sibling` · new, AI-drawn, awaiting illustrator review |

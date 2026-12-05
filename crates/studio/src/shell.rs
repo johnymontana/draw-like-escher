@@ -278,6 +278,12 @@ impl Player {
             .demo
             .as_ref()
             .is_some_and(|shown| shown.holds_focus(window, cx));
+        if self.rooms.room == Room::FlatFile
+            && self.desk.screen == Some(Screen::Portfolio)
+            && self.close_guide_choices(cx)
+        {
+            return;
+        }
         if self.desk.screen == Some(Screen::Sketchbook) && self.back_to_drawers(cx) {
             return;
         }

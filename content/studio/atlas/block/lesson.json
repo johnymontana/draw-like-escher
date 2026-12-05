@@ -1,6 +1,6 @@
 {
   "id": "atlas-block",
-  "version": 4,
+  "version": 5,
   "title": "An atlas of one square block",
   "skills": [
     "atlas-assembly",
@@ -33,7 +33,7 @@
       "source": "Original teaching diagram. Editable drawing: art/study.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "An invented leaf has two notches on the right edge near its tip. A leader connects the leaf to an enlarged drawing of the same pair of notches."
+      "description": "An invented leaf has two notches on the right edge near its tip. A leader connects the leaf to an enlarged drawing of the same pair of notches. Guide page 2 cites the fictional Notebook W, page 7."
     },
     {
       "id": "repeat",
@@ -78,7 +78,7 @@
       "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/accordion.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "description": "Top: a long strip divided by three dashed folds into four numbered panels: 1 Route with a thick path and a dashed branch, 2 Observation with a notched leaf, 3 Endpaper with a repeating notched edge, and 4 Retrieval with a card pointing to page 2. The folds alternate valley, mountain, valley. Bottom: the same strip folded accordion style so panels 1 to 4 zigzag in order, with the edition name on panel 4."
+      "description": "From the printed side, the first and third creases are mountains and the middle is a valley. Panel 2 folds behind panel 1, the front cover. Four upright panels run from the route to the observation, repeat and lookup. The edition date is on panel 1."
     }
   ],
   "criteria": [
@@ -121,7 +121,7 @@
       "id": "specimen",
       "kind": "example",
       "headline": "Draw an inset of one detail for panel 2",
-      "prompt": "Panel 2 · Observation. Return to your two-visit field spread. Choose a visible detail from the stop and draw a small inset that would let a stranger recognize it. In this invented example the bench leaf has two sharp notches near its tip. Write your own location, observation date or “invented,” sketchbook page and one identifying mark.",
+      "prompt": "Panel 2 · Observation. Return to your two-visit field spread. Choose a visible detail from the stop and draw a small inset that would let a stranger recognize it. In this invented example the bench leaf has two sharp notches near its tip. The example cites Notebook W, p. 7. Write your own location, observation date or “invented,” sketchbook page and one identifying mark.",
       "asset": "study",
       "criterion": "study-check"
     },
@@ -137,7 +137,7 @@
       "id": "retrieval",
       "kind": "example",
       "headline": "Sketch lookup cards that lead to the page",
-      "prompt": "Panel 4 · Retrieval. Borrow the paper-card method from your interface project. Sketch the first screen, one choice, and the resulting page entry. The example path is By place → Willow Court → Bench, leaf → page 2. Add one plausible competing entry so the reader must choose.",
+      "prompt": "Draw three lookup cards. From By place, choose Willow Court, then Bench leaf. The result says “guide page 2”. Turn there to find the leaf and its source, Notebook W, p. 7. Add a competing entry that reaches a different guide page.",
       "asset": "lookup",
       "criterion": "lookup-check"
     },
@@ -145,7 +145,7 @@
       "id": "assemble",
       "kind": "practice",
       "headline": "Fold an accordion strip and copy in the panels",
-      "prompt": "Fold a long paper strip into four equal panels, accordion style. Number the faces in route, observation, endpaper, retrieval order. Copy the four studies and captions onto the panels or glue in paper thumbnails. Write the map stop on panels 1 and 2, mark the tile’s source edge, and check the final page pointer. Add the date or edition name.",
+      "prompt": "Number four panels from left to right. With the drawings facing you, fold panel 2 behind panel 1. Reverse the middle fold, then the last. Check that page 1 is the front when shut. Unfold and attach the four studies. Mark the stop on pages 1 and 2, the borrowed edge on page 3 and the guide page to turn to on page 4. Date the front.",
       "asset": "accordion"
     },
     {
@@ -159,8 +159,8 @@
     {
       "id": "repair",
       "kind": "revision",
-      "headline": "Run the four tests and fix the first failure",
-      "prompt": "Ask a reader to do the four tests in order. Record the first hesitation. Change one label, picture edge, tile boundary or page link; keep the first edition and have the reader retry the specific failed task.",
+      "headline": "Retest one decision in the guide",
+      "prompt": "Record the first turn and the guide page reached. If a reader loses the route, change one label, edge or page link and let them retry it. If they go straight there, keep the guide and try another destination or detail. Keep both observations with the edition.",
       "criterion": "reader-route"
     },
     {
@@ -173,7 +173,7 @@
   ],
   "transfer": {
     "id": "new-block",
-    "prompt": "Make a second four-panel guide for a different room, garden or imagined block. Use a fresh landmark and detail. Ask a reader to use the four tests without seeing the first guide. Keep the tested edition with a caption about the revision.",
+    "prompt": "Make a second four-panel guide for a different room, garden or imagined block. Use a fresh landmark and detail. Give a reader the four tasks, or label your own trial “solo rehearsal”. Keep the edition and caption the decision your observations support.",
     "criterion": "reader-route"
   }
 }

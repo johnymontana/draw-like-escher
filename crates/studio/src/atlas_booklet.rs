@@ -3,7 +3,7 @@ use crate::printing::{PrintStudy, escape_html, image_data, open_export};
 use anyhow::{Context, Result, ensure};
 use gpui::{App, Window};
 
-const ROLES: [(&str, &str); 4] = [
+pub(crate) const ROLES: [(&str, &str); 4] = [
     ("The walk", "Mark the start, one choice and the stop."),
     (
         "Living detail",
@@ -50,7 +50,7 @@ fn preview(text: &str, limit: usize) -> (String, bool) {
 fn render(studies: &[PrintStudy]) -> Result<String> {
     ensure!(
         studies.len() <= ROLES.len(),
-        "This field guide has four panels. In Portfolio, keep up to four drawings in route, observation, tile and retrieval order, then export again."
+        "This field guide holds four drawings. Choose up to four panels in Portfolio and export the guide again."
     );
     let mut body = String::from(
         "<header><h1>An atlas of one square block</h1></header><main><div class='strip'>",
@@ -60,6 +60,7 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
         let number = index + 1;
         body.push_str("<article class='panel'>");
         if let Some(study) = studies.get(index) {
+            body.push_str(&format!("<div class='meta'>Guide page {number}</div>"));
             let a = &study.attempt;
             if let Some(image) = &study.image {
                 let uri = image_data(image)
@@ -113,7 +114,7 @@ fn render(studies: &[PrintStudy]) -> Result<String> {
         body.push_str("</article>");
     }
     body.push_str("</div><div class='folds' aria-label='Fold directions'><span>Cut outer border</span><span>↑ Mountain</span><span>↑ Valley</span><span>↑ Mountain</span></div>");
-    body.push_str("<section class='assembly'><h2>Fold the guide</h2><p>Print this sheet one-sided in landscape at 100%. Cut out the strip along its solid outer border. Hold the drawings and writing upright. Crease the first dashed line so panel 2 folds behind panel 1. Reverse the middle crease, then fold the last crease in the first direction. Panel 1 is the front. Unfold to read 1 through 4.</p><p>Give the guide to a reader. Name a destination. Ask them to trace a route there, identify one recognizable detail, show where it appears again and find its original record. Record their first hesitation or mark a solo rehearsal. Change your edition order in Portfolio to try another arrangement.</p></section></main>");
+    body.push_str("<section class='assembly'><h2>Fold the guide</h2><p>Print this sheet one-sided in landscape at 100%. Cut out the strip along its solid outer border. Hold the drawings and writing upright. Crease the first dashed line so panel 2 folds behind panel 1. Reverse the middle crease, then fold the last crease in the first direction. Panel 1 is the front. Unfold to read 1 through 4.</p><p>Give the guide to a reader. Name a destination. Ask them to trace a route there, identify one recognizable detail, show where it appears again and find its original record. Mark the first turn and the guide page reached. Record any pause, or label your own run a solo rehearsal. Revise a confusing mark and retry, or keep a clear route and try another detail.</p></section></main>");
     if !notes.is_empty() {
         body.push_str(&format!(
             "<aside class='notes'><h1>Field atlas · caption notes</h1>{notes}</aside>"
@@ -179,6 +180,7 @@ mod tests {
         ));
         let first_panel = edition.split("</article>").next().unwrap();
         assert!(first_panel.contains("Bench &amp; arch"));
+        assert!(first_panel.contains("Guide page 1") && edition.contains("Guide page 2"));
         assert!(!first_panel.contains("1 / 4") && !first_panel.contains("<h2>The walk</h2>"));
         assert!(!edition.contains("Notebook ·"));
         assert_eq!(studies[0].attempt.caption, "Bench & arch");

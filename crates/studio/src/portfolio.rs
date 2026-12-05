@@ -18,6 +18,7 @@ pub(super) struct Portfolio {
     project: Option<String>,
     choosing: Option<Field>,
     edition: Vec<Uuid>,
+    guide_panels: Option<Vec<Uuid>>,
     updating: bool,
     saved_order: Vec<Uuid>,
     loaded: bool,
@@ -72,6 +73,7 @@ fn date(ms: i64) -> String {
 
 impl Player {
     pub(in crate::player) fn open_portfolio(&mut self, cx: &mut Context<Self>) {
+        self.desk.portfolio.guide_panels = None;
         self.show_screen(Screen::Portfolio);
         self.load_history(cx);
         let Some(library) = self.desk.library.clone() else {
@@ -269,12 +271,16 @@ impl Player {
 
     fn print_studies(
         &mut self,
+        field_guide: bool,
         cx: &mut Context<Self>,
     ) -> Option<Vec<crate::printing::PrintStudy>> {
-        let studies = self
-            .desk
-            .portfolio
-            .edition
+        let wall = &self.desk.portfolio;
+        let ids = if field_guide {
+            wall.guide_panels.as_ref().unwrap_or(&wall.edition)
+        } else {
+            &wall.edition
+        };
+        let studies = ids
             .iter()
             .map(|id| {
                 self.desk
@@ -297,6 +303,137 @@ impl Player {
         studies
     }
 
+    fn guide_study_name(&self, id: Uuid) -> Option<String> {
+        let drawing = self
+            .desk
+            .history
+            .iter()
+            .find(|drawing| drawing.attempt.id == id)?;
+        let title = self.printed_title(&drawing.attempt);
+        Some(match self.own_caption(&drawing.attempt) {
+            Some(caption) => format!("{caption} · {title}"),
+            None => title,
+        })
+    }
+
+    fn focus_guide_choice(&mut self, cx: &mut Context<Self>) {
+        let wall = &self.desk.portfolio;
+        let Some(picks) = &wall.guide_panels else {
+            return;
+        };
+        let next = wall.edition.iter().find(|id| !picks.contains(id));
+        let target = match next {
+            Some(id) if picks.len() < crate::atlas_booklet::ROLES.len() => {
+                SharedString::from(format!("atlas-pick-{id}"))
+            }
+            _ => SharedString::from("atlas-export"),
+        };
+        self.restore_focus = Some(self.presentation.keys.handle(target, cx));
+        cx.notify();
+    }
+
+    pub(in crate::player) fn close_guide_choices(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.desk.portfolio.guide_panels.take().is_none() {
+            return false;
+        }
+        self.restore_focus = Some(self.presentation.keys.handle("atlas-booklet", cx));
+        cx.notify();
+        true
+    }
+
+    fn export_field_guide(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let wall = &mut self.desk.portfolio;
+        if !wall.loaded {
+            return;
+        }
+        if wall.guide_panels.is_none() && wall.edition.len() > crate::atlas_booklet::ROLES.len() {
+            wall.guide_panels = Some(Vec::new());
+            self.desk.scroll.set_offset(Default::default());
+            self.focus_guide_choice(cx);
+        } else if let Some(studies) = self.print_studies(true, cx) {
+            crate::atlas_booklet::open(studies, window, cx);
+        }
+    }
+
+    fn guide_choices(&self, picks: &[Uuid], cx: &mut Context<Self>) -> Div {
+        let roles = &crate::atlas_booklet::ROLES;
+        let mut page = div().flex().flex_col().gap(crate::theme::GAP_BLOCK).child(
+            heading("guide-heading", 2, "Choose field guide panels")
+                .font_family(crate::theme::DISPLAY_FAMILY)
+                .text_xl(),
+        );
+        for (index, id) in picks.iter().enumerate() {
+            if let Some(name) = self.guide_study_name(*id) {
+                page = page.child(words(
+                    ("guide-slot", index),
+                    format!("{}. {} · {name}", index + 1, roles[index].0),
+                ));
+            }
+        }
+        let buttons = div()
+            .flex()
+            .flex_wrap()
+            .gap(crate::theme::GAP_ROW)
+            .child(
+                self.link("atlas-cancel", "Return to portfolio")
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.close_guide_choices(cx);
+                    })),
+            )
+            .when(!picks.is_empty(), |row| {
+                row.child(
+                    self.link("atlas-undo", "Undo last choice")
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            if let Some(picks) = &mut this.desk.portfolio.guide_panels {
+                                picks.pop();
+                            }
+                            this.focus_guide_choice(cx);
+                        })),
+                )
+            })
+            .child(
+                self.link(
+                    "atlas-export",
+                    match picks.len() {
+                        0 => "Export blank guide",
+                        4 => "Export field guide",
+                        _ => "Export with remaining panels blank",
+                    },
+                )
+                .on_click(cx.listener(|this, _, window, cx| this.export_field_guide(window, cx))),
+            );
+        page = page.child(buttons);
+        if let Some((role, _)) = roles.get(picks.len()) {
+            page = page.child(heading(
+                "guide-next",
+                3,
+                format!("Panel {} · {role}", picks.len() + 1),
+            ));
+            for &id in &self.desk.portfolio.edition {
+                if !picks.contains(&id)
+                    && let Some(name) = self.guide_study_name(id)
+                {
+                    page = page.child(
+                        self.link(
+                            SharedString::from(format!("atlas-pick-{id}")),
+                            format!("{role} · {name}"),
+                        )
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if let Some(picks) = &mut this.desk.portfolio.guide_panels
+                                && picks.len() < crate::atlas_booklet::ROLES.len()
+                                && !picks.contains(&id)
+                            {
+                                picks.push(id);
+                            }
+                            this.focus_guide_choice(cx);
+                        })),
+                    );
+                }
+            }
+        }
+        page
+    }
+
     fn edition_view(&self, cx: &mut Context<Self>) -> Div {
         let ids = &self.desk.portfolio.edition;
         let mut edition = div().flex().flex_col().gap(crate::theme::GAP_ROW).child(
@@ -311,13 +448,12 @@ impl Player {
             .font_family(crate::theme::DISPLAY_FAMILY)
             .text_xl(),
         );
-        edition = edition.child(self.link("atlas-booklet", "Foldable field guide").on_click(
-            cx.listener(|this, _, window, cx| {
-                if let Some(studies) = this.print_studies(cx) {
-                    crate::atlas_booklet::open(studies, window, cx);
-                }
-            }),
-        ));
+        if self.desk.portfolio.loaded {
+            edition =
+                edition.child(self.link("atlas-booklet", "Foldable field guide").on_click(
+                    cx.listener(|this, _, window, cx| this.export_field_guide(window, cx)),
+                ));
+        }
         if ids.is_empty() {
             return edition.child(words(
                 "edition-empty",
@@ -327,7 +463,7 @@ impl Player {
         edition = edition.child(
             self.link("print-edition", "Print edition")
                 .on_click(cx.listener(|this, _, window, cx| {
-                    if let Some(studies) = this.print_studies(cx) {
+                    if let Some(studies) = this.print_studies(false, cx) {
                         crate::printing::open_edition(studies, window, cx);
                     }
                 })),
@@ -600,6 +736,29 @@ impl Player {
 
     pub(super) fn edition_reading_view(&self) -> (String, String) {
         use crate::printing::escape_html as html;
+        if let Some(picks) = &self.desk.portfolio.guide_panels {
+            let mut body = String::from("<h1>Choose field guide panels</h1><ol>");
+            for (index, (role, _)) in crate::atlas_booklet::ROLES.iter().enumerate() {
+                let name = picks.get(index).and_then(|id| self.guide_study_name(*id));
+                body.push_str(&format!(
+                    "<li>{role} · {}</li>",
+                    html(name.as_deref().unwrap_or("Blank"))
+                ));
+            }
+            body.push_str("</ol><p>The guide uses your choices in this order. Undo last choice revises the sequence. Return to portfolio leaves the edition as you arranged it.</p>");
+            if let Some((role, _)) = crate::atlas_booklet::ROLES.get(picks.len()) {
+                body.push_str(&format!("<h2>Choose a study for {role}</h2><ul>"));
+                for id in &self.desk.portfolio.edition {
+                    if !picks.contains(id)
+                        && let Some(name) = self.guide_study_name(*id)
+                    {
+                        body.push_str(&format!("<li>{}</li>", html(&name)));
+                    }
+                }
+                body.push_str("</ul>");
+            }
+            return ("Field guide panels".into(), body);
+        }
         let mut body = String::from("<h1>Your portfolio</h1><h2>Edition order</h2>");
         let ids = &self.desk.portfolio.edition;
         if ids.is_empty() {
@@ -621,6 +780,9 @@ impl Player {
 
     pub(super) fn portfolio_view(&self, cx: &mut Context<Self>) -> Div {
         let filters = &self.desk.portfolio;
+        if let Some(picks) = &filters.guide_panels {
+            return self.guide_choices(picks, cx);
+        }
         let visible: Vec<_> = self
             .desk
             .history

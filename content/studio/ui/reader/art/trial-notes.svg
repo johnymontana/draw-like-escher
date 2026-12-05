@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" width="800" height="410">
+  <title>Two ways a paper trial went</title><desc>A direct touch opens a card. Another reader pauses after touching an arrow and explains what they expected.</desc>
+  <rect width="800" height="410" fill="#fbf7ed"/>
+  <g fill="#292d2b" font-family="DejaVu Sans, sans-serif">
+    <text x="34" y="45" font-family="DejaVu Serif, serif" font-size="28">On the spare copy</text>
+    <path d="M34 63 H766 M34 226 H766" fill="none" stroke="#6e756e" stroke-width="1.5"/>
+    <g transform="translate(36 82)">
+      <rect width="205" height="120" rx="2" fill="#fffdf7" stroke="#3b4440" stroke-width="2"/>
+      <text x="14" y="29" font-size="18">Yesterday</text><text x="14" y="55" font-size="16">Window fern</text>
+      <rect x="14" y="69" width="145" height="34" rx="2" fill="#e2e9df" stroke="#3b4440" stroke-width="2"/>
+      <text x="24" y="93" font-size="18">Open</text><circle cx="116" cy="84" r="6" fill="#353431"/>
+    </g>
+    <text x="270" y="119" font-size="21" font-weight="bold">First touch</text>
+    <text x="270" y="157" font-size="21">Open. The fern card appeared.</text>
+    <text x="270" y="190" font-size="18">The reader went straight to the note.</text>
+    <g transform="translate(36 248)">
+      <rect width="205" height="128" rx="2" fill="#fffdf7" stroke="#3b4440" stroke-width="2"/>
+      <text x="14" y="29" font-size="18">Yesterday</text><text x="14" y="63" font-size="16">Window fern</text>
+      <text x="14" y="105" font-size="16">Pond reed</text><path d="M14 76 H190 M153 57 H180 M171 49 L180 57 L171 65 M153 100 H180 M171 92 L180 100 L171 108" fill="none" stroke="#403e3a" stroke-width="2"/>
+      <circle cx="160" cy="57" r="5.5" fill="#353431"/>
+    </g>
+    <text x="270" y="278" font-size="21" font-weight="bold">First touch</text>
+    <text x="270" y="312" font-size="21">Top arrow. No card appeared yet.</text>
+    <text x="270" y="350" font-size="18">Their words: “I thought it opened the detail.”</text>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 {
   "id": "ui-reader",
-  "version": 3,
+  "version": 4,
   "title": "Test a paper interface with a reader",
   "skills": [
     "paper-testing"
@@ -17,7 +17,7 @@
       "source": "Original instructional drawing for this exercise. Editable source in art/reader.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · workshop diagrams",
-      "description": "The reader sees Yesterday and an Open control. The next card offers Edit location. A separate observer sheet records the first touch and a pause."
+      "description": "The reader sees Yesterday and an Open control. The next card offers Edit location. A separate observer sheet records the first touch and any pause."
     },
     {
       "id": "sibling",
@@ -27,9 +27,24 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Left: the first card lists Window fern and Finch on the sill, each with only a small unlabeled arrow; the first arrow is circled where the reader paused. Right: a sibling card groups the note under Yesterday and gives it a labeled dark Open this note action. The retest uses a different note from the first trial."
+    },
+    {
+      "id": "trial-notes",
+      "path": "art/trial-notes.png",
+      "creator": "Drawing Studio",
+      "source": "Original teaching diagram for two fictional paper trials. Editable source in art/trial-notes.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Drawing Studio · paper reader studies",
+      "description": "Two fictional trial records. One pencil dot lands on Open and the fern card appears. On a second card a reader points to the top arrow, sees no new card, and says they expected a detail. The notes distinguish an action from the reader’s words."
     }
   ],
   "criteria": [
+    {
+      "id": "first-touch-evidence",
+      "skill": "paper-testing",
+      "label": "Follow the first touch",
+      "prompt": "Who tried the cards? Show the first touch and the card it opened. What did you see on the second try that supports keeping or changing a mark?"
+    },
     {
       "id": "check-reader",
       "skill": "paper-testing",
@@ -47,15 +62,15 @@
     {
       "id": "notes",
       "kind": "example",
-      "headline": "Prepare three rows: first touch, hesitation, revision",
-      "prompt": "Prepare three short rows: first touch, hesitation, revision. Record the action first. Ask what the reader expected only after the task.",
-      "asset": "reader"
+      "headline": "Write what the first touch actually did",
+      "prompt": "Rule two rows on a scrap. In the first, draw a dot where the finger landed and name the next card. In the second, write the reader’s own words if they explain. A straight route is a result: “Open, then fern card.” Record a pause only if you see one.",
+      "asset": "trial-notes"
     },
     {
       "id": "quiet",
       "kind": "practice",
       "headline": "Give the task, then record the first action silently",
-      "prompt": "Give the task “Find yesterday’s note and open it.” Keep your hands off the reader’s card. Record their first action in their own words or as a pointed place."
+      "prompt": "Give the task “Find yesterday’s note and open it.” Wait for a touch. Dot the matching spot on your spare drawing and note the card you showed. After the attempt ask what the reader expected. Keep their words separate from your guess."
     },
     {
       "id": "leading",
@@ -66,22 +81,22 @@
     {
       "id": "change",
       "kind": "revision",
-      "headline": "Draw a clearer sibling card and retest",
-      "prompt": "Draw a sibling card with a clearer label, grouping or target. Retest using a different note so memory alone cannot solve the task.",
+      "headline": "Retest the mark that guided the first touch",
+      "prompt": "If the reader paused, change one label or darken one target. If they went straight there, keep the card and try it with a different note. Give the same kind of task. Record the new first touch and result beside the first.",
       "asset": "sibling",
-      "criterion": "check-reader"
+      "criterion": "first-touch-evidence"
     },
     {
       "id": "alone",
       "kind": "self_check",
-      "headline": "Shuffle the cards and rebuild both routes alone",
-      "prompt": "Working alone, shuffle the cards and reconstruct both routes using only the visible labels. Write “solo self-review” on the record and identify where you had to guess.",
-      "criterion": "check-reader"
+      "headline": "Rehearse the route on your own",
+      "prompt": "Shuffle the cards and trace the task from the first visible screen. Label the record “solo rehearsal”. Mark your first touch, the card it opens and any place where you guessed. Repeat on a second note. Keep the version your marks support.",
+      "criterion": "first-touch-evidence"
     }
   ],
   "transfer": {
     "id": "independent",
-    "prompt": "Make cards for correcting a trail name. Give someone just that task and a pencil to point with, or reconstruct the shuffled cards alone. Retain the first and revised card.",
-    "criterion": "check-reader"
+    "prompt": "Make paper cards for correcting a trail name. Give a reader the task, or mark the run “solo rehearsal”. Dot the first touch on your own copy and note which card appeared. Keep or change one mark and try a different trail name. Record both outcomes.",
+    "criterion": "first-touch-evidence"
   }
 }
