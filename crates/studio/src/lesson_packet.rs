@@ -40,7 +40,7 @@ fn render(lesson: &Lesson, left_hand: bool) -> Result<String> {
             .collect::<String>();
         write!(
             body,
-            "<section class=\"step\" id=\"step-{n}\"><p class=\"folio\">Step {n} of {} · {}{details}</p><h2>{}</h2>",
+            "<section class=\"step\" id=\"step-{n}\"><div class=\"step-instruction\"><p class=\"folio\">Step {n} of {} · {}{details}</p><h2>{}</h2>",
             lesson.steps.len(),
             html(stage_name(&step.kind)),
             html(words.headline)
@@ -75,6 +75,8 @@ fn render(lesson: &Lesson, left_hand: bool) -> Result<String> {
                 html(&reference.attribution)
             )?;
         }
+        // Keep the prompt and its reference on one sheet. A long storyboard can flow on.
+        body.push_str("</div>");
         if let Some(demo) = step.demo.as_deref().and_then(|id| lesson.demo(id)) {
             let first = *shown.entry(demo.id.as_str()).or_insert(n);
             if let Some(still) = step.demo_still {
@@ -131,8 +133,19 @@ mod tests {
         for id in ["mug", "marks", "line-weight-warmup"] {
             let lesson = pack.lesson(id).unwrap();
             let packet = render(lesson, false).unwrap();
-            for (index, _) in lesson.steps.iter().enumerate() {
-                assert!(packet.contains(&html(lesson_step(lesson, index).headline)));
+            for (index, step) in lesson.steps.iter().enumerate() {
+                let start = format!(
+                    "<section class=\"step\" id=\"step-{}\"><div class=\"step-instruction\">",
+                    index + 1
+                );
+                let (_, section) = packet.split_once(&start).unwrap();
+                let (instruction, _) = section.split_once("</div>").unwrap();
+                assert!(instruction.contains(&html(lesson_step(lesson, index).headline)));
+                assert_eq!(
+                    instruction.contains("<figure class=\"plate\""),
+                    step.asset.is_some()
+                );
+                assert!(!instruction.contains("<section class=\"demonstration\""));
             }
             let demos: std::collections::HashSet<_> = lesson
                 .steps

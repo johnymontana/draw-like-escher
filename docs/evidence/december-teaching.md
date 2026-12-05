@@ -18,4 +18,10 @@ Drawing Studio generated two still-life references using OpenAI ImageGen on 5 De
 
 On an isolated Linux Wayland display at 980 × 720, the unmarked mug and its three distinct landmark dots remained visible in Reference view. The scissors holes and the egg’s two background values remained distinct. The marks exercise ended on the diagram for comparing two face-up bands. A separate fresh profile saved a version 8 mug drawing with an empty notebook-page field. [Native captures](studio/december-pencil-teaching.webp)
 
-The native reading view exposed the alternate photo with its description. The lesson packet embedded it for offline printing. An initial Letter PDF split its instruction and figure across pages 13 and 14, prompting a packet layout correction. A separately saved version 3 cup drawing retained its original criterion and reviewed observation when the new install saved a version 4 cup drawing in the same library. Physical printing and tests with a beginner or drawing educator remain follow-ups.
+The native reading view exposed the alternate photo with its description. The lesson packet embedded it for offline printing. A separately saved version 3 cup drawing retained its original criterion and reviewed observation when the new install saved a version 4 cup drawing in the same library. Physical printing and tests with a beginner or drawing educator remain follow-ups.
+
+## Packet pagination
+
+The first Letter proof put the scissors instruction beneath the previous mug photograph on page 13, with the scissors on page 14. The packet now keeps each step’s instruction, check and reference together. Captions identify their step, including on later storyboard pages.
+
+The installed native export dialog produced three standalone packets. Chromium printed each on Letter and A4. All 17 primary figures shared their instruction’s page in both sizes. All 20 storyboard stills carried their step number. The mug packet gained one Letter page, from 16 to 17, with the scissors and instruction together on page 15. The materials and seed-revisit packets each took seven pages at either size. On Letter the tall seed reference occupied about 80 mm in height, and the sharpening sequence fit three captioned pairs of hand photographs on a continuation page. These are digital print proofs. [Rendered Letter pages](studio/december-packet-boundaries.webp)
