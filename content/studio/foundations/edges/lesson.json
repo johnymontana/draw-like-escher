@@ -1,6 +1,6 @@
 {
   "id": "edges",
-  "version": 3,
+  "version": 4,
   "title": "Hard, soft and lost edges",
   "skills": [
     "edge-control"
@@ -66,6 +66,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Two versions of the same shaded egg on a table. On the left one dark line of the same weight runs all the way round the egg, over the lit top and between the dark side and the table shadow, so the egg looks cut out and laid on the page. On the right the outline is missing on the lit top, soft where the egg turns into shadow, missing where the dark side meets the table shadow, and darkest in a short accent where the egg touches the table. A schematic diagram, not a graphite scan."
+    },
+    {
+      "id": "egg-background",
+      "path": "art/egg-background.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated still-life reference for this lesson, 2026-12-05. See docs/evidence/december-teaching.md.",
+      "rights": "Created for redistribution with Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · AI-generated reference",
+      "description": "One white egg stands against dark and pale papers. Against the dark paper its outline is easy to trace. Against the pale paper a short stretch is hard to place. Gray shading changes gradually across the shell."
     }
   ],
   "left_hand_text": {
@@ -92,13 +101,13 @@
     {
       "id": "three-edges",
       "skill": "edge-control",
-      "prompt": "Trace round the real egg with the blunt end of your pencil, saying hard, soft or lost at each change. Trace your drawing the same way. Is the hardest edge at the contact shadow, and are the edges lost in the same places?",
+      "prompt": "Choose two places on the egg or stone. Compare the tones just across each edge and trace the same places on your drawing. Which boundary stays distinct? Where does it soften or disappear, if anywhere?",
       "label": "Edges around the egg"
     },
     {
       "id": "cup-edges",
       "skill": "edge-control",
-      "prompt": "Follow the edge of the real cup with the blunt end of your pencil. Where does the pale rim disappear into the cloth or background? Compare those breaks with your drawing, then check the harder edge where the cup touches the cloth.",
+      "prompt": "Point to the same short stretch of rim on the cup and drawing. Compare the tones just inside and outside it. Does the drawing keep the same sharp, soft or missing boundary? Check one place near the base the same way.",
       "label": "Edges around the cup"
     }
   ],
@@ -113,8 +122,8 @@
     {
       "id": "three-kinds",
       "kind": "example",
-      "headline": "Find a hard, a soft and a lost edge",
-      "prompt": "In the panels, a hard edge stops on a line, a soft edge fades out over a short distance, and a lost edge disappears where two equal tones meet. Find one of each on the real egg: where it touches the table, where it turns away from the lamp, and where its lit top meets the paper.",
+      "headline": "Compare the tones across one edge",
+      "prompt": "A hard edge changes tone abruptly. A soft edge changes gradually. At a lost edge the tones meet and the boundary disappears. Squint at your egg or stone. Compare two small patches immediately across one boundary. Where can you still place the edge?",
       "asset": "kinds",
       "minutes": 2
     },
@@ -140,7 +149,7 @@
       "id": "outline",
       "kind": "error",
       "headline": "Spot the even outline",
-      "prompt": "On the left, one even line runs all the way round the egg, so it looks cut out and laid on the page. Point to the two places where that line should disappear and the one place where the edge should be darkest. Then look for the same even line in your first drawing.",
+      "prompt": "Follow the even outline in the first drawing. Compare it with the changing edges in the second. On your own subject, find one place where the tones across an edge are close and one where they differ clearly.",
       "asset": "wire",
       "criterion": "three-edges",
       "minutes": 1
@@ -148,23 +157,24 @@
     {
       "id": "soften",
       "kind": "revision",
-      "headline": "Redraw with hard, soft and lost edges",
-      "prompt": "Redraw the egg beside your first try, with a faint 2H guide. Leave no line on the lit top or where the dark side meets the table shadow; if one is already there, press the kneaded eraser on it until only a trace is left. Soften the turn into shadow with strokes that start in the air. If a band of strokes still shows, touch it once with the blending stump. Then press one short 4B accent where the egg touches the table.",
+      "headline": "Redraw one edge from what you see",
+      "prompt": "Trace the pictured egg from the dark background toward the pale one. Where does its outline get hard to locate? Try the same test on your subject. Redraw one edge beside your first try. Keep a visible boundary as sharp or gradual as you see it. Where tones merge, lift the outline with your eraser.",
       "criterion": "three-edges",
-      "minutes": 10
+      "minutes": 10,
+      "asset": "egg-background"
     },
     {
       "id": "trace",
       "kind": "self_check",
       "headline": "Trace the egg and the drawing",
-      "prompt": "Set your drawing beside the egg. Trace round the egg with the blunt end of your pencil and say hard, soft or lost at each change, then trace your drawing the same way. Make a small HB cross wherever the two disagree, and rework one of those places.",
+      "prompt": "View the subject and drawing from the same seat. At two places, compare the tones just inside and outside the edge. Mark where the drawing needs a sharper break or a gentler change. If every boundary stays visible on your subject, show that on your page.",
       "criterion": "three-edges",
       "minutes": 2
     }
   ],
   "transfer": {
     "id": "white-cup",
-    "prompt": "Without the examples, set a white cup on a pale cloth with the lamp at one side. Draw it with your HB and 2B: a hard edge at its contact shadow, a soft edge where its side turns into shadow, and a lost edge where its lit side meets the pale cloth or wall. Trace the cup and your drawing with the blunt end of your pencil to check.",
+    "prompt": "Place a pale cup on cloth and light it from one side. Draw the rim and base as they appear. Slip a darker scrap behind the rim, keeping the lamp and your seat still. Compare the same short stretch before and after. Add a small second drawing of that edge.",
     "criterion": "cup-edges"
   }
 }

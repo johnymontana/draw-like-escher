@@ -1,6 +1,6 @@
 {
   "id": "mug",
-  "version": 7,
+  "version": 8,
   "title": "The shape inside a handle",
   "skills": [
     "negative-space"
@@ -30,13 +30,13 @@
     },
     {
       "id": "landmarks",
-      "path": "art/landmarks.png",
+      "path": "art/landmarks-study.jpg",
       "creator": "Draw Like Escher project",
-      "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/landmarks.svg.",
+      "source": "Original studio diagram traced from landmarks in the bundled mug reference. Editable vector source in art/landmarks.svg. Paired with the unmarked, AI-generated studio mug reference in art/landmarks-study.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher · original teaching diagram",
-      "left_hand_description": "Three dark dots mark the highest edge, lowest edge and left side of the widest span. A dashed horizontal stroke crosses the gap near the top.",
-      "description": "Three dark dots mark the highest edge, lowest edge and right side of the widest span. A dashed horizontal stroke crosses the gap near the top.",
+      "attribution": "Draw Like Escher · original teaching diagram · mug reference generated with OpenAI ImageGen",
+      "left_hand_description": "The left-handled mug stands beside an enlarged drawing of its handle. Three dots touch the top, bottom and one end of the widest span. A dashed line runs across that span.",
+      "description": "The unmarked mug stands beside an enlarged drawing of its handle. Three dots touch the top, bottom and one end of the widest span. A dashed line runs across that span.",
       "glossary": [
         {
           "term": "Landmark",
@@ -90,13 +90,13 @@
     },
     {
       "id": "one-edge",
-      "path": "art/one-edge.png",
+      "path": "art/one-edge-study.jpg",
       "creator": "Claude, an AI agent, for the Draw Like Escher project",
-      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/one-edge.svg.",
+      "source": "Teaching diagram drawn by an AI agent (Claude) for the Draw Like Escher project on 2026-12-03. It awaits review by an illustrator. Editable vector source in art/one-edge.svg. Paired with the unmarked, AI-generated studio mug reference in art/one-edge-study.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
-      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
-      "left_hand_description": "Right: an earlier opening whose left side drops almost straight down. Left: the same opening drawn again with only that left side changed so it slants inward. The old edge stays as a dashed line and a small arrow shows the move.",
-      "description": "Left: an earlier opening whose right side drops almost straight down. Right: the same opening drawn again with only that right side changed so it slants inward. The old edge stays as a dashed line and a small arrow shows the move."
+      "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review · mug reference generated with OpenAI ImageGen",
+      "left_hand_description": "The left-handled mug stands beside two drawings of the opening. One side of the first drawing drops almost straight down. In the revision it slants inward. A dashed line shows where that edge used to be.",
+      "description": "The unmarked mug stands beside two drawings of the opening. One side of the first drawing drops almost straight down. In the revision it slants inward. A dashed line shows where that edge used to be."
     },
     {
       "id": "record",
@@ -115,6 +115,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Four small frames. Top left: a dark tile and a light tile share one zigzag boundary, so each has a distinct beak and notch. Top right: two buttons sit close together, a narrow green gap joining them, while a wide green gap sets a third button apart. Bottom left: a route forks toward two stops and the green wedge between its paths shows the split. Bottom right: two twigs cross above a branch and enclose a green patch of daylight."
+    },
+    {
+      "id": "scissors",
+      "path": "art/scissors.jpg",
+      "creator": "Drawing Studio, using OpenAI image generation",
+      "source": "AI-generated still-life reference for this lesson, 2026-12-05. See docs/evidence/december-teaching.md.",
+      "rights": "Created for redistribution with Drawing Studio and its printable learning materials.",
+      "attribution": "Drawing Studio · AI-generated reference",
+      "description": "One closed pair of teal-handled scissors lies on pale paper. Paper shows through two finger loops. One opening is larger and more elongated."
     }
   ],
   "left_hand_text": {
@@ -164,7 +173,7 @@
       "id": "first-draft",
       "kind": "practice",
       "headline": "Divide the page, then draw your first mug",
-      "prompt": "Divide a page into four spaces. Stand a mug so you can see through the handle, or use the reference here. Draw the whole mug in the first space and keep it. Write your notebook and page number.",
+      "prompt": "Divide one sheet into four spaces. Draw your whole mug in the first space, or draw the mug in the photo. Keep this first try. Date a loose sheet or write the notebook page number.",
       "minutes": 3,
       "asset": "study"
     },
@@ -172,9 +181,9 @@
       "id": "see-table",
       "kind": "example",
       "headline": "Trace the handle opening's edge in the air",
-      "prompt": "Look at the small patch of tabletop you can see through the handle. Trace its boundary in the air. Pause here as long as you like.",
+      "prompt": "Find the patch of tabletop inside the handle of your mug or the mug in the photo. Trace its boundary in the air. Pause where the edge changes direction, then find that place again.",
       "minutes": 0.5,
-      "asset": "observe",
+      "asset": "study",
       "demo": "opening-gaze"
     },
     {
@@ -189,7 +198,7 @@
       "id": "locate",
       "kind": "example",
       "headline": "Mark the opening's top, bottom and widest side",
-      "prompt": "On the second part of your page, mark the highest and lowest edges of the opening. Place a third dot at the side where the gap is widest. Use your own mug to choose their positions.",
+      "prompt": "Look at your mug or the unmarked photo beside the diagram. In space two, place a dot at the top and bottom of its opening. Look back again. Place a third dot at one end of its widest span.",
       "minutes": 1,
       "asset": "landmarks",
       "demo": "opening-gaze",
@@ -226,7 +235,7 @@
       "id": "one-edge",
       "kind": "revision",
       "headline": "Redraw the gap, changing just one edge",
-      "prompt": "Point to one edge whose angle or length differs from what you see. On a third part of the page draw the gap again and change just that edge. Keep your earlier version.",
+      "prompt": "Look back and forth between your drawing and the mug or its photo. Find one edge that differs in slant or length. In space three, keep the other edges and change that one. Keep the first try.",
       "minutes": 2,
       "asset": "one-edge",
       "criterion": "opening-landmarks"
@@ -235,18 +244,19 @@
       "id": "record",
       "kind": "self_check",
       "headline": "Write what you moved and what you saw",
-      "prompt": "Compare the drawings with the subject. Under your corrected version write “I moved ___ because I saw ___.” Keep both drawings and their page number. A pencil note is enough.",
+      "prompt": "Look at your corrected opening and the mug or its photo. Write “I moved ___ because I saw ___.” Keep both drawings on your dated sheet or notebook page.",
       "minutes": 1,
-      "asset": "record",
+      "asset": "study",
       "criterion": "opening-landmarks"
     },
     {
       "id": "quarter-turn",
       "kind": "practice",
-      "headline": "Turn the mug and mark fresh landmarks",
-      "prompt": "Hide the example. Turn your mug a quarter turn and mark a fresh set of landmarks in your last space. If the gap disappears, turn back until you see a sliver. For another subject, try one finger loop of a closed pair of scissors.",
+      "headline": "Find the opening in a new view",
+      "prompt": "In the last space, draw a fresh opening. Turn your own mug until the gap narrows but stays visible, or use the larger finger loop in the scissors photo. Look for the top, bottom and widest span before joining your three dots.",
       "minutes": 3,
-      "criterion": "opening-landmarks"
+      "criterion": "opening-landmarks",
+      "asset": "scissors"
     },
     {
       "id": "next-study",

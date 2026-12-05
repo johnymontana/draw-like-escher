@@ -19,15 +19,15 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
 | 1 | `first-draft` | practice | illustrated | `study` |
-| 2 | `see-table` | example | illustrated | `observe` |
+| 2 | `see-table` | example | illustrated | `study` · unmarked mug photograph |
 | 3 | `grip-minute` | example | exception | The six grip photographs are the demonstration for this step. |
 | 4 | `locate` | example | illustrated | `landmarks` |
 | 5 | `connect` | example | illustrated | `opening` |
 | 6 | `surround` | example | illustrated | `rebuild` |
 | 7 | `remembered-oval` | error | illustrated | `compare` |
-| 8 | `one-edge` | revision | illustrated | `one-edge` · new, AI-drawn, awaiting illustrator review |
-| 9 | `record` | self-check | illustrated | `record` · new, AI-drawn, awaiting illustrator review |
-| 10 | `quarter-turn` | practice | exception | The step opens “Hide the example”: the turned mug, not a picture, must decide where the new landmarks go. A drawn plan of the turn was made and withdrawn for this reason. |
+| 8 | `one-edge` | revision | illustrated | `one-edge` · original mug photograph alongside the worked revision |
+| 9 | `record` | self-check | illustrated | `study` · original subject for checking the correction |
+| 10 | `quarter-turn` | practice | illustrated | `scissors` · fresh, unmarked subject for the photo route |
 | 11 | `next-study` | reflection | illustrated | `next-study` · new, AI-drawn, awaiting illustrator review |
 
 ## `line-weight-warmup` · Line-weight warm-up
@@ -81,7 +81,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 4 | `repeat` | example | illustrated | `families` · generated graphite illustration |
 | 5 | `roll` | practice | illustrated | `families` · generated graphite illustration and side-of-lead demonstration |
 | 6 | `compare` | error | illustrated | `match` |
-| 7 | `adjust` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`match`) |
+| 7 | `adjust` | revision | exception | The learner copies the marked paper target from their own fourth box. |
 | 8 | `inspect` | self-check | illustrated | `pleat` · new, AI-drawn, awaiting illustrator review |
 
 ## `gesture` · Capture the movement before the detail
@@ -281,7 +281,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 3 | `feather` | drill | illustrated | `feather` · new, AI-drawn (I-edges-lesson), awaiting illustrator review |
 | 4 | `lost-and-found` | example | illustrated | `map` · new, AI-drawn (I-edges-lesson) from the strokes of the `lost-found` demonstration the step also shows, awaiting illustrator and educator review. A real graphite plate of the finished egg is needed for a true soft edge (I-graphite-plates). |
 | 5 | `outline` | error | illustrated | `wire` · new, AI-drawn (I-edges-lesson), awaiting illustrator review |
-| 6 | `soften` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`wire`, `map`) |
+| 6 | `soften` | revision | illustrated | `egg-background` · the same egg against two background tones |
 | 7 | `trace` | self-check | exception | The check runs on the real egg and the learner's own page, traced with the pencil, so a picture would add nothing or give the answer away. |
 
 ## `compose` · Choose the first place the eye lands
