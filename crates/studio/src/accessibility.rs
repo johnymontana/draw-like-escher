@@ -592,6 +592,7 @@ impl WindowKeys {
         let (stops, place, settled) =
             (self.stops.clone(), self.place.clone(), self.settled.clone());
         let clear = self.stops.clone();
+        let controls = self.controls.clone();
         let frame = div()
             .id(id)
             .key_context(context)
@@ -612,6 +613,7 @@ impl WindowKeys {
                 move |_, _, _| clear.borrow_mut().clear(),
                 move |_, _, window, cx| {
                     let painted = window.focused(cx);
+                    let controls = controls.clone();
                     *shown.borrow_mut() = painted.clone();
                     let (root, stops, place, settled) = (
                         root_focus.clone(),
@@ -651,8 +653,11 @@ impl WindowKeys {
                             settled.set(true);
                             return;
                         }
-                        // The room rail, breadcrumb or menu can intentionally take focus.
-                        if focused.is_some() {
+                        // A removed button can still be the window's focused handle. Give
+                        // that button a successor while respecting focus outside this tool.
+                        if let Some(focus) = focused
+                            && !controls.borrow().values().any(|owned| *owned == focus)
+                        {
                             return;
                         }
                         // The focused control removed itself, which would leave focus nowhere, and
@@ -937,7 +942,7 @@ impl Presentation {
     }
 }
 
-pub(super) fn reading_image(path: &Path, description: &str) -> Result<String> {
+pub(crate) fn reading_image(path: &Path, description: &str) -> Result<String> {
     let url = Url::from_file_path(path)
         .map_err(|_| anyhow::anyhow!("Expected an absolute local drawing path"))?;
     Ok(format!(
@@ -1124,12 +1129,12 @@ impl Player {
             cx.notify();
         }
     }
-    pub(super) fn open_reader(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn open_reader(&mut self, window: &Window, cx: &mut Context<Self>) {
         let result: Result<()> = (|| {
-            let (title, body, fragment) = if let Some((title, body)) = self.room_reading_view() {
+            let (title, body, fragment) = if let Some((title, body)) = self.room_reading_view(cx) {
                 (title, body, String::new())
             } else if self.desk.screen.is_some() {
-                let (title, body) = self.desk_reading_view()?;
+                let (title, body) = self.desk_reading_view(self.compact_studio(window))?;
                 (title, body, String::new())
             } else if self.browser.is_some() {
                 // Opens at the selected lesson, as before the catalogue had topics.
@@ -1157,7 +1162,7 @@ impl Player {
                 .tempfile()?;
             write!(
                 file,
-                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: data:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>This page is a transcript of the lesson. To work in the studio, return to the Drawing Studio window. The rail at the window's left edge moves between four rooms: the Desk, the Easel with the lesson, the Flat file with your sketchbook, and the Bench with the workshop tools. Tab moves from the rail into the room, and Escape goes back one level. Tab and Shift–Tab move between controls, and Enter or Space activates a focused button. The menu bar lists every command with its shortcut. On Linux, F10 opens the first menu. Alt and an underlined menu letter open that menu. Use the arrows to move, Enter to choose, and Escape to close.</p><p>On the lesson, Left and Right move one step at a time, and Space moves through the stages of a worked example. On a step with a demonstration, D moves to it; there Space plays and pauses, Left and Right step one stroke, and Up and Down change the speed. With reduced motion on, it shows the stills listed on this page. F8 shows only the current instruction in large type with a Next button. F8 again returns to the same step. H hides and shows the example, and R dims the window to the reference until you press Escape or R again. The footer holds Back and one main action: Next stage, Next, or Finish lesson on the last step. Practice, revision, self-check and independent drawing steps have a Record drawing button in the footer. On other steps, More includes Record drawing. More also opens printing, comparison guides and the lesson’s own tools.</p><p>Press S to record a drawing. The notebook page field offers the next page. Leave it untouched to use that number, or select No notebook page for a loose sheet. Save with Control–Enter on Linux or Command–Enter on Mac. You may add one thing you noticed and a photo of your page first. You can answer the drawing's check later, from the sketchbook.</p><p>After the last step, Finish lesson shows the session’s dated drawings in order, with a button to record another drawing and three cards for what to draw next. B opens your sketchbook and L lists all lessons. F2 shows display controls for type size, and F1 opens a fresh reading view.</p></aside></body></html>"##,
+                r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: data:; style-src 'unsafe-inline'"><title>{}</title><style>{}</style></head><body><a href="#instructions">Studio keyboard instructions</a><main>{body}</main><aside aria-labelledby="instructions"><h2 id="instructions">Studio keyboard instructions</h2><p>This page is a reading view of the studio. To work in the studio, return to the Drawing Studio window. The rail at the window's left edge moves between four rooms: the Desk, the Easel with the lesson, the Flat file with your sketchbook, and the Bench with the workshop tools. Tab moves from the rail into the room, and Escape goes back one level. Tab and Shift–Tab move between controls, and Enter or Space activates a focused button. The menu bar lists every command with its shortcut. On Linux, F10 opens the first menu. Alt and an underlined menu letter open that menu. Use the arrows to move, Enter to choose, and Escape to close.</p><p>On the lesson, Left and Right move one step at a time, and Space moves through the stages of a worked example. On a step with a demonstration, D moves to it; there Space plays and pauses, Left and Right step one stroke, and Up and Down change the speed. With reduced motion on, it shows the stills listed on this page. F8 shows only the current instruction in large type with a Next button. F8 again returns to the same step. H hides and shows the example, and R dims the window to the reference until you press Escape or R again. The footer holds Back and one main action: Next stage, Next, or Finish lesson on the last step. Practice, revision, self-check and independent drawing steps have a Record drawing button in the footer. On other steps, More includes Record drawing. More also opens printing, comparison guides and the lesson’s own tools.</p><p>Press S to record a drawing. The notebook page field offers the next page. Leave it untouched to use that number, or select No notebook page for a loose sheet. Save with Control–Enter on Linux or Command–Enter on Mac. You may add one thing you noticed and a photo of your page first. You can answer the drawing's check later, from the sketchbook.</p><p>After the last step, Finish lesson shows the session’s dated drawings in order, with a button to record another drawing and three cards for what to draw next. B opens your sketchbook and L lists all lessons. F2 shows display controls for type size, and F1 opens a fresh reading view.</p></aside></body></html>"##,
                 html(&title),
                 crate::theme::reading_sheet()
             )?;
@@ -1184,7 +1189,7 @@ impl Player {
         self.save_preferences(cx);
     }
     pub(super) fn page(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let drawer_scroll = self.drawer_scroll();
+        let drawer_scroll = self.drawer_scroll(window);
         let scroll = self
             .catalogue_scroll(window)
             .or(drawer_scroll.as_ref())
@@ -1313,7 +1318,7 @@ impl Player {
             )
             .child(
                 self.display_link("reader", "Reading view")
-                    .on_click(cx.listener(|this, _, _, cx| this.open_reader(cx))),
+                    .on_click(cx.listener(|this, _, window, cx| this.open_reader(window, cx))),
             )
             .child(self.display_link("keyboard-settings", "Keyboard shortcuts")
                 .on_click(|_, window, cx| crate::shortcut_preferences::open(window, cx)))

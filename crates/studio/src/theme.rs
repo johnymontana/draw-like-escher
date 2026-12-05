@@ -728,6 +728,7 @@ pub const INDENT_NARROW: Rems = Rems(0.5);
 pub const INDENT_WIDE: Rems = Rems(1.);
 /// Fixed row geometry lets the Flat file mount only the currently visible sheets.
 pub const FLAT_ROW_HEIGHT: Rems = Rems(13.4);
+pub const FLAT_COMPACT_ROW_HEIGHT: Rems = Rems(7.5);
 /// Width of a draggable edition sheet and its drawing picker.
 pub const EDITION_TILE_WIDTH: Rems = Rems(14.);
 pub const FLAT_PREVIEW_HEIGHT: Rems = Rems(6.8);

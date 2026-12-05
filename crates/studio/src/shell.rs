@@ -1067,8 +1067,8 @@ impl Player {
             }))
     }
 
-    /// The reading view of the Desk or the Bench; `None` in the other rooms.
-    pub(super) fn room_reading_view(&self) -> Option<(String, String)> {
+    /// A mounted comparison reads its own state, including edits made after opening it.
+    pub(super) fn room_reading_view(&self, cx: &App) -> Option<(String, String)> {
         use crate::printing::escape_html as html;
         match self.rooms.room {
             Room::Desk => {
@@ -1095,7 +1095,12 @@ impl Player {
                 page.push_str("<p>Escape returns to the tool list.</p>");
                 Some(("Bench".into(), page))
             }
-            Room::Easel | Room::FlatFile => None,
+            Room::Easel => {
+                let view = self.rooms.easel_tool.as_ref()?.view.clone();
+                let comparison = view.downcast::<crate::revision::Comparison>().ok()?;
+                Some(("Light table".into(), comparison.read(cx).reading_view(cx)))
+            }
+            Room::FlatFile => None,
         }
     }
 }

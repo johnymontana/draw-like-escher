@@ -25,13 +25,21 @@ impl Level {
         }
     }
 
-    fn attempts(self, skill: &SkillEvidence) -> Vec<&Attempt> {
+    const ALL: [Self; 5] = [
+        Self::Saved,
+        Self::Pending,
+        Self::Practiced,
+        Self::Independent,
+        Self::AcrossProjects,
+    ];
+
+    fn attempts(self, skill: &SkillEvidence) -> &[Attempt] {
         match self {
-            Self::Saved => skill.saved.iter().collect(),
-            Self::Practiced => skill.practiced.iter().collect(),
-            Self::Independent => skill.independent.iter().collect(),
-            Self::AcrossProjects => skill.across_projects.iter().collect(),
-            Self::Pending => skill.pending.iter().collect(),
+            Self::Saved => &skill.saved,
+            Self::Practiced => &skill.practiced,
+            Self::Independent => &skill.independent,
+            Self::AcrossProjects => &skill.across_projects,
+            Self::Pending => &skill.pending,
         }
     }
 }
@@ -97,6 +105,9 @@ fn outcome_name(outcome: &Outcome) -> &'static str {
 
 impl Player {
     pub(in crate::player) fn open_evidence(&mut self, cx: &mut Context<Self>) {
+        if self.desk.screen != Some(Screen::Evidence) {
+            self.restore_focus = Some(self.presentation.keys.handle("return-sketchbook", cx));
+        }
         self.show_screen(Screen::Evidence);
         let Some(library) = self.desk.library.clone() else {
             cx.notify();
@@ -143,6 +154,68 @@ impl Player {
         self.show_flat_sheet(attempt.id, cx);
     }
 
+    pub(super) fn evidence_reading(&self) -> (String, String) {
+        use crate::printing::escape_html as html;
+        let evidence = &self.desk.evidence;
+        let mut body = String::from("<h1>Skill evidence</h1>");
+        if evidence.loading {
+            body.push_str("<p>Reading your skill checks…</p>");
+        } else if evidence.rows.is_empty() {
+            body.push_str(
+                "<p>Save a drawing and its check to see the studies behind each skill.</p>",
+            );
+        }
+        for skill in evidence.rows.iter().filter(|_| !evidence.loading) {
+            let name = html(&self.skill_title(&skill.skill_id));
+            body.push_str(&format!("<h2>{name}</h2>"));
+            if skill.saved.is_empty() {
+                body.push_str("<p>No studies yet.</p>");
+                continue;
+            }
+            body.push_str("<ul>");
+            for level in Level::ALL {
+                body.push_str(&format!(
+                    "<li>{} · {}</li>",
+                    level.title(),
+                    level.attempts(skill).len()
+                ));
+            }
+            body.push_str("</ul>");
+            let Some((key, level)) = &evidence.selected else {
+                continue;
+            };
+            if key != &skill.skill_id {
+                continue;
+            }
+            body.push_str(&format!("<h3>{}</h3>", level.title()));
+            let attempts = level.attempts(skill);
+            if attempts.is_empty() {
+                body.push_str(&format!("<p>{name} has no drawings here yet.</p>"));
+            }
+            for attempt in attempts {
+                let stage = super::closing::made_at(
+                    crate::saved_work::lesson_of(&self.pack, attempt),
+                    &attempt.exercise_id,
+                );
+                body.push_str(&format!(
+                    "<h4>{}</h4><p>{} · {}</p><p>{}</p>",
+                    html(&self.attempt_title(attempt)),
+                    html(&stage),
+                    html(&checked(&attempt.judgment)),
+                    html(&attempt.criterion_prompt)
+                ));
+                if !attempt.judgment.observation.is_empty() {
+                    body.push_str(&format!("<p>{}</p>", html(&attempt.judgment.observation)));
+                }
+            }
+        }
+        if let Some(message) = &self.desk.message {
+            body.push_str(&format!("<p>{}</p>", html(message)));
+        }
+        body.push_str("<p>Choose a level in the studio to see its supporting drawings, then choose Open saved drawing to inspect a sheet.</p>");
+        ("Skill evidence".into(), body)
+    }
+
     pub(super) fn evidence_view(&self, cx: &mut Context<Self>) -> Div {
         let evidence = &self.desk.evidence;
         let body = div().flex().flex_col().gap(crate::theme::GAP_SECTION);
@@ -156,13 +229,7 @@ impl Player {
             ));
         }
         body.children(evidence.rows.iter().map(|skill| {
-            let name = self
-                .pack
-                .skills
-                .iter()
-                .find(|item| item.id == skill.skill_id)
-                .map(|item| &item.title)
-                .unwrap_or(&skill.skill_id);
+            let name = self.skill_title(&skill.skill_id);
             let mut panel = group(
                 SharedString::from(format!("skill-{}", skill.skill_id)),
                 name.clone(),
@@ -193,15 +260,8 @@ impl Player {
                     .child(empty_strip)
                     .child(words("empty-skill", "No studies yet."));
             }
-            let levels = [
-                Level::Saved,
-                Level::Pending,
-                Level::Practiced,
-                Level::Independent,
-                Level::AcrossProjects,
-            ];
             let mut strip = div().flex().flex_wrap().gap(crate::theme::GAP_TIGHT);
-            for (index, level) in levels.into_iter().enumerate() {
+            for (index, level) in Level::ALL.into_iter().enumerate() {
                 let count = level.attempts(skill).len();
                 let key = skill.skill_id.clone();
                 let label = format!("{} · {count}", level.title());

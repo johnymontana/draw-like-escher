@@ -512,6 +512,24 @@ fn paper_page(study: &Study, title: &str) -> Stateful<Div> {
         .aria_label(title.to_owned())
 }
 
+fn note_heading(note: &RevisionNote) -> &'static str {
+    if note.model.is_some() {
+        "Experimental comparison by the local coach"
+    } else {
+        "Authored paper comparison"
+    }
+}
+
+fn note_reading(note: &RevisionNote) -> String {
+    use crate::printing::escape_html as html;
+    format!(
+        "<p>Your observation · {}</p><h3>{}</h3><p>{}</p>",
+        html(&note.reflection),
+        note_heading(note),
+        html(&note.comparison)
+    )
+}
+
 fn note_view(note: &RevisionNote) -> Div {
     div()
         .flex()
@@ -523,18 +541,97 @@ fn note_view(note: &RevisionNote) -> Div {
                 .child(format!("Your observation · {}", note.reflection)),
         )
         .child(
-            div().font_weight(FontWeight::BOLD).child(
-                note.model
-                    .as_ref()
-                    .map(|_| "Experimental comparison by the local coach".to_owned())
-                    .unwrap_or_else(|| "Authored paper comparison".into()),
-            ),
+            div()
+                .font_weight(FontWeight::BOLD)
+                .child(note_heading(note)),
         )
         .child(note.comparison.clone())
 }
 impl Comparison {
     fn has_photos(&self) -> bool {
         self.pair.earlier.1.is_some() && self.pair.later.1.is_some()
+    }
+
+    pub(crate) fn reading_view(&self, cx: &App) -> String {
+        use crate::printing::escape_html as html;
+        let mut body = String::from("<h1>Light table</h1>");
+        for (label, title, (attempt, file)) in [
+            ("Earlier", &self.pair.titles.0, &self.pair.earlier),
+            ("Later", &self.pair.titles.1, &self.pair.later),
+        ] {
+            let medium = match (attempt.media.is_some(), file.is_some(), self.loading_pages) {
+                (_, true, _) => "Photo",
+                (true, false, true) => "Opening photo…",
+                (true, false, false) => "Photo unavailable",
+                (false, false, _) => "Paper drawing",
+            };
+            body.push_str(&format!(
+                "<h2>{label}</h2><p>{} · {medium}</p>",
+                html(title)
+            ));
+            if let Some(path) = file
+                && let Ok(image) = crate::player::accessibility::reading_image(
+                    path,
+                    &format!("{label} drawing. {title}"),
+                )
+            {
+                body.push_str(&image);
+            }
+        }
+        if self.has_photos() {
+            body.push_str(&format!(
+                "<p>{} · {}. M changes view. Left and Right adjust the comparison.</p>",
+                self.mode.label(),
+                self.readout()
+            ));
+        } else if !self.loading_pages {
+            body.push_str("<p>Earlier and later sheets are shown side by side.</p>");
+        }
+        if let Some(skill) = &self.pair.skill {
+            body.push_str(&format!("<p>Both practise {}.</p>", html(skill)));
+            if let Some(note) = &self.result {
+                body.push_str(&note_reading(note));
+                if self.pending.is_some() {
+                    body.push_str("<p>Cancel image comparison in the studio.</p>");
+                } else if self.saving {
+                    body.push_str("<p>Saving note…</p>");
+                } else {
+                    body.push_str("<p>Keep this note or Dismiss in the studio.</p>");
+                    if self.has_photos() && note.model.is_none() {
+                        body.push_str(
+                            "<p>You can also compare photographs with a local model.</p>",
+                        );
+                    }
+                }
+            } else {
+                body.push_str("<h2>What changed between your drawings?</h2><ul>");
+                for choice in OBSERVATIONS {
+                    body.push_str(&format!("<li>{choice}</li>"));
+                }
+                body.push_str("</ul>");
+                if self.pair.later.1.is_some() {
+                    body.push_str(
+                        "<p>Mark a changed edge on the later photo or write an observation.</p>",
+                    );
+                }
+                let observation = self.reflection.read(cx).value();
+                if !observation.trim().is_empty() {
+                    body.push_str(&format!("<p>Your observation · {}</p>", html(&observation)));
+                }
+                body.push_str("<p>Choose an observation or write your own, then choose Reveal comparison in the studio.</p>");
+            }
+        }
+        if !self.message.is_empty() {
+            body.push_str(&format!("<p>{}</p>", html(&self.message)));
+        }
+        if !self.kept.is_empty() {
+            body.push_str("<h2>Kept notes for these studies</h2>");
+            for note in &self.kept {
+                body.push_str(&note_reading(note));
+            }
+        }
+        body.push_str("<p>Escape returns to the selected sheets.</p>");
+        body
     }
 
     fn adjust(&mut self, direction: i8) {
