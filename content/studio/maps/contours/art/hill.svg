@@ -1,6 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-  <title>Hill plan and transect</title>
-  <desc>Five nested contour loops rise from 100 to 140 metres at 10-metre intervals. The west-to-east transect crosses each twice. On the east the lines lie closer together.</desc>
-  <rect width="800" height="450" fill="#faf8f1"/>
-  <ellipse cx="390" cy="218" rx="280" ry="124" fill="none" stroke="#333936" stroke-width="2.2"/><text x="376" y="89" text-anchor="middle" style="font: 14px sans-serif; fill:#333936">100</text><ellipse cx="430" cy="218" rx="200" ry="93" fill="none" stroke="#333936" stroke-width="2.2"/><text x="416" y="120" text-anchor="middle" style="font: 14px sans-serif; fill:#333936">110</text><ellipse cx="470" cy="218" rx="120" ry="65" fill="none" stroke="#333936" stroke-width="2.2"/><text x="456" y="148" text-anchor="middle" style="font: 14px sans-serif; fill:#333936">120</text><ellipse cx="500" cy="218" rx="60" ry="39" fill="none" stroke="#333936" stroke-width="2.2"/><text x="486" y="174" text-anchor="middle" style="font: 14px sans-serif; fill:#333936">130</text><ellipse cx="515" cy="218" rx="20" ry="15" fill="none" stroke="#333936" stroke-width="2.2"/><text x="501" y="198" text-anchor="middle" style="font: 14px sans-serif; fill:#333936">140</text><polyline points="68,218 732,218" fill="none" stroke="#255e55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/><text x="45" y="224" text-anchor="start" style="font: 17px sans-serif; fill:#333936">W</text><text x="746" y="224" text-anchor="start" style="font: 17px sans-serif; fill:#333936">E</text><text x="65" y="58" text-anchor="start" style="font: 22px sans-serif; fill:#333936">Hill plan · 10 m contour interval</text><text x="66" y="402" text-anchor="start" style="font: 17px sans-serif; fill:#333936">Measure the space between the same two contours on each flank.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">Locate the surveyed spot on W–E</title>
+  <desc id="desc">A W–E line starts on the outer 100 m loop, crosses the four inner loops twice and ends on the outer loop. A separate diamond on the transect between the two 140 m crossings marks the fictional survey’s spot height of 145 m. Contours have 10 m intervals.</desc>
+  <rect x="0" y="0" width="800" height="450" fill="#faf8f1" stroke="none" stroke-width="1.3" />
+  <text x="66" y="44" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#363a35">Hill plan</text>
+  <text x="66" y="70" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#363a35">Contour interval 10 m</text>
+  <ellipse cx="390" cy="218" rx="280" ry="124" fill="none" stroke="#363a35" stroke-width="2.1" />
+  <text x="377" y="89" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">100</text>
+  <ellipse cx="430" cy="218" rx="200" ry="93" fill="none" stroke="#363a35" stroke-width="2.1" />
+  <text x="417" y="120" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">110</text>
+  <ellipse cx="470" cy="218" rx="120" ry="65" fill="none" stroke="#363a35" stroke-width="2.1" />
+  <text x="457" y="148" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">120</text>
+  <ellipse cx="500" cy="218" rx="60" ry="39" fill="none" stroke="#363a35" stroke-width="2.1" />
+  <text x="487" y="174" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">130</text>
+  <ellipse cx="515" cy="218" rx="20" ry="15" fill="none" stroke="#363a35" stroke-width="2.1" />
+  <text x="502" y="198" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#363a35">140</text>
+  <path d="M110 218 H670" fill="none" stroke="#315e53" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <text x="83" y="223" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">W</text>
+  <text x="698" y="223" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">E</text>
+  <path d="M515 213l5 5 -5 5 -5 -5 Z" fill="#80503a" stroke="#80503a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  <path d="M518 224 L590 347 H607" fill="none" stroke="#80503a" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="613" y="352" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#80503a">145 m spot</text>
+  <text x="66" y="405" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Carry each crossing and the spot onto one paper strip.</text>
 </svg>

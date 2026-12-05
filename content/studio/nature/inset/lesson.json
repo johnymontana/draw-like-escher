@@ -1,6 +1,6 @@
 {
   "id": "nature-inset",
-  "version": 3,
+  "version": 4,
   "title": "Point from a leaf to its detail",
   "skills": [
     "scale-inset"
@@ -11,13 +11,22 @@
   "topic": "nature",
   "assets": [
     {
+      "id": "upper",
+      "path": "art/upper.png",
+      "creator": "Draw Like Escher project",
+      "source": "Original prediction study. Editable drawing in art/upper.svg.",
+      "rights": "Created for redistribution with the studio and its printable exercises.",
+      "attribution": "Draw Like Escher project",
+      "description": "The upper face has its stalk down. A notch interrupts its right edge beside a fork. The empty box at right is for your prediction."
+    },
+    {
       "id": "views",
       "path": "art/views.png",
       "creator": "Draw Like Escher project",
       "source": "Original teaching diagram. Editable drawing: art/views.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "Two diagrammatic views of a leaf share a pointed tip and branching veins. The underside uses heavier strokes for the raised midrib and side veins."
+      "description": "Two drawings of the same diagram leaf, stalk down and tip up. A notch and a fork beside it sit on the right in the upper view and the left after turning it over. On the reverse the vein ridges are heavier."
     },
     {
       "id": "inset",
@@ -26,7 +35,7 @@
       "source": "Original teaching diagram. Editable drawing: art/inset.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "A small green rectangle and two leaders connect the whole leaf to a larger drawn rectangle. A bar at four times the overview’s drawn length labels the same interval in the inset."
+      "description": "The box just below the notch contains one vein fork with two visible tips. Its exact geometry is enlarged fourfold between the two leader lines. One folded-strip unit is marked beneath both views, four times longer on the inset."
     },
     {
       "id": "orphan",
@@ -35,7 +44,7 @@
       "source": "Original teaching diagram. Editable drawing: art/orphan.svg.",
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
-      "description": "The enlarged vein patch sits beside a leaf with no locator box or scale. Its position and enlargement are ambiguous."
+      "description": "The same whole leaf and a cropped fork sit apart. The crop has no locator, leaders or scale bars. Its branch directions suggest a patch, but its size cannot be recovered from this card."
     }
   ],
   "criteria": [
@@ -49,36 +58,37 @@
     {
       "id": "orient",
       "kind": "practice",
-      "headline": "Draw the upper view, leaving room for the underside",
-      "prompt": "Choose a fallen leaf, twig or houseplant leaf you can view from two sides. Date the page. If handling a living plant would damage it, move yourself instead. Begin with the upper view and leave room for the reverse."
+      "headline": "Draw the upper face and predict its reverse",
+      "prompt": "Date your page. Use a fallen leaf or the upper face shown here. With the stalk down, draw the outline and one uneven edge. Before turning it over, mark which side will carry that edge on your reverse drawing.",
+      "asset": "upper"
     },
     {
       "id": "reverse",
       "kind": "example",
-      "headline": "Draw the underside and arrow the tip in both",
-      "prompt": "Notice a point and a fork visible from both sides. Draw the second view. Put a small arrow by the tip on each view so a reader can tell which way it points.",
+      "headline": "Turn the leaf and relocate one landmark",
+      "prompt": "Keep the stalk down and tip up as you roll the leaf over along its midrib. Compare the reverse with the side you predicted. Draw the reverse and point to the same notch and nearby fork in both views.",
       "asset": "views"
     },
     {
       "id": "enlarge",
       "kind": "example",
-      "headline": "Box a patch and draw it enlarged with scale",
-      "prompt": "Lay a strip of ruled or gridded paper beside a patch. Mark its two ends on the strip and label what one interval means. Box that patch in the overview and draw it enlarged with a matching scale bar. Add a count of a feature you can actually see.",
+      "headline": "Box one fork and enlarge the same patch",
+      "prompt": "Box a visible fork below the notch. Mark one interval on a paper strip and label it. Copy the box four times larger in each direction. Give one strip unit four times its drawn length in the inset. Count the branch tips inside both boxes.",
       "asset": "inset"
     },
     {
       "id": "float",
       "kind": "error",
-      "headline": "Cover the overview and try to place the detail",
-      "prompt": "The floating vein diagram has lost its scale and position. Cover the overview. Which vein fork belongs here? Could a reader tell its size?",
+      "headline": "Test the loose detail against the overview",
+      "prompt": "The loose fork has no box or bar. Trace one possible match on the whole leaf. How would you show which patch you used and what length one drawn interval represents?",
       "asset": "orphan",
       "criterion": "locate-inset"
     },
     {
       "id": "connect",
       "kind": "revision",
-      "headline": "Join the box to the enlargement with two leaders",
-      "prompt": "Run two leader lines from the boxed patch to the enlarged drawing. Copy one measured interval into the enlargement at its own scale. With no marked ruler, use a folded paper unit and preserve the physical strip on the page.",
+      "headline": "Join the matching corners and label both bars",
+      "prompt": "Connect two corners of your box to the same corners of the inset. Mark each bar “1 strip unit” and keep the measuring strip with your page. The example has one fork with two branch tips in either view. Check your own count.",
       "asset": "inset",
       "criterion": "locate-inset"
     },

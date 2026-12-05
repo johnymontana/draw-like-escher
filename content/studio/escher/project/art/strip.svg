@@ -1,1 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320"><title>Five transformations</title><desc>A key tooth becomes the notch of a tile. Matching copies form a repeat. Its angular edge becomes a near hill and a far range.</desc><rect x="0" y="0" width="640" height="320" fill="#fbf7ed" stroke="none" stroke-width="2"/><rect x="13" y="58" width="117" height="115" fill="#fffdf5" stroke="#313d3a" stroke-width="2"/><rect x="137" y="58" width="117" height="115" fill="#fffdf5" stroke="#313d3a" stroke-width="2"/><rect x="261" y="58" width="117" height="115" fill="#fffdf5" stroke="#313d3a" stroke-width="2"/><rect x="385" y="58" width="117" height="115" fill="#fffdf5" stroke="#313d3a" stroke-width="2"/><rect x="509" y="58" width="117" height="115" fill="#fffdf5" stroke="#313d3a" stroke-width="2"/><g transform="translate(22 72) scale(1.4)"><path d="M10 40 Q1 36 5 26 Q8 17 18 20 Q26 22 26 30 H69 V40 H64 L57 50 L50 40 H45 V46 H39 V38 H23 Q18 46 10 40 Z" fill="#d3c39d" stroke="#313d3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(151 84) scale(1)"><path d="M0 0 H64 V18 L83 28 L64 38 V64 H0 V38 L19 28 L0 18 Z" fill="#c7d4b9" stroke="#313d3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(270 76) scale(0.68)"><g transform="translate(0 0) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#d7dfc7" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(0 35) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#93b1a0" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(0 70) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#d7dfc7" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(35 0) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#93b1a0" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(35 35) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#d7dfc7" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(35 70) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#93b1a0" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(70 0) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#d7dfc7" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(70 35) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#93b1a0" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(70 70) scale(1)"><path d="M0 0 H35 V10 L47 17 L35 23 V35 H0 V23 L12 17 L0 10 Z" fill="#d7dfc7" stroke="#313d3a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(390 86) scale(1)"><path d="M0 61 L24 44 L40 51 L63 25 L96 44 M0 46 L24 30 L40 39 L63 9 L99 29" fill="none" stroke="#3d6e60" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(512 74) scale(1)"><path d="M0 82 L23 63 L40 66 L61 40 L99 55 M0 56 L26 42 L40 51 L61 15 L104 47" fill="none" stroke="#3d6e60" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="28" y="202" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#313d3a">Key tooth</text><text x="152" y="202" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#313d3a">Tile edge</text><text x="276" y="202" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#313d3a">Repeat</text><text x="400" y="202" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#313d3a">Ridge</text><text x="524" y="202" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#313d3a">Hills</text><text x="74" y="268" font-family="DejaVu Sans,sans-serif" font-size="16" fill="#313d3a">Cover panel three. Which shared angle continues into the hills?</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 350" width="816" height="350" role="img" aria-labelledby="title desc">
+  <title id="title">Reveal the shared edge</title>
+  <desc id="desc">The four outside frames stay in place. The center now shows nine interlocking tiles. Below, a larger pair shares one boundary. The tooth of the left tile occupies the neighboring notch.</desc>
+  <rect x="0" y="0" width="816" height="350" fill="#faf8f1" stroke="none" stroke-width="1.3" />
+  <rect x="13" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="85.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Key tooth</text>
+  <rect x="173" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="245.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Tile edge</text>
+  <rect x="333" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="405.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Shared seams</text>
+  <rect x="493" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="565.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Ridge</text>
+  <rect x="653" y="32" width="145" height="121" fill="#fffdf7" stroke="#73756a" stroke-width="1.25" />
+  <text x="725.5" y="183" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Hills</text>
+  <g transform="translate(13 56)">
+    <path d="M29 52 C17 51 12 39 16 29 C20 17 37 15 46 24 Q51 28 51 36 H127 V49 H118 L104 63 L91 49 H78 V60 H68 V49 H50 Q43 59 29 52 Z" fill="#dbd4bd" stroke="#363a35" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M91 49 L104 63 L118 49" fill="none" stroke="#315e53" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="31" cy="35" r="6" fill="#fffdf7" stroke="#363a35" stroke-width="1.5" />
+  </g>
+  <g transform="translate(190 66) scale(1.45)">
+    <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#dbdfcc" stroke="#363a35" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M42 8 L56 21 L42 34" fill="none" stroke="#315e53" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g transform="translate(353 47) scale(.72)">
+    <g transform="translate(0 0)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#abc1ad" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(42 0)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#dbdfcc" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(84 0)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#abc1ad" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(0 42)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#dbdfcc" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(42 42)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#abc1ad" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(84 42)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#dbdfcc" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(0 84)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#abc1ad" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(42 84)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#dbdfcc" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(84 84)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#abc1ad" stroke="#363a35" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+  </g>
+  <g transform="translate(505 61)">
+    <path d="M0 58 L16 46 L29 50 L57 19 L83 47 L99 37 L121 54" fill="none" stroke="#363a35" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M44 33 L57 19 L70 33" fill="none" stroke="#315e53" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g transform="translate(665 65)">
+    <path d="M0 54 L17 37 L32 45 L55 22 L82 45 L98 33 L121 45" fill="none" stroke="#73756a" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M0 58 L16 46 L29 50 L57 19 L83 47 L99 37 L121 54" fill="none" stroke="#363a35" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M44 33 L57 19 L70 33" fill="none" stroke="#315e53" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <text x="30" y="239" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#363a35">Check your prediction</text>
+  <text x="30" y="275" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Follow one seam with the pencil tip.</text>
+  <text x="30" y="303" text-anchor="start" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#363a35">Both tiles use the same two sides.</text>
+  <g transform="translate(500 221) scale(2.05)">
+    <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#dbdfcc" stroke="#363a35" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+    <g transform="translate(42 0)">
+      <path d="M0 0 H42 V8 L56 21 L42 34 V42 H0 V34 L14 21 L0 8 Z" fill="#abc1ad" stroke="#363a35" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <path d="M42 8 L56 21 L42 34" fill="none" stroke="#315e53" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+</svg>

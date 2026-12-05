@@ -426,7 +426,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `orient` | practice | exception | Own subject: the learner draws their own specimen, route or invention; the lesson's earlier picture already shows the form, and a model here would be copied instead of observed. |
+| 1 | `orient` | practice | illustrated | `upper` |
 | 2 | `reverse` | example | illustrated | `views` |
 | 3 | `enlarge` | example | illustrated | `inset` |
 | 4 | `float` | error | illustrated | `orphan` |
@@ -493,10 +493,10 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `origin` | example | illustrated | `strip` |
-| 2 | `middle` | practice | illustrated | `nine` |
+| 1 | `origin` | example | illustrated | `covered` |
+| 2 | `middle` | practice | illustrated | `strip` |
 | 3 | `reject` | error | illustrated | `reject` · new, AI-drawn, awaiting illustrator review |
-| 4 | `sequence` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`strip`) |
+| 4 | `sequence` | revision | illustrated | `nine` |
 | 5 | `cover` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 | 6 | `curate` | reflection | exception | Selection and captioning of the learner's own pages; there is nothing to see beyond them. |
 
