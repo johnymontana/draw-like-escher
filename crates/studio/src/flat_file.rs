@@ -7,12 +7,79 @@ use std::collections::{BTreeMap, HashMap};
 pub(super) struct FlatFile {
     pub(super) recall: Option<super::study_recall::Recall>,
     drawers: BTreeMap<String, Vec<usize>>,
-    labels: Vec<(String, String)>,
+    labels: Vec<SheetLabel>,
+    pub(super) find: Option<PageFind>,
+    origin_find: Option<PageFind>,
+    pub(super) choosing_partner: bool,
+    pub(super) from_receipt: bool,
+    columns: std::cell::Cell<usize>,
     active: String,
     previews: HashMap<Uuid, Preview>,
     scroll: UniformListScrollHandle,
     pub(super) inspecting: bool,
+    pub(super) focus_sheet: bool,
     pub(super) tools_open: bool,
+}
+
+#[derive(Clone, Default)]
+struct SheetLabel {
+    title: String,
+    details: String,
+    search: String,
+    page: String,
+}
+
+impl SheetLabel {
+    fn matches(&self, query: &str) -> bool {
+        let numeric = query
+            .strip_prefix("page ")
+            .or_else(|| query.strip_prefix("p. "))
+            .unwrap_or(query)
+            .trim();
+        if !numeric.is_empty() && numeric.bytes().all(|b| b.is_ascii_digit()) {
+            return self.page == numeric;
+        }
+        query
+            .split_whitespace()
+            .all(|word| self.search.contains(word))
+    }
+}
+
+pub(super) struct PageFind {
+    input: Entity<InputState>,
+    _events: Subscription,
+    query: String,
+    matches: Vec<usize>,
+}
+
+impl FlatFile {
+    pub(super) fn back_label(&self, closing: bool) -> &'static str {
+        if self.from_receipt {
+            if closing {
+                "Back to pin-up"
+            } else {
+                "Back to lesson"
+            }
+        } else if self.find.is_some() {
+            "Back to results"
+        } else {
+            "Back to drawers"
+        }
+    }
+
+    pub(super) fn reset_find(&mut self) {
+        self.from_receipt = false;
+        self.find = None;
+        self.origin_find = None;
+    }
+
+    fn visible_entries(&self) -> &[usize] {
+        if let Some(find) = &self.find {
+            &find.matches
+        } else {
+            self.drawers.get(&self.active).map_or(&[], Vec::as_slice)
+        }
+    }
 }
 
 enum Preview {
@@ -59,7 +126,7 @@ impl Player {
 
     pub(super) fn index_drawers(&mut self) {
         let mut drawers = BTreeMap::<String, Vec<usize>>::new();
-        let mut labels = vec![(String::new(), String::new()); self.desk.history.len()];
+        let mut labels = vec![SheetLabel::default(); self.desk.history.len()];
         let mut counts = HashMap::new();
         // Count in capture order even if the library's edition order changes.
         let mut indices = (0..self.desk.history.len()).collect::<Vec<_>>();
@@ -76,7 +143,23 @@ impl Player {
                 .map(str::to_owned)
                 .unwrap_or_else(|| labels::subject_from_id(&a.lesson_id));
             let dated = labels::dated_details(*count, a.paper_page.as_deref(), a.captured_at_ms);
-            labels[i] = (subject, dated);
+            let caption = labels::own_caption(a, self.lesson_title(&a.lesson_id));
+            let page = a.paper_page.as_deref().unwrap_or("").trim();
+            let title = caption
+                .map(str::to_owned)
+                .or_else(|| (!page.is_empty()).then(|| format!("Notebook page {page}")))
+                .unwrap_or_else(|| subject.clone());
+            let details = if title == subject {
+                dated
+            } else {
+                format!("{subject} · {dated}")
+            };
+            labels[i] = SheetLabel {
+                search: format!("{title} {subject} {page}").to_lowercase(),
+                title,
+                details,
+                page: page.to_lowercase(),
+            };
             drawers.entry(a.skill_id.clone()).or_default().push(i);
         }
         for entries in drawers.values_mut() {
@@ -93,6 +176,75 @@ impl Player {
         }
         flat.labels = labels;
         flat.drawers = drawers;
+        self.update_page_matches();
+    }
+
+    fn update_page_matches(&mut self) {
+        let flat = &mut self.desk.flat;
+        let Some(find) = &mut flat.find else { return };
+        find.matches = (0..flat.labels.len())
+            .filter(|&i| {
+                (!flat.choosing_partner || Some(self.desk.history[i].attempt.id) != self.desk.sheet)
+                    && flat.labels[i].matches(&find.query)
+            })
+            .collect();
+        find.matches.sort_unstable_by_key(|&i| {
+            let attempt = &self.desk.history[i].attempt;
+            std::cmp::Reverse((attempt.captured_at_ms, attempt.id))
+        });
+    }
+
+    fn open_page_find(&mut self, partner: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Page, caption or lesson"));
+        let events = cx.subscribe(&input, |this, input, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Change)
+                && let Some(find) = &mut this.desk.flat.find
+                && find.input == input
+            {
+                find.query = input.read(cx).value().trim().to_lowercase();
+                this.update_page_matches();
+                this.desk
+                    .flat
+                    .scroll
+                    .scroll_to_item_strict(0, ScrollStrategy::Top);
+                cx.notify();
+            } else if matches!(event, InputEvent::PressEnter { .. })
+                && let Some(&index) = this.desk.flat.visible_entries().first()
+            {
+                let key = SharedString::from(format!(
+                    "flat-page-{}",
+                    this.desk.history[index].attempt.id
+                ));
+                this.restore_focus = Some(this.presentation.keys.handle(key, cx));
+                cx.notify();
+            }
+        });
+        if partner {
+            self.desk.flat.origin_find = self.desk.flat.find.take();
+        }
+        self.restore_focus = Some(input.focus_handle(cx));
+        self.desk.flat.find = Some(PageFind {
+            input,
+            _events: events,
+            query: String::new(),
+            matches: vec![],
+        });
+        self.desk.flat.choosing_partner = partner;
+        self.desk.flat.tools_open = false;
+        self.desk.flat.inspecting = false;
+        self.update_page_matches();
+        self.desk
+            .flat
+            .scroll
+            .scroll_to_item_strict(0, ScrollStrategy::Top);
+        cx.notify();
+    }
+
+    pub(super) fn compare_button(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        self.link("flat-compare", "Compare with another drawing")
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.open_page_find(true, window, cx);
+            }))
     }
 
     pub(super) fn show_flat_sheet(&mut self, id: Uuid, cx: &mut Context<Self>) {
@@ -111,38 +263,80 @@ impl Player {
             cx.notify();
             return true;
         }
-        if !self.desk.flat.inspecting {
-            return false;
+        if self.desk.flat.inspecting && self.desk.flat.from_receipt {
+            self.desk.flat.from_receipt = false;
+            self.desk.screen = None;
+            self.desk.review = None;
+            self.desk.message = None;
+            self.rooms.room = crate::player::shell::Room::Easel;
+            self.presentation.desk_origin = None;
+            self.restore_focus = Some(self.presentation.keys.handle("view-saved-page", cx));
+            if self.closing() {
+                self.load_close(cx);
+            }
+            cx.notify();
+            return true;
         }
-        self.desk.flat.inspecting = false;
-        self.desk.review = None;
-        self.refocus = true;
-        if self.desk.left.is_some() {
-            self.restore_focus = Some(self.presentation.keys.handle(
-                if self.desk.right.is_some() {
-                    "review-revision"
-                } else {
-                    "flat-inspect"
-                },
-                cx,
-            ));
+        if self.desk.flat.inspecting {
+            self.desk.flat.inspecting = false;
+            self.desk.review = None;
+            if let Some(id) = self.desk.sheet.take() {
+                // Direct links from the lesson may open a sheet in a different drawer.
+                if self.desk.flat.find.is_none()
+                    && let Some(drawing) = self.desk.history.iter().find(|d| d.attempt.id == id)
+                {
+                    self.desk.flat.active = drawing.attempt.skill_id.clone();
+                }
+                self.reveal_sheet(id, cx);
+            }
+        } else if self.desk.flat.choosing_partner {
+            self.desk.flat.choosing_partner = false;
+            self.desk.flat.find = self.desk.flat.origin_find.take();
+            self.update_page_matches();
+            self.desk.flat.inspecting = true;
+            self.desk.scroll.set_offset(Default::default());
+            self.restore_focus = Some(self.presentation.keys.handle("flat-compare", cx));
+        } else if self.desk.flat.find.take().is_some() {
+            self.restore_focus = Some(self.presentation.keys.handle("flat-find", cx));
+        } else {
+            return false;
         }
         cx.notify();
         true
     }
 
-    fn select_sheet(&mut self, id: Uuid, window: &mut Window, cx: &mut Context<Self>) {
-        self.desk.review = None;
-        match self.desk.left {
-            Some(first) if first == id => {
-                self.desk.left = self.desk.right.take();
-            }
-            Some(_) => {
-                self.desk.right = Some(id);
-                self.show_selected_pair(window, cx);
-            }
-            None => self.desk.left = Some(id),
+    fn reveal_sheet(&mut self, id: Uuid, cx: &mut Context<Self>) {
+        let flat = &self.desk.flat;
+        if let Some(position) = flat
+            .visible_entries()
+            .iter()
+            .position(|&i| self.desk.history[i].attempt.id == id)
+        {
+            flat.scroll.scroll_to_item_strict(
+                position / flat.columns.get().max(1),
+                ScrollStrategy::Center,
+            );
+            self.restore_focus = Some(
+                self.presentation
+                    .keys
+                    .handle(SharedString::from(format!("flat-page-{id}")), cx),
+            );
         }
+    }
+
+    fn select_sheet(&mut self, id: Uuid, window: &mut Window, cx: &mut Context<Self>) {
+        if self.desk.flat.choosing_partner {
+            if self.desk.sheet != Some(id) {
+                self.compare_sheet(id, window, cx);
+            }
+            return;
+        }
+        self.desk.review = None;
+        self.desk.sheet = Some(id);
+        self.desk.flat.inspecting = true;
+        self.desk.flat.focus_sheet = true;
+        self.desk.scroll.set_offset(Default::default());
+        self.load_history(cx);
         cx.notify();
     }
 
@@ -229,9 +423,12 @@ impl Player {
         let drawing = &self.desk.history[index];
         let a = &drawing.attempt;
         let id = a.id;
-        let (subject, details) = self.desk.flat.labels[index].clone();
+        let SheetLabel {
+            title: subject,
+            details,
+            ..
+        } = &self.desk.flat.labels[index];
         let label = format!("{subject}, {details}");
-        let selected = self.desk.left == Some(id) || self.desk.right == Some(id);
         let preview = (!compact || a.media.is_some()).then(|| self.file_preview(a, cx));
         let medium = if a.media.is_some() {
             "Photo"
@@ -243,7 +440,6 @@ impl Player {
         self.presentation
             .keys
             .control(key, label)
-            .studio_pressed(selected)
             .cursor_pointer()
             .flex_1()
             .min_w_0()
@@ -251,11 +447,7 @@ impl Player {
             .flex()
             .flex_col()
             .border_1()
-            .border_color(rgb(if selected {
-                crate::theme::ACCENT
-            } else {
-                crate::theme::SHEET_EDGE
-            }))
+            .border_color(rgb(crate::theme::SHEET_EDGE))
             .bg(rgb(crate::theme::SHEET))
             .hover(|e| e.border_color(rgb(crate::theme::ACCENT)))
             .when_some(preview, |el, preview| {
@@ -279,31 +471,13 @@ impl Player {
                         div()
                             .font_family(crate::theme::DISPLAY_FAMILY)
                             .text_base()
-                            .child(subject),
+                            .line_clamp(2)
+                            .child(subject.clone()),
                     )
-                    .child(div().text_xs().child(details))
-                    .when(compact, |el| el.child(div().text_xs().child(medium)))
-                    .when(selected, |e| {
-                        e.child(
-                            div()
-                                .text_xs()
-                                .text_color(rgb(crate::theme::ACCENT))
-                                .child("Selected"),
-                        )
-                    }),
+                    .child(div().text_xs().line_clamp(2).child(details.clone()))
+                    .when(compact, |el| el.child(div().text_xs().child(medium))),
             )
             .on_click(cx.listener(move |this, _, window, cx| this.select_sheet(id, window, cx)))
-    }
-
-    fn inspect_button(&self, label: &'static str, cx: &mut Context<Self>) -> Stateful<Div> {
-        self.link("flat-inspect", label)
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.desk.flat.inspecting = true;
-                this.desk.flat.tools_open = false;
-                this.refocus = true;
-                this.load_history(cx);
-                cx.notify();
-            }))
     }
 
     pub(super) fn flat_grid(&self, compact: bool, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -311,7 +485,8 @@ impl Player {
         let room = self.room_column(window, 1180.);
         let rem = f32::from(window.rem_size());
         let columns = ((f32::from(room) / (13.0 * rem)).floor() as usize).clamp(1, 5);
-        let sheets = flat.drawers.get(&flat.active).map_or(0, Vec::len);
+        flat.columns.set(columns);
+        let sheets = flat.visible_entries().len();
         let rows = sheets.div_ceil(columns);
         let tabs = div()
             .flex()
@@ -340,42 +515,10 @@ impl Player {
                     cx.notify();
                 }))
             }));
-        let toolbar = div()
-            .flex()
-            .flex_wrap()
-            .items_center()
-            .gap(crate::theme::GAP_ROW)
-            .child(words(
-                "flat-instruction",
-                if self.desk.right.is_some() {
-                    "Two sheets selected."
-                } else if self.desk.left.is_some() {
-                    "Choose a second sheet to compare."
-                } else {
-                    "Select two sheets to compare."
-                },
-            ))
-            .when(self.desk.right.is_some(), |el| {
-                el.child(self.revision_control(cx))
-            })
-            .when(self.desk.left.is_some(), |el| {
-                el.child(self.inspect_button(
-                    if self.desk.right.is_some() {
-                        "Inspect selected sheets"
-                    } else {
-                        "Open selected sheet"
-                    },
-                    cx,
-                ))
-                .child(
-                    self.link("flat-clear", "Clear selection")
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.desk.left = None;
-                            this.desk.right = None;
-                            cx.notify();
-                        })),
-                )
-            });
+        let find_button = || {
+            self.link("flat-find", "Find a page")
+                .on_click(cx.listener(|this, _, window, cx| this.open_page_find(false, window, cx)))
+        };
         let drawer = div()
             .w(room)
             .mx_auto()
@@ -385,35 +528,64 @@ impl Player {
             .flex_col()
             .gap(crate::theme::GAP_ROW)
             .py(crate::theme::INSET_PAD);
-        if compact && flat.tools_open {
-            return drawer.child(tabs).child(toolbar);
-        }
-        let drawer = if compact {
+        let drawer = if let Some(find) = &flat.find {
+            let action = if flat.choosing_partner {
+                "Cancel comparison"
+            } else {
+                "Back to drawers"
+            };
+            let name = if flat.choosing_partner {
+                "Choose a drawing to compare"
+            } else {
+                "Find a page"
+            };
+            drawer
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap(crate::theme::GAP_ROW)
+                        .child(heading("find-title", 2, name).text_base())
+                        .child(self.link("flat-search-back", action).on_click(cx.listener(
+                            |this, _, _, cx| {
+                                this.back_to_drawers(cx);
+                            },
+                        ))),
+                )
+                .child(
+                    Input::new(&find.input)
+                        .aria_label("Find across all drawers by page, caption or lesson"),
+                )
+                .when(sheets == 0, |el| {
+                    el.child(status(
+                        "no-page-match",
+                        "No matching drawings. Try another page, caption or lesson.",
+                    ))
+                })
+        } else if compact && flat.tools_open {
+            return drawer.child(tabs);
+        } else if compact {
             drawer.child(
                 div()
                     .flex()
                     .flex_wrap()
                     .items_center()
-                    .justify_between()
                     .gap(crate::theme::GAP_TIGHT)
-                    .child(if self.desk.right.is_some() {
-                        self.revision_control(cx).into_any_element()
-                    } else if self.desk.left.is_some() {
-                        self.inspect_button("Open sheet", cx).into_any_element()
-                    } else {
+                    .child(
                         heading(
                             "active-drawer",
                             1,
                             format!("{} · {sheets}", self.skill_title(&flat.active)),
                         )
                         .font_family(crate::theme::DISPLAY_FAMILY)
-                        .text_base()
-                        .into_any_element()
-                    })
+                        .text_base(),
+                    )
+                    .child(find_button())
                     .child(self.drawer_tools_button(cx)),
             )
         } else {
-            drawer.child(tabs).child(toolbar)
+            drawer.child(tabs.child(find_button()))
         };
         self.presentation
             .keys
@@ -427,17 +599,12 @@ impl Player {
                     let indices = this
                         .desk
                         .flat
-                        .drawers
-                        .get(&this.desk.flat.active)
-                        .map(|entries| {
-                            entries
-                                .iter()
-                                .skip(row * columns)
-                                .take(columns)
-                                .copied()
-                                .collect::<Vec<_>>()
-                        })
-                        .unwrap_or_default();
+                        .visible_entries()
+                        .iter()
+                        .skip(row * columns)
+                        .take(columns)
+                        .copied()
+                        .collect::<Vec<_>>();
                     let count = indices.len();
                     let tiles = indices
                         .into_iter()
@@ -492,33 +659,34 @@ impl Player {
         let tools_open = compact && flat.tools_open;
         let mut body = format!(
             "<h1>Sketchbook</h1><h2>{}</h2>",
-            html(&self.skill_title(&flat.active))
-        );
-        let selected = [self.desk.left, self.desk.right]
-            .into_iter()
-            .flatten()
-            .filter_map(|id| self.desk.history.iter().position(|d| d.attempt.id == id))
-            .collect::<Vec<_>>();
-        if tools_open {
-            body.push_str("<p>Drawers &amp; tools. Choose a drawer, or use Back to sheets to return to this one.</p>");
-        }
-        if selected.is_empty() {
-            body.push_str("<p>Select a sheet to open it, or select two sheets to compare.</p>");
-        } else {
-            body.push_str("<p>Selected sheets</p><ul>");
-            for &index in &selected {
-                self.read_sheet(index, &mut body);
-            }
-            body.push_str("</ul>");
-            body.push_str(if selected.len() == 1 {
-                "<p>Open selected sheet, choose a second sheet to compare, or clear selection.</p>"
+            html(&if flat.find.is_some() {
+                "All drawers".to_owned()
             } else {
-                "<p>Open the Light table, inspect selected sheets, or clear selection.</p>"
-            });
-        }
-        if !tools_open && let Some(entries) = flat.drawers.get(&flat.active) {
+                self.skill_title(&flat.active)
+            })
+        );
+        if tools_open {
+            body.push_str("<p>Drawers &amp; tools. Choose a drawer, or use Back to sheets.</p>");
+        } else {
+            if let Some(find) = &flat.find {
+                let action = if flat.choosing_partner {
+                    "Choose a drawing to compare. Cancel comparison returns to your first drawing."
+                } else {
+                    "Find a page across all drawers."
+                };
+                body.push_str(&format!(
+                    "<p>{action} Search by page, caption or lesson. Current search: {}.</p>",
+                    html(&find.query)
+                ));
+                if find.matches.is_empty() {
+                    body.push_str("<p>No matching drawings.</p>");
+                }
+            } else {
+                body.push_str("<p>Open a drawing to see its notes and checks or compare it with another drawing. Find a page searches across all drawers.</p>");
+            }
+            let entries = flat.visible_entries();
             body.push_str(&format!(
-                "<p>{} sheets. Page Up and Page Down move through this drawer.</p><ul>",
+                "<p>{} sheets. Page Up and Page Down move through the list.</p><ul>",
                 entries.len()
             ));
             for &index in entries {
@@ -543,7 +711,11 @@ impl Player {
 
     fn read_sheet(&self, index: usize, body: &mut String) {
         use crate::printing::escape_html as html;
-        let (subject, details) = &self.desk.flat.labels[index];
+        let SheetLabel {
+            title: subject,
+            details,
+            ..
+        } = &self.desk.flat.labels[index];
         let medium = if self.desk.history[index].attempt.media.is_some() {
             "Photo"
         } else {
@@ -554,5 +726,32 @@ impl Player {
             html(subject),
             html(details)
         ));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SheetLabel;
+
+    #[test]
+    fn numeric_page_lookup_is_exact_and_caption_words_can_cross_the_lesson_name() {
+        let label = SheetLabel {
+            page: "300".into(),
+            search: "winter fern margin notes the shape inside a handle 300".into(),
+            ..Default::default()
+        };
+        for term in [
+            "300",
+            "p. 300",
+            "page 300",
+            "fern handle",
+            "winter margin",
+            "",
+        ] {
+            assert!(label.matches(term), "{term}");
+        }
+        for term in ["3", "30", "page 30", "winter pebble"] {
+            assert!(!label.matches(term), "{term}");
+        }
     }
 }
