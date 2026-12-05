@@ -276,14 +276,8 @@ impl Render for Techniques {
                             item.title.clone(),
                             cx,
                         )
-                        .map(button)
+                        .map(|el| choice_button(el, i == selected))
                         .aria_expanded(i == selected)
-                        .when(i == selected, |control| {
-                            control
-                                .bg(rgb(theme::PRIMARY))
-                                .text_color(rgb(theme::ON_PRIMARY))
-                                .hover(|el| el.bg(rgb(theme::PRIMARY_HOVER)))
-                        })
                         .child(item.title.clone())
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.master_study = Some(i);
@@ -429,13 +423,22 @@ impl Render for Techniques {
 }
 
 fn button(el: Stateful<Div>) -> Stateful<Div> {
+    choice_button(el, false)
+}
+
+fn choice_button(el: Stateful<Div>, selected: bool) -> Stateful<Div> {
+    let (fill, text, hover) = if selected {
+        (theme::PRIMARY, theme::ON_PRIMARY, theme::PRIMARY_HOVER)
+    } else {
+        (theme::CONTROL_FILL, theme::ON_CONTROL, theme::HOVER_CONTROL)
+    };
     el.cursor_pointer()
         .px(theme::CONTROL_PAD_X)
         .py(theme::CONTROL_PAD_Y)
-        .bg(rgb(theme::CONTROL_FILL))
+        .bg(rgb(fill))
         .border_1()
         .border_color(rgb(theme::BORDER))
         .rounded(theme::RADIUS_CONTROL)
-        .text_color(rgb(theme::ON_CONTROL))
-        .hover(|el| el.bg(rgb(theme::HOVER_CONTROL)))
+        .text_color(rgb(text))
+        .hover(move |el| el.bg(rgb(hover)))
 }
