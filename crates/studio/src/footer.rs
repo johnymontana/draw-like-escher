@@ -38,8 +38,8 @@ impl Overflow {
             Overflow::UseThisSkill => "Use this skill",
             Overflow::Print => "Print exercise",
             Overflow::Packet => "Print lesson packet",
-            Overflow::Guides => "Comparison guides",
-            Overflow::Review => "Review drawing",
+            Overflow::Guides => "Measure a proportion",
+            Overflow::Review => "Review this drawing",
             Overflow::Terrain => "Terrain profile",
             Overflow::Tile => "Tile preview",
         }

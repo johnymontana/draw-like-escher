@@ -4,6 +4,10 @@ decided_by: Project owner
 decided_on: 2026-12-03
 decision_ref: Owner's answer to the planning coordinator on 2026-12-03, recorded on issue I-shell-decision
 issue_ids:
+  - I-journey-save
+  - I-journey-next
+  - I-journey-return
+  - I-journey-project
   - I-dec-desk-choice
   - I-dec-record-on-paper
   - I-shell-decision
@@ -78,3 +82,5 @@ File-drop implementation (2026-12-04, I-drop-modality). All windows and restored
 Installed shell exit (2026-12-04, I-shell-exit). The optimized full Linux package reopened saved page 1 on the Desk. Continue lesson resumed the mug at step 2. F8 showed its across-desk instruction and Escape restored the lesson. The native accessibility tree contained one top-level studio frame at each of 18 observed transitions, including the three Bench tools and the archive and print sheets. Escape from each Bench tool restored focus to its own button. The Mac script now prompts for the corresponding keyboard walk. [Installed qualification](../../evidence/linux-studio-qualification.md#installed-redesign-footing-and-studio-shell)
 
 Desk and Easel refinement (2026-12-05). The Desk offers one action when the resume point and suggested study open the same exercise. It retains the reason and duration with that action. When the suggestion opens a different step of the same lesson, its headline identifies that step. Recent drawings precede other suggestions. On the Easel, practice, revision, self-check and independent steps put Record drawing in the footer. Other steps keep recording in More. Both routes use the existing record form and capture the same exercise provenance. [Native Desk and practice checks](../../evidence/december-desk-and-practice.md)
+
+The room that launches a drawing or project tool supplies its return destination. A learner can save a drawing, read its receipt and continue on the same exercise. The Desk, catalog and pin-up share a next-study calculation against the installed pack. [Learning journey redesign](../../reviews/2026-12-05-learning-journey.md)

@@ -146,7 +146,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
         vec![
             item("Desk", ShowDesk),
             item("Easel", ShowEasel),
-            item("Flat File", ShowFlatFile),
+            item("Sketchbook Room", ShowFlatFile),
             item("Bench", ShowBench),
             item("Room Above on the Rail", RailPrevious),
             item("Room Below on the Rail", RailNext),
@@ -174,8 +174,8 @@ pub fn menus(platform: Platform) -> Vec<Section> {
             item("Zoom Example Out", ZoomOut),
             Separator,
             item("Lessons Using This Skill", UseThisSkill),
-            item("Comparison Guides…", ComparisonGuides),
-            item("Review Drawing…", ReviewDrawing),
+            item("Measure a Proportion…", ComparisonGuides),
+            item("Review This Drawing…", ReviewDrawing),
             item("Terrain Profile or Tile Preview…", LessonTool),
             Separator,
             item("Hide or Show Studio Clock", ToggleClock),
@@ -265,6 +265,7 @@ pub fn menus(platform: Platform) -> Vec<Section> {
     bar.push(section(
         "Help",
         vec![
+            item("Drawing Help", DrawingHelp),
             item("Keyboard Shortcuts", KeyboardShortcuts),
             item("Reading View", ReadingView),
             item("Show Keycaps", ShowKeycaps),
@@ -900,7 +901,7 @@ impl Render for MenuBar {
             .flex()
             .flex_wrap()
             .items_center()
-            .gap(crate::theme::GAP_TIGHT)
+            .when(!compact, |bar| bar.gap(crate::theme::GAP_TIGHT))
             .children({
                 let titles: Vec<_> = names
                     .into_iter()

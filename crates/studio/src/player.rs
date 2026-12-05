@@ -486,7 +486,7 @@ impl Render for Player {
         }
         self.presentation.keys.keycaps = crate::shortcut_preferences::keycaps(cx);
         let studio = self.studio(window, cx);
-        let studio = self.frame(studio, cx);
+        let studio = self.frame(studio, window, cx);
         // A control met for the first time gets its lasting focus handle, and the window draws
         // once more so the control carries it before the learner can reach it.
         if self.presentation.keys.fill(cx) {
@@ -695,15 +695,16 @@ impl Player {
             )
             .collect::<Vec<_>>()
             .join("   ·   ");
+        let phase_line = || {
+            status("step-position", position.clone())
+                .text_sm()
+                .text_color(rgb(crate::theme::ACCENT))
+        };
         let heading_block = div()
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_TIGHT)
-            .child(
-                status("step-position", position)
-                    .text_sm()
-                    .text_color(rgb(crate::theme::ACCENT)),
-            )
+            .when(!compact, |block| block.child(phase_line()))
             .child(
                 div()
                     .id("step-headline")
@@ -725,7 +726,8 @@ impl Player {
                     step_words.body,
                     cx,
                 )))
-            });
+            })
+            .when(compact, |block| block.child(phase_line()));
         let details = div()
             .flex()
             .flex_col()
@@ -863,7 +865,11 @@ impl Player {
                         .children(example_controls.map(|c| c.flex_none())),
                 )
         } else {
-            let column = self.room_column(window, 920.);
+            let column = if compact {
+                px(self.room_width(window))
+            } else {
+                self.room_column(window, 920.)
+            };
             let gutter = if compact {
                 crate::theme::GUTTER_COMPACT
             } else {

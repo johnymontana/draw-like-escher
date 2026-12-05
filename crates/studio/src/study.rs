@@ -1654,10 +1654,10 @@ impl Player {
                     .map(|asset| asset.file.clone());
                 self.link(
                     SharedString::from(format!("review-{side}")),
-                    "Review drawing",
+                    "Review this drawing",
                 )
                 // The two cards show the same buttons: each names its drawing.
-                .aria_label(format!("Review drawing: {title}"))
+                .aria_label(format!("Review this drawing: {title}"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     let subject = crate::coach::Subject::saved(
                         attempt.clone(),
@@ -1692,9 +1692,9 @@ impl Player {
         let guides = self
             .link(
                 SharedString::from(format!("guides-{side}")),
-                "Comparison guides",
+                "Measure a proportion",
             )
-            .aria_label(format!("Comparison guides: {title}"))
+            .aria_label(format!("Measure a proportion on {title}"))
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.guides_for(
                     image.clone(),
@@ -1857,7 +1857,7 @@ impl Player {
             Some(Screen::Sketchbook) if self.desk.flat.inspecting && self.desk.right.is_some() => {
                 "Compare sheets"
             }
-            _ => "Flat file",
+            _ => "Sketchbook",
         };
         // The title and its controls keep a gap between them, and the controls wrap under the
         // title as one group when the band is too narrow for both.

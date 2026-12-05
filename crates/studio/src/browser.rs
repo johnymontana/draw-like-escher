@@ -123,6 +123,8 @@ pub(super) struct Browser {
     question: Option<Entity<InputState>>,
     question_events: Option<Subscription>,
     no_hint: bool,
+    help_from_lesson: bool,
+    choosing_problem: bool,
     progress: CatalogueProgress,
     progress_error: Option<String>,
     pub scroll: ScrollHandle,
@@ -144,6 +146,8 @@ impl Browser {
             question: None,
             question_events: None,
             no_hint: false,
+            help_from_lesson: false,
+            choosing_problem: false,
             progress: CatalogueProgress::default(),
             progress_error: None,
             scroll: ScrollHandle::new(),
@@ -251,6 +255,39 @@ pub(super) enum CatalogCommand {
     WorkedExample,
     Back,
     Close,
+}
+
+fn paper_exercise(
+    lesson: &studio_curriculum::Lesson,
+    step: &studio_curriculum::Step,
+    title: &str,
+    left: bool,
+) -> Div {
+    let reference = step.asset.as_deref().and_then(|id| lesson.asset(id));
+    div()
+        .flex()
+        .flex_col()
+        .gap(crate::theme::GAP_BLOCK)
+        .child(heading("help-paper-task", 3, title.to_owned()).font_weight(FontWeight::BOLD))
+        .child(words(
+            "help-paper-instruction",
+            lesson.oriented_text(&step.prompt, left).to_owned(),
+        ))
+        .when_some(reference, |card, asset| {
+            card.child(
+                img(crate::handedness::raster(
+                    asset.file.clone(),
+                    asset.reflects(left),
+                ))
+                .w_full()
+                .max_h(crate::theme::BENCH_PLATE_HEIGHT)
+                .object_fit(ObjectFit::Contain),
+            )
+            .child(div().text_sm().child(words(
+                "help-paper-reference",
+                asset.description_for(left).to_owned(),
+            )))
+        })
 }
 
 impl Player {
@@ -413,10 +450,12 @@ impl Player {
         if let Some(index) = browser.guide {
             let count = self.pack.troubleshooting().count();
             match command {
-                CatalogCommand::Close | CatalogCommand::Back => self.show_guide(None, cx),
+                CatalogCommand::Close | CatalogCommand::Back => self.leave_drawing_help(cx),
                 CatalogCommand::Next => self.show_guide(Some((index + 1).min(count - 1)), cx),
                 CatalogCommand::Previous => self.show_guide(Some(index.saturating_sub(1)), cx),
-                CatalogCommand::Open if !browser.no_hint => self.start_guide_drill(index, cx),
+                CatalogCommand::Open if !browser.no_hint && !browser.help_from_lesson => {
+                    self.start_guide_drill(index, cx)
+                }
                 _ => {}
             }
             return;
@@ -456,7 +495,15 @@ impl Player {
     pub(super) fn catalog_reading_view(&self) -> anyhow::Result<(String, String, String)> {
         let browser = self.browser.as_ref().unwrap();
         if let Some(index) = browser.guide {
-            let mut body = String::from("<h1>Drawing troubleshooting</h1>");
+            let title = if browser.help_from_lesson {
+                "Drawing help"
+            } else {
+                "Drawing troubleshooting"
+            };
+            let mut body = format!("<h1>{title}</h1>");
+            if browser.help_from_lesson {
+                body.push_str("<p>Try the selected exercise on paper. Choose a drawing problem to see other symptoms, or use Up and Down to change the exercise. Return to drawing takes you back to your step. Technique library opens the illustrated glossary, demonstrations and master studies.</p>");
+            }
             if browser.no_hint {
                 body.push_str(
                     "<p id='no-hint'>No single authored check matched. Choose a symptom below.</p>",
@@ -475,7 +522,7 @@ impl Player {
                 ));
             }
             return Ok((
-                "Drawing troubleshooting".into(),
+                title.into(),
                 body,
                 if browser.no_hint {
                     "no-hint".into()
@@ -658,6 +705,7 @@ impl Player {
     fn show_guide(&mut self, index: Option<usize>, cx: &mut Context<Self>) {
         if let Some(browser) = &mut self.browser {
             browser.guide = index;
+            browser.choosing_problem = false;
             browser.no_hint = false;
             if index.is_none() {
                 browser.question_events = None;
@@ -667,6 +715,40 @@ impl Player {
         }
         self.refocus = true;
         cx.notify();
+    }
+
+    pub(super) fn open_drawing_help(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.pack.troubleshooting().next().is_none() {
+            self.open_techniques(window, cx);
+            return;
+        }
+        self.show_browser(cx);
+        if let Some(browser) = &mut self.browser {
+            browser.help_from_lesson = true;
+        }
+        self.open_guide(window, cx);
+        self.restore_focus = Some(self.presentation.keys.handle("leave-drawing-help", cx));
+    }
+
+    pub(super) fn drawing_help_open(&self) -> bool {
+        self.browser
+            .as_ref()
+            .is_some_and(|browser| browser.guide.is_some())
+    }
+
+    pub(super) fn leave_drawing_help(&mut self, cx: &mut Context<Self>) {
+        if self
+            .browser
+            .as_ref()
+            .is_some_and(|browser| browser.help_from_lesson)
+        {
+            self.browser = None;
+            self.restore_focus = self.presentation.catalog_origin.take();
+            self.refocus = true;
+            cx.notify();
+        } else {
+            self.show_guide(None, cx);
+        }
     }
 
     fn open_guide(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -713,7 +795,15 @@ impl Player {
         browser.no_hint = matched.is_none();
         self.restore_focus = Some(if let Some(index) = matched {
             browser.guide = Some(index);
-            self.presentation.keys.handle("open-drill", cx)
+            browser.choosing_problem = false;
+            self.presentation.keys.handle(
+                if browser.help_from_lesson {
+                    "choose-problem"
+                } else {
+                    "open-drill"
+                },
+                cx,
+            )
         } else {
             field.focus_handle(cx)
         });
@@ -739,7 +829,9 @@ impl Player {
     fn drawing_help(&self, index: usize, browser: &Browser, cx: &mut Context<Self>) -> Div {
         self.presentation.keys.region(Some(&browser.page));
         let guides: Vec<_> = self.pack.troubleshooting().collect();
-        let (_, _, guide) = guides[index];
+        let (lesson_index, stage, guide) = guides[index];
+        let unit = &self.pack.lessons[lesson_index];
+        let step = &unit.steps[stage];
         let choices = guides
             .iter()
             .enumerate()
@@ -772,10 +864,62 @@ impl Player {
                     .flex_col()
                     .gap(crate::theme::GAP_SECTION)
                     .child(
-                        heading("help-title", 1, "Drawing troubleshooting")
-                            .font_family(crate::theme::DISPLAY_FAMILY)
-                            .text_2xl(),
+                        heading(
+                            "help-title",
+                            1,
+                            if browser.help_from_lesson {
+                                "Drawing help"
+                            } else {
+                                "Drawing troubleshooting"
+                            },
+                        )
+                        .font_family(crate::theme::DISPLAY_FAMILY)
+                        .text_2xl(),
                     )
+                    .when(browser.help_from_lesson, |panel| {
+                        panel.child(
+                            div()
+                                .flex()
+                                .flex_wrap()
+                                .gap(crate::theme::GAP_ROW)
+                                .child(
+                                    self.catalog_button(
+                                        "leave-drawing-help",
+                                        "Return to drawing",
+                                        false,
+                                    )
+                                    .on_click(
+                                        cx.listener(|this, _, _, cx| this.leave_drawing_help(cx)),
+                                    ),
+                                )
+                                .child(
+                                    self.catalog_button(
+                                        "choose-problem",
+                                        "Choose a drawing problem",
+                                        browser.choosing_problem,
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _, _, cx| {
+                                            if let Some(browser) = &mut this.browser {
+                                                browser.choosing_problem =
+                                                    !browser.choosing_problem;
+                                            }
+                                            cx.notify();
+                                        },
+                                    )),
+                                )
+                                .child(
+                                    self.catalog_button(
+                                        "help-techniques",
+                                        "Technique library",
+                                        false,
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _, window, cx| this.open_techniques(window, cx),
+                                    )),
+                                ),
+                        )
+                    })
                     .when_some(browser.question.as_ref(), |panel, field| {
                         panel.child(
                             div()
@@ -800,6 +944,18 @@ impl Player {
                             "No single authored check matched. Choose a symptom below.",
                         ))
                     })
+                    .when(
+                        !browser.help_from_lesson || browser.choosing_problem || browser.no_hint,
+                        |panel| {
+                            panel.child(
+                                div()
+                                    .flex()
+                                    .flex_wrap()
+                                    .gap(crate::theme::GAP_ROW)
+                                    .children(choices),
+                            )
+                        },
+                    )
                     .when(!browser.no_hint, |panel| {
                         panel.child(
                             div()
@@ -813,35 +969,42 @@ impl Player {
                                     "likely-cause",
                                     guide.cause.clone(),
                                 ))
-                                .child(
-                                    self.presentation
-                                        .keys
-                                        .control("open-drill", guide.drill.clone())
-                                        .self_start()
-                                        .cursor_pointer()
-                                        .px(crate::theme::CONTROL_PAD_X)
-                                        .py(crate::theme::CONTROL_PAD_Y)
-                                        .bg(rgb(crate::theme::PRIMARY))
-                                        .text_color(rgb(crate::theme::ON_PRIMARY))
-                                        .child(guide.drill.clone())
-                                        .on_click(cx.listener(move |this, _, _, cx| {
-                                            this.start_guide_drill(index, cx)
-                                        })),
-                                ),
+                                .when(browser.help_from_lesson, |card| {
+                                    card.child(paper_exercise(
+                                        unit,
+                                        step,
+                                        &guide.drill,
+                                        self.presentation.left_handed(),
+                                    ))
+                                })
+                                .when(!browser.help_from_lesson, |card| {
+                                    card.child(
+                                        self.presentation
+                                            .keys
+                                            .control("open-drill", guide.drill.clone())
+                                            .self_start()
+                                            .cursor_pointer()
+                                            .px(crate::theme::CONTROL_PAD_X)
+                                            .py(crate::theme::CONTROL_PAD_Y)
+                                            .bg(rgb(crate::theme::PRIMARY))
+                                            .text_color(rgb(crate::theme::ON_PRIMARY))
+                                            .child(guide.drill.clone())
+                                            .on_click(cx.listener(move |this, _, _, cx| {
+                                                this.start_guide_drill(index, cx)
+                                            })),
+                                    )
+                                }),
                         )
                     })
-                    .child(
-                        div()
-                            .flex()
-                            .flex_wrap()
-                            .gap(crate::theme::GAP_ROW)
-                            .children(choices),
-                    )
-                    .child(
-                        self.catalog_button("back-to-catalog", "Return to lessons", false)
-                            .self_start()
-                            .on_click(cx.listener(|this, _, _, cx| this.show_guide(None, cx))),
-                    ),
+                    .when(!browser.help_from_lesson, |panel| {
+                        panel.child(
+                            self.catalog_button("back-to-catalog", "Return to lessons", false)
+                                .self_start()
+                                .on_click(
+                                    cx.listener(|this, _, _, cx| this.leave_drawing_help(cx)),
+                                ),
+                        )
+                    }),
             );
         self.presentation.keys.region(None);
         div().size_full().child(panel)

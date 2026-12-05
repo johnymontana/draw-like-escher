@@ -72,7 +72,7 @@ impl Room {
         match self {
             Room::Desk => "Desk",
             Room::Easel => "Easel",
-            Room::FlatFile => "Flat file",
+            Room::FlatFile => "Sketchbook",
             Room::Bench => "Bench",
         }
     }
@@ -296,6 +296,7 @@ impl Player {
             Room::Bench if self.rooms.bench.is_some() => self.close_bench_stage(cx),
             Room::Easel if self.rooms.easel_tool.is_some() => self.close_easel_tool(cx),
             Room::Easel if self.desk.screen.is_some() => self.leave_desk(window, cx),
+            Room::Easel if self.drawing_help_open() => self.leave_drawing_help(cx),
             Room::Easel if self.browser.is_some() => self.focus_rail(window, cx),
             Room::Easel => {
                 let layers = LessonLayers {
@@ -412,7 +413,12 @@ impl Player {
     /// The window: the rail and the breadcrumb beside and above `room`. The window root holds
     /// the focus, the key context and the actions, so every room and the rail answer the same
     /// keys.
-    pub(super) fn frame(&self, room: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
+    pub(super) fn frame(
+        &self,
+        room: Stateful<Div>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
         let root = div()
             .id("studio")
             .track_focus(&self.focus)
@@ -437,7 +443,7 @@ impl Player {
                 .h_full()
                 .flex()
                 .flex_col()
-                .child(self.breadcrumb(cx))
+                .child(self.breadcrumb(window, cx))
                 .child(room),
         )
     }
@@ -526,18 +532,17 @@ impl Player {
                     trail.push(stage.title.into());
                 }
             }
-            Room::FlatFile => {
-                trail.push("Sketchbook".into());
-                match self.desk.screen {
-                    Some(Screen::Portfolio) => trail.push("Portfolio".into()),
-                    Some(Screen::Evidence) => trail.push("Skill evidence".into()),
-                    _ => {}
-                }
-            }
+            Room::FlatFile => match self.desk.screen {
+                Some(Screen::Portfolio) => trail.push("Portfolio".into()),
+                Some(Screen::Evidence) => trail.push("Skill evidence".into()),
+                _ => {}
+            },
             Room::Easel => {
                 if let Some(tool) = &self.rooms.easel_tool {
                     if tool.origin == Room::FlatFile {
                         trail.push("Sketchbook".into());
+                    } else if self.drawing_help_open() {
+                        trail.push("Drawing help".into());
                     } else {
                         trail.push("All lessons".into());
                         trail.push(self.lesson().title.clone());
@@ -546,6 +551,9 @@ impl Player {
                     return trail;
                 }
                 trail.push("All lessons".into());
+                if self.drawing_help_open() {
+                    trail.push("Drawing help".into());
+                }
                 if self.browser.is_none() {
                     if self.desk.screen == Some(Screen::Capture) {
                         trail.push(
@@ -575,7 +583,26 @@ impl Player {
     /// The trail, with each level above the one on show that the rail does not reach as a
     /// link: the catalogue above a lesson, the sketchbook above a Flat file view. On the lesson
     /// the Display toggle sits at its end.
-    fn breadcrumb(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+    fn breadcrumb(&self, window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
+        // On a magnified Easel the rail already names the room. Reserve the band for the
+        // two routes away from the paper and let the step headline occupy the rest.
+        let drawing = self.lesson_on_show() && !self.closing();
+        if drawing && self.compact_studio(window) {
+            return group("breadcrumb", "Lesson navigation")
+                .flex_none()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .justify_between()
+                .px(crate::theme::GUTTER_COMPACT)
+                .border_b_1()
+                .border_color(rgb(crate::theme::BORDER))
+                .child(
+                    self.button_face(CRUMB_CATALOGUE, "All lessons", false)
+                        .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx))),
+                )
+                .child(self.drawing_help_link(cx));
+        }
         let trail = self.breadcrumb_trail();
         let last = trail.len().saturating_sub(1);
         let mut crumbs: Vec<AnyElement> = Vec::new();
@@ -608,7 +635,7 @@ impl Player {
                         this.show_browser(cx)
                     }))
                     .into_any_element(),
-                (true, 1, Room::FlatFile) => link(CRUMB_SKETCHBOOK, crumb)
+                (true, 0, Room::FlatFile) => link(CRUMB_SKETCHBOOK, crumb)
                     .on_click(cx.listener(|this, _, _, cx| this.open_sketchbook(cx)))
                     .into_any_element(),
                 _ => words(("breadcrumb-crumb", n), crumb).into_any_element(),
@@ -636,9 +663,15 @@ impl Player {
                     .gap(crate::theme::GAP_ROW)
                     .children(crumbs),
             )
+            .when(drawing, |el| el.child(self.drawing_help_link(cx)))
             .when(self.lesson_on_show(), |el| {
                 el.child(self.display_toggle(cx).flex_none())
             })
+    }
+
+    fn drawing_help_link(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        self.button_face("lesson-drawing-help", "Drawing help", false)
+            .on_click(cx.listener(|this, _, window, cx| this.open_drawing_help(window, cx)))
     }
 
     /// A room's title band: its heading and the display toggle, as on the other screens.
@@ -1282,7 +1315,7 @@ mod tests {
     #[test]
     fn the_rail_names_four_rooms_in_order() {
         let labels: Vec<_> = Room::ALL.iter().map(|r| r.label()).collect();
-        assert_eq!(labels, ["Desk", "Easel", "Flat file", "Bench"]);
+        assert_eq!(labels, ["Desk", "Easel", "Sketchbook", "Bench"]);
         assert_eq!(
             Room::default(),
             Room::Easel,

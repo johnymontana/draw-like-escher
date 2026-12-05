@@ -30,6 +30,7 @@ actions!(
         PreviousExampleStage,
         ReferenceView,
         AcrossDesk,
+        DrawingHelp,
         TechniqueLibrary,
         FollowAlong,
         ZoomIn,
@@ -235,6 +236,12 @@ pub fn shortcuts() -> Vec<Shortcut> {
             AcrossDesk,
             "Lesson || AcrossDesk",
             "Show the current instruction in large type or return to the Easel",
+        ),
+        row(
+            "f5",
+            DrawingHelp,
+            LESSON,
+            "Find help with the marks on your page",
         ),
         row(
             "f6",
@@ -617,18 +624,8 @@ fn room_rows() -> Vec<Shortcut> {
         row("ctrl-1", ShowDesk, STUDIO, "Show the Desk"),
         row("cmd-2", ShowEasel, STUDIO, "Show the Easel: the lesson"),
         row("ctrl-2", ShowEasel, STUDIO, "Show the Easel: the lesson"),
-        row(
-            "cmd-3",
-            ShowFlatFile,
-            STUDIO,
-            "Show the Flat file: the sketchbook",
-        ),
-        row(
-            "ctrl-3",
-            ShowFlatFile,
-            STUDIO,
-            "Show the Flat file: the sketchbook",
-        ),
+        row("cmd-3", ShowFlatFile, STUDIO, "Go to the Sketchbook room"),
+        row("ctrl-3", ShowFlatFile, STUDIO, "Go to the Sketchbook room"),
         row(
             "cmd-4",
             ShowBench,
@@ -883,7 +880,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
-The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail. On the rail, Up and Down move between rooms as in a tab list without showing them, and Enter or Space shows the room with focus; while the rail has focus, the keys of the `Lesson`, `Reference`, `Catalog` and `Desk` contexts do nothing, and only the `Studio` keys still act.
+The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Sketchbook (saved drawings, portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail. On the rail, Up and Down move between rooms as in a tab list without showing them, and Enter or Space shows the room with focus; while the rail has focus, the keys of the `Lesson`, `Reference`, `Catalog` and `Desk` contexts do nothing, and only the `Studio` keys still act.
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 

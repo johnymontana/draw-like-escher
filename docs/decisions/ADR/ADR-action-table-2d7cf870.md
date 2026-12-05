@@ -4,6 +4,8 @@ decided_by: Project owner
 decided_on: 2026-12-04
 decision_ref: Owner's answer to the planning coordinator on 2026-12-04, after the note was written to record a choice the code already made; recorded with the wave 13 verification pass
 issue_ids:
+  - I-journey-aid
+  - I-journey-print
   - I-action-layer
   - I-menu-bar
   - I-menu-keyboard
@@ -73,3 +75,5 @@ A private Wayland session swapped S and Z and reopened the studio. Z then opened
 
 
 Installed footing exit (2026-12-04, I-footing-exit). On the optimized Linux package, Alt and the eight menu mnemonics opened each heading. The native AT-SPI selected state followed the arrow keys through all 100 command entries, including four submenus. The generated action table, menu table and action-to-menu uniqueness check passed. [Observed command names](../../evidence/studio/installed-menu-walk.json)
+
+The Help menu and Easel both open Drawing help. The F5 binding belongs to the lesson context. Saved print documents offer an explicit local browser handoff and a file location control. [Learning journey redesign](../../reviews/2026-12-05-learning-journey.md)

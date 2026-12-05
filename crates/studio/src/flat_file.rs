@@ -484,14 +484,14 @@ impl Player {
                 "Opening your drawings…".into()
             };
             return (
-                "Flat file".into(),
-                format!("<h1>Flat file</h1><p>{hint}</p>"),
+                "Sketchbook".into(),
+                format!("<h1>Sketchbook</h1><p>{hint}</p>"),
             );
         }
         let flat = &self.desk.flat;
         let tools_open = compact && flat.tools_open;
         let mut body = format!(
-            "<h1>Flat file</h1><h2>{}</h2>",
+            "<h1>Sketchbook</h1><h2>{}</h2>",
             html(&self.skill_title(&flat.active))
         );
         let selected = [self.desk.left, self.desk.right]
@@ -538,7 +538,7 @@ impl Player {
         if tools_open {
             body.push_str("<p>Display, Backup / restore, Practice suggestions, Portfolio, Skill evidence, and Return to drawing are available in the studio.</p>");
         }
-        ("Flat file".into(), body)
+        ("Sketchbook".into(), body)
     }
 
     fn read_sheet(&self, index: usize, body: &mut String) {

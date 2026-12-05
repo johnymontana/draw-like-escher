@@ -52,7 +52,7 @@ Press **F6** to look up a drawing technique and **F9** for a one-minute warm-up.
 
 The mug lesson’s optional vision coach can review a selected drawing and reference with a locally installed model. The four experimental workshop reviews were evaluated individually on Linux and remain disabled in the example model pack. Model feedback is experimental. For revisions, the app offers a location to inspect when the model and a separate image comparison agree. An authored self-check is always available. [Vision pack setup and evaluation](research/vision/README.md)
 
-For the routes into each learner feature, see the [feature inventory](docs/reviews/2026-12-05-discovery/feature-inventory.md). The [journey audit](docs/reviews/2026-12-05-feature-discovery.md) traces a first drawing through saving, returning and comparing.
+For the routes into each learner feature, see the [feature inventory](docs/reviews/2026-12-05-discovery/feature-inventory.md). The [journey audit](docs/reviews/2026-12-05-feature-discovery.md) traces a first drawing through saving, returning and comparing. The [learning journey redesign](docs/reviews/2026-12-05-learning-journey.md) follows those tasks through the updated app.
 
 ## Project Desk and the Relate files
 

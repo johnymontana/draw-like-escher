@@ -25,7 +25,7 @@ Every studio shortcut is a named GPUI action bound in a key context. Each view d
 | `MenuShell` | The main window with its in-window menu bar (Linux, or macOS with `DLE_STUDIO_INWINDOW_MENU`), wherever focus is inside it |
 | `MenuBar` | The in-window menu bar while one of its menus is open |
 
-The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Flat file (the sketchbook, with the portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail. On the rail, Up and Down move between rooms as in a tab list without showing them, and Enter or Space shows the room with focus; while the rail has focus, the keys of the `Lesson`, `Reference`, `Catalog` and `Desk` contexts do nothing, and only the `Studio` keys still act.
+The main window is one window with four rooms on a rail at its left edge: the Desk, the Easel (the lesson, with the catalog above it), the Sketchbook (saved drawings, portfolio and skill evidence) and the Bench (the workshop tools). The Desk and the Bench are the key contexts `Studio Home` and `Studio Bench`, which answer the `Studio` keys only. Tab moves from the rail into the room and on to the room's actions. Escape goes back one level and ends on the rail. On the rail, Up and Down move between rooms as in a tab list without showing them, and Enter or Space shows the room with focus; while the rail has focus, the keys of the `Lesson`, `Reference`, `Catalog` and `Desk` contexts do nothing, and only the `Studio` keys still act.
 
 A letter means one thing wherever it is bound: B, L, S, R, Escape, F1 and F2 each name a single action. The record action (S) records a drawing in the studio and a path in the terrain profile.
 
@@ -41,6 +41,7 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `f1` | `studio::ReadingView` | `Studio` | Open the reading view, a transcript of the screen, in the browser |
 | `f2` | `studio::DisplayControls` | `Studio` | Show or hide display controls |
 | `f8` | `studio::AcrossDesk` | `Lesson || AcrossDesk` | Show the current instruction in large type or return to the Easel |
+| `f5` | `studio::DrawingHelp` | `Lesson` | Find help with the marks on your page |
 | `f6` | `studio::TechniqueLibrary` | `Lesson` | Browse the techniques in this lesson pack |
 | `f9` | `studio::FollowAlong` | `Lesson` | Open the one-minute line and ellipse warm-up |
 | `ctrl-=` | `studio::LargerText` | `Studio` | Larger studio text |
@@ -160,8 +161,8 @@ A demonstration plays only when the learner asks. D moves focus to the step's de
 | `ctrl-1` | `studio::ShowDesk` | `Studio` | Show the Desk |
 | `cmd-2` | `studio::ShowEasel` | `Studio` | Show the Easel: the lesson |
 | `ctrl-2` | `studio::ShowEasel` | `Studio` | Show the Easel: the lesson |
-| `cmd-3` | `studio::ShowFlatFile` | `Studio` | Show the Flat file: the sketchbook |
-| `ctrl-3` | `studio::ShowFlatFile` | `Studio` | Show the Flat file: the sketchbook |
+| `cmd-3` | `studio::ShowFlatFile` | `Studio` | Go to the Sketchbook room |
+| `ctrl-3` | `studio::ShowFlatFile` | `Studio` | Go to the Sketchbook room |
 | `cmd-4` | `studio::ShowBench` | `Studio` | Show the Bench: the workshop tools |
 | `ctrl-4` | `studio::ShowBench` | `Studio` | Show the Bench: the workshop tools |
 | `up` | `studio::RailPrevious` | `Rail` | Move to the room above on the rail, without showing it |

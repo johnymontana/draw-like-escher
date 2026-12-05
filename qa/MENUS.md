@@ -47,7 +47,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | View › Demonstration | Slower | ↓ | `down` | `studio::DemoSlower` |
 | Go | Desk | ⌘1 | `cmd-1` | `studio::ShowDesk` |
 | Go | Easel | ⌘2 | `cmd-2` | `studio::ShowEasel` |
-| Go | Flat File | ⌘3 | `cmd-3` | `studio::ShowFlatFile` |
+| Go | Sketchbook Room | ⌘3 | `cmd-3` | `studio::ShowFlatFile` |
 | Go | Bench | ⌘4 | `cmd-4` | `studio::ShowBench` |
 | Go | Room Above on the Rail | ↑ | `up` | `studio::RailPrevious` |
 | Go | Room Below on the Rail | ↓ | `down` | `studio::RailNext` |
@@ -66,8 +66,8 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Lesson | Zoom Example In | = | `=` | `studio::ZoomIn` |
 | Lesson | Zoom Example Out | - | `-` | `studio::ZoomOut` |
 | Lesson | Lessons Using This Skill | G | `g` | `studio::UseThisSkill` |
-| Lesson | Comparison Guides… | V | `v` | `studio::ComparisonGuides` |
-| Lesson | Review Drawing… | C | `c` | `studio::ReviewDrawing` |
+| Lesson | Measure a Proportion… | V | `v` | `studio::ComparisonGuides` |
+| Lesson | Review This Drawing… | C | `c` | `studio::ReviewDrawing` |
 | Lesson | Terrain Profile or Tile Preview… | T | `t` | `studio::LessonTool` |
 | Lesson | Hide or Show Studio Clock | M | `m` | `studio::ToggleClock` |
 | Lesson | Pause or Resume Studio Clock | W | `w` | `studio::PauseClock` |
@@ -115,6 +115,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Practice | Try a Delayed Revisit | D | `d` | `studio::DelayedRevisit` |
 | Practice | Open Original Study | O | `o` | `studio::OpenOriginalStudy` |
 | Window | Minimize | ⌘M | `cmd-m` | `studio::MinimizeWindow` |
+| Help | Drawing Help | F5 | `f5` | `studio::DrawingHelp` |
 | Help | Keyboard Shortcuts |  |  | `studio::KeyboardShortcuts` |
 | Help | Reading View | F1 | `f1` | `studio::ReadingView` |
 | Help | Show Keycaps | ? | `?` | `studio::ShowKeycaps` |
@@ -153,7 +154,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | View | Full Screen | F11 | `f11` | `studio::ToggleFullScreen` |
 | Go | Desk | Ctrl+1 | `ctrl-1` | `studio::ShowDesk` |
 | Go | Easel | Ctrl+2 | `ctrl-2` | `studio::ShowEasel` |
-| Go | Flat File | Ctrl+3 | `ctrl-3` | `studio::ShowFlatFile` |
+| Go | Sketchbook Room | Ctrl+3 | `ctrl-3` | `studio::ShowFlatFile` |
 | Go | Bench | Ctrl+4 | `ctrl-4` | `studio::ShowBench` |
 | Go | Room Above on the Rail | Up | `up` | `studio::RailPrevious` |
 | Go | Room Below on the Rail | Down | `down` | `studio::RailNext` |
@@ -172,8 +173,8 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Lesson | Zoom Example In | = | `=` | `studio::ZoomIn` |
 | Lesson | Zoom Example Out | - | `-` | `studio::ZoomOut` |
 | Lesson | Lessons Using This Skill | G | `g` | `studio::UseThisSkill` |
-| Lesson | Comparison Guides… | V | `v` | `studio::ComparisonGuides` |
-| Lesson | Review Drawing… | C | `c` | `studio::ReviewDrawing` |
+| Lesson | Measure a Proportion… | V | `v` | `studio::ComparisonGuides` |
+| Lesson | Review This Drawing… | C | `c` | `studio::ReviewDrawing` |
 | Lesson | Terrain Profile or Tile Preview… | T | `t` | `studio::LessonTool` |
 | Lesson | Hide or Show Studio Clock | M | `m` | `studio::ToggleClock` |
 | Lesson | Pause or Resume Studio Clock | W | `w` | `studio::PauseClock` |
@@ -220,6 +221,7 @@ On December 4, 2026 the Linux x86-64 Wayland check opened File with F10 and acti
 | Practice | Open Earlier Study | E | `e` | `studio::OpenEarlierStudy` |
 | Practice | Try a Delayed Revisit | D | `d` | `studio::DelayedRevisit` |
 | Practice | Open Original Study | O | `o` | `studio::OpenOriginalStudy` |
+| Help | Drawing Help | F5 | `f5` | `studio::DrawingHelp` |
 | Help | Keyboard Shortcuts |  |  | `studio::KeyboardShortcuts` |
 | Help | Reading View | F1 | `f1` | `studio::ReadingView` |
 | Help | Show Keycaps | ? | `?` | `studio::ShowKeycaps` |

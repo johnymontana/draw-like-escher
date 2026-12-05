@@ -4,6 +4,9 @@ decided_by: Project owner
 decided_on: 2026-12-03
 decision_ref: Owner's answer to the planning coordinator on 2026-12-03 after reading the spike summary, recorded on issue I-a11y-decision; evidence in docs/evidence/a11y-spike.md
 issue_ids:
+  - I-journey-catalog
+  - I-journey-easel
+  - I-journey-reading
   - I-r2-populated-drawers
   - I-r2-comparison-reading
   - I-r2-evidence-reading
@@ -73,3 +76,5 @@ Linux qualification (2026-12-04, I-a11y-press-targets). A private Wayland and AT
 An installed Linux run paired Orca with native AT-SPI events at both text sizes. Exercising the sketchbook and photograph form identified repeated save feedback and silent corner movement. These behaviors are tracked under the existing native-accessibility decision. [Installed Orca verification](../../evidence/review-linux-accessibility.md)
 
 In a compact window the drawer tools can yield the available height to the sheets. The alternate reading view follows a selection, a light-table comparison and its reveal state, or the selected skill and its supporting evidence. Both output paths identify the same saved studies. [Second studio review](../../reviews/2026-12-05-second-studio-review.md)
+
+At doubled text the selected lesson launch remains in reach and the first pencil instruction precedes secondary timing details. An active workshop tool produces its own reading view using its current state and reveal rules. [Learning journey redesign](../../reviews/2026-12-05-learning-journey.md)

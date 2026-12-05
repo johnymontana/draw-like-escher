@@ -383,6 +383,21 @@ pub(crate) fn open_drills(window: &mut Window, cx: &mut App) {
     );
 }
 
+fn print_url(path: &Path) -> Result<url::Url> {
+    ensure!(
+        path.is_file(),
+        "The saved file has moved. Choose a location and save another copy."
+    );
+    ensure!(
+        path.extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("html") || ext.eq_ignore_ascii_case("htm")),
+        "Choose a name ending in .html and save another copy to open it for printing."
+    );
+    url::Url::from_file_path(path)
+        .map_err(|_| anyhow::anyhow!("Use Show saved file to locate the document."))
+}
+
 pub(crate) fn write_new(path: &Path, contents: &str) -> Result<()> {
     ensure!(
         path.is_absolute(),
@@ -473,9 +488,7 @@ impl Export {
                 this.contents = Some(document);
                 match result {
                     Ok(()) => {
-                        this.status =
-                            "Saved. Show saved file finds it, ready to print or save as a PDF."
-                                .into();
+                        this.status = "Document saved. Open it to print or save as PDF.".into();
                         this.saved = Some(target);
                     }
                     Err(err) => this.status = format!("{err:#}"),
@@ -564,7 +577,17 @@ impl Render for Export {
                         )
                     })
                     .when_some(self.saved.clone(), |row, path| {
-                        row.child(
+                        let document = path.clone();
+                        row.child(button("open-print", "Open for printing", cx).on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                match print_url(&document) {
+                                    Ok(url) => cx.open_url(url.as_str()),
+                                    Err(reason) => this.status = reason.to_string(),
+                                }
+                                cx.notify();
+                            }),
+                        ))
+                        .child(
                             button("show-file", "Show saved file", cx)
                                 .on_click(move |_, _, cx| cx.reveal_path(&path)),
                         )
@@ -581,7 +604,7 @@ impl Render for Export {
 
 #[cfg(test)]
 mod tests {
-    use super::{Card, edition_document, escape_html, write_new};
+    use super::{Card, edition_document, escape_html, print_url, write_new};
     use studio_curriculum::Pack;
     #[test]
     fn authentic_card_embeds_gray_image_and_keeps_transfer_unaided() {
@@ -753,6 +776,18 @@ mod tests {
             escape_html(&pack.lessons[marks].title)
         )));
     }
+    #[test]
+    fn print_handoff_identifies_the_saved_local_html() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("My #2 page.HTML");
+        write_new(&path, "page").unwrap();
+        assert_eq!(print_url(&path).unwrap().to_file_path().unwrap(), path);
+        let other = dir.path().join("another.sh");
+        std::fs::rename(path, &other).unwrap();
+        assert!(print_url(&other).is_err());
+        assert!(print_url(&dir.path().join("missing.html")).is_err());
+    }
+
     #[test]
     fn empty_editions_and_overwrites_are_rejected() {
         assert!(edition_document(&[]).is_err());

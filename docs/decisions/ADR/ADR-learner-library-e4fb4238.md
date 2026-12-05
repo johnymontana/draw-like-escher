@@ -4,6 +4,9 @@ decided_by: Project owner
 decided_on: 2026-12-02
 decision_ref: PROJECT_PLAN.md (approved project plan)
 issue_ids:
+  - I-journey-resume
+  - I-journey-find
+  - I-journey-compare
   - I-r2-guide-selection
   - I-r2-reader-observation
   - I-storage-model
@@ -55,3 +58,5 @@ The Atlas capstone supplies a fifth project context for its four shared workshop
 During a studio session the capture form retains unfinished drafts by lesson version and exercise. Saving or explicitly discarding a draft clears it. Interrupted saves retain their existing durable recovery path. Ordinary unsubmitted drafts live only in the open studio. [Storage contract](../../../crates/library/STORAGE.md) · [Embedded learner-library tests](../../../crates/library/tests/embedded.rs)
 
 A field guide can take up to four selected drawings from a larger edition. Panel order belongs to the current export. Opening, undoing or dismissing the chooser leaves the saved edition order intact. Versioned reader exercises retain the earlier criterion for existing judgments and use the first-touch criterion in new trials. [Second studio review](../../reviews/2026-12-05-second-studio-review.md)
+
+The resume position distinguishes a finished pin-up from a guided or independent exercise. Legacy checkpoints keep their original exercise semantics. Opening and comparing pages are separate actions. The drawer can identify a page by its caption or notebook number, including a paper record without a photograph. [Learning journey redesign](../../reviews/2026-12-05-learning-journey.md)
