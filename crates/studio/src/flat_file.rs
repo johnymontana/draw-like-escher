@@ -373,6 +373,24 @@ impl Player {
 
     pub(super) fn flat_index_reading(&self) -> (String, String) {
         use crate::printing::escape_html as html;
+        if self.desk.history.is_empty() {
+            let hint = if let Some(hint) = self.empty_drawer_hint() {
+                format!(
+                    "{} In the studio, choose {FIRST_DRAWING_ACTION}.",
+                    html(&hint)
+                )
+            } else if let Some(message) = &self.desk.message {
+                html(message)
+            } else if let Some((message, _)) = &self.desk.opening_error {
+                html(message)
+            } else {
+                "Opening your drawings…".into()
+            };
+            return (
+                "Flat file".into(),
+                format!("<h1>Flat file</h1><p>{hint}</p>"),
+            );
+        }
         let mut body = String::from(
             "<h1>Flat file</h1><p>Select two sheets to compare. Page Up and Page Down move through a drawer.</p>",
         );

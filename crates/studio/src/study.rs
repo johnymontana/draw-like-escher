@@ -27,6 +27,8 @@ use studio_library::{
     Uuid,
 };
 
+const FIRST_DRAWING_ACTION: &str = "Open lesson on Easel";
+
 /// Which offered path becomes the page photo, or a plain reason why none can.
 /// A drop, the file picker and the typed fallback all pass through here; the
 /// library still decodes the bytes before it keeps anything.
@@ -1761,16 +1763,35 @@ impl Player {
         )
     }
 
+    fn empty_drawer_hint(&self) -> Option<String> {
+        (self.desk.screen == Some(Screen::Sketchbook)
+            && !self.desk.flat.inspecting
+            && self.desk.history.is_empty()
+            && self.desk.library.is_some()
+            && !self.desk.loading_history
+            && self.desk.message.is_none())
+        .then(|| format!(
+            "Your lesson is “{}”. When your drawing is ready, choose Record drawing to save your first page here. A photo is optional.",
+            self.lesson().title
+        ))
+    }
+
     fn sketchbook(&self, compact: bool, cx: &mut Context<Self>) -> Div {
         let panel = div().flex().flex_col().gap(crate::theme::GAP_BLOCK);
         if self.desk.loading_history {
             return panel.child(words("loading", "Opening your drawings…"));
         }
         if self.desk.history.is_empty() {
-            return panel.child(words(
-                "empty-sketchbook",
-                "Record a drawing from a lesson to begin your sketchbook.",
-            ));
+            return panel.when_some(self.empty_drawer_hint(), |el, hint| {
+                el.child(words("empty-sketchbook", hint)).child(
+                    div().flex().child(
+                        self.link("first-drawing-at-easel", FIRST_DRAWING_ACTION)
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.show_room(super::shell::Room::Easel, false, window, cx);
+                            })),
+                    ),
+                )
+            });
         }
         let go_back = self
             .link("flat-back", "Back to drawers")
@@ -1899,10 +1920,13 @@ impl Player {
                         )
                     },
                 )
-                .child(
-                    self.link("back-to-drawing", "Return to drawing")
-                        .on_click(cx.listener(|this, _, window, cx| this.leave_desk(window, cx))),
-                );
+                .when(self.empty_drawer_hint().is_none(), |el| {
+                    el.child(
+                        self.link("back-to-drawing", "Return to drawing").on_click(
+                            cx.listener(|this, _, window, cx| this.leave_desk(window, cx)),
+                        ),
+                    )
+                });
         let header = div()
             .flex()
             .justify_between()
