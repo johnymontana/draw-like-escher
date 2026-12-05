@@ -10,6 +10,7 @@ issue_ids:
   - I-state-contrast
   - I-themes
   - I-app-icon
+  - I-dec-bench-previews
   - I-identity-finish
 name: ADR-visual-system-097c2625
 proposed_on: 2026-12-03
@@ -83,3 +84,5 @@ Outcome (2026-12-04): the project owner saw the comparison built under `I-themes
 Implementation record (2026-12-04, I-identity-finish). The room rail, reference zoom, lamp and More tray use the bundled studio glyphs alongside their named labels. The asset provider also resolves the component library’s default Lucide icons, including the close button, menu check and submenu chevron. Native Wayland captures at 100% and 200% text show the icons and their labels. Use the smoke driver's `--grayscale` switch with any screen sequence to capture each state in grayscale. [Color and grayscale comparison](../../evidence/studio/identity-controls.webp)
 
 Construction blue now outlines the repeated tiles. Sanguine marks their chosen grid points. The example terrain transect is blue, a learner-drawn transect is sanguine, and ticks the learner places on either are sanguine. Endpoint rings and squares, lettered points, and heavier seam lines distinguish the marks by shape and weight. Recovered drafts present full-contrast fields named as read only. An AT-SPI SetTextContents request returned success, but the recorded notebook value remained 4 on readback. Field edge contrast against the locked fill is 5.46:1 in daylight, 3.48:1 in dim and 16.83:1 in high contrast. Text contrast is 14.02:1, 10.16:1 and 16.83:1 respectively. The design judgement of an independent reviewer remains an external follow-up. [Computed contrast table](../../../qa/CONTRAST.md)
+
+The Bench uses drawings from installed lessons to introduce the tile, terrain and paper-screen tools. Each tool is one named keyboard stop. The gallery stacks as type grows. Very short, narrow windows give the name and pencil task the available space, and packs with fewer images can use the tools through the same controls. [Cross-functional review](../../reviews/2026-12-05-studio.md)

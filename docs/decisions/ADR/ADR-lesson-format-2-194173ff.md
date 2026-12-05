@@ -5,6 +5,8 @@ decided_on: 2026-12-03
 decision_ref: Owner's answer to the planning coordinator on 2026-12-03 after seeing the graphite prototype's captures and macOS frame times, recorded on issue I-demo-format-decision
 issue_ids:
   - I-dec-drill-continuity
+  - I-dec-design-thumbnails
+  - I-dec-workshop-repairs
   - I-graphite-prototype
   - I-demo-format-decision
   - I-lesson-format-2
@@ -96,3 +98,5 @@ Format 2 steps can include an authored troubleshooting symptom, likely cause and
 Glossary entries belong to illustrated assets in format 2. Each entry adds a definition, an observation and optional aliases. This keeps the image, its alternative description and its credit together in the profiles containing that lesson. The build checks the glossary while loading the pack.
 
 Practice-set navigation (2026-12-05). During a running session, each drill keeps its own count across step and lesson navigation. The existing resume point continues to store the active exercise’s count when Studio closes. Completing a set makes an explicit Start another set action available. Repeated activation of Count one at the target preserves the finished set. Undo one still corrects the last mark. Drill counts carry no skill credit. [Native practice-set checks](../../evidence/december-desk-and-practice.md)
+
+Format 2 authors can specify which supporting criteria apply to a printed independent subject. Older packs retain their original rubric behavior. A repair in the catalogue uses the troubleshooting entry on the actual exercise, and the accessible reading view opens at the same symptom. [Authoring contract](../../../content/schema/README.md) · [Workshop verification](../../reviews/2026-12-05-studio.md)
