@@ -1,6 +1,6 @@
 {
   "id": "texture",
-  "version": 4,
+  "version": 5,
   "title": "Describe three surfaces with fewer marks",
   "skills": [
     "surface-texture"
@@ -37,6 +37,15 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher project",
       "description": "On the left a patch is filled with identical parallel bars. On the right a bark patch uses uneven spaces, branching furrows and interrupted edges."
+    },
+    {
+      "id": "surface-windows",
+      "path": "art/surface-windows.jpg",
+      "creator": "Drawing Studio using OpenAI ImageGen",
+      "source": "Generated photographic teaching reference, December 5, 2026. Prompt brief and inspection are recorded in docs/evidence/pencil-observation-studies.md.",
+      "rights": "Created for redistribution with Drawing Studio and its printable exercises.",
+      "attribution": "Drawing Studio · generated reference photograph",
+      "description": "Three tall close-ups fill their panels edge to edge. At left, fine lines branch off a raised diagonal. The middle fades across scattered grains. At right, deep winding channels divide broken ridges."
     }
   ],
   "criteria": [
@@ -44,35 +53,41 @@
       "id": "surface-cues",
       "skill": "surface-texture",
       "prompt": "At arm’s length, point to the changes in edge, direction and spacing that distinguish bark, a leaf and a stone when their tonal ranges are similar."
+    },
+    {
+      "id": "fresh-surface-cues",
+      "skill": "surface-texture",
+      "label": "Fresh surface swatches",
+      "prompt": "Which clue in the edge, direction or spacing of your marks suggests each surface? Compare their darkest marks. Do the clues still read when the value ranges match?"
     }
   ],
   "steps": [
     {
       "id": "samples",
       "kind": "practice",
-      "headline": "Draw three frames with one shared darkest value",
-      "prompt": "Set out bark, a fallen leaf and a smooth stone or use the bundled studies. Draw three small frames. Pick the same lightest paper and darkest pencil sample for all three.",
-      "asset": "surfaces"
+      "headline": "Match three surfaces from their marks",
+      "prompt": "Make three empty squares. Study the close-ups or frame parts of bark, leaf and stone with two scraps. In each square, copy one small patch without its outline. Make one dark graphite swatch beside the squares. Keep bare paper for the lights and match that dark in all three. On the back, guess each material and name one clue.",
+      "asset": "surface-windows"
     },
     {
       "id": "pattern",
       "kind": "example",
       "headline": "Draw two bark furrows with unequal spacing",
-      "prompt": "Look at one bark furrow. Follow where it narrows, splits and returns. Draw two neighboring furrows with unequal spacing. For the leaf draw the midrib first, then observe the angle of two veins.",
+      "prompt": "Check the photo from step 1. Leaf is on the left, stone in the middle, bark on the right. What clue sorted yours? On the bark, follow two furrows with uneven spacing and broken edges. On the leaf, draw the midrib and follow two branches at the angles you see.",
       "asset": "clues"
     },
     {
       "id": "turn",
       "kind": "example",
       "headline": "Lay the stone’s shadow with the pencil’s side",
-      "prompt": "On the stone, find the slow change from light to shade. Lay a broad tone with the pencil side. Soften the inner edge and keep just a short dark contact shadow. Compare that transition with the bark fissures.",
+      "prompt": "Use the graphite study to compare your marks with a whole stone. Lay a patch of pale tone with the pencil side, then ease into a darker patch. If your subject has grains, touch a few into the tone. Keep the outer silhouette outside your square.",
       "asset": "surfaces"
     },
     {
       "id": "stamp",
       "kind": "error",
       "headline": "Cover the outlines and name the material by marks",
-      "prompt": "The regular bars on the error card repeat at one interval. Cover the outlines. Which material could you identify from the marks alone? Point to one more specific mark on the other patch.",
+      "prompt": "Compare two patches of bark. On the left every line repeats at the same interval. On the right some furrows break and change direction. Cover the captions. In your own three squares, find a repeated mark that could fit any material. Which visible clue could replace it?",
       "asset": "regular",
       "criterion": "surface-cues"
     },
@@ -88,14 +103,14 @@
       "id": "back-up",
       "kind": "self_check",
       "headline": "Step back and name each surface from its marks",
-      "prompt": "Step back an arm’s length. Cover each heading. Name each surface and point to the edge, direction or change of spacing that told you. Rework the least specific one.",
+      "prompt": "Cover your material names. Cut the three swatches apart or cover two at a time. Ask a reader to name each and point to a clue. Alone, shuffle the slips and try later. If two seem equally likely, keep both guesses and change one mark to test again.",
       "criterion": "surface-cues"
     }
   ],
   "transfer": {
     "id": "surface-crops",
-    "prompt": "Choose a different part of the bark, leaf and stone, or turn all three objects. Draw three anonymous texture swatches in the same limited tonal range. Ask a reader, or test yourself later, which marks identify each.",
-    "criterion": "surface-cues"
+    "prompt": "Choose three surfaces near you, such as woven cloth, corrugated cardboard and wood. Cut three slips, then draw one square patch on each. Leave every outer edge out. Match all three to one dark swatch and keep their lightest areas bare. Name each surface on the back, shuffle, then ask a reader or try later yourself. Which clue helped?",
+    "criterion": "fresh-surface-cues"
   },
   "demos": [
     {

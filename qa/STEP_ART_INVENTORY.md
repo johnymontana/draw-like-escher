@@ -229,7 +229,8 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 4 | `twenty` | drill | illustrated | `drill` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
 | 5 | `pointed` | error | illustrated | `pointed` · new, AI-drawn (I-ellipses-lesson), awaiting illustrator review |
 | 6 | `round-again` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`pointed`, left panel) |
-| 7 | `axes-check` | self-check | illustrated | `check` · new, AI-drawn (I-ellipses-lesson), redrawn with a cross and a "pointed" label at the pointed end (I-new-lessons-finish), awaiting illustrator review |
+| 7 | `rim-views` | practice | illustrated | `rim-views` · unmarked rim photographs at two viewpoints |
+| 8 | `axes-check` | self-check | illustrated | `check` · new, AI-drawn (I-ellipses-lesson), redrawn with a cross and a "pointed" label at the pointed end (I-new-lessons-finish), awaiting illustrator review |
 
 ## `space` · A box and a cup at eye level
 
@@ -263,7 +264,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 
 | # | Step | Kind | Status | Picture or reason |
 | --- | --- | --- | --- | --- |
-| 1 | `samples` | practice | illustrated | `surfaces` · generated graphite illustration |
+| 1 | `samples` | practice | illustrated | `surface-windows` · anonymous photographic crops |
 | 2 | `pattern` | example | illustrated | `clues` |
 | 3 | `turn` | example | illustrated | `surfaces` · generated graphite illustration |
 | 4 | `stamp` | error | illustrated | `regular` |
