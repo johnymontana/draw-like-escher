@@ -1,4 +1,4 @@
-"""Count native save announcements across the sheet-to-drawer transition.
+"""Count native save announcements across the return to the lesson.
 
 Run inside a private AT-SPI session with a packaged studio binary, a software
 Vulkan ICD and the dependencies of wayland_smoke.py. The compositor sends keys
@@ -59,7 +59,7 @@ def check(binary, icd, size):
                     raise RuntimeError(f"The private Wayland session exited {studio.returncode}")
     finally:
         listener.deregister("object:announcement")
-    count = announcements.count("Drawing saved to your sketchbook.")
+    count = announcements.count("Saved notebook page 1.")
     if count != 1:
         raise RuntimeError(f"At {size}% expected one save announcement, got {count}: {announcements}")
     print(f"{size}%: one save and one native announcement across Escape.")

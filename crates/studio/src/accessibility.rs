@@ -1131,31 +1131,43 @@ impl Player {
     }
     pub(super) fn open_reader(&mut self, window: &Window, cx: &mut Context<Self>) {
         let result: Result<()> = (|| {
-            let (title, body, fragment) = if let Some((title, body)) = self.room_reading_view(cx) {
-                (title, body, String::new())
-            } else if self.desk.screen.is_some() {
-                let (title, body) = self.desk_reading_view(self.compact_studio(window))?;
-                (title, body, String::new())
-            } else if self.browser.is_some() {
-                // Opens at the selected lesson, as before the catalogue had topics.
-                self.catalog_reading_view()?
-            } else if self.closing() {
-                let (title, body) = self.pinup_reading_view()?;
-                (title, body, String::new())
-            } else {
-                let lesson = self.lesson();
-                (
-                    lesson.title.clone(),
-                    lesson_body(
-                        lesson,
-                        self.stage,
-                        self.hidden,
-                        1,
-                        self.presentation.left_handed(),
-                    )?,
-                    format!("stage-{}", self.stage),
-                )
-            };
+            let (title, mut body, fragment) =
+                if let Some((title, body)) = self.room_reading_view(cx) {
+                    (title, body, String::new())
+                } else if self.desk.screen.is_some() {
+                    let (title, body) = self.desk_reading_view(self.compact_studio(window))?;
+                    (title, body, String::new())
+                } else if self.browser.is_some() {
+                    // Opens at the selected lesson, as before the catalogue had topics.
+                    self.catalog_reading_view()?
+                } else if self.closing() {
+                    let (title, body) = self.pinup_reading_view()?;
+                    (title, body, String::new())
+                } else {
+                    let lesson = self.lesson();
+                    (
+                        lesson.title.clone(),
+                        lesson_body(
+                            lesson,
+                            self.stage,
+                            self.hidden,
+                            1,
+                            self.presentation.left_handed(),
+                        )?,
+                        format!("stage-{}", self.stage),
+                    )
+                };
+            if self.rooms.room == super::shell::Room::Easel
+                && self.room_key_context().is_none()
+                && self.browser.is_none()
+                && self.desk.screen.is_none()
+                && let Some((_, message)) = &self.desk.saved_page
+            {
+                body.push_str(&format!(
+                    "<p>{} View saved page opens the drawing in your sketchbook.</p>",
+                    crate::printing::escape_html(message)
+                ));
+            }
             let mut file = tempfile::Builder::new()
                 .prefix("drawing-studio-reading-")
                 .suffix(".html")

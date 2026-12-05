@@ -245,6 +245,7 @@ impl Player {
     }
 
     fn go_to(&mut self, stage: usize) {
+        self.desk.saved_page = None;
         self.demo_requested = None;
         self.demo = None;
         self.stage = stage.min(self.lesson().steps.len());
@@ -885,6 +886,9 @@ impl Player {
                         .overflow_y_scroll()
                         .track_scroll(&self.scroll)
                 })
+                .when(compact && !self.closing(), |el| {
+                    el.children(self.saved_page_notice(cx))
+                })
                 .child(
                     div()
                         .mx_auto()
@@ -943,6 +947,9 @@ impl Player {
                 )
             })
             .child(stage)
+            .when(!compact || self.closing(), |el| {
+                el.children(self.saved_page_notice(cx))
+            })
             .child(footer)
     }
 }
