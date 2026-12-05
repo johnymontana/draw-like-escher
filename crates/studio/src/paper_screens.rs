@@ -193,7 +193,7 @@ pub(crate) fn stage(
             editor,
             busy: false,
             note_busy: false,
-            message: "Looking up your edition…".into(),
+            message: String::new(),
             focus: cx.focus_handle(),
             keys,
         }
@@ -222,6 +222,10 @@ fn button(
 
 impl Screens {
     pub(crate) fn refresh(&mut self, cx: &mut Context<Self>) {
+        // A returned edition may have a different order. Offer flow actions only with the fresh deck.
+        self.deck = None;
+        self.message = "Looking up your edition…".into();
+        cx.notify();
         let lib = self.library.clone();
         let namer = self.namer.clone();
         cx.spawn(async move |this, cx| {
