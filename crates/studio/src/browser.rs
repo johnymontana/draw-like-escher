@@ -34,6 +34,11 @@ pub(super) fn next_guided(
     })
 }
 
+/// A suggested guided pass can start in the lesson whose independent pin-up is open.
+fn resume_selection(current: usize, selected: usize, pinup_suggestion: Option<usize>) -> bool {
+    current == selected && pinup_suggestion != Some(selected)
+}
+
 #[derive(Clone, Copy)]
 enum Launch {
     Continue,
@@ -383,10 +388,20 @@ impl Player {
         cx.notify();
     }
 
+    fn resume_catalog_selection(&self, selected: usize) -> bool {
+        let next = self.closing().then(|| self.pinup_next_lesson()).flatten();
+        resume_selection(self.lesson, selected, next)
+    }
+
     fn launch_label(&self, selected: usize) -> String {
         if selected == self.lesson {
             if self.closing() {
-                return "View session pin-up".into();
+                return if self.resume_catalog_selection(selected) {
+                    "View session pin-up"
+                } else {
+                    "Start guided lesson"
+                }
+                .into();
             }
             if self.stage >= self.lesson().steps.len() {
                 return "Resume independent drawing".into();
@@ -409,7 +424,7 @@ impl Player {
         let current = selected == self.lesson;
         let closing = current && self.closing();
         let lesson = &self.pack.lessons[selected];
-        let restart = current && (self.stage > 0 || closing);
+        let restart = self.resume_catalog_selection(selected) && (self.stage > 0 || closing);
         let independent = !current || self.stage < lesson.steps.len() || closing;
         let example = lesson
             .steps
@@ -430,7 +445,8 @@ impl Player {
         let Some(browser) = self.browser.take() else {
             return;
         };
-        let resume = browser.selected == self.lesson && matches!(launch, Launch::Continue);
+        let resume =
+            matches!(launch, Launch::Continue) && self.resume_catalog_selection(browser.selected);
         self.lesson = browser.selected;
         if !resume {
             self.go_to(if matches!(launch, Launch::Independent) {
@@ -622,6 +638,9 @@ impl Player {
                 actions.push_str(". ");
                 actions.push_str(label);
             }
+        }
+        if self.closing() {
+            actions.push_str(". Return to pin-up");
         }
         let body = catalog_transcript(
             &self.pack,
@@ -1368,10 +1387,18 @@ impl Player {
                             })),
                     )
                     .child(
-                        self.catalog_button("resume", "Return to drawing", false)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.catalog_command(CatalogCommand::Close, cx)
-                            })),
+                        self.catalog_button(
+                            "resume",
+                            if self.closing() {
+                                "Return to pin-up"
+                            } else {
+                                "Return to drawing"
+                            },
+                            false,
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.catalog_command(CatalogCommand::Close, cx)
+                        })),
                     ),
             );
         self.presentation.keys.region(None);
@@ -1455,6 +1482,22 @@ impl Player {
 #[cfg(test)]
 mod tests {
     use studio_curriculum::Pack;
+
+    #[test]
+    fn recommended_guided_pass_starts_after_the_same_lessons_independent_pinup() {
+        let pack = Pack::load(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/studio"),
+        )
+        .unwrap();
+        let unfinished = Default::default();
+        let current = super::next_guided(&pack, &unfinished).unwrap();
+        assert!(super::resume_selection(current, current, None));
+        assert!(!super::resume_selection(current, current, Some(current)));
+        let finished = std::collections::HashSet::from([pack.lessons[current].id.clone()]);
+        let next = super::next_guided(&pack, &finished).unwrap();
+        assert!(super::resume_selection(current, current, Some(next)));
+        assert!(!super::resume_selection(current, next, Some(next)));
+    }
 
     #[test]
     fn two_finished_guided_lessons_leave_the_next_ready_lesson_selected_for_suggestion() {

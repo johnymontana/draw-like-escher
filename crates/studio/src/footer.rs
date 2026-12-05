@@ -404,7 +404,7 @@ impl Player {
         let (label, command, keycap) = if self.example_follows() {
             ("Next stage", Command::NextExampleStage, Some("Space"))
         } else if self.at_finish() {
-            ("Finish lesson", Command::Next, None)
+            (self.finish_label(), Command::Next, None)
         } else {
             ("Next", Command::Next, None)
         };
