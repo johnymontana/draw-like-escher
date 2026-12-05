@@ -33,7 +33,7 @@ const BENCH_TOOLS: [BenchTool; 3] = [
         id: "bench-tile",
         title: "Tile preview",
         task: "Trace one tile and see where the neighboring edges meet.",
-        example: ("escher-tile", "nine"),
+        example: ("escher-tile", "bird-predict"),
         open: Player::open_tile,
         needs_library: false,
     },
@@ -49,7 +49,7 @@ const BENCH_TOOLS: [BenchTool; 3] = [
         id: "bench-paper-screens",
         title: "Paper screens",
         task: "Arrange your pencil screens in order and hand the first one to a reader.",
-        example: ("ui-reader", "reader"),
+        example: ("ui-alternatives", "field-thumbnails"),
         open: Player::open_paper_screens,
         needs_library: true,
     },
@@ -671,7 +671,12 @@ impl Player {
             _ => ("Desk", self.desk_home(cx)),
         };
         let rem = f32::from(window.rem_size());
-        let column = self.room_column(window, crate::theme::ROOM_MEASURE_REMS * rem);
+        let measure = if self.rooms.room == Room::Bench {
+            crate::theme::BENCH_MEASURE_REMS
+        } else {
+            crate::theme::ROOM_MEASURE_REMS
+        };
+        let column = self.room_column(window, measure * rem);
         let sheet = div()
             .w(column)
             .mx_auto()
@@ -974,10 +979,12 @@ impl Player {
     }
 
     fn bench(&self, window: &Window, cx: &mut Context<Self>) -> Div {
-        let narrow = self.room_width(window) / f32::from(window.rem_size()) < 29.;
+        let width_rems = self.room_width(window) / f32::from(window.rem_size());
+        let gallery = width_rems >= 52.;
+        let stacked_card = gallery || width_rems < 29.;
         div()
             .flex()
-            .flex_col()
+            .when(!gallery, |el| el.flex_col())
             .gap(crate::theme::GAP_BLOCK)
             .children(self.bench_tools().map(|tool| {
                 let art = self
@@ -987,6 +994,7 @@ impl Player {
                 self.presentation
                     .keys
                     .control(tool.id, tool.title)
+                    .when(gallery, |el| el.flex_1().min_w_0())
                     .aria_description(tool.task)
                     .cursor_pointer()
                     .map(crate::theme::sheet)
@@ -995,7 +1003,7 @@ impl Player {
                     .flex()
                     .gap(crate::theme::GAP_BLOCK)
                     .map(|el| {
-                        if narrow {
+                        if stacked_card {
                             el.flex_col()
                         } else {
                             el.items_center()
@@ -1007,13 +1015,17 @@ impl Player {
                                 .relative()
                                 .flex_none()
                                 .map(|el| {
-                                    if narrow {
+                                    if stacked_card {
                                         el.w_full()
                                     } else {
                                         el.w(crate::theme::DESK_PHOTO_WIDTH)
                                     }
                                 })
-                                .h(crate::theme::DESK_PHOTO_HEIGHT)
+                                .h(if gallery {
+                                    crate::theme::BENCH_PLATE_HEIGHT
+                                } else {
+                                    crate::theme::DESK_PHOTO_HEIGHT
+                                })
                                 .child(
                                     img(art.file.clone())
                                         .absolute()

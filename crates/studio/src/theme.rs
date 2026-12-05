@@ -783,6 +783,9 @@ pub const BREADCRUMB_PAD_X: Rems = Rems(1.25);
 pub const BREADCRUMB_PAD_Y: Rems = Rems(0.25);
 /// Widest reading column of the Desk and the Bench, in multiples of the base text size.
 pub const ROOM_MEASURE_REMS: f32 = 40.;
+/// Working width for the three illustrated tools when the Bench has room for a row.
+pub const BENCH_MEASURE_REMS: f32 = 66.;
+pub const BENCH_PLATE_HEIGHT: Rems = Rems(9.);
 /// Bounding box for a recent drawing on the Desk. The photo keeps its aspect ratio.
 pub const DESK_PHOTO_WIDTH: Rems = Rems(9.);
 pub const DESK_PHOTO_HEIGHT: Rems = Rems(6.);
