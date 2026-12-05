@@ -918,7 +918,14 @@ pub fn packet_sheet() -> &'static str {
         .stills li {{border-top:1px solid {PRINT_RULE};padding-top:2mm}}
         .stills img,.stills svg {{max-width:100%;max-height:48mm}}
         a {{color:inherit}}
-        @media print {{body {{margin:0;max-width:none}} .independent {{break-before:page}}}}"#
+        @media print {{
+            body {{margin:0;max-width:none;counter-reset:packet-step}}
+            .step {{counter-increment:packet-step}}
+            .step-instruction {{break-inside:avoid}}
+            .plate img {{max-height:80mm}}
+            figcaption::before {{content:"Step " counter(packet-step) " · ";font-weight:bold}}
+            .independent {{break-before:page}}
+        }}"#
         )
     });
     &STYLE
