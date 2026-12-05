@@ -210,7 +210,7 @@
       "id": "adjust",
       "kind": "revision",
       "headline": "Set the width by angle, then match the tone",
-      "prompt": "Keep try 1. Put a scrap of the same paper below your target, or leave two fingers of blank space on your page. Draw try 2. Set the width with your pencil angle, then match the tone using pressure or another light layer.",
+      "prompt": "Keep try 1. Put a scrap of the same paper below your target, or leave two fingers of blank space on your page. Draw try 2 with the same 4B. Set the width with your pencil angle, then match the tone using pressure or another light layer.",
       "criterion": "match-strip",
       "demo": "grip"
     },
@@ -218,7 +218,7 @@
       "id": "inspect",
       "kind": "self_check",
       "headline": "Bring the two bands together",
-      "prompt": "Slide the scrap beside your target. On a single sheet, tuck the gap behind in two folds so both bands face you. Compare their widths halfway along. Squint under the same light. Mark one difference, or where the tones match.",
+      "prompt": "Slide the scrap beside your target. On a single sheet, tuck the gap behind in two folds so both bands face you. Compare their widths halfway along. Squint under the same light. With your HB, mark one difference or a place where the tones match.",
       "asset": "pleat",
       "criterion": "match-strip"
     }

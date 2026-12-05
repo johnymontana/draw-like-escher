@@ -63,6 +63,6 @@ On 2026-12-03 the project owner decided to "assume a full spectrum kit of pencil
 | Hard, soft and lost edges | try-first | HB, 2B |
 | Hard, soft and lost edges | feather | 2H, HB |
 | Hard, soft and lost edges | lost-and-found | HB, 2B, 4B |
-| Hard, soft and lost edges | soften | 2H, 4B |
+| Hard, soft and lost edges | soften | HB |
 | Hard, soft and lost edges | trace | HB |
 | Hard, soft and lost edges | white-cup | HB, 2B |
