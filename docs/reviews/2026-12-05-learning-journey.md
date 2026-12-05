@@ -29,7 +29,26 @@ The first meaningful achievement in Drawing Studio is a mark on paper. Saving th
 | --- | --- |
 | One drawing, one next step | `I-journey-save` in-place receipt, `I-journey-resume` truthful launch and restart, `I-journey-catalog` reachable launch, `I-journey-next` next challenge, `I-journey-easel` large-type drawing prompt |
 | Find, compare and share your own work | `I-journey-find` identify and retrieve a page, `I-journey-compare` intentional comparison, `I-journey-project` prepare the paper prototype, `I-journey-print` open the saved document |
-| Find help and return to the drawing | `I-journey-aid` paper help in the lesson, `I-journey-reading` current-tool reading views, `I-journey-return` restore the originating task, `I-journey-verify` integrated journey checks |
+| Find help and return to the drawing | `I-journey-aid` paper help in the lesson, `I-journey-reading` current-tool reading views, `I-journey-return` restore the originating task, `I-journey-masters` safely select and read a master study, `I-journey-verify` integrated journey checks |
+
+## What the native app did
+
+| Check | Observed result |
+| --- | --- |
+| First save and return | Saving notebook page 17 kept the mug reference, instruction and **Next** in view. **View saved page** opened that drawing. Escape restored the same exercise. Relaunching opened the Desk and continued at the saved step. A separate core installation attached a photo and identified it in the receipt. The accessibility event test announced each save once at standard and doubled text. |
+| Small window, large type | At 740 × 570 and 200%, the selected mug lesson offered **Resume at step 4** above the window edge. A pointer opened a different selection directly in both curriculum profiles. In the full pack the next selection was Line-weight warm-up. In the core pack it was Meet your graphite kit. |
+| Guided or independent finish | After the guided mug, the pin-up, Desk and catalog all offered Line-weight warm-up. Finishing the independent prompt first offered the guided mug and a way to revisit the independent pin-up. Restoring an interrupted guided finish recorded it once. The independent finish earned no guided completion. |
+| A full sketchbook | A keyboard learner at 200% found synthetic page 300 in 300 drawings, opened it, chose page 298 as its partner and returned to the original search. The three successive reading views identified the saved drawing, Light table and Sketchbook. |
+| Help, tools and projects | F1 followed a technique, its originating drawing problem and the exact mug step as Escape moved back twice. Native checks covered all seven mounted tool types, including facilitator and reader views of the same paper project. Selecting a Master study initially crashed the window. After the fix, three successive plates opened and F1 identified each. Reordering a prepared edition changed the prototype’s first card. |
+| Printed exercise | **Open for printing** dispatched a local file URL for the exact saved HTML, including spaces in its name. A test opener captured that handoff. Headless Chromium printed the file to PDF and text extraction recovered the mug instruction. |
+
+| Saving without leaving the Easel | Finishing the first guided study |
+| --- | --- |
+| ![Mug lesson still at step one with the page 17 receipt, View saved page and focused Next button](2026-12-05-journey/saved-at-easel.webp) | ![Guided mug finish with Line-weight warm-up as the next study and an optional Explore other studies button](2026-12-05-journey/guided-pinup.webp) |
+
+[Catalog launch at 200% text](2026-12-05-journey/large-type-resume.webp)
+
+These observations used disposable libraries, synthetic pages, native pointer and keyboard input, captured F1 documents and the assembled Linux full and core distributions. Wayland covered both profiles. A separate private X11 session exercised drawing help, Escape, F1 and saving. Automated tests covered the workspace, embedded library, Project Desk, demonstration converter, packaging and storage contract. Installed Mac interaction, graphite and print observations, and learner or educator sessions remain qualification follow-ups.
 
 ## What to learn from people
 

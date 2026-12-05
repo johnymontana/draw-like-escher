@@ -130,7 +130,7 @@ def run(destination, check_print=False, curriculum="studio"):
                 raise RuntimeError(f"Expected {expected} {label} records, found {actual}")
 
         running = launch()
-        checkpoint("saved_two", "The first launch opens on the mug lesson, on the Easel. Step through the demonstration. Press S to record a drawing and save the offered page 1 with Cmd-Return. Press Esc, press S again and save the offered page 2 with Cmd-Return alone. Quit with Cmd-Q. Did both saves succeed?")
+        checkpoint("saved_two", "The first launch opens on the mug lesson, on the Easel. Step through the demonstration. Press S to record a drawing and save the offered page 1 with Cmd-Return. Check the page 1 receipt on the same lesson step. Press S again, save page 2 with Cmd-Return and check the second receipt. Quit with Cmd-Q. Did both numbered pages save at the same step?")
         if running.wait(timeout=30) != 0:
             raise RuntimeError("Studio exited unexpectedly")
         verify_count("initial_attempts", "Attempt", 2)
@@ -139,9 +139,9 @@ def run(destination, check_print=False, curriculum="studio"):
                    "Use Command+= until Display (F2) shows 200%. Check that the long heading wraps, that Page Down reaches the rest of the step and the footer stays reachable. "
                    "Close Display, press Command+0 and Command+4 for the Bench. Tab to Tile preview, press Return, then Escape. "
                    "Does the same studio window show the Bench again, with Tile preview focused? Press Command+1 to return to the Desk.")
-        checkpoint("comparison_after_restart", "This launch opens on the Desk. Choose Flat file on the rail at the left (or press B), place the two drawings on opposite sides and read both page numbers. Do both match?")
+        checkpoint("comparison_after_restart", "This launch opens on the Desk. Choose Sketchbook on the rail at the left (or press B), open one drawing, choose Compare with another drawing, select its partner and read both page numbers. Do both match?")
         missing = work / "arriving.png"
-        print(f"Press S to record a third drawing. Open More details and type this exact path under Or type the photo's full path, before the file exists:\n{missing}")
+        print(f"Press Escape to leave the Light table, use Command+2 to return to the Easel, then press S to record a third drawing. Open More details and type this exact path under Or type the photo's full path, before the file exists:\n{missing}")
         checkpoint("failed_import_visible", "Save with Cmd-Return and leave the retry message visible. Ready to force-stop this test instance?")
         if running.poll() is not None:
             raise RuntimeError("The test application has already exited")
@@ -163,7 +163,7 @@ def run(destination, check_print=False, curriculum="studio"):
         running = launch()
         subprocess.run(["open", "-R", dropped_png], check=False)
         checkpoint("photo_drop", "Press S to open the record form. Press Tab in the studio, then drag page-drop.png from Finder directly onto the form. Confirm the photo is attached and save with Cmd-Return. "
-                   "In the Flat file (the sketchbook), with no draft open, press Tab in the studio immediately before dragging page-drop.txt onto the window, then drag page-drop.jpg and save. "
+                   "Press B to open the Sketchbook. With no draft open, press Tab in the studio immediately before dragging page-drop.txt onto the window, then drag page-drop.jpg and save. "
                    "Press S and drag page-drop.txt onto the form. "
                    "Did both photos appear in the sketchbook and did the text file get a plain message both times? Then quit with Cmd-Q.")
         if running.wait(timeout=60) != 0:
@@ -176,7 +176,7 @@ def run(destination, check_print=False, curriculum="studio"):
                 print(f"Choose {lesson['title']} in the catalogue. Open its illustrated step, inspect its local reference, "
                       "use the independent prompt, record a synthetic drawing, then return to the catalogue.")
                 checkpoint(project, "Did the reference, transfer prompt and saved page open while disconnected?")
-            checkpoint("voiceover", "With VoiceOver, follow the room rail to the Flat file, select a saved drawing and "
+            checkpoint("voiceover", "With VoiceOver, follow the room rail to the Sketchbook, open a saved drawing and "
                        "activate a named control. In the Easel, change text to 200%, reach the current instruction "
                        "and navigate back. Did focus and spoken names track each change?")
             checkpoint("core_archive_ui", "Open backup and restore, export the disposable sketchbook as a ZIP and "
@@ -191,7 +191,7 @@ def run(destination, check_print=False, curriculum="studio"):
             exercise_html, exercise_pdf, edition_html, edition_pdf = paths
             running = launch()
             print(f"Press L to open the catalogue, select The shape inside a handle, and open the mug lesson’s first illustrated stage. Press K. In the Print exercise card sheet, save to {exercise_html}, then press Escape to return to the lesson.")
-            print(f"In the Flat file, open Portfolio and include only the original exercise drawings on pages 1, 2 and 3 in your edition. Use Print edition. In its sheet, save to {edition_html}, then press Escape to return to the edition.")
+            print(f"In the Sketchbook, open Portfolio and include only the original exercise drawings on pages 1, 2 and 3 in your edition. Use Print edition. In its sheet, save to {edition_html}, then press Escape to return to the edition.")
             checkpoint("print_html_export", "Did both sheets show Saved and return to the same studio window on Escape?")
             for path in [exercise_html, edition_html]:
                 html = path.read_text(encoding="utf-8")

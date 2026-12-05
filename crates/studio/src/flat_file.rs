@@ -685,9 +685,10 @@ impl Player {
                 body.push_str("<p>Open a drawing to see its notes and checks or compare it with another drawing. Find a page searches across all drawers.</p>");
             }
             let entries = flat.visible_entries();
+            let count = entries.len();
+            let unit = if count == 1 { "sheet" } else { "sheets" };
             body.push_str(&format!(
-                "<p>{} sheets. Page Up and Page Down move through the list.</p><ul>",
-                entries.len()
+                "<p>{count} {unit}. Page Up and Page Down move through the list.</p><ul>"
             ));
             for &index in entries {
                 self.read_sheet(index, &mut body);
