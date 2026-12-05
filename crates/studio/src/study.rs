@@ -334,7 +334,7 @@ impl Player {
     fn position(&self) -> ResumePoint {
         let lesson = self.lesson();
         ResumePoint {
-            repetitions_done: self.drill_target().map(|_| self.drill_count),
+            repetitions_done: self.drill_target().map(|_| self.drill_count()),
             lesson_id: lesson.id.clone(),
             version: lesson.version,
             exercise_id: lesson
@@ -362,10 +362,10 @@ impl Player {
         };
         self.lesson = index;
         self.go_to(stage);
-        self.drill_count = cursor
-            .repetitions_done
-            .unwrap_or(0)
-            .min(self.drill_target().unwrap_or(0));
+        // Historical drawing links carry no tally. Reopening one keeps the current practice set.
+        if let Some(count) = cursor.repetitions_done {
+            self.set_drill_count(count);
+        }
         true
     }
 
@@ -1872,8 +1872,11 @@ impl Player {
                         self.link("practice-suggestions", "Practice suggestions")
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.show_room(super::shell::Room::Desk, false, window, cx);
-                                this.restore_focus =
-                                    Some(this.presentation.keys.handle("try-practice", cx));
+                                this.restore_focus = Some(
+                                    this.presentation
+                                        .keys
+                                        .handle(this.suggested_action_id(), cx),
+                                );
                             })),
                     )
                     .child(

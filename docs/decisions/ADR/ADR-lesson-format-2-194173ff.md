@@ -4,6 +4,7 @@ decided_by: Project owner
 decided_on: 2026-12-03
 decision_ref: Owner's answer to the planning coordinator on 2026-12-03 after seeing the graphite prototype's captures and macOS frame times, recorded on issue I-demo-format-decision
 issue_ids:
+  - I-dec-drill-continuity
   - I-graphite-prototype
   - I-demo-format-decision
   - I-lesson-format-2
@@ -93,3 +94,5 @@ A format 2 asset may carry a copying prompt for a five-centimetre detail of a hi
 Format 2 steps can include an authored troubleshooting symptom, likely cause and action. The catalogue reads these from the installed pack and starts the selected step directly. The accessible reading view includes each explanation and its practice instruction. [Linux catalogue and ellipse exercise](../../evidence/studio/drawing-troubleshooting.webp)
 
 Glossary entries belong to illustrated assets in format 2. Each entry adds a definition, an observation and optional aliases. This keeps the image, its alternative description and its credit together in the profiles containing that lesson. The build checks the glossary while loading the pack.
+
+Practice-set navigation (2026-12-05). During a running session, each drill keeps its own count across step and lesson navigation. The existing resume point continues to store the active exercise’s count when Studio closes. Completing a set makes an explicit Start another set action available. Repeated activation of Count one at the target preserves the finished set. Undo one still corrects the last mark. Drill counts carry no skill credit. [Native practice-set checks](../../evidence/december-desk-and-practice.md)

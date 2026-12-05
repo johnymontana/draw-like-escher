@@ -24,22 +24,30 @@ impl Player {
         self.lesson().steps.get(self.stage)?.repetitions
     }
 
-    fn count_mark(&mut self, add: bool, cx: &mut Context<Self>) {
-        let Some(target) = self.drill_target() else {
-            return;
-        };
-        self.drill_count = if add {
-            self.drill_count.saturating_add(1).min(target)
-        } else {
-            self.drill_count.saturating_sub(1)
-        };
+    pub(super) fn drill_count(&self) -> u32 {
+        self.drill_counts
+            .get(&(self.lesson, self.stage))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    pub(super) fn set_drill_count(&mut self, count: u32) {
+        if let Some(target) = self.drill_target() {
+            self.drill_counts
+                .insert((self.lesson, self.stage), count.min(target));
+        }
+    }
+
+    fn update_drill(&mut self, count: u32, cx: &mut Context<Self>) {
+        self.set_drill_count(count);
         self.checkpoint(cx);
         cx.notify();
     }
 
     pub(super) fn drill_counter(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let target = self.drill_target()?;
-        let count = self.drill_count;
+        let count = self.drill_count();
+        let count_focus = self.presentation.handle("drill-add", cx);
         let text = if count == target {
             format!("Set complete · {count} of {target} repetitions")
         } else {
@@ -56,18 +64,55 @@ impl Player {
                         .flex()
                         .flex_wrap()
                         .gap(crate::theme::GAP_ROW)
-                        .when(count < target, |row| {
-                            row.child(
-                                self.button_face("drill-add", "Count one", false).on_click(
-                                    cx.listener(|this, _, _, cx| this.count_mark(true, cx)),
-                                ),
-                            )
-                        })
+                        // Keep counting and undoing in place when the set completes. Another
+                        // click or key repeat on Count one must never restart or undo the set.
+                        .when_else(
+                            count < target,
+                            |row| {
+                                row.child(
+                                    self.button_face("drill-add", "Count one", false).on_click(
+                                        cx.listener(|this, _, _, cx| {
+                                            this.update_drill(
+                                                this.drill_count().saturating_add(1),
+                                                cx,
+                                            )
+                                        }),
+                                    ),
+                                )
+                            },
+                            |row| {
+                                row.child(
+                                    div()
+                                        .id("completed-drill-count")
+                                        .track_focus(&count_focus)
+                                        .role(Role::Label)
+                                        .aria_label("Count one, set complete")
+                                        .px(crate::theme::CONTROL_PAD_X)
+                                        .py(crate::theme::CONTROL_PAD_Y)
+                                        .border_1()
+                                        .border_color(gpui::transparent_black())
+                                        .text_sm()
+                                        .child("Count one"),
+                                )
+                            },
+                        )
                         .when(count > 0, |row| {
+                            row.child(self.button_face("drill-undo", "Undo one", false).on_click(
+                                cx.listener(|this, _, win, cx| {
+                                    this.update_drill(this.drill_count().saturating_sub(1), cx);
+                                    if this.drill_count() == 0 {
+                                        this.presentation.handle("drill-add", cx).focus(win, cx);
+                                    }
+                                }),
+                            ))
+                        })
+                        .when(count == target, |row| {
                             row.child(
-                                self.button_face("drill-undo", "Undo one", false).on_click(
-                                    cx.listener(|this, _, _, cx| this.count_mark(false, cx)),
-                                ),
+                                self.button_face("drill-restart", "Start another set", false)
+                                    .on_click(cx.listener(|this, _, win, cx| {
+                                        this.update_drill(0, cx);
+                                        this.presentation.handle("drill-add", cx).focus(win, cx);
+                                    })),
                             )
                         }),
                 )

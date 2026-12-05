@@ -413,7 +413,32 @@ impl Player {
             .on_click(cx.listener(move |this, _, _, cx| run(this, cx)))
     }
 
-    pub(in crate::player) fn home_practice(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+    pub(in crate::player) fn suggestion_at_easel(&self) -> bool {
+        let (lesson, stage) = self.practice_lesson();
+        !self.closing() && lesson.id == self.lesson().id && stage == self.stage
+    }
+
+    fn suggestion_title<'a>(&self, lesson: &'a Lesson, stage: usize) -> &'a str {
+        if lesson.id == self.lesson().id && stage != self.stage {
+            crate::player::lesson_step_for(lesson, stage, self.presentation.left_handed()).headline
+        } else {
+            &lesson.title
+        }
+    }
+
+    pub(in crate::player) fn suggested_action_id(&self) -> &'static str {
+        if self.suggestion_at_easel() {
+            crate::player::shell::CONTINUE
+        } else {
+            "try-practice"
+        }
+    }
+
+    pub(in crate::player) fn home_practice(
+        &self,
+        combined: bool,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
         let practice = &self.desk.practice;
         let section = group("desk-practice", "Tonight’s study")
             .key_context("Choices")
@@ -421,9 +446,11 @@ impl Player {
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_ROW)
-            .pt(crate::theme::GAP_SECTION)
-            .border_t_1()
-            .border_color(rgb(crate::theme::RULE_SUGGESTIONS))
+            .when(!combined, |el| {
+                el.pt(crate::theme::GAP_SECTION)
+                    .border_t_1()
+                    .border_color(rgb(crate::theme::RULE_SUGGESTIONS))
+            })
             .on_action(cx.listener(|this, _: &NextChoice, _, cx| this.next_choice(cx)))
             .on_action(cx.listener(|this, _: &OpenSuggested, _, cx| this.try_suggested(cx)))
             .on_action(cx.listener(|this, _: &OpenProject, _, cx| this.open_project_choice(cx)))
@@ -432,11 +459,13 @@ impl Player {
             )
             .on_action(cx.listener(|this, _: &DelayedRevisit, _, cx| this.open_revisit(cx)))
             .on_action(cx.listener(|this, _: &OpenOriginalStudy, _, cx| this.open_original(cx)))
-            .child(
-                heading("practice-heading", 2, "Tonight’s study")
-                    .text_sm()
-                    .font_weight(FontWeight::BOLD),
-            );
+            .when(!combined, |el| {
+                el.child(
+                    heading("practice-heading", 2, "Tonight’s study")
+                        .text_sm()
+                        .font_weight(FontWeight::BOLD),
+                )
+            });
         let (lesson, stage) = self.practice_lesson();
         let (duration, reason) = self.practice_words();
         let row = practice.options.get(practice.current);
@@ -444,16 +473,18 @@ impl Player {
             .flex()
             .flex_wrap()
             .gap(crate::theme::GAP_ROW)
-            .child(self.practice_button(
-                "try-practice",
-                if row.is_some() {
-                    "Try the short exercise"
-                } else {
-                    "Start this study"
-                },
-                Self::try_suggested,
-                cx,
-            ))
+            .when(!combined, |el| {
+                el.child(self.practice_button(
+                    "try-practice",
+                    if row.is_some() {
+                        "Try the short exercise"
+                    } else {
+                        "Start this study"
+                    },
+                    Self::try_suggested,
+                    cx,
+                ))
+            })
             .when(row.is_some(), |el| {
                 el.child(self.practice_button(
                     "practice-earlier",
@@ -476,7 +507,7 @@ impl Player {
                     cx,
                 ))
             });
-        section.child(heading("practice-title", 3, lesson.title.clone()).font_family(crate::theme::DISPLAY_FAMILY).text_xl())
+        section.when(!combined, |el| el.child(heading("practice-title", 3, self.suggestion_title(lesson, stage).to_owned()).font_family(crate::theme::DISPLAY_FAMILY).text_xl()))
             .child(words("practice-time", duration))
             .child(words("practice-reason", reason))
             .when_some(row, |el, row| {
@@ -486,7 +517,7 @@ impl Player {
             })
             .when(lesson.steps.get(stage).is_some_and(|s| s.kind == StepKind::Drill), |el|
                 el.child(words("short-warm-up",warm_up_words(lesson, stage))))
-            .child(actions)
+            .when(!combined || !practice.options.is_empty(), |el| el.child(actions))
             .when_some(self.revisit(), |el, (older, _)| {
                 let names = practice.names.get(&older.id);
                 let label = format!("Try the independent prompt again, then compare it with “{}”, saved at least a week ago.", study_title(names));
@@ -499,72 +530,81 @@ impl Player {
             .when_some(practice.message.clone(), |el, message| el.child(status("practice-message",message)))
     }
 
-    pub(in crate::player) fn recent_pages(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+    fn recent_pages_status(&self) -> Option<&'static str> {
+        if self.desk.opening || self.desk.home_load.is_some() {
+            Some("Looking through your sketchbook…")
+        } else if self.desk.library.is_none() || self.desk.practice.message.is_some() {
+            Some("Your recent pages are unavailable.")
+        } else {
+            None
+        }
+    }
+
+    pub(in crate::player) fn recent_pages(&self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
         let pages = &self.desk.practice.recent;
-        group("desk-pages", "Last three pages")
-            .flex()
-            .flex_col()
-            .gap(crate::theme::GAP_ROW)
-            .pt(crate::theme::GAP_SECTION)
-            .border_t_1()
-            .border_color(rgb(crate::theme::RULE_ON_PAPER))
-            .child(
-                heading("recent-heading", 2, "Last three pages")
-                    .text_sm()
-                    .font_weight(FontWeight::BOLD),
-            )
-            .when(pages.is_empty(), |el| {
-                let message = if self.desk.opening || self.desk.home_load.is_some() {
-                    "Looking through your sketchbook…"
-                } else if self.desk.library.is_none() || self.desk.practice.message.is_some() {
-                    "Your recent pages are unavailable."
-                } else {
-                    "Your first saved drawing will appear here."
-                };
-                el.child(words("recent-empty", message))
-            })
-            .children(pages.iter().enumerate().map(|(n, page)| {
-                let id = page.id;
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(crate::theme::GAP_TIGHT)
-                    .when_some(page.thumbnail.clone(), |el, image| {
-                        el.child(
-                            picture(("desk-photo", n), format!("Photo of {}", page.name.title))
-                                .h(crate::theme::DESK_PHOTO_HEIGHT)
-                                .w(crate::theme::DESK_PHOTO_WIDTH)
-                                .child(img(image).size_full().object_fit(ObjectFit::Contain)),
+        let status = self.recent_pages_status().filter(|_| pages.is_empty());
+        if pages.is_empty() && status.is_none() {
+            return None;
+        }
+        Some(
+            group("desk-pages", "Last three pages")
+                .flex()
+                .flex_col()
+                .gap(crate::theme::GAP_ROW)
+                .pt(crate::theme::GAP_SECTION)
+                .border_t_1()
+                .border_color(rgb(crate::theme::RULE_ON_PAPER))
+                .child(
+                    heading("recent-heading", 2, "Last three pages")
+                        .text_sm()
+                        .font_weight(FontWeight::BOLD),
+                )
+                .when_some(status, |el, message| {
+                    el.child(words("recent-empty", message))
+                })
+                .children(pages.iter().enumerate().map(|(n, page)| {
+                    let id = page.id;
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(crate::theme::GAP_TIGHT)
+                        .when_some(page.thumbnail.clone(), |el, image| {
+                            el.child(
+                                picture(("desk-photo", n), format!("Photo of {}", page.name.title))
+                                    .h(crate::theme::DESK_PHOTO_HEIGHT)
+                                    .w(crate::theme::DESK_PHOTO_WIDTH)
+                                    .child(img(image).size_full().object_fit(ObjectFit::Contain)),
+                            )
+                        })
+                        .when(page.thumbnail.is_none(), |el| {
+                            el.child(words(
+                                ("desk-paper", n),
+                                if page.has_photo {
+                                    "Photo preview unavailable"
+                                } else {
+                                    "On paper"
+                                },
+                            ))
+                        })
+                        .children(
+                            page.name
+                                .caption
+                                .clone()
+                                .map(|s| words(("desk-caption", n), s)),
                         )
-                    })
-                    .when(page.thumbnail.is_none(), |el| {
-                        el.child(words(
-                            ("desk-paper", n),
-                            if page.has_photo {
-                                "Photo preview unavailable"
-                            } else {
-                                "On paper"
-                            },
-                        ))
-                    })
-                    .children(
-                        page.name
-                            .caption
-                            .clone()
-                            .map(|s| words(("desk-caption", n), s)),
-                    )
-                    .child(
-                        self.link(("recent-page", n), page.name.title.clone())
-                            .on_click(
-                                cx.listener(move |this, _, _, cx| this.open_home_page(id, cx)),
-                            ),
-                    )
-            }))
+                        .child(
+                            self.link(("recent-page", n), page.name.title.clone())
+                                .on_click(
+                                    cx.listener(move |this, _, _, cx| this.open_home_page(id, cx)),
+                                ),
+                        )
+                })),
+        )
     }
 
     pub(in crate::player) fn home_transcript(&self) -> String {
         use crate::printing::escape_html as html;
-        let (lesson, _) = self.practice_lesson();
+        let (lesson, stage) = self.practice_lesson();
         let (time, reason) = self.practice_words();
         let mut returns = String::new();
         for (_, lesson) in self.return_lessons() {
@@ -584,12 +624,43 @@ impl Player {
             .iter()
             .map(|p| format!("<li>{}</li>", html(&p.name.title)))
             .collect::<String>();
-        format!(
-            "{returns}<h2>Tonight’s study</h2><h3>{}</h3><p>{} {}</p><h2>Last three pages</h2><ol>{pages}</ol>",
-            html(&lesson.title),
-            html(&time),
-            html(&reason)
-        )
+        let recent = if !pages.is_empty() {
+            format!("<h2>Last three pages</h2><ol>{pages}</ol>")
+        } else {
+            self.recent_pages_status()
+                .map(|message| format!("<p>{message}</p>"))
+                .unwrap_or_default()
+        };
+        let combined = self.suggestion_at_easel();
+        let mut practice = format!("<p>{} {}</p>", html(&time), html(&reason));
+        if let Some(row) = self.desk.practice.options.get(self.desk.practice.current) {
+            if !combined {
+                practice.push_str("<p>Try the short exercise.</p>");
+            }
+            practice.push_str(&format!(
+                "<p>{}</p><p>Open earlier study. Open the project.</p>",
+                html(&row.earlier.judgment.observation)
+            ));
+        } else if !combined {
+            practice.push_str("<p>Start this study.</p>");
+        }
+        if !self.desk.practice.options.is_empty() {
+            practice.push_str("<p>Show another choice.</p>");
+        }
+        if let Some((older, _)) = self.revisit() {
+            practice.push_str(&format!(
+                "<p>Try a delayed revisit. Open the original study: {}.</p>",
+                html(&study_title(self.desk.practice.names.get(&older.id)))
+            ));
+        }
+        if combined {
+            format!("{practice}{recent}{returns}")
+        } else {
+            format!(
+                "{recent}{returns}<h2>Tonight’s study</h2><h3>{}</h3>{practice}",
+                html(self.suggestion_title(lesson, stage))
+            )
+        }
     }
 }
 

@@ -80,6 +80,14 @@ pub(super) const MORE: &str = "lesson-more";
 pub(super) const PRIMARY: &str = "primary-action";
 
 impl Player {
+    /// Put recording beside the paper task where a learner makes or reviews their own drawing.
+    fn record_in_footer(&self) -> bool {
+        matches!(
+            self.lesson().steps.get(self.stage).map(|step| &step.kind),
+            None | Some(StepKind::Practice | StepKind::Revision | StepKind::SelfCheck)
+        )
+    }
+
     /// The tray's commands on the step on show, in tray order.
     pub(super) fn overflow(&self) -> Vec<Overflow> {
         let lesson = self.lesson();
@@ -88,7 +96,10 @@ impl Player {
                 .steps
                 .get(self.stage)
                 .is_some_and(|s| s.kind == StepKind::Reflection);
-        let mut items = vec![Overflow::Record];
+        let mut items = Vec::new();
+        if !self.record_in_footer() {
+            items.push(Overflow::Record);
+        }
         if reflecting && !self.next_lessons(self.lesson).is_empty() {
             items.push(Overflow::UseThisSkill);
         }
@@ -418,12 +429,23 @@ impl Player {
                 self.tray || self.presentation.keys.keycaps.is_some(),
                 |row| row.child(self.tray(cx)),
             )
+            .when(self.record_in_footer(), |row| {
+                row.child(compact_button(
+                    self.button_face(
+                        "record-step-drawing",
+                        if compact { "Record" } else { "Record drawing" },
+                        false,
+                    )
+                    .aria_label("Record drawing")
+                    .on_click(cx.listener(|this, _, win, cx| this.open_capture(win, cx))),
+                ))
+            })
             .child(div().flex_1())
             .when(self.stage > 0, |row| {
                 row.child(compact_button(self.key_button(
                     "step-back",
                     "Back",
-                    Some("←"),
+                    (!compact).then_some("←"),
                     Command::Back,
                     false,
                     cx,
