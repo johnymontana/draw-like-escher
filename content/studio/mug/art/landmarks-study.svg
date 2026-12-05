@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="420" viewBox="0 0 960 420">
+  <title>Three marks beside the mug</title>
+  <rect width="960" height="420" fill="#faf6ec"/>
+  <image x="0" y="0" width="420" height="420" xlink:href="study.png"/>
+  <image x="425" y="0" width="535" height="420" xlink:href="landmarks.svg"/>
+</svg>
