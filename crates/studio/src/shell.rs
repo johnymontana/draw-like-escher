@@ -802,8 +802,35 @@ impl Player {
             ),
             None => "Independent drawing".into(),
         };
-        let combined = self.suggestion_at_easel();
-        let resume = group("desk-resume", "At your easel")
+        let closing = self.closing();
+        let next = closing.then(|| self.pinup_next_lesson()).flatten();
+        let title = next.map_or(&lesson.title, |i| &self.pack.lessons[i].title);
+        let place = if let Some(index) = next {
+            super::lesson_step_for(
+                &self.pack.lessons[index],
+                0,
+                self.presentation.left_handed(),
+            )
+            .headline
+            .to_owned()
+        } else if closing {
+            "Your session pin-up".into()
+        } else {
+            place
+        };
+        let section = if closing && next.is_some() {
+            "Your next study"
+        } else {
+            "At your easel"
+        };
+        let action = if closing {
+            self.pinup_next_label()
+        } else if self.stage >= steps {
+            "Resume independent drawing"
+        } else {
+            "Continue lesson"
+        };
+        let resume = group("desk-resume", section)
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_ROW)
@@ -812,19 +839,23 @@ impl Player {
                     .text_sm()
                     .font_weight(FontWeight::BOLD)
                     .text_color(rgb(crate::theme::ACCENT))
-                    .child("At your easel"),
+                    .child(section),
             )
             .child(
-                heading("desk-lesson", 2, lesson.title.clone())
+                heading("desk-lesson", 2, title.clone())
                     .font_family(crate::theme::DISPLAY_FAMILY)
                     .text_xl(),
             )
             .child(words("desk-place", place))
             .child(
                 div().flex().child(
-                    self.button_face(CONTINUE, "Continue lesson", true)
+                    self.button_face(CONTINUE, action, true)
                         .on_click(cx.listener(|this, _, window, cx| {
-                            this.show_room(Room::Easel, false, window, cx)
+                            if this.closing() {
+                                this.continue_from_pinup(cx);
+                            } else {
+                                this.show_room(Room::Easel, false, window, cx);
+                            }
                         })),
                 ),
             );
@@ -845,6 +876,14 @@ impl Player {
                     .flex()
                     .flex_wrap()
                     .gap(crate::theme::GAP_ROW)
+                    .when(closing, |row| {
+                        row.child(
+                            self.button_face("desk-pinup", "View session pin-up", false)
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.show_room(Room::Easel, false, window, cx)
+                                })),
+                        )
+                    })
                     .child(
                         self.button_face("desk-catalog", "All lessons", false)
                             .on_click(cx.listener(|this, _, _, cx| this.show_browser(cx))),
@@ -858,10 +897,26 @@ impl Player {
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_SECTION)
-            .child(resume.when(combined, |el| el.child(self.home_practice(true, cx))))
+            .child(resume)
             .children(self.recent_pages(cx))
-            .children(self.home_returns(cx))
-            .when(!combined, |el| el.child(self.home_practice(false, cx)))
+            .child(
+                div().flex().child(
+                    self.button_face(
+                        "desk-more-practice",
+                        self.practice_disclosure_label(),
+                        false,
+                    )
+                    .aria_expanded(self.desk.practice_open)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.desk.practice_open = !this.desk.practice_open;
+                        cx.notify();
+                    })),
+                ),
+            )
+            .when(self.desk.practice_open, |el| {
+                el.children(self.home_returns(cx))
+                    .child(self.home_practice(self.suggestion_at_easel(), cx))
+            })
             .child(elsewhere)
             .when_some(self.tool_error.clone(), |el, error| {
                 el.child(status("room-error", error))
@@ -1214,18 +1269,7 @@ impl Player {
             return Some((page.title, page.body));
         }
         match self.rooms.room {
-            Room::Desk => {
-                let lesson = self.lesson();
-                Some((
-                    "Desk".into(),
-                    format!(
-                        "<h1>Desk</h1><h2>At your easel</h2><p>{} · {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue. Sketchbook opens the Flat file.</p>{}",
-                        html(&lesson.title),
-                        self.stage_position(),
-                        self.home_transcript()
-                    ),
-                ))
-            }
+            Room::Desk => Some(("Desk".into(), self.home_transcript())),
             Room::Bench => {
                 let mut page = String::from("<h1>Bench</h1>");
                 for tool in self.bench_tools() {

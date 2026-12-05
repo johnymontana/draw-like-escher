@@ -181,6 +181,7 @@ struct SavedDrawing {
 pub(super) struct StudyDesk {
     pub(super) scroll: ScrollHandle,
     practice: suggestions::DeskPractice,
+    pub(super) practice_open: bool,
     home_load: Option<Task<()>>,
     pub screen: Option<Screen>,
     pub(super) library: Option<Library>,
@@ -234,22 +235,25 @@ impl Player {
                     Some(cursor) => Some(cursor),
                     // A library imported from another installation may have drawings but no cursor.
                     None => library.history(1).await?.into_iter().next().map(|a| ResumePoint {
+                        pinup_for: None,
                         lesson_id: a.lesson_id, version: a.version, exercise_id: a.exercise_id, repetitions_done: None,
                     }),
                 };
                 let next_page = library.next_page().await.ok();
                 let rehearsed = library.rehearsed_lessons().await?;
-                Ok((library, pending, cursor, next_page, rehearsed))
+                let finishes = library.guided_finishes().await?;
+                Ok((library, pending, cursor, next_page, rehearsed, finishes))
             }.await;
             let _ = cx.update(|window, cx| this.update(cx, |this, cx| {
                 this.desk.opening = false;
                 match opened {
-                    Ok((library,pending,cursor,next_page,rehearsed)) => {
+                    Ok((library,pending,cursor,next_page,rehearsed,finishes)) => {
                         this.rehearsed_lessons = rehearsed;
                         // A saved place means an earlier session: the studio opens on the Desk.
                         let returning = cursor.is_some() && !this.desk.position_changed && !this.desk.opened_once;
                         this.desk.library = Some(library);
                         this.desk.next_page = next_page;
+                        this.restore_finishes(finishes);
                         if !this.desk.position_changed && !this.desk.opened_once &&
                             let Some(cursor) = cursor && !this.restore_position(&cursor) {
                             this.desk.message = Some("The step you stopped at is no longer in this lesson, so it starts from the beginning. Your drawings are still in your sketchbook.".into());
@@ -268,6 +272,7 @@ impl Player {
                             this.quiet = false;
                         }
                         if returning { this.open_on_desk(); }
+                        if this.closing() { this.load_close(cx); }
                         if this.rooms.room == super::shell::Room::Desk { this.refresh_home(cx); }
                         if this.browser.is_some() { this.load_catalogue_progress(cx); }
                         if this.desk.screen == Some(Screen::Sketchbook) { this.load_history(cx); }
@@ -336,6 +341,7 @@ impl Player {
     fn position(&self) -> ResumePoint {
         let lesson = self.lesson();
         ResumePoint {
+            pinup_for: self.closing().then(|| lesson.transfer.id.clone()),
             repetitions_done: self.drill_target().map(|_| self.drill_count()),
             lesson_id: lesson.id.clone(),
             version: lesson.version,
@@ -364,6 +370,7 @@ impl Player {
         };
         self.lesson = index;
         self.go_to(stage);
+        self.restore_pinup(cursor);
         // Historical drawing links carry no tally. Reopening one keeps the current practice set.
         if let Some(count) = cursor.repetitions_done {
             self.set_drill_count(count);
@@ -1634,6 +1641,7 @@ impl Player {
         };
         let a = &saved.attempt;
         let point = ResumePoint {
+            pinup_for: None,
             repetitions_done: None,
             lesson_id: a.lesson_id.clone(),
             version: a.version,
@@ -1894,6 +1902,7 @@ impl Player {
                         self.link("practice-suggestions", "Practice suggestions")
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.show_room(super::shell::Room::Desk, false, window, cx);
+                                this.desk.practice_open = true;
                                 this.restore_focus = Some(
                                     this.presentation
                                         .keys

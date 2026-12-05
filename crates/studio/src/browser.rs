@@ -24,6 +24,23 @@ pub(super) fn ready(lesson: &studio_curriculum::Lesson, finished: &HashSet<Strin
     lesson.prerequisites.iter().all(|id| finished.contains(id))
 }
 
+pub(super) fn next_guided(
+    pack: &studio_curriculum::Pack,
+    finished: &HashSet<String>,
+) -> Option<usize> {
+    pack.catalogue_order().into_iter().find(|&index| {
+        let lesson = &pack.lessons[index];
+        !finished.contains(&lesson.id) && ready(lesson, finished)
+    })
+}
+
+#[derive(Clone, Copy)]
+enum Launch {
+    Continue,
+    Restart,
+    Independent,
+}
+
 #[derive(Default)]
 struct LessonProgress {
     finished: bool,
@@ -79,10 +96,7 @@ impl CatalogueProgress {
                 }
             }
         }
-        let suggested = pack.catalogue_order().into_iter().find(|&index| {
-            let lesson = &pack.lessons[index];
-            !lessons[index].finished && ready(lesson, &finished)
-        });
+        let suggested = next_guided(pack, &finished);
         Self { lessons, suggested }
     }
 
@@ -180,12 +194,13 @@ fn catalog_transcript(
     selected: usize,
     title: &str,
     progress: &CatalogueProgress,
+    launch: &str,
     left_hand: bool,
 ) -> anyhow::Result<String> {
     use crate::printing::escape_html as html;
     let lesson = &pack.lessons[selected];
     let summary = progress.summary(selected);
-    let mut details = Vec::new();
+    let mut details = vec![format!("Enter · {launch}")];
     if let Some(time) = lesson_time(lesson) {
         details.push(time);
     }
@@ -308,8 +323,13 @@ impl Player {
         self.across_desk = false;
         self.refocus = true;
         self.rooms.room = super::shell::Room::Easel;
-        self.browser = Some(Browser::new(self.lesson, self.pack.catalogue_order()));
-        self.select_catalog(self.lesson, cx);
+        let selected = if self.closing() {
+            self.pinup_next_lesson().unwrap_or(self.lesson)
+        } else {
+            self.lesson
+        };
+        self.browser = Some(Browser::new(selected, self.pack.catalogue_order()));
+        self.select_catalog(selected, cx);
         self.load_catalogue_progress(cx);
     }
 
@@ -363,16 +383,63 @@ impl Player {
         cx.notify();
     }
 
-    fn open_catalog_lesson(&mut self, independent: bool, cx: &mut Context<Self>) {
-        self.refocus = true;
-        if let Some(browser) = self.browser.take() {
-            self.lesson = browser.selected;
-            self.go_to(if independent {
+    fn launch_label(&self, selected: usize) -> String {
+        if selected == self.lesson {
+            if self.closing() {
+                return "View session pin-up".into();
+            }
+            if self.stage >= self.lesson().steps.len() {
+                return "Resume independent drawing".into();
+            }
+            if self.stage > 0 {
+                return format!("Resume at step {}", self.stage + 1);
+            }
+        } else if self
+            .browser
+            .as_ref()
+            .and_then(|b| b.progress.lessons.get(selected))
+            .is_some_and(|p| p.finished)
+        {
+            return "Start lesson again".into();
+        }
+        "Start lesson".into()
+    }
+
+    fn catalog_alternatives(&self, selected: usize) -> (bool, bool, bool) {
+        let current = selected == self.lesson;
+        let closing = current && self.closing();
+        let lesson = &self.pack.lessons[selected];
+        let restart = current && (self.stage > 0 || closing);
+        let independent = !current || self.stage < lesson.steps.len() || closing;
+        let example = lesson
+            .steps
+            .iter()
+            .position(|step| step.kind == StepKind::Example)
+            .is_some_and(|stage| stage != 0 && (!current || stage != self.stage || closing));
+        (restart, independent, example)
+    }
+
+    fn catalog_launch(&self, selected: usize, cx: &mut Context<Self>) -> Stateful<Div> {
+        let label = self.launch_label(selected);
+        self.catalog_button("open", label.clone(), true)
+            .aria_label(format!("{} · {}", label, self.pack.lessons[selected].title))
+            .on_click(cx.listener(|this, _, _, cx| this.open_catalog_lesson(Launch::Continue, cx)))
+    }
+
+    fn open_catalog_lesson(&mut self, launch: Launch, cx: &mut Context<Self>) {
+        let Some(browser) = self.browser.take() else {
+            return;
+        };
+        let resume = browser.selected == self.lesson && matches!(launch, Launch::Continue);
+        self.lesson = browser.selected;
+        if !resume {
+            self.go_to(if matches!(launch, Launch::Independent) {
                 self.lesson().steps.len()
             } else {
                 0
             });
         }
+        self.refocus = true;
         self.checkpoint(cx);
         cx.notify();
     }
@@ -427,11 +494,14 @@ impl Player {
 
     fn open_reference_exercise(&mut self, cx: &mut Context<Self>) {
         let selected = self.browser.as_ref().unwrap().selected;
-        let stage = self.pack.lessons[selected]
+        let Some(stage) = self.pack.lessons[selected]
             .steps
             .iter()
             .position(|step| step.kind == StepKind::Example)
-            .unwrap_or(0);
+        else {
+            return;
+        };
+        self.refocus = true;
         self.browser = None;
         self.lesson = selected;
         self.go_to(stage);
@@ -477,8 +547,8 @@ impl Player {
         match command {
             CatalogCommand::Previous => self.select_catalog(adjacent(row.saturating_sub(1)), cx),
             CatalogCommand::Next => self.select_catalog(adjacent(row + 1), cx),
-            CatalogCommand::Open => self.open_catalog_lesson(false, cx),
-            CatalogCommand::Independent => self.open_catalog_lesson(true, cx),
+            CatalogCommand::Open => self.open_catalog_lesson(Launch::Continue, cx),
+            CatalogCommand::Independent => self.open_catalog_lesson(Launch::Independent, cx),
             CatalogCommand::Prerequisite(index) => self.follow_prerequisite(index, cx),
             CatalogCommand::WorkedExample => self.open_reference_exercise(cx),
             CatalogCommand::Back => {
@@ -540,12 +610,26 @@ impl Player {
             ));
         }
         let title = self.catalog_title();
+        let selected = browser.selected;
+        let mut actions = self.launch_label(selected);
+        let (restart, independent, example) = self.catalog_alternatives(selected);
+        for (available, label) in [
+            (restart, "Restart from step 1"),
+            (independent, "I · Independent prompt"),
+            (example, "E · Worked example"),
+        ] {
+            if available {
+                actions.push_str(". ");
+                actions.push_str(label);
+            }
+        }
         let body = catalog_transcript(
             &self.pack,
             &browser.entries,
             browser.selected,
             &title,
             &browser.progress,
+            &actions,
             self.presentation.left_handed(),
         )?;
         Ok((title, body, SELECTED_LESSON.to_owned()))
@@ -563,14 +647,15 @@ impl Player {
     fn catalog_button(
         &self,
         id: &'static str,
-        label: &'static str,
+        label: impl Into<SharedString>,
         primary: bool,
     ) -> Stateful<Div> {
+        let label = label.into();
         // A lasting focus handle, so a button reached by Tab scrolls into view when the
         // catalogue scrolls as one page.
         self.presentation
             .keys
-            .control(id, label)
+            .control(id, label.clone())
             .cursor_pointer()
             .rounded(crate::theme::RADIUS_CONTROL)
             .border_1()
@@ -1062,6 +1147,7 @@ impl Player {
             .iter()
             .find_map(|step| step.asset.as_ref().and_then(|id| lesson.asset(id)));
         let progress = browser.progress.summary(selected);
+        let (restart, independent, separate_example) = self.catalog_alternatives(selected);
         let details = div()
             .id("catalog-detail")
             .min_w_0()
@@ -1088,6 +1174,29 @@ impl Player {
                             .font_family(crate::theme::DISPLAY_FAMILY)
                             .text_size(crate::theme::CATALOG_TITLE_SIZE),
                     )
+                    .when(!narrow || restart, |col| {
+                        col.child(
+                            div()
+                                .flex()
+                                .flex_wrap()
+                                .gap(crate::theme::GAP_ROW)
+                                .when(!narrow, |row| row.child(self.catalog_launch(selected, cx)))
+                                .when(restart, |row| {
+                                    row.child(
+                                        self.catalog_button(
+                                            "restart",
+                                            "Restart from step 1",
+                                            false,
+                                        )
+                                        .on_click(
+                                            cx.listener(|this, _, _, cx| {
+                                                this.open_catalog_lesson(Launch::Restart, cx)
+                                            }),
+                                        ),
+                                    )
+                                }),
+                        )
+                    })
                     .when_some(plate, |column, art| {
                         column.child(
                             super::accessibility::picture("catalog-plate", art.description.clone())
@@ -1123,30 +1232,29 @@ impl Player {
                             .items_start()
                             .flex_wrap()
                             .gap(crate::theme::GAP_ROW)
-                            .child(self.catalog_button("open", "Open lesson", true).on_click(
-                                cx.listener(|this, _, _, cx| this.open_catalog_lesson(false, cx)),
-                            ))
-                            .child(
-                                self.catalog_button("independent", "Independent prompt", false)
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        this.open_catalog_lesson(true, cx)
-                                    })),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .flex_wrap()
-                            .gap(crate::theme::GAP_ROW)
-                            .child(
-                                self.catalog_button("reference-exercise", "Worked example", false)
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        this.open_reference_exercise(cx)
-                                    })),
-                            )
+                            .when(independent, |row| {
+                                row.child(
+                                    self.catalog_button("independent", "Independent prompt", false)
+                                        .on_click(cx.listener(|this, _, _, cx| {
+                                            this.open_catalog_lesson(Launch::Independent, cx)
+                                        })),
+                                )
+                            })
+                            .when(separate_example, |row| {
+                                row.child(
+                                    self.catalog_button(
+                                        "reference-exercise",
+                                        "Worked example",
+                                        false,
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _, _, cx| this.open_reference_exercise(cx),
+                                    )),
+                                )
+                            })
                             .when(!self.next_lessons(selected).is_empty(), |row| {
                                 row.child(
-                                    self.catalog_button("next-studies", "Use this skill", false)
+                                    self.catalog_button("next-studies", "Related lessons", false)
                                         .on_click(
                                             cx.listener(|this, _, _, cx| {
                                                 this.show_next_lessons(cx)
@@ -1295,20 +1403,44 @@ impl Player {
                 }),
             );
         if narrow {
-            return div().size_full().flex().flex_col().child(
-                div()
-                    .id("catalog-page")
-                    .track_scroll(&browser.page)
-                    .overflow_y_scroll()
-                    .flex_1()
-                    .min_h_0()
-                    .flex()
-                    .flex_col()
-                    .child(header)
-                    .child(list)
-                    .child(details)
-                    .child(hint),
-            );
+            return div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .child(
+                    div()
+                        .id("catalog-page")
+                        .track_scroll(&browser.page)
+                        .overflow_y_scroll()
+                        .flex_1()
+                        .min_h_0()
+                        .flex()
+                        .flex_col()
+                        .child(header)
+                        .child(list)
+                        .child(details),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .justify_between()
+                        .gap(crate::theme::GAP_TIGHT)
+                        .border_t_1()
+                        .border_color(rgb(crate::theme::BORDER))
+                        .px(crate::theme::DESK_BAND_PAD_X)
+                        .py(crate::theme::HINT_BAND_PAD_Y)
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .text_sm()
+                                .child(lesson.title.clone()),
+                        )
+                        .child(self.catalog_launch(selected, cx)),
+                );
         }
         div()
             .size_full()
@@ -1360,10 +1492,23 @@ mod tests {
             before[0],
             "Your lessons",
             &progress,
+            "Start lesson again",
             false,
         )
         .unwrap();
         assert!(reader.contains("Guided lesson finished") && reader.contains("Suggested next"));
+        assert!(reader.contains("Enter · Start lesson again"));
+        assert!(
+            super::next_guided(
+                &pack,
+                &pack
+                    .lessons
+                    .iter()
+                    .map(|lesson| lesson.id.clone())
+                    .collect()
+            )
+            .is_none()
+        );
     }
 
     #[test]
@@ -1382,6 +1527,7 @@ mod tests {
             edge,
             "Your lessons",
             &Default::default(),
+            "Start lesson",
             false,
         )
         .unwrap();
@@ -1412,9 +1558,16 @@ mod tests {
             .copied()
             .filter(|&i| pack.lessons[i].topic.as_deref() == Some("maps"))
             .collect();
-        let html =
-            super::catalog_transcript(&pack, &maps, maps[0], "From X", &Default::default(), false)
-                .unwrap();
+        let html = super::catalog_transcript(
+            &pack,
+            &maps,
+            maps[0],
+            "From X",
+            &Default::default(),
+            "Start lesson",
+            false,
+        )
+        .unwrap();
         assert!(html.contains(">Maps</h2>") && !html.contains(">Foundations</h2>"));
     }
 }

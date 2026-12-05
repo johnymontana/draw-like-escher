@@ -440,7 +440,7 @@ impl Player {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let practice = &self.desk.practice;
-        let section = group("desk-practice", "Tonight’s study")
+        let section = group("desk-practice", "Practice idea")
             .key_context("Choices")
             .text_color(rgb(crate::theme::TEXT_SUGGESTIONS))
             .flex()
@@ -461,7 +461,7 @@ impl Player {
             .on_action(cx.listener(|this, _: &OpenOriginalStudy, _, cx| this.open_original(cx)))
             .when(!combined, |el| {
                 el.child(
-                    heading("practice-heading", 2, "Tonight’s study")
+                    heading("practice-heading", 2, "Practice idea")
                         .text_sm()
                         .font_weight(FontWeight::BOLD),
                 )
@@ -602,6 +602,16 @@ impl Player {
         )
     }
 
+    pub(in crate::player) fn practice_disclosure_label(&self) -> &'static str {
+        if self.desk.practice_open {
+            "Hide other practice"
+        } else if self.return_lessons().next().is_some() {
+            "Other practice · draw from memory"
+        } else {
+            "Other practice"
+        }
+    }
+
     pub(in crate::player) fn home_transcript(&self) -> String {
         use crate::printing::escape_html as html;
         let (lesson, stage) = self.practice_lesson();
@@ -631,6 +641,43 @@ impl Player {
                 .map(|message| format!("<p>{message}</p>"))
                 .unwrap_or_default()
         };
+        let mut desk = String::from("<h1>Desk</h1>");
+        if self.closing() {
+            if let Some(index) = self.pinup_next_lesson() {
+                desk.push_str(&format!(
+                    "<h2>Your next study</h2><p>{}</p>",
+                    html(&self.pack.lessons[index].title)
+                ));
+            } else {
+                desk.push_str(&format!(
+                    "<h2>At your easel</h2><p>{}</p>",
+                    html(&self.lesson().title)
+                ));
+            }
+            desk.push_str(&format!(
+                "<p>{}. View session pin-up.</p>",
+                self.pinup_next_label()
+            ));
+        } else {
+            desk.push_str(&format!(
+                "<h2>At your easel</h2><p>{} · {}.</p><p>{}.</p>",
+                html(&self.lesson().title),
+                self.stage_position(),
+                if self.stage >= self.lesson().steps.len() {
+                    "Resume independent drawing"
+                } else {
+                    "Continue lesson"
+                }
+            ));
+        }
+        desk.push_str(&recent);
+        desk.push_str(&format!(
+            "<p>{}. All lessons. Sketchbook.</p>",
+            self.practice_disclosure_label()
+        ));
+        if !self.desk.practice_open {
+            return desk;
+        }
         let combined = self.suggestion_at_easel();
         let mut practice = format!("<p>{} {}</p>", html(&time), html(&reason));
         if let Some(row) = self.desk.practice.options.get(self.desk.practice.current) {
@@ -653,14 +700,15 @@ impl Player {
                 html(&study_title(self.desk.practice.names.get(&older.id)))
             ));
         }
-        if combined {
-            format!("{practice}{recent}{returns}")
-        } else {
-            format!(
-                "{recent}{returns}<h2>Tonight’s study</h2><h3>{}</h3>{practice}",
+        desk.push_str(&returns);
+        if !combined {
+            desk.push_str(&format!(
+                "<h2>Practice idea</h2><h3>{}</h3>",
                 html(self.suggestion_title(lesson, stage))
-            )
+            ));
         }
+        desk.push_str(&practice);
+        desk
     }
 }
 
