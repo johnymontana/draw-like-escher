@@ -982,7 +982,9 @@ impl Player {
     fn bench(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let width_rems = self.room_width(window) / f32::from(window.rem_size());
         let gallery = width_rems >= 52.;
-        let stacked_card = gallery || width_rems < 29.;
+        let narrow = width_rems < 29.;
+        let stacked_card = gallery || narrow;
+        let short = f32::from(window.viewport_size().height) / f32::from(window.rem_size()) < 22.;
         div()
             .flex()
             .when(!gallery, |el| el.flex_col())
@@ -991,7 +993,8 @@ impl Player {
                 let art = self
                     .pack
                     .lesson(tool.example.0)
-                    .and_then(|l| l.asset(tool.example.1));
+                    .and_then(|l| l.asset(tool.example.1))
+                    .filter(|_| !(narrow && short));
                 self.presentation
                     .keys
                     .control(tool.id, tool.title)
@@ -999,12 +1002,15 @@ impl Player {
                     .aria_description(tool.task)
                     .cursor_pointer()
                     .map(crate::theme::sheet)
+                    .focus(|el| el.border_color(rgb(crate::theme::FOCUS_RING)))
                     .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
                     .p(crate::theme::INSET_PAD)
                     .flex()
                     .gap(crate::theme::GAP_BLOCK)
                     .map(|el| {
-                        if stacked_card {
+                        if narrow {
+                            el.flex_col_reverse()
+                        } else if gallery {
                             el.flex_col()
                         } else {
                             el.items_center()
