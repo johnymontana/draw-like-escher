@@ -77,7 +77,8 @@ pub struct Player {
     rehearsed_lessons: std::collections::HashSet<String>,
     /// Explicit choice for this lesson step. A new step uses its default.
     demo_requested: Option<bool>,
-    drill_count: u32,
+    /// Counts by lesson and step for this studio session. Only the active drill is checkpointed.
+    drill_counts: HashMap<(usize, usize), u32>,
 }
 
 impl Player {
@@ -114,7 +115,7 @@ impl Player {
             demo: None,
             rehearsed_lessons: Default::default(),
             demo_requested: None,
-            drill_count: 0,
+            drill_counts: HashMap::new(),
         };
         // The system's reduce-motion setting can change while the studio runs: read it again
         // whenever the window comes forward.
@@ -246,7 +247,6 @@ impl Player {
     fn go_to(&mut self, stage: usize) {
         self.demo_requested = None;
         self.demo = None;
-        self.drill_count = 0;
         self.stage = stage.min(self.lesson().steps.len());
         self.leave_close();
         self.tool_error = None;

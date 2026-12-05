@@ -140,7 +140,7 @@ impl Rooms {
 }
 
 /// The room shown from the Desk's resume card and from the Easel's place on the rail.
-const CONTINUE: &str = "desk-continue";
+pub(super) const CONTINUE: &str = "desk-continue";
 /// The breadcrumb's link to the catalogue, above a lesson.
 const CRUMB_CATALOGUE: &str = "crumb-catalogue";
 /// The breadcrumb's link to the sketchbook, above the portfolio or skill evidence.
@@ -676,7 +676,8 @@ impl Player {
             ),
             None => "Independent drawing".into(),
         };
-        let resume = group("desk-resume", "Continue where you stopped")
+        let combined = self.suggestion_at_easel();
+        let resume = group("desk-resume", "At your easel")
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_ROW)
@@ -685,7 +686,7 @@ impl Player {
                     .text_sm()
                     .font_weight(FontWeight::BOLD)
                     .text_color(rgb(crate::theme::ACCENT))
-                    .child("Continue where you stopped"),
+                    .child("At your easel"),
             )
             .child(
                 heading("desk-lesson", 2, lesson.title.clone())
@@ -731,10 +732,10 @@ impl Player {
             .flex()
             .flex_col()
             .gap(crate::theme::GAP_SECTION)
-            .child(resume)
+            .child(resume.when(combined, |el| el.child(self.home_practice(true, cx))))
+            .children(self.recent_pages(cx))
             .children(self.home_returns(cx))
-            .child(self.home_practice(cx))
-            .child(self.recent_pages(cx))
+            .when(!combined, |el| el.child(self.home_practice(false, cx)))
             .child(elsewhere)
             .when_some(self.tool_error.clone(), |el, error| {
                 el.child(status("room-error", error))
@@ -953,7 +954,7 @@ impl Player {
                 Some((
                     "Desk".into(),
                     format!(
-                        "<h1>Desk</h1><h2>Continue where you stopped</h2><p>{} · {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue. Sketchbook opens the Flat file.</p>{}",
+                        "<h1>Desk</h1><h2>At your easel</h2><p>{} · {}.</p><p>Continue lesson returns to it. All lessons opens the catalogue. Sketchbook opens the Flat file.</p>{}",
                         html(&lesson.title),
                         self.stage_position(),
                         self.home_transcript()
