@@ -308,7 +308,9 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 3 | `repeat` | practice | illustrated | `nine` |
 | 4 | `flip` | error | illustrated | `flip` · new, AI-drawn, awaiting illustrator review |
 | 5 | `repair` | revision | exception | The error card or example just before this step already shows the target of this revision; a second copy would repeat it. (`slide` shows the equal attachment heights to restore) |
-| 6 | `edge-test` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
+| 6 | `bird-predict` | example | illustrated | `bird-predict` · one bird and its empty neighboring cell |
+| 7 | `bird-proof` | example | illustrated | `bird-proof` · matching copies, with interior details covered |
+| 8 | `edge-test` | self-check | exception | Reader or covered-reference test: the check runs on the learner's own page and a reader's response, so a picture would add nothing or give the answer away. |
 
 ## `escher-pivot` · Predict a quarter turn
 
@@ -454,7 +456,7 @@ Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this proje
 | 3 | `late` | example | illustrated | `late` |
 | 4 | `guess` | error | illustrated | `evidence` |
 | 5 | `return` | revision | exception | Return visit on a later date to the learner's own subject; the dated seed photographs already show the supplied pair. |
-| 6 | `distinguish` | self-check | illustrated | `evidence` · existing picture, now also shown at this step |
+| 6 | `distinguish` | self-check | illustrated | `evidence` · two dated studies of the photographed seed and a scale caution |
 
 ## `nature-project` · Two visits, one field spread
 

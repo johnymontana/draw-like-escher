@@ -36,6 +36,24 @@
       "rights": "Created for redistribution with the studio and its printable exercises.",
       "attribution": "Draw Like Escher · AI-drawn teaching diagram, awaiting illustrator review",
       "description": "Left: a slid copy sits beside the first tile and its bite takes the tooth exactly. Right: the copy was flipped over, so its tooth now sticks out of the near side, the two teeth overlap where they meet and nothing fills the bite; the overlap is circled."
+    },
+    {
+      "id": "bird-predict",
+      "path": "art/bird-predict.png",
+      "creator": "OpenAI Codex for Drawing Studio",
+      "source": "Original editable geometry in art/bird-study.svg. Both plates use the same outline. The translation principle is discussed by Cornell Mathematics, https://pi.math.cornell.edu/~mec/Winter2009/Mihai/section8.html.",
+      "rights": "Original teaching diagram created for redistribution with the studio and its printable exercises.",
+      "attribution": "Drawing Studio · original bird study",
+      "description": "A right-facing bird has a triangular beak, a matching notch in its tail, a curved crown and an arch under its belly. A dashed square leaves room for the next bird. A horizontal arrow spans one tile-width."
+    },
+    {
+      "id": "bird-proof",
+      "path": "art/bird-proof.png",
+      "creator": "OpenAI Codex for Drawing Studio",
+      "source": "Original editable geometry in art/bird-study.svg. Both plates use the same outline. The translation principle is discussed by Cornell Mathematics, https://pi.math.cornell.edu/~mec/Winter2009/Mihai/section8.html. The historical example is documented by the National Gallery of Art, https://www.nga.gov/artworks/54213-day-and-night.",
+      "rights": "Original teaching diagram created for redistribution with the studio and its printable exercises.",
+      "attribution": "Drawing Studio · original bird study",
+      "description": "Three copies share the same outline. Only the first has an eye and wing. Two dots on the second bird mark the ends of its beak where it fits the third bird’s tail notch."
     }
   ],
   "criteria": [
@@ -92,10 +110,24 @@
       "criterion": "check-tile"
     },
     {
+      "id": "bird-predict",
+      "kind": "example",
+      "headline": "Predict where the next bird’s tail will turn",
+      "prompt": "Cut a low arch from the bottom of a spare tile. Keep the curve facing up as you slide the piece to the top and tape it. Add an eye and a wing. Before tracing the next bird one tile-width to the right, sketch its tail notch and dot the deepest turn.",
+      "asset": "bird-predict"
+    },
+    {
+      "id": "bird-proof",
+      "kind": "example",
+      "headline": "Test the beak against its neighbor’s tail",
+      "prompt": "Slide the outline one tile-width to the right, keeping the crown up. Check your dot against the turn. Cover the eye and wing with paper. Follow the beak from its top corner to its tip and back to the lower corner. The same line must also form the next tail.",
+      "asset": "bird-proof"
+    },
+    {
       "id": "edge-test",
       "kind": "self_check",
       "headline": "Run your pencil along every seam without lifting",
-      "prompt": "Run your pencil down each inside edge without lifting it. Circle one joint where all corners meet. Keep the rejected edge beside the repeat.",
+      "prompt": "Follow each inside edge without lifting your pencil. Circle a joint where four tiles meet. In Escher’s Day and Night (1938), dark geese fly left and white geese fly right. Look first at a light tile on your page, then at its dark neighbor. Which turn do both silhouettes share? Keep the rejected edge for comparison.",
       "criterion": "check-tile"
     }
   ],
