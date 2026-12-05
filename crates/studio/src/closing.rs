@@ -27,6 +27,16 @@ pub(super) struct LessonClose {
     error: Option<String>,
 }
 
+impl LessonClose {
+    fn sheet_status(&self) -> Option<&str> {
+        if self.loading {
+            Some("Finding today’s drawings…")
+        } else {
+            self.error.as_deref()
+        }
+    }
+}
+
 struct SessionDrawing {
     attempt: Attempt,
     image: Option<PathBuf>,
@@ -283,6 +293,7 @@ impl Player {
             }
         });
         self.desk.close.loading = true;
+        self.desk.close.error = None;
         self.desk.close.load_number = self.desk.close.load_number.wrapping_add(1);
         let load_number = self.desk.close.load_number;
         cx.spawn(async move |this, cx| {
@@ -664,16 +675,11 @@ impl Player {
                     })
                     .child(div().flex().child(self.button_face("close-continue", self.pinup_next_label(), true)
                         .on_click(cx.listener(|this, _, _, cx| this.continue_from_pinup(cx)))))
-                    .when(close.loading, |el| {
-                        el.child(status("close-status", "Finding today’s drawings…"))
-                    })
-                    .when_some(close.error.clone().or_else(|| self.tool_error.clone()), |el, error| {
-                        el.child(status("close-status", error))
-                    })
-                    .when(!close.loading && !close.drawings.is_empty(), |el| {
+                    .when_some(close.sheet_status(), |el, message| el.child(status("close-status", message.to_owned())))
+                    .when(close.sheet_status().is_none() && !close.drawings.is_empty(), |el| {
                         el.child(heading("pin-up-heading", 2, format!("Your session pin-up · {} saved", close.drawings.len())).font_family(crate::theme::DISPLAY_FAMILY).text_xl()).child(drawings)
                     })
-                    .when(!close.loading && close.drawings.is_empty(), |el| {
+                    .when(close.sheet_status().is_none() && close.drawings.is_empty(), |el| {
                         el.child(keep_page)
                     })
                     .child(div().flex().child(self.button_face("other-studies",
@@ -714,10 +720,17 @@ impl Player {
             ));
         }
         body.push_str(&format!("<p>{}</p>", self.pinup_next_label()));
-        if self.desk.close.drawings.is_empty() {
-            body.push_str("<p>Record a drawing to pin your page here.</p>");
-        }
-        for (n, sheet) in self.desk.close.drawings.iter().enumerate() {
+        let close = &self.desk.close;
+        let sheets = if let Some(message) = close.sheet_status() {
+            body.push_str(&format!("<p>{}</p>", html(message)));
+            &[][..]
+        } else {
+            if close.drawings.is_empty() {
+                body.push_str("<p>Record a drawing to pin your page here.</p>");
+            }
+            close.drawings.as_slice()
+        };
+        for (n, sheet) in sheets.iter().enumerate() {
             let a = &sheet.attempt;
             body.push_str(&format!(
                 "<h2>Sheet {} of {}</h2><p>{}</p>",
@@ -835,6 +848,17 @@ mod tests {
 
     const HOUR: i64 = 3_600_000;
     const DAY: i64 = 24 * HOUR;
+
+    #[test]
+    fn pending_and_failed_sheet_reads_have_distinct_status_from_a_loaded_empty_wall() {
+        let mut close = super::LessonClose::default();
+        assert_eq!(close.sheet_status(), None);
+        close.loading = true;
+        assert_eq!(close.sheet_status(), Some("Finding today’s drawings…"));
+        close.loading = false;
+        close.error = Some("Could not load your session pin-up.".into());
+        assert_eq!(close.sheet_status(), close.error.as_deref());
+    }
 
     #[test]
     fn the_session_is_the_latest_day_of_this_lesson() {

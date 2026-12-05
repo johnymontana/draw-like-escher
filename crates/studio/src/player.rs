@@ -207,6 +207,14 @@ impl Player {
 
     /// The independent exercise is reached from the Desk or catalogue. The guided pass
     /// ends on its last authored step.
+    fn finish_label(&self) -> &'static str {
+        if self.stage >= self.lesson().steps.len() {
+            "Finish independent drawing"
+        } else {
+            "Finish lesson"
+        }
+    }
+
     fn at_finish(&self) -> bool {
         self.stage + 1 >= self.lesson().steps.len()
     }
@@ -614,7 +622,7 @@ impl Player {
                 self.presentation.left_handed(),
             );
             let next = if self.at_finish() {
-                "Finish lesson"
+                self.finish_label()
             } else {
                 "Next"
             };
