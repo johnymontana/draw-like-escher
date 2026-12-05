@@ -17,7 +17,8 @@ const PINNED_SHEET_REMS: f32 = 14.;
 /// The close of the lesson on show, and the session's drawings read for it.
 #[derive(Default)]
 pub(super) struct LessonClose {
-    open: bool,
+    pub(super) open: bool,
+    alternatives_open: bool,
     loading: bool,
     load_number: u64,
     finished: HashSet<String>,
@@ -228,14 +229,15 @@ impl Player {
 
     pub(in crate::player) fn leave_close(&mut self) {
         self.desk.close.open = false;
+        self.desk.close.alternatives_open = false;
     }
 
     /// Show the close of the current lesson and read the session's drawings for it.
     pub(in crate::player) fn open_close(&mut self, cx: &mut Context<Self>) {
         self.desk.close.open = true;
+        self.desk.close.alternatives_open = false;
         self.checkpoint(cx);
         self.desk.close.drawings.clear();
-        self.desk.close.finished.clear();
         if self.stage < self.lesson().steps.len() {
             self.desk
                 .close
@@ -245,33 +247,24 @@ impl Player {
         self.desk.close.error = None;
         self.scroll.set_offset(Default::default());
         self.load_close(cx);
-        if self.stage < self.lesson().steps.len()
-            && let Some(library) = self.desk.library.clone()
-        {
-            let practice = studio_library::suggestions::ReturnPractice {
-                lesson: self.lesson().id.clone(),
-                exercise: self.lesson().transfer.id.clone(),
-                finished_day: Local::now().date_naive().num_days_from_ce(),
-            };
-            cx.spawn(async move |this, cx| {
-                let result = library.finish_for_return(practice).await;
-                let _ = this.update(cx, |this, cx| {
-                    match result {
-                        Ok(()) if this.rooms.room == crate::player::shell::Room::Desk => {
-                            this.refresh_home(cx)
-                        }
-                        Err(error) => {
-                            this.tool_error = Some(format!(
-                                "Could not keep the return practice. {}",
-                                crate::trouble::plain(&error)
-                            ))
-                        }
-                        _ => {}
-                    }
-                    cx.notify();
-                });
-            })
-            .detach();
+    }
+
+    pub(super) fn restore_finishes(
+        &mut self,
+        finishes: Vec<studio_library::suggestions::ReturnPractice>,
+    ) {
+        self.desk.close.finished = crate::player::browser::finished_lessons(&self.pack, finishes);
+    }
+
+    pub(super) fn restore_pinup(&mut self, cursor: &studio_library::ResumePoint) {
+        let lesson = self.lesson();
+        // Authors give a meaningfully changed transfer a new stable ID.
+        self.desk.close.open = cursor.pinup_for.as_deref() == Some(lesson.transfer.id.as_str());
+        if self.closing() && self.stage < self.lesson().steps.len() {
+            self.desk
+                .close
+                .finished
+                .insert(self.pack.lessons[self.lesson].id.clone());
         }
     }
 
@@ -280,11 +273,23 @@ impl Player {
             return;
         };
         let lesson = self.lesson().id.clone();
+        // A restored guided pin-up can also recover a finish interrupted after the
+        // checkpoint. The first finish day stays fixed when this write is replayed.
+        let finish = (self.stage < self.lesson().steps.len()).then(|| {
+            studio_library::suggestions::ReturnPractice {
+                lesson: lesson.clone(),
+                exercise: self.lesson().transfer.id.clone(),
+                finished_day: Local::now().date_naive().num_days_from_ce(),
+            }
+        });
         self.desk.close.loading = true;
         self.desk.close.load_number = self.desk.close.load_number.wrapping_add(1);
         let load_number = self.desk.close.load_number;
         cx.spawn(async move |this, cx| {
             let result: anyhow::Result<_> = async {
+                if let Some(practice) = finish {
+                    library.finish_for_return(practice).await?;
+                }
                 let attempts = library.portfolio().await?;
                 let mut drawings = vec![];
                 for attempt in session_attempts(&attempts, &lesson, local_day) {
@@ -320,11 +325,14 @@ impl Player {
                             ));
                         close.drawings = drawings;
                         close.error = None;
+                        if this.rooms.room == crate::player::shell::Room::Desk {
+                            this.refresh_home(cx);
+                        }
                     }
                     Err(error) => {
                         close.drawings.clear();
                         close.error = Some(format!(
-                            "Could not read your drawings. {}",
+                            "Could not load your session pin-up. {}",
                             crate::trouble::plain(&error)
                         ));
                     }
@@ -368,12 +376,47 @@ impl Player {
         ))
     }
 
+    pub(in crate::player) fn pinup_next_lesson(&self) -> Option<usize> {
+        let close = &self.desk.close;
+        if close.error.is_some() {
+            return None;
+        }
+        crate::player::browser::next_guided(&self.pack, &close.finished)
+    }
+
+    pub(in crate::player) fn pinup_next_label(&self) -> &'static str {
+        match self.pinup_next_lesson() {
+            Some(index) if index == self.lesson => "Start guided lesson",
+            Some(_) => "Start next study",
+            None => "Choose a lesson",
+        }
+    }
+
+    pub(in crate::player) fn continue_from_pinup(&mut self, cx: &mut Context<Self>) {
+        if let Some(index) = self.pinup_next_lesson() {
+            self.open_next_step(index, cx);
+        } else {
+            self.show_browser(cx);
+        }
+    }
+
     fn open_next_step(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.rooms.room = crate::player::shell::Room::Easel;
+        self.desk.screen = None;
+        self.browser = None;
         self.lesson = index;
         self.go_to(0);
         self.refocus = true;
         self.checkpoint(cx);
         cx.notify();
+    }
+
+    fn session_outcome(&self) -> &'static str {
+        if self.stage < self.lesson().steps.len() {
+            "Guided sequence finished"
+        } else {
+            "Independent session finished"
+        }
     }
 
     fn drawing_panel(
@@ -488,11 +531,7 @@ impl Player {
         let content = f32::from(column) - 2. * margin - 2. * crate::theme::CARD_PAD.0 * rem - 2.;
         let lesson = self.lesson();
         let skills: Vec<String> = lesson.skills.iter().map(|s| self.skill_title(s)).collect();
-        let skill_line = match skills.as_slice() {
-            [one] => format!("Skill practised · {one}"),
-            [rest @ .., last] => format!("Skills practised · {} and {last}", rest.join(", ")),
-            [] => "Lesson practised".into(),
-        };
+        let skill_line = format!("Study focus · {}", skills.join(", "));
         let close = &self.desk.close;
         let columns = ((content / (PINNED_SHEET_REMS * rem)).floor() as usize)
             .clamp(1, 3)
@@ -525,24 +564,7 @@ impl Player {
                 "keep-page",
                 "Keep today’s page. Write the date and page number on it, then record it so it \
                  waits here for you next time.",
-            )))
-            .child(
-                div().flex().child(
-                    self.presentation
-                        .keys
-                        .control("close-record", "Record drawing")
-                        .cursor_pointer()
-                        .px(crate::theme::CONTROL_PAD_X)
-                        .py(crate::theme::CONTROL_PAD_Y)
-                        .rounded(crate::theme::RADIUS_CONTROL)
-                        .border_1()
-                        .border_color(rgb(crate::theme::BORDER))
-                        .bg(rgb(crate::theme::SURFACE))
-                        .text_sm()
-                        .child("Record drawing")
-                        .on_click(cx.listener(|this, _, window, cx| this.open_capture(window, cx))),
-                ),
-            );
+            )));
         let columns = if content >= 50. * rem {
             3.
         } else if content >= 30. * rem {
@@ -557,44 +579,52 @@ impl Player {
             .flex()
             .flex_wrap()
             .gap(crate::theme::GAP_SECTION)
-            .children(self.next_steps().into_iter().enumerate().map(|(n, step)| {
-                let inner = card_width - 2. * rem - 2.;
-                let opens = step.lesson;
-                let name = format!("{}: {}", step.eyebrow, step.title);
-                self.presentation
-                    .keys
-                    .control(("next-step", n), name)
-                    .when_some(step.body.clone(), |el, body| el.aria_description(body))
-                    .cursor_pointer()
-                    .w(px(card_width))
-                    .flex()
-                    .flex_col()
-                    .gap(crate::theme::GAP_ROW)
-                    .p(crate::theme::CARD_PAD)
-                    .rounded(crate::theme::RADIUS_CARD)
-                    .border_1()
-                    .border_color(rgb(crate::theme::BORDER))
-                    .bg(rgb(crate::theme::SURFACE))
-                    .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
-                    .on_click(cx.listener(move |this, _, _, cx| this.open_next_step(opens, cx)))
-                    .child(
-                        div()
-                            .w(px(inner))
-                            .text_sm()
-                            .text_color(rgb(crate::theme::ACCENT))
-                            .child(step.eyebrow),
-                    )
-                    .child(
-                        div()
-                            .w(px(inner))
-                            .text_lg()
-                            .font_weight(FontWeight::BOLD)
-                            .child(step.title),
-                    )
-                    .when_some(step.body, |el, body| {
-                        el.child(div().w(px(inner)).text_sm().child(body))
-                    })
-            }));
+            .children(
+                self.next_steps()
+                    .into_iter()
+                    .filter(|s| Some(s.lesson) != self.pinup_next_lesson())
+                    .enumerate()
+                    .map(|(n, step)| {
+                        let inner = card_width - 2. * rem - 2.;
+                        let opens = step.lesson;
+                        let name = format!("{}: {}", step.eyebrow, step.title);
+                        self.presentation
+                            .keys
+                            .control(("next-step", n), name)
+                            .when_some(step.body.clone(), |el, body| el.aria_description(body))
+                            .cursor_pointer()
+                            .w(px(card_width))
+                            .flex()
+                            .flex_col()
+                            .gap(crate::theme::GAP_ROW)
+                            .p(crate::theme::CARD_PAD)
+                            .rounded(crate::theme::RADIUS_CARD)
+                            .border_1()
+                            .border_color(rgb(crate::theme::BORDER))
+                            .bg(rgb(crate::theme::SURFACE))
+                            .hover(|el| el.bg(rgb(crate::theme::HOVER_CONTROL)))
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.open_next_step(opens, cx)),
+                            )
+                            .child(
+                                div()
+                                    .w(px(inner))
+                                    .text_sm()
+                                    .text_color(rgb(crate::theme::ACCENT))
+                                    .child(step.eyebrow),
+                            )
+                            .child(
+                                div()
+                                    .w(px(inner))
+                                    .text_lg()
+                                    .font_weight(FontWeight::BOLD)
+                                    .child(step.title),
+                            )
+                            .when_some(step.body, |el, body| {
+                                el.child(div().w(px(inner)).text_sm().child(body))
+                            })
+                    }),
+            );
         div()
             .id("lesson-close")
             .when(!whole_page, |el| {
@@ -616,7 +646,7 @@ impl Player {
                     .gap(crate::theme::GAP_SECTION)
                     // Announced when the close opens, so the learner hears that the lesson ended.
                     .child(
-                        status("lesson-complete", "Lesson complete")
+                        status("lesson-complete", self.session_outcome())
                             .text_sm()
                             .text_color(rgb(crate::theme::ACCENT)),
                     )
@@ -626,33 +656,37 @@ impl Player {
                             .font_family(crate::theme::DISPLAY_FAMILY)
                             .text_size(crate::theme::LESSON_TITLE_SIZE),
                     )
-                    .child(
-                        div()
-                            .w(px(content))
-                            .text_xl()
-                            .child(words("skill-line", skill_line)),
-                    )
+                    .when(!skills.is_empty(), |el| el.child(words("skill-line", skill_line)))
+                    .when_some(self.pinup_next_lesson(), |el, index| {
+                        el.child(heading("next-heading", 2, format!("Next study · {}", self.pack.lessons[index].title))
+                            .font_family(crate::theme::DISPLAY_FAMILY).text_xl())
+                            .child(words("close-next-prompt", crate::player::lesson_step_for(&self.pack.lessons[index], 0, self.presentation.left_handed()).headline.to_owned()))
+                    })
+                    .child(div().flex().child(self.button_face("close-continue", self.pinup_next_label(), true)
+                        .on_click(cx.listener(|this, _, _, cx| this.continue_from_pinup(cx)))))
                     .when(close.loading, |el| {
                         el.child(status("close-status", "Finding today’s drawings…"))
                     })
-                    .when(self.stage < lesson.steps.len(), |el| el.child(words("close-return", "Come back to the Desk in one, three or seven days to draw this from memory.")))
                     .when_some(close.error.clone().or_else(|| self.tool_error.clone()), |el, error| {
                         el.child(status("close-status", error))
                     })
                     .when(!close.loading && !close.drawings.is_empty(), |el| {
-                        el.child(heading("pin-up-heading", 2, "Your session pin-up").font_family(crate::theme::DISPLAY_FAMILY).text_xl()).child(drawings)
+                        el.child(heading("pin-up-heading", 2, format!("Your session pin-up · {} saved", close.drawings.len())).font_family(crate::theme::DISPLAY_FAMILY).text_xl()).child(drawings)
                     })
                     .when(!close.loading && close.drawings.is_empty(), |el| {
                         el.child(keep_page)
                     })
-                    .child(
-                        heading("next-heading", 2, "Choose what to draw next")
-                            .pt(crate::theme::SECTION_SPACE_SMALL)
-                            .font_weight(FontWeight::BOLD)
-                            .text_size(crate::theme::STEP_HEADLINE_SIZE),
-                    )
-                    .child(cards)
-                    .when_some(self.upcoming_lesson(), |panel, hint| panel.child(words("upcoming-lesson",hint))),
+                    .child(div().flex().child(self.button_face("other-studies",
+                        if close.alternatives_open { "Hide other studies" } else { "Explore other studies" }, false)
+                        .aria_expanded(close.alternatives_open)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.desk.close.alternatives_open = !this.desk.close.alternatives_open;
+                            cx.notify();
+                        }))))
+                    .when(close.alternatives_open, |el| el
+                        .child(cards)
+                        .when(self.stage < lesson.steps.len(), |p| p.child(words("close-return", "The Desk offers another try from memory in one, three or seven days.")))
+                        .when_some(self.upcoming_lesson(), |p, hint| p.child(words("upcoming-lesson", hint)))),
             )
             .into_any_element()
     }
@@ -660,7 +694,26 @@ impl Player {
     pub(in crate::player) fn pinup_reading_view(&self) -> anyhow::Result<(String, String)> {
         use crate::printing::escape_html as html;
         let title = format!("Your session pin-up · {}", self.lesson().title);
-        let mut body = format!("<h1>{}</h1>", html(&title));
+        let mut body = format!(
+            "<h1>{}</h1><p>{}.</p>",
+            html(&title),
+            self.session_outcome()
+        );
+        if let Some(index) = self.pinup_next_lesson() {
+            body.push_str(&format!(
+                "<h2>Next study · {}</h2><p>{}</p>",
+                html(&self.pack.lessons[index].title),
+                html(
+                    crate::player::lesson_step_for(
+                        &self.pack.lessons[index],
+                        0,
+                        self.presentation.left_handed()
+                    )
+                    .headline
+                )
+            ));
+        }
+        body.push_str(&format!("<p>{}</p>", self.pinup_next_label()));
         if self.desk.close.drawings.is_empty() {
             body.push_str("<p>Record a drawing to pin your page here.</p>");
         }
@@ -685,11 +738,19 @@ impl Player {
                 body.push_str(&format!("<p>{}</p>", html(&a.judgment.observation)));
             }
         }
-        body.push_str("<h2>Choose what to draw next</h2><ul>");
+        if !self.desk.close.alternatives_open {
+            body.push_str("<p>Explore other studies.</p>");
+            return Ok((title, body));
+        }
+        body.push_str("<h2>Other studies</h2><ul>");
         if let Some(hint) = self.upcoming_lesson() {
             body.push_str(&format!("<li>{}</li>", html(&hint)));
         }
-        for route in self.next_steps() {
+        for route in self
+            .next_steps()
+            .into_iter()
+            .filter(|s| Some(s.lesson) != self.pinup_next_lesson())
+        {
             body.push_str(&format!(
                 "<li>{} · {}</li>",
                 html(&route.eyebrow),

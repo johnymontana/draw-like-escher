@@ -54,6 +54,7 @@ fn embedded_restart_retry_and_rollback() -> anyhow::Result<()> {
         let path = temp.path().to_owned();
         let library = Library::open(path.clone()).await?;
         let cursor = ResumePoint {
+            pinup_for: None,
             repetitions_done: None,
             lesson_id: "mug".into(),
             version: 1,
@@ -515,6 +516,7 @@ fn a_tally_resumes_without_evidence_and_two_distinct_sheets_fade_the_demo() -> a
             r#"{"lesson_id":"mug","version":1,"exercise_id":"tapers"}"#,
         )?;
         assert_eq!(legacy.repetitions_done, None);
+        assert!(legacy.pinup_for.is_none());
         let cursor = ResumePoint {
             repetitions_done: Some(9),
             ..legacy

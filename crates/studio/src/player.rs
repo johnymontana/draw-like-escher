@@ -260,6 +260,7 @@ impl Player {
     fn apply(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
         // Nothing advances by itself: every stage of a worked example waits for the learner.
         let origin = self.stage;
+        let was_closing = self.closing();
         let tray = self.tray;
         match command {
             // After the last step, Next opens the lesson close; Back leaves it for that step.
@@ -288,7 +289,7 @@ impl Player {
             Command::Reduce => self.zoom = self.zoom.saturating_sub(1),
             _ => {}
         }
-        if origin != self.stage {
+        if origin != self.stage || (was_closing && !self.closing()) {
             self.checkpoint(cx);
         }
         if tray && !self.tray {
@@ -537,7 +538,7 @@ impl Player {
         } else if self.browser.is_some() || self.quiet {
             Settle::Lost
         } else if self.closing() {
-            Settle::Control(keys.handle("record-drawing", cx))
+            Settle::Control(keys.handle("close-continue", cx))
         } else {
             Settle::Control(keys.handle(footer::PRIMARY, cx))
         };

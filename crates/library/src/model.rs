@@ -200,6 +200,9 @@ pub fn next_page(previous: Option<&str>) -> String {
 /// A learner may resume a paper exercise before saving an attempt.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResumePoint {
+    /// The transfer ID for an open session pin-up. A changed transfer starts a new sequence.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pinup_for: Option<String>,
     /// Paper repetitions in the current set. Earlier cursors have no tally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repetitions_done: Option<u32>,
@@ -212,6 +215,9 @@ impl ResumePoint {
     pub(crate) fn validate(&self) -> Result<()> {
         validate_id(&self.lesson_id)?;
         validate_id(&self.exercise_id)?;
+        if let Some(transfer) = &self.pinup_for {
+            validate_id(transfer)?;
+        }
         ensure!(self.version > 0, "Lesson version must be positive");
         Ok(())
     }

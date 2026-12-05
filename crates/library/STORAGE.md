@@ -92,6 +92,8 @@ Older drawing and pending-save payloads omit the field. They reopen with the sam
 
 ### Paper repetitions and guided practice
 
+The resume cursor stores the transfer exercise ID in `pinup_for` while the learner is at a session pin-up. Earlier cursors and cursors for a replaced transfer reopen the exercise. Restoring a guided pin-up recovers an interrupted finish and preserves the first finish day. Independent pin-ups keep the guided sequence available.
+
 The current exercise's resume cursor optionally stores the learner's repetition tally. Older cursors begin at zero. Restarting the app restores the current set, capped at the target in the installed pack. Turning to a different step starts a fresh set. A tally, finished timer, viewed example, or recorded warm-up alone adds no skill evidence.
 
 The studio shows **Practiced** for a saved guided drawing of a criterion-bearing exercise after the curriculum's rehearsal exclusions are applied. The learner can return to its judgment later. Independent and across-project evidence still require the observed checks described above. A pair of distinct saved sheets of one lesson, including earlier lesson versions, changes the default for the next demonstration. The learner can always show it. Reopening a sheet or retrying a save does not count as another attempt. The educator follow-up for I-drill-reps will evaluate the teaching threshold.
