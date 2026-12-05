@@ -7,7 +7,7 @@ proposed_on: "2026-12-04"
 decided_on: "2026-12-04"
 decided_by: Project owner
 decision_ref: "Owner instruction to the implementation coordinator on 2026-12-04 to generate images where photographs are needed. The reference pack and hand sequences are tracked in I-reference-packs and I-hand-photos."
-issue_ids: ["I-reference-packs", "I-hand-photos", "I-materials-lesson", "I-graphite-plates", "I-hold-move-lesson", "I-audit-sight-measurement", "I-dec-mug-reference", "I-dec-edges-observed", "I-dec-design-thumbnails"]
+issue_ids: ["I-reference-packs", "I-hand-photos", "I-materials-lesson", "I-graphite-plates", "I-hold-move-lesson", "I-audit-sight-measurement", "I-dec-mug-reference", "I-dec-edges-observed", "I-dec-design-thumbnails", "I-r2-rim-sighting", "I-r2-texture-crops"]
 REFINES:
   - "[[ADR/ADR-lesson-format-2-194173ff]]"
 ---
@@ -34,3 +34,5 @@ The Hold and Move lesson pairs existing grip close-ups with two generated views 
 The revised sight-measuring sequence reuses one generated box photograph as the fixed camera view. Registered overlays preserve the pencil span while the thumb moves and the unit turns from vertical to horizontal. Each handed version counts the same three intervals. [Sighting sequence and reproduction](../../evidence/generated-hand-sequences.md)
 
 The first mug lesson now offers an unmarked second subject, the edge lesson uses an egg across two backgrounds, and the design workshop uses two graphite thumbnails on one sheet. In the design trial the drawing establishes which row a tick belongs to. A reader supplies its interpreted meaning. [Paper teaching images](../../evidence/december-teaching.md) · [Design study and prompt](../../reviews/2026-12-05-studio.md#generated-design-example)
+
+The ellipse study compares two photographed views of a jar at a common drawn width. The texture study crops away silhouettes and asks the learner to identify each surface from the marks it would take to draw it. Both references are generated and bundled offline. Their prompts, selected images and native and print checks are recorded in the [observation studies](../../evidence/pencil-observation-studies.md).

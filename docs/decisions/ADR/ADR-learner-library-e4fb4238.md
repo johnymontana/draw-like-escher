@@ -4,6 +4,8 @@ decided_by: Project owner
 decided_on: 2026-12-02
 decision_ref: PROJECT_PLAN.md (approved project plan)
 issue_ids:
+  - I-r2-guide-selection
+  - I-r2-reader-observation
   - I-storage-model
   - I-attempt-store
   - I-media-import
@@ -51,3 +53,5 @@ An uncertain self-check can acquire a later reader or geometric observation on t
 The Atlas capstone supplies a fifth project context for its four shared workshop checks. Earlier Atlas attempts can recover that context from their stable lesson identifier. Restoring their missing graph links preserves their original capture payloads and pending save identities. Format 2 drills and worked examples retain their practice-only classification.
 
 During a studio session the capture form retains unfinished drafts by lesson version and exercise. Saving or explicitly discarding a draft clears it. Interrupted saves retain their existing durable recovery path. Ordinary unsubmitted drafts live only in the open studio. [Storage contract](../../../crates/library/STORAGE.md) · [Embedded learner-library tests](../../../crates/library/tests/embedded.rs)
+
+A field guide can take up to four selected drawings from a larger edition. Panel order belongs to the current export. Opening, undoing or dismissing the chooser leaves the saved edition order intact. Versioned reader exercises retain the earlier criterion for existing judgments and use the first-touch criterion in new trials. [Second studio review](../../reviews/2026-12-05-second-studio-review.md)

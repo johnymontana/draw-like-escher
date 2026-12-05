@@ -8,7 +8,7 @@ Statuses:
 - **exception**: the step deliberately has no picture, for the reason given.
 - **pending**: a picture would help and has not been drawn yet. When one is added, change the row to illustrated.
 
-The 250 guided steps include 170 illustrated steps and 80 documented exceptions. No illustrations are pending. Every lesson has at least one illustrated step.
+The 251 guided steps include 173 illustrated steps and 78 documented exceptions. No illustrations are pending. Every lesson has at least one illustrated step.
 
 Pictures marked “AI-drawn” were drawn by an AI agent (Claude) for this project on 2026-12-03 as SVG sources with PNG rasters rendered beside them at 2400 pixels wide, or 4000 pixels wide for the mug, marks and line-weight lessons, whose art is checked on a full-screen stage (I-art-resolution; `tools/render-art`). They are teaching diagrams, not scans or photographs, and await an illustrator's and a drawing educator's review. The inventory covers guided steps. The independent drawing appears as the last stage in the player and has its own paper prompt.
 

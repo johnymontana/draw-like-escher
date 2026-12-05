@@ -4,6 +4,9 @@ decided_by: Project owner
 decided_on: 2026-12-03
 decision_ref: Owner's answer to the planning coordinator on 2026-12-03 after reading the spike summary, recorded on issue I-a11y-decision; evidence in docs/evidence/a11y-spike.md
 issue_ids:
+  - I-r2-populated-drawers
+  - I-r2-comparison-reading
+  - I-r2-evidence-reading
   - I-a11y-spike
   - I-a11y-decision
   - I-keyboard-exits
@@ -68,3 +71,5 @@ Outcome (2026-12-03): the project owner selected the GPUI upgrade. The studio mo
 Linux qualification (2026-12-04, I-a11y-press-targets). A private Wayland and AT-SPI session exercised an offscreen catalogue row, the suggested study, an inactive-window menu action, an offscreen Bench tool control and the outline grid. The native event listener also received the record form's invalid-photo announcement. Studio controls in tools and sheets now preserve their visible placement across frames. Demonstration buttons dispatch their named action directly, and a grid press marks the selected point. A fully covered window's tree can remain at its last drawn frame until the desktop grants activation and redraw. [Native action record](../../../qa/ACCESSIBILITY.md#native-accessible-actions-4-december-2026-linux-wayland)
 
 An installed Linux run paired Orca with native AT-SPI events at both text sizes. Exercising the sketchbook and photograph form identified repeated save feedback and silent corner movement. These behaviors are tracked under the existing native-accessibility decision. [Installed Orca verification](../../evidence/review-linux-accessibility.md)
+
+In a compact window the drawer tools can yield the available height to the sheets. The alternate reading view follows a selection, a light-table comparison and its reveal state, or the selected skill and its supporting evidence. Both output paths identify the same saved studies. [Second studio review](../../reviews/2026-12-05-second-studio-review.md)
