@@ -35,8 +35,10 @@ impl Player {
             source: library,
             player: owner,
             main_window,
-            zip: cx
-                .new(|cx| InputState::new(window, cx).placeholder("Absolute path to a ZIP file")),
+            zip: cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder("Absolute path to a .zip or .studio.json file")
+            }),
             directory: cx.new(|cx| {
                 InputState::new(window, cx).placeholder("Absolute path to a new or empty folder")
             }),
@@ -60,6 +62,12 @@ fn button(keys: &WindowKeys, label: &'static str, cx: &mut App) -> Stateful<Div>
         .rounded(crate::theme::RADIUS_CONTROL)
         .cursor_pointer()
         .child(label)
+}
+
+fn exchange_path(path: &std::path::Path) -> bool {
+    path.file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.to_ascii_lowercase().ends_with(".studio.json"))
 }
 
 impl Archives {
@@ -111,7 +119,7 @@ impl Archives {
             Ok(Ok(None)) => {}
             _ => {
                 let _ = this.update(cx, |this, cx| {
-                    this.status = "Type a new absolute ZIP path in the field.".into();
+                    this.status = "Type an absolute .zip or .studio.json path in the field.".into();
                     cx.notify();
                 });
             }
@@ -142,10 +150,11 @@ impl Archives {
         cx.spawn(async move |this,cx| {
             let result: Result<()> = if exporting {
                 match source {
+                    Some(lib) if exchange_path(&zip) => lib.export_exchange(zip.clone()).await,
                     Some(lib) => lib.export_archive(zip.clone()).await,
                     None => Err(anyhow::anyhow!("Open the source sketchbook before exporting")),
                 }
-            } else { Library::restore_archive(zip.clone(), dir.clone()).await };
+            } else if exchange_path(&zip) { Library::restore_exchange(zip.clone(), dir.clone()).await } else { Library::restore_archive(zip.clone(), dir.clone()).await };
             let _ = this.update(cx,|this,cx| {
                 this.busy=false;
                 this.status = match result {
@@ -213,12 +222,12 @@ impl Render for Archives {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.keys.embedded_frame("archives", &self.focus, None).size_full().bg(rgb(crate::theme::SURFACE_ARCHIVE)).text_color(rgb(crate::theme::TEXT_ARCHIVE)).p(crate::theme::WINDOW_PAD_WIDE)
             .flex().flex_col().gap(crate::theme::GAP_BLOCK)
-            .child(words("archives-intro", "A backup includes your studies, page photos, reader notes, and editions."))
+            .child(words("archives-intro", "Choose .zip for a desktop backup or .studio.json to exchange drawings, original photos and edition order with the web studio."))
             .child(words("archive-file", "Archive file"))
             .child(self.keys.field(&self.zip, "Archive file", cx))
             .child(div().flex().flex_wrap().gap(crate::theme::GAP_ROW)
-                .child(button(&self.keys, "Choose new ZIP", cx).on_click(cx.listener(|this,_,win,cx| this.pick_new(win,cx))))
-                .child(button(&self.keys, "Choose existing ZIP", cx).on_click(cx.listener(|this,_,win,cx|this.pick(false,win,cx))))
+                .child(button(&self.keys, "Choose new archive", cx).on_click(cx.listener(|this,_,win,cx| this.pick_new(win,cx))))
+                .child(button(&self.keys, "Choose existing archive", cx).on_click(cx.listener(|this,_,win,cx|this.pick(false,win,cx))))
                 .when(self.source.is_some(), |row|row.child(button(&self.keys, "Export backup", cx).on_click(cx.listener(|this,_,_,cx|this.process(true,cx))))))
             .child(words("restore-destination", "Restore destination"))
             .child(self.keys.field(&self.directory, "Restore destination", cx))
