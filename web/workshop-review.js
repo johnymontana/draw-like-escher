@@ -1,7 +1,6 @@
 import {el,button,action,row,group,label,mount,asDataUrl,download,resourceUrl,titleOf,studyContext} from './workshop-dom.js';
 import {getPage,getPhoto,listPages,getSetting,updateSetting} from './library-store.js';
 
-const supported=new Set(['mug','escher-tile','escher-edge','ui-hierarchy','maps-legend','maps-landmarks','nature-specimens','nature-observe']);
 const workshopKey={
   'escher-tile':'shared-contour','escher-edge':'shared-contour','ui-hierarchy':'first-action',
   'maps-legend':'route-legibility','maps-landmarks':'route-legibility','nature-specimens':'field-evidence','nature-observe':'field-evidence'
@@ -33,7 +32,7 @@ export async function review(ctx){
   const paperTest=ctx.pack.reviewChecks?.[workshopKey[lessonId]] || 'Point to a visible mark. Name one change to try on a fresh piece of paper.';
   host.append(group('Check on paper',el('p',{},criterion),el('p',{},earlier?'Compare the same location on both drawings. Point to a mark that supports your observation.':paperTest)));
   if(page)host.append(button('Open saved drawing',()=>ctx.go('/sketchbook/page/'+encodeURIComponent(page.id))));
-  if(!supported.has(lessonId)&&!earlier)return;
+  if(lessonId!=='mug'&&!workshopKey[lessonId]&&!earlier)return;
   const pairKey=[page?.id||lessonId,earlier?.id||'subject',page?.criterion_id||step?.id||'lesson'].join('/');
   let pending=(await getSetting(packetKey,{}))[pairKey],response=pending?.response||null;
   const initialPhoto=page?.media?await getPhoto(page):null,priorPhoto=earlier?.media?await getPhoto(earlier):null;

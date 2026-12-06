@@ -41,7 +41,11 @@ export async function documentFor(kind,pages,pack) {
       const desc=p?.caption||role,full=p?name:'Notebook page __________________';
       const hasLong=shorten(desc)!==desc||shorten(full)!==full;
       strip.append(el('article',{class:'panel'},el('small',{},'Guide page '+(i+1)+' · '+role),await artwork(p,name,p? 'Draw here or attach your study.':panelPrompts[i]),el('p',{},shorten(desc)),el('p',{class:'label'},shorten(full)+(hasLong?' [notes]':'')),i===0?el('p',{class:'label'},'Place ___________   Edition / date ___________'):null));
-      if(hasLong){extra=true;overflow.append(el('h2',{},'Panel '+(i+1)+' · '+role),el('p',{},name),p?.caption?el('p',{},p.caption):null);}
+      if(hasLong){
+        extra=true;
+        overflow.append(el('h2',{},'Panel '+(i+1)+' · '+role),el('p',{},name));
+        if(p?.caption&&p.caption!==name)overflow.append(el('p',{},p.caption));
+      }
     }
     body.append(strip,el('div',{class:'folds'},...['Cut outer border','↑ Mountain','↑ Valley','↑ Mountain'].map(t=>el('span',{},t))),el('h2',{},'Fold the guide'),el('p',{},'Print one-sided in landscape at 100%. Cut out the strip. With the drawings upright, fold panel 2 behind panel 1, reverse the middle crease, then fold the last crease away. Open the accordion left to right.'));if(extra)body.append(overflow);
   }else{
