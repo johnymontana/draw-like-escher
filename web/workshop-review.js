@@ -1,12 +1,16 @@
-import {el,button,action,row,group,label,mount,asDataUrl,download,resourceUrl,titleOf} from './workshop-dom.js';
+import {el,button,action,row,group,label,mount,asDataUrl,download,resourceUrl,titleOf,studyContext} from './workshop-dom.js';
 import {getPage,getPhoto,listPages,getSetting,updateSetting} from './library-store.js';
 
 const supported=new Set(['mug','escher-tile','escher-edge','ui-hierarchy','maps-legend','maps-landmarks','nature-specimens','nature-observe']);
+const workshopKey={
+  'escher-tile':'shared-contour','escher-edge':'shared-contour','ui-hierarchy':'first-action',
+  'maps-legend':'route-legibility','maps-landmarks':'route-legibility','nature-specimens':'field-evidence','nature-observe':'field-evidence'
+};
 const packetKey='reviewExchange';
 const validHash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const words=x=>typeof x==='string'&&x.trim().length>0&&x.length<=16384;
 export function matchedResult(packet,pending){
-  if(!pending || packet.format!=='drawing-studio.review-result/1'||packet.request_id!==pending.id)throw new Error('Choose the result from the request for this drawing.');
+  if(!packet || !pending || packet.format!=='drawing-studio.review-result/1'||packet.request_id!==pending.id)throw new Error('Choose the result from the request for this drawing.');
   const r=packet.result;
   if(!r || !['authored','clearer','feedback'].includes(r.kind))throw new Error('Unrecognized studio review.');
   if(r.kind==='feedback'){
@@ -19,16 +23,18 @@ export async function review(ctx){
   const pid=ctx.query.get('page'),page=pid&&await getPage(pid),eid=ctx.query.get('earlier'),earlier=eid&&await getPage(eid);
   if(ctx.signal.aborted)return;
   if((pid&&!page)||(eid&&!earlier)){mount(ctx,'Drawing unavailable','Open this drawing from its sketchbook.');return;}
-  let eligiblePair=!earlier||page&&earlier.id!==page.id&&earlier.skill_id===page.skill_id&&earlier.captured_at_ms<=page.captured_at_ms;
+  const eligiblePair=!earlier||page&&earlier.id!==page.id&&earlier.skill_id===page.skill_id&&earlier.captured_at_ms<=page.captured_at_ms;
   if(!eligiblePair){mount(ctx,'Choose a comparison','Use the Light table to choose earlier and later drawings that share a skill.');return;}
-  const l=ctx.pack.lessons.find(v=>v.id===(page?.lesson_id||ctx.query.get('lesson')))||ctx.pack.lessons[0];
-  const step=l.steps.find(s=>s.id===ctx.query.get('step'));
+  const {lesson:l,step,current}=studyContext(ctx.pack,ctx.query,page);
+  if(!l&&!page){mount(ctx,'Choose a study','Open the drawing review from a lesson or a saved drawing.');return;}
+  const lessonId=page?.lesson_id||l.id;
   const criterion=page?.criterion_prompt||l.criteria.find(c=>c.id===step?.criterion)?.prompt||l.criteria[0]?.prompt||l.transfer.prompt;
-  const host=mount(ctx,earlier?'Review a revision':'Review this drawing',l.title);
-  host.append(group('Check on paper',el('p',{},criterion),el('p',{},earlier?'Compare the same location on both drawings. Point to a mark that supports your observation.':'Point to a visible mark. Name one change to try on a fresh piece of paper.')));
+  const host=mount(ctx,earlier?'Review a revision':'Review this drawing',l?.title||lessonId);
+  const paperTest=ctx.pack.reviewChecks?.[workshopKey[lessonId]] || 'Point to a visible mark. Name one change to try on a fresh piece of paper.';
+  host.append(group('Check on paper',el('p',{},criterion),el('p',{},earlier?'Compare the same location on both drawings. Point to a mark that supports your observation.':paperTest)));
   if(page)host.append(button('Open saved drawing',()=>ctx.go('/sketchbook/page/'+encodeURIComponent(page.id))));
-  if(!supported.has(l.id)&&!earlier)return;
-  const pairKey=[page?.id||l.id,earlier?.id||'subject',page?.criterion_id||step?.id||'lesson'].join('/');
+  if(!supported.has(lessonId)&&!earlier)return;
+  const pairKey=[page?.id||lessonId,earlier?.id||'subject',page?.criterion_id||step?.id||'lesson'].join('/');
   let pending=(await getSetting(packetKey,{}))[pairKey],response=pending?.response||null;
   const initialPhoto=page?.media?await getPhoto(page):null,priorPhoto=earlier?.media?await getPhoto(earlier):null;
   if(ctx.signal.aborted)return;
@@ -42,7 +48,7 @@ export async function review(ctx){
     label(drawingInfo,ownFile),label(earlier?'Earlier drawing for comparison':'Matching reference (optional)',refFile),label(earlier?'Your observation':'Your intent',intent));
   if(initialPhoto)panel.append(el('img',{src:resourceUrl(initialPhoto,ctx.signal),class:'ws-review-photo',alt:'Drawing selected for local review'}));
   if(priorPhoto)panel.append(el('p',{},'Earlier saved photograph selected as the comparison reference.'));
-  const ref=l.assets.find(a=>a.id==='compare'&&/\.(png|jpe?g)$/i.test(a.path)),useReference=el('input',{type:'checkbox'});
+  const ref=(!page||current)&&l?.assets.find(a=>a.id==='compare'&&/\.(png|jpe?g)$/i.test(a.path)),useReference=el('input',{type:'checkbox'});
   if(ref&&!earlier)panel.append(label('Include the lesson’s comparison reference',useReference));
   const localFile=el('input',{type:'file',accept:'application/json,.json'});
   const template='drawing-studio --review-exchange drawing-request.json /path/to/vision-pack.json drawing-result.json';
@@ -56,7 +62,7 @@ export async function review(ctx){
       if(earlier&&(!reference||!intent.value.trim()))throw new Error('Choose both drawings and describe what changed first.');
       for(const file of [own,reference].filter(Boolean))if(!['image/png','image/jpeg'].includes(file.type)||file.size>24*1024*1024)throw new Error('Choose a PNG or JPEG no larger than 24 MiB.');
       const request_id=crypto.randomUUID(),text=intent.value.trim();
-      const packet={format:'drawing-studio.review-request/1',request_id,lesson:l.id,criterion,intent:text,role:earlier?'earlier':'subject',drawing:await asDataUrl(own),reference:reference?await asDataUrl(reference):null};
+      const packet={format:'drawing-studio.review-request/1',request_id,lesson:lessonId,criterion,intent:text,role:earlier?'earlier':'subject',drawing:await asDataUrl(own),reference:reference?await asDataUrl(reference):null};
       const state={id:request_id,intent:text,reference:Boolean(reference)};
       await updateSetting(packetKey,{},prev=>({...prev,[pairKey]:state}));
       pending=state;response=null;result.replaceChildren();download(new Blob([JSON.stringify(packet)],{type:'application/json'}),'drawing-request.json');

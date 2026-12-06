@@ -1,5 +1,5 @@
 import {contours,hillY,tileExample,dist,clamp,measure,snap,tileCopy,tileSeams,crossings,slopeSummary} from './workshop-geometry.js';
-import {el,button,action,row,group,mount,graphic,line,dot,editSurface,resourceUrl} from './workshop-dom.js';
+import {el,button,action,row,group,mount,graphic,line,dot,editSurface,resourceUrl,studyContext} from './workshop-dom.js';
 import {getPage,getPhoto,getSetting,updateSetting} from './library-store.js';
 
 const pts=points=>points.map(p=>p.join(',')).join(' ');
@@ -85,11 +85,12 @@ export async function guides(ctx) {
   const pageId=ctx.query.get('page'),page=pageId?await getPage(pageId):null;
   if(ctx.signal.aborted)return;
   if(pageId&&!page){mount(ctx,'Drawing unavailable','Open the original sheet in this sketchbook.');return;}
-  const lesson=ctx.pack.lessons.find(l=>l.id===(page?.lesson_id||ctx.query.get('lesson')))||ctx.pack.lessons[0];
-  const step=lesson.steps.find(s=>s.id===(page?.exercise_id||ctx.query.get('step')))||lesson.steps[0];
-  const asset=lesson.assets.find(a=>a.id===step.asset);
+  const {lesson, step, current} = studyContext(ctx.pack, ctx.query, page);
+  const asset = lesson?.assets.find(a => a.id === step?.asset);
+  const reference = current && (lesson.assets.find(a => a.id === 'study') || asset || lesson.assets[0]);
+  const reflect = !page && ctx.settings.leftHanded && asset?.left_hand_description;
   const blob=page&&await getPhoto(page);if(ctx.signal.aborted)return;
-  let imageUrl=blob?resourceUrl(blob,ctx.signal):(!page&&asset&&/\.(png|jpe?g|webp)$/i.test(asset.path)?lesson.base+asset.path:null);
+  let imageUrl=blob?resourceUrl(blob,ctx.signal):(!page&&!ctx.query.has('hidden')&&asset&&/\.(png|jpe?g|webp)$/i.test(asset.path)?lesson.base+asset.path:null);
   const host=mount(ctx,'Measure a proportion','Choose two edges that meet at A. Compare the lengths on your page before you reveal the measurement.');
   const status=el('p',{role:'status'}),prompt=el('p'),answer=el('p'),panel=el('section',{class:'ws-panel'});
   let prediction='',marks=[],shown=false,unaided=false,zoom=false,fine=false,snapping=false;
@@ -113,7 +114,11 @@ export async function guides(ctx) {
   function draw(){
     grid.replaceChildren();const anchor=marks.length?marks.reduce((p,s)=>[p[0]+s[0]/marks.length,p[1]+s[1]/marks.length],[0,0]):cursor;
     grid.setAttribute('viewBox',zoom?[clamp(anchor[0]-w/4,0,w/2),clamp(anchor[1]-h/4,0,h/2),w/2,h/2].join(' '):[0,0,w,h].join(' '));
-    if(imageUrl)grid.append(graphic('image',{href:imageUrl,width:w,height:h}));
+    if(imageUrl) {
+      const picture=graphic('image',{href:imageUrl,width:w,height:h});
+      if(reflect)picture.setAttribute('transform','translate('+w+' 0) scale(-1 1)');
+      grid.append(picture);
+    }
     const k=Math.min(w,h)/70;
     if(!unaided){if(marks.length>1)grid.append(line(marks[0],marks[1],{class:'ws-measure'}));if(marks.length===3)grid.append(line(marks[0],marks[2],{class:'ws-measure'}));
       marks.forEach((p,i)=>{grid.append(dot(p,k*.4,{class:'ws-point'}));const t=textSvg([p[0]+k,p[1]-k],['A','B','C'][i]);t.style.fontSize=(k*2.3)+'px';grid.append(t);});
@@ -127,5 +132,10 @@ export async function guides(ctx) {
     status.textContent=message;
     if(imageUrl)grid.setAttribute('aria-label','Landmark image. Cursor at '+Math.round(cursor[0]/w*100)+'% across, '+Math.round(cursor[1]/h*100)+'% down. '+marks.length+' landmarks placed. Arrow keys move. Space marks.');
   }
+  if(reference){
+    const photo=el('img',{src:lesson.base+reference.path,alt:reference.description, class:'ws-review-photo'});
+    host.append(el('details',{class:'ws-panel'},el('summary',{},'Lesson reference'),photo,el('p',{},reference.description)));
+  }
+  if(!page&&asset&&imageUrl)panel.append(el('p',{},reflect||asset.description));
   panel.append(prompt,grid,edit,el('label',{class:'ws-field'},'Your prediction',predict),row(reveal,repeat,reset),answer,status);host.append(panel);draw();
 }

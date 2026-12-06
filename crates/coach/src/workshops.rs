@@ -34,18 +34,10 @@ impl Workshop {
 
     pub fn paper_test(self) -> &'static str {
         match self {
-            Self::Repeat => {
-                "Trace four copies of the shared contour. Slide the copies together at a corner. Follow each silhouette through the join with the pencil tip."
-            }
-            Self::Hierarchy => {
-                "Cover the words. Lighten one secondary outline in a tracing and point to the first action at arm’s length. Compare it with your intended action."
-            }
-            Self::Route => {
-                "Lay tracing paper over the fork at pocket size. Follow the route past the nearest label. Mark any place where you accidentally follow a contour instead."
-            }
-            Self::Specimen => {
-                "Choose two equal spans on the subject and your page. Count one visible feature, such as leaf teeth, in each span. Write what you see beside the marks."
-            }
+            Self::Repeat => include_str!("../rubrics/shared-contour.md").trim(),
+            Self::Hierarchy => include_str!("../rubrics/first-action.md").trim(),
+            Self::Route => include_str!("../rubrics/route-legibility.md").trim(),
+            Self::Specimen => include_str!("../rubrics/field-evidence.md").trim(),
         }
     }
 

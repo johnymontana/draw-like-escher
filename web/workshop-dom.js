@@ -53,3 +53,13 @@ export function resourceUrl(blob,signal) {
   signal.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});return url;
 }
 export const titleOf=(page,pack)=>[page.caption||pack.lessons.find(l=>l.id===page.lesson_id)?.title||page.lesson_id,page.paper_page?('Notebook '+page.paper_page):'',new Date(page.captured_at_ms).toLocaleDateString()].filter(Boolean).join(' · ');
+
+// A changed study can keep its reference when the installed exercise and criterion still describe it.
+export function studyContext(pack, query, page) {
+  const lesson = pack.lessons.find(unit => unit.id === (page?.lesson_id || query.get('lesson')));
+  const exerciseId = page?.exercise_id || query.get('step');
+  const step = lesson && [...lesson.steps, lesson.transfer].find(item => item.id === exerciseId);
+  const current = page && step && lesson.criteria.some(item => item.id === page.criterion_id &&
+    item.skill === page.skill_id && item.prompt === page.criterion_prompt);
+  return {lesson, step: step || (!exerciseId && lesson?.steps[0]), current: Boolean(current)};
+}
