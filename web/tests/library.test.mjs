@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {nextPage,evidence,newDrawing} from '../library-store.js';
+import {nextPage,evidence,newDrawing,isPracticeOnly} from '../library-store.js';
 import {validCorners} from '../library-photo.js';
 const lesson={id:'sample',version:1,topic:'nature',title:'Sample',criteria:[{id:'rim',prompt:'Can you see the rim?',skill:'ellipse'}],transfer:{id:'cup',criterion:'rim'}};
 const draw=(kind,mode,project,observed=true)=>{
@@ -18,4 +18,15 @@ test('practice drawings preserve their checks but never contribute skill evidenc
 test('framing requires an ordered convex quadrilateral occupying enough of the original',()=>{
   assert(validCorners([[0,0],[1,0],[1,1],[0,1]]));
   for(const p of [new Array(4),[[0,0],[1,1],[0,1],[1,0]],[[0,0],[.001,0],[.001,.001],[0,.001]],[[0,0],[2,0],[1,1],[0,1]]])assert(!validCorners(p));
+});
+
+test('legacy studio examples use the version in which the drawing was captured', async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const legacy_rehearsals=JSON.parse(await readFile(new URL('../../content/schema/legacy-rehearsals.json',import.meta.url)));
+  const pack={format_version:2,legacy_rehearsals,lessons:[{id:'mug',version:7,steps:[{id:'connect',kind:'example'}]}]};
+  const saved={lesson_id:'mug',exercise_id:'connect',version:1};
+  assert.equal(isPracticeOnly(saved,pack),false);
+  assert.equal(isPracticeOnly({...saved,version:3},pack),true);
+  assert.equal(isPracticeOnly({...saved,version:7},pack),true);
+  assert.equal(isPracticeOnly({...saved,version:3,practice_only:false},pack),false);
 });

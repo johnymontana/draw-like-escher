@@ -108,7 +108,7 @@ export function newDrawing(lesson, exercise, page, id = crypto.randomUUID(), now
   const transfer = !exercise || exercise.id === lesson.transfer.id;
   const step = transfer ? lesson.transfer : exercise;
   const criterion = lesson.criteria.find(c => c.id === step.criterion) || lesson.criteria[0];
-  const topic = lesson.topic;
+  const topic = lesson.topic ?? (lesson.id.includes('-') ? lesson.id.split('-')[0] : null);
   return {
     id, captured_at_ms: now, lesson_id: lesson.id, version: lesson.version, exercise_id: step.id,
     criterion_id: criterion.id, criterion_prompt: criterion.prompt, skill_id: criterion.skill,
@@ -194,6 +194,13 @@ export async function getPhoto(page) {
   required(file,'The original photo is missing.');
   return page.framing ? framedPhoto(file,page.framing) : file;
 }
+export function isPracticeOnly(page, pack) {
+  if(page.practice_only!=null)return page.practice_only;
+  if(pack.legacy_rehearsals?.some(row=>row.lesson===page.lesson_id &&
+    row.versions.includes(page.version) && row.exercises.includes(page.exercise_id)))return true;
+  const lesson=pack.lessons.find(l=>l.id===page.lesson_id && l.version===page.version);
+  return pack.format_version===2 && Boolean(lesson?.steps.some(s=>s.id===page.exercise_id && ['drill','example'].includes(s.kind)));
+}
 export function evidence(pages, rehearsal = () => false) {
   const skills = new Map();
   for (const p of pages) {
@@ -205,8 +212,9 @@ export function evidence(pages, rehearsal = () => false) {
     if (['uncertain','unreviewed'].includes(p.judgment.outcome)) group.pending.push(p);
   }
   for (const group of skills.values()) {
-    const observed = group.saved.filter(p => p.project_id && p.judgment.outcome === 'observed');
-    if (observed.some(p => p.mode === 'independent') && new Set(observed.map(p=>p.project_id)).size >= 2) group.across = observed;
+    const project = p => p.project_id || (p.lesson_id==='atlas-block' ? p.lesson_id : null);
+    const observed = group.saved.filter(p => project(p) && p.judgment.outcome === 'observed');
+    if (observed.some(p => p.mode === 'independent') && new Set(observed.map(project)).size >= 2) group.across = observed;
   }
   return skills;
 }
@@ -268,10 +276,15 @@ export function finishLearning(point, transferId, day, guided) {
     const table=s('settings');
     table.put(point,'resume');
     if(!guided)return;
-    const [finishes,exercises,skipped]=await Promise.all(['finishes','finishExercises','skippedReturns'].map(k=>requestValue(table.get(k))));
+    const [finishes,exercises,skipped,schedules]=await Promise.all(['finishes','finishExercises','skippedReturns','returnSchedules'].map(k=>requestValue(table.get(k))));
     const dates=finishes||{},ids=exercises||{},skip=skipped||{},lesson=point.lesson_id;
     if(ids[lesson]!==transferId || dates[lesson]==null){
-      dates[lesson]=day;ids[lesson]=transferId;delete skip[lesson];
+      const others=(schedules||[]).filter(r=>r.lesson!==lesson||r.exercise!==ids[lesson]);
+      if(ids[lesson] && dates[lesson]!=null)others.push({lesson,exercise:ids[lesson],finished_day:dates[lesson],skipped_day:skip[lesson]??null});
+      const previous=others.find(r=>r.lesson===lesson && r.exercise===transferId);
+      dates[lesson]=previous?.finished_day??day;ids[lesson]=transferId;delete skip[lesson];
+      if(previous?.skipped_day!=null)skip[lesson]=previous.skipped_day;
+      table.put(others,'returnSchedules');
       table.put(dates,'finishes');table.put(ids,'finishExercises');table.put(skip,'skippedReturns');
     }
   });

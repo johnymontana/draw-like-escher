@@ -20,6 +20,35 @@ fn logical_exchange_round_trips_the_desktop_release_fixture() -> Result<()> {
         let exchange_file = std::env::var_os("DLE_WEB_BROWSER_RETURN")
             .map(PathBuf::from)
             .unwrap_or(fixture_file);
+        // A framed browser photo is staged under its digest, without a file suffix.
+        // Verify the geometry decoder reads the bytes and preserves upright coordinates.
+        let mut framed: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&exchange_file)?)?;
+        let picture = framed["pages"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|p| p["media"].is_object())
+            .unwrap();
+        let picture_id = picture["id"].as_str().unwrap().to_string();
+        let corners = serde_json::json!([[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]);
+        picture["framing"] = corners.clone();
+        let framed_file = temp.path().join("framed.studio.json");
+        std::fs::write(&framed_file, serde_json::to_vec(&framed)?)?;
+        let framed_dir = temp.path().join("framed");
+        Library::restore_exchange(framed_file, framed_dir.clone()).await?;
+        let framed_lib = Library::open(framed_dir).await?;
+        let framed_export = temp.path().join("framed-export.studio.json");
+        framed_lib.export_exchange(framed_export.clone()).await?;
+        let returned: serde_json::Value = serde_json::from_slice(&std::fs::read(framed_export)?)?;
+        let returned = returned["pages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == picture_id)
+            .unwrap();
+        assert_eq!(returned["framing"], corners);
+        framed_lib.close().await?;
         let dest = temp.path().join("returned");
         Library::restore_exchange(exchange_file, dest.clone()).await?;
         let restored = Library::open(dest).await?;
