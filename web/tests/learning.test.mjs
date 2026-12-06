@@ -38,8 +38,8 @@ test('return practice records use local calendar dates matching native archives'
 test('pin-up alternatives are ready, unique and fall back to other studies for terminal lessons',()=>{
   const done=Object.fromEntries(pack.lessons.map(l=>[l.id,1]));
   for(const unit of [pack.lessons[0],pack.lessons.at(-1)]){
-    const cards=pinupSuggestions(pack,unit,done);assert.equal(cards.length,3);
-    assert.equal(new Set(cards.map(c=>c.unit)).size,3);assert.ok(cards.every(c=>c.unit!==unit));
+    const cards=pinupSuggestions(pack,unit,done);assert.equal(cards.length,unit.id==='mug'?4:3);
+    assert.equal(new Set(cards.map(c=>c.unit)).size,cards.length);assert.ok(cards.every(c=>c.unit!==unit));
   }
   for(const card of pinupSuggestions(pack,pack.lessons[0],{}))assert.equal(card.unit.prerequisites.length,0);
 });

@@ -75,3 +75,5 @@
 .learning-picker{grid-template-columns:minmax(0,1fr)}.learning-picker input,.learning-picker .term-list{width:100%;min-width:0;max-width:100%}
 
 .session-drawings img{display:block;max-width:10rem;max-height:7rem;object-fit:contain;margin-bottom:.35rem}
+
+.demo-pressure{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;color:var(--muted);font-size:.87rem}.demo-pressure meter{max-width:7rem}

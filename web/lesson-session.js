@@ -5,6 +5,7 @@ import {openCapture} from './library.js';
 import {finishLearning,setSetting,updateSetting} from './library-store.js';
 
 const clockState = new Map();
+const drillCounts = new Map();
 function secondsLabel(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function clock(ctx,unit,stage){
   const key=unit.id+'/'+stage.id;
@@ -20,12 +21,15 @@ function clock(ctx,unit,stage){
       button('Hide clock',()=>{state.hidden=true;render();}));
     root.append(time,summary);
   }
+  ctx.command('toggle-clock',()=>{state.hidden=!state.hidden;render();});
+  ctx.command('pause-clock',()=>{if(state.paused===null)state.paused=Math.max(0,state.end-Date.now());else{state.end=Date.now()+state.paused;state.paused=null;}render();});
+  ctx.command('extend-clock',()=>{if(state.paused===null)state.end=Math.max(state.end,Date.now())+60000;else state.paused+=60000;draw();});
   render();const timer=setInterval(draw,1000);ctx.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});return root;
 }
 function tally(unit,step,resume){
   let count=Number(resume?.repetitions_done || 0);const root=el('div',{class:'learning-tally'}),label=el('output',{'aria-live':'polite'}),undo=button('Undo',()=>save(count-1)),add=button('Count one',()=>save(count+1));
   function render(){label.textContent=count+' of '+step.repetitions+' repetitions';undo.disabled=count===0;add.disabled=count>=step.repetitions;}
-  async function save(value){count=Math.max(0,Math.min(step.repetitions,value));render();
+  async function save(value){count=Math.max(0,Math.min(step.repetitions,value));drillCounts.set(unit.id+'/'+step.id,count);render();
     await updateSetting('resume',null,r=>r?.lesson_id===unit.id&&r?.exercise_id===step.id?{...r,repetitions_done:count}:r);}
   root.append(label,el('div',{class:'learning-actions'},add,undo,button('Reset',()=>save(0))));render();return root;
 }
@@ -67,12 +71,16 @@ function referencePanel(ctx,unit,stage,article){
   if(asset)panel.append(frame,el('div',{class:'learning-actions'},hide,button('Zoom in',()=>zoomBy(.5)),button('Zoom out',()=>zoomBy(-.5)),mode));
   if(meta){
     const display=disclosure('Watch demonstration',el('div'));let loaded=false;
-    const show=()=>{if(loaded||!display.open)return;loaded=true;loadDemo(ctx,display.lastElementChild,{unit,item:meta},Math.max(0,(stage.demo_still || 1)-1));};
+    const show=()=>{
+      if(!display.open)return;
+      if(!loaded)loaded=loadDemo(ctx,display.lastElementChild,{unit,item:meta},Math.max(0,(stage.demo_still || 1)-1));
+      return loaded;
+    };
     display.addEventListener('toggle',show);panel.append(display);
-    ctx.command('demo',()=>{display.open=true;show();display.querySelector('summary').focus();});
+    ctx.command('demo',async()=>{display.open=true;await show();if(!ctx.signal.aborted)display.querySelector('.demo-player')?.focus();});
     if(!asset){display.open=true;show();}
   }
-  if(asset){ctx.command('reference',isolate);ctx.command('hide-example',hideImage);}
+  if(asset){ctx.command('reference',isolate);ctx.command('hide-example',hideImage);ctx.command('zoom-in',()=>zoomBy(.5));ctx.command('zoom-out',()=>zoomBy(-.5));}
   return panel;
 }
 function moreLinks(ctx,unit,stage){
@@ -89,7 +97,7 @@ function moreLinks(ctx,unit,stage){
 export async function lessonPage(ctx,unit,stage,resume){
   const index=unit.steps.indexOf(stage),independent=index<0, count=unit.steps.length, label=stageLabel(stage);
   const same=resume?.lesson_id===unit.id&&resume.exercise_id===stage.id;
-  const point={lesson_id:unit.id,version:unit.version,exercise_id:stage.id,...(same&&stage.repetitions?{repetitions_done:resume.repetitions_done||0}:{})};
+  const point={lesson_id:unit.id,version:unit.version,exercise_id:stage.id,...(stage.repetitions?{repetitions_done:same?resume.repetitions_done||0:drillCounts.get(unit.id+'/'+stage.id)||0}:{})};
   await setSetting('resume',point);if(ctx.signal.aborted)return;
   const article=el('article',{class:'learning-session'}),receipt=el('div',{class:'save-receipt',hidden:true});
   const band=el('nav',{class:'lesson-band','aria-label':'Lesson navigation'},link(ctx,'All lessons','/catalog/'+encodeURIComponent(unit.id)),el('span',{},unit.title),
@@ -120,11 +128,19 @@ export async function lessonPage(ctx,unit,stage,resume){
     el('div',{class:'lesson-commands'},more,!['example','reflection','error'].includes(stage.kind)&&captureBtn,acrossBtn,
       el('div',{class:'next-buttons'},button('Back',()=>previousPage(ctx,unit,index)),button(nextLabel,next,true))));
   article.append(band,paper,footer,disclosure('Steps in this lesson',stageSelect));ctx.root.replaceChildren(article);
-  ctx.command('measure',()=>more.querySelector('a[href^="/bench/measure?"]').click());
+  function openMoreLink(command,selector){
+    const item=more.querySelector(selector);if(item)ctx.command(command,()=>item.click());
+  }
+  openMoreLink('measure','a[href^="/bench/measure?"]');
+  openMoreLink('review','a[href^="/bench/review?"]');
+  openMoreLink('lesson-tool','a[href^="/bench/tile?"],a[href^="/bench/terrain?"],a[href^="/bench/paper?"]');
+  openMoreLink('use-skill','a[href*="?related=1"]');
+  ctx.command('packet',()=>printLesson(ctx,unit,stage,true));
   ctx.command('record',record);ctx.command('next',next);ctx.command('previous',()=>previousPage(ctx,unit,index));
   ctx.command('more',()=>{more.open=!more.open;more.querySelector('summary').focus();});
   ctx.command('across-desk',across);ctx.command('print',()=>printLesson(ctx,unit,stage));
-  ctx.command('play',()=>{if(stage.kind==='example'&&unit.steps[index+1]?.kind==='example')next();});
+  if(stage.kind==='example'&&unit.steps[index+1]?.kind==='example')ctx.command('play',next);
+  if(stage.kind==='example'&&unit.steps[index-1]?.kind==='example')ctx.command('previous-example',()=>previousPage(ctx,unit,index));
   ctx.command('escape',()=>{if(article.classList.contains('across-desk'))across();else if(article.classList.contains('isolated-reference'))article.querySelector('.easel-reference .learning-actions button:last-child').click();
     else if(more.open)more.open=false;else ctx.go('/catalog/'+unit.id);});
 }
