@@ -8,6 +8,14 @@ Vercel uses the **repository root**, the **Other** framework preset, the command
 
 Only the assembled public files belong on the static host. Original learner photos, library backups, private models, the development issue graph and test stores belong outside that output. The CLI source allowlist is in `.vercelignore`. Each build walks the published native pack, joins the authored metadata, and fingerprints the public files for an offline cache.
 
+### Connect the permanent project
+
+1. Sign in to Vercel with access to this repository. For a temporary deployment, use its private claim link to transfer it to the intended team before its expiry.
+2. In the project’s Git settings, connect `johnymontana/draw-like-escher` and set the production branch to `main`. For a fresh project, import that repository from **Add New → Project**. Keep the root directory at the repository root so the build can read the shared curriculum and desktop assets.
+3. Deploy main. Open the production domain from **Settings → Domains**, then open `/lesson/mug/first-draft` directly. Run the browser check below with that origin, including the offline restart. The production domain is the address to share with learners.
+
+A temporary preview can expire and each preview has a separate browser storage origin. Export any drawings from a preview before moving to the production domain. [Vercel project configuration](https://vercel.com/docs/builds/configure-a-build) · [Deployment ownership](https://vercel.com/docs/deployments/claim-deployments)
+
 ## Verify a candidate
 
 ```sh

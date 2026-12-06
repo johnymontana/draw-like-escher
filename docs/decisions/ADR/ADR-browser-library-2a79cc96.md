@@ -17,3 +17,7 @@ Use IndexedDB transactions for browser records and original image blobs. Share v
 ## Review and verification
 
 The storage implementation should verify successful and interrupted imports, validation before changes, second-tab behavior, hash and identity preservation, chronological evidence and a native/browser round trip. An offline download protects lesson assets; browser storage policies can still remove local site data. Export gives the learner an independent copy. This technical proposal awaits owner review. [Native storage contract](../../../crates/library/STORAGE.md)
+
+## Implementation evidence
+
+A disposable 300-page sketchbook migrated and reopened successfully. Chromium preserved record identity across concurrent tabs and a failed transaction. Native and browser archives restored the original photo bytes, framing and judgment history. The native ZIP format remains available on desktop. [Browser and native parity results](../../WEB_RELEASE.md#parity-verification)

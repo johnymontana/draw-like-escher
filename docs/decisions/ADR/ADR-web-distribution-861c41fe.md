@@ -20,3 +20,5 @@ The owner requested a full third distribution on Vercel. A static web build can 
 ## Verification
 
 Qualify normal routes in a real browser, including deep links, keyboard, touch-size controls, reduced motion, subjects in reading views, offline checks and the desktop-only installation of optional model weights. Verify headers and rendered contents at the Vercel URL. [Implementation plan](../../WEB_STUDIO_PLAN.md)
+
+A clean source checkout produced the same SHA-256 inventory as the integrated checkout. The release contains 38 lessons, 251 guided steps and 38 independent prompts. Chromium also recovered a previously downloaded course after an interrupted update and opened a newly updated exercise offline. [Release verification](../../WEB_RELEASE.md#parity-verification)
