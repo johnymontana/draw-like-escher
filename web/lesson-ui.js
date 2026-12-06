@@ -118,7 +118,7 @@ export function pinupSuggestions(pack,unit,finishes){
   const successors=pack.lessons.filter(l=>l.prerequisites.includes(unit.id)&&ready(l));
   const cards=[],seen=new Set([unit.id]);
   function add(l,label,body){
-    if(l&&!seen.has(l.id)&&ready(l)&&cards.length<3){cards.push({unit:l,label,body});seen.add(l.id);}
+    if(l&&!seen.has(l.id)&&ready(l)){cards.push({unit:l,label,body});seen.add(l.id);}
   }
   const prefixes={'escher':'escher-','interface design':'ui-','cartography':'maps-','nature journaling':'nature-'};
   for(const step of unit.steps.filter(s=>s.kind==='reflection')){
@@ -129,9 +129,10 @@ export function pinupSuggestions(pack,unit,finishes){
       if(prefix)add(successors.find(l=>l.id.startsWith(prefix)&&!seen.has(l.id)),match[1],match[2]);
     }
   }
+  if(cards.length>=3)return cards;
   const all=ordered(pack),start=all.indexOf(unit)+1,rotated=[...all.slice(start),...all.slice(0,start)];
-  for(const l of successors)add(l,'Build on this lesson');
-  for(const l of rotated.filter(l=>l.skills.some(id=>unit.skills.includes(id))))add(l,'Practise the same skill');
-  for(const l of rotated)add(l,'Explore another lesson');
+  for(const l of successors)if(cards.length<3)add(l,'Build on this lesson');
+  for(const l of rotated.filter(l=>l.skills.some(id=>unit.skills.includes(id))))if(cards.length<3)add(l,'Practise the same skill');
+  for(const l of rotated)if(cards.length<3)add(l,'Explore another lesson');
   return cards;
 }

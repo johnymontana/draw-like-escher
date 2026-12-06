@@ -32,7 +32,7 @@ export function printCatalog(ctx) {
 export function printLesson(ctx,unit,step,packet=false) {
   return printPage(unit.title+(packet?' · Lesson packet':' · Exercise card'),async body=>{
     const left=ctx.settings.leftHanded;
-    const stages=packet?[...unit.steps,unit.transfer]:[step];
+    const stages=packet?[...unit.steps,unit.transfer]:[step],shown=new Map();
     for(const s of stages){
       const section=el('section',{class:'print-exercise'}), asset=unit.assets.find(a=>a.id===s.asset);
       const index=unit.steps.indexOf(s);
@@ -46,10 +46,16 @@ export function printLesson(ctx,unit,step,packet=false) {
         section.append(el('figure',{},el('img',{src:new URL(unit.base+asset.path,location.origin),alt:desc,class:left&&asset.left_hand_description?'mirrored':''}),
           el('figcaption',{},desc),el('small',{},asset.attribution)));
       }
-      const criterion=unit.criteria.find(c=>c.id===s.criterion);
-      if(criterion)section.append(el('h3',{},'Check your drawing'),el('p',{},oriented(unit,criterion.prompt,left)));
+      const criterion=unit.criteria.find(c=>c.id===s.criterion)||(!packet&&unit.criteria[0]);
+      if(criterion)section.append(el('h3',{},['drill','example'].includes(s.kind)?'Practice check':'Check your drawing'),el('p',{},oriented(unit,criterion.prompt,left)));
       const meta=unit.demos?.find(d=>d.id===s.demo);
-      if(meta && packet){
+      if(packet&&meta){
+        if(!shown.has(meta.id))shown.set(meta.id,index);
+        const first=shown.get(meta.id);
+        if(s.demo_still)section.append(el('p',{},'For this step, look at still '+s.demo_still+' of the storyboard under step '+(first+1)+'.'));
+        else if(first!==index)section.append(el('p',{},'Use the storyboard under step '+(first+1)+'.'));
+      }
+      if(meta&&(!packet||shown.get(meta.id)===index)){
         const {data,base}=await demoData(unit,meta,ctx.signal);
         const gallery=el('div',{class:'print-storyboard'}), stills=data.photographs || data.stills;
         for(const [i,still] of stills.entries()){
@@ -71,7 +77,16 @@ export function printLesson(ctx,unit,step,packet=false) {
         }
         section.append(el('h3',{},data.title),gallery,el('small',{},meta.attribution));
       }
-      if(index===0 && ctx.pack.kit?.length)section.append(el('h3',{},'Drawing kit'),el('p',{},ctx.pack.kit.map(r=>r.item).join(' · ')));
+      if(packet&&s===unit.transfer){
+        const checks=unit.criteria.filter(c=>s.supporting_criteria?s.supporting_criteria.includes(c.id):c.skill!==criterion.skill);
+        if(checks.length)section.append(el('ul',{},checks.map(c=>el('li',{},oriented(unit,c.prompt,left)))));
+        section.append(el('p',{},'Page and date ___________________________'),el('p',{},'Which mark would you change on your next attempt?'));
+      }
+      if(!packet){
+        if(s!==unit.transfer)section.append(el('h3',{},'Try a fresh subject'),el('p',{},oriented(unit,unit.transfer.prompt,left)));
+        section.append(el('p',{},'Notebook and page _______________________'),el('p',{},'What changed in your drawing? ____________________________________________'));
+      }
+      if((!packet||index===0) && ctx.pack.kit?.length)section.append(el('h3',{},'Drawing kit'),el('p',{},ctx.pack.kit.map(r=>r.item).join(' · ')));
       body.append(section);
     }
   });

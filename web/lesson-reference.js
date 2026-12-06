@@ -25,10 +25,10 @@ function nav(ctx,active) {
     const a=link(ctx,label,path,'',{replace:true});if(id===active)a.setAttribute('aria-current','page');return a;
   }));
 }
-function exercise(ctx,entry) {
+function exercise(ctx,entry,canOpen=false) {
   const {unit,step,problem}=entry,asset=unit.assets.find(a=>a.id===step.asset);
   return el('article',{class:'learning-reference-study'},el('p',{class:'eyebrow'},'On paper'),el('h2',{},problem.symptom),
-    el('p',{},problem.cause),el('h3',{},problem.drill),el('p',{},linkedWords(ctx,unit,step.prompt)),asset&&plate(unit,asset,ctx.settings));
+    el('p',{},problem.cause),el('h3',{},problem.drill),el('p',{},linkedWords(ctx,unit,step.prompt)),asset&&plate(unit,asset,ctx.settings),canOpen&&link(ctx,'Start this exercise',lessonPath(unit,step),'button primary'));
 }
 export async function referencePage(ctx,resume) {
   const {route,pack}=ctx, index=collection(pack);
@@ -38,10 +38,11 @@ export async function referencePage(ctx,resume) {
     const ranked=index.problems.toSorted((a,b)=>(a.unit.id===current?.id?0:a.unit.topic===current?.topic?1:2)-(b.unit.id===current?.id?0:b.unit.topic===current?.topic?1:2));
     let entry=index.problems.find(p=>p.unit.id===route[1] && p.step.id===route[2]) || ranked[0];
     const select=el('select',{'aria-label':'Choose a drawing problem'}, ranked.map(p=>el('option',{value:p.unit.id+'/'+p.step.id,selected:p===entry},p.problem.symptom)));
-    const paper=el('div',{},entry&&exercise(ctx,entry));
-    select.addEventListener('change',()=>{entry=ranked.find(p=>p.unit.id+'/'+p.step.id===select.value);paper.replaceChildren(exercise(ctx,entry));});
-    shell.append(el('p',{class:'eyebrow'},'At the easel'),el('h1',{},'Drawing help'),
-      el('div',{class:'learning-actions'},back(ctx),link(ctx,'Technique library','/techniques','button')),
+    const catalog=ctx.query.get('from')==='catalog';
+    const paper=el('div',{},entry&&exercise(ctx,entry,catalog));
+    select.addEventListener('change',()=>{entry=ranked.find(p=>p.unit.id+'/'+p.step.id===select.value);paper.replaceChildren(exercise(ctx,entry,catalog));});
+    shell.append(el('p',{class:'eyebrow'},'At the easel'),el('h1',{},catalog?'Drawing troubleshooting':'Drawing help'),
+      el('div',{class:'learning-actions'},back(ctx,catalog?'Return to lessons':'Return to drawing'),link(ctx,'Technique library','/techniques','button')),
       el('label',{class:'learning-picker'},'Choose a drawing problem',select),paper);
     return;
   }

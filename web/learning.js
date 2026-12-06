@@ -89,6 +89,7 @@ function catalog(ctx,place,finishes,pages){
   let selected=pack.lessons.find(l=>l.id===ctx.route[1]) || (place?.pinup?suggested:place?.lesson) || order[0];
   const source=selected,related=ctx.query.get('related')==='1';
   let entries=related?order.filter(l=>l.prerequisites.includes(source.id)):order;
+  const trail=[];
   if(related && entries.length)selected=entries[0];
   const screen=el('article',{class:'learning-catalog'}),
     picker=el('nav',{'aria-label':'Lessons by topic',class:'catalog-list'}),
@@ -102,7 +103,8 @@ function catalog(ctx,place,finishes,pages){
     return isCurrent()?resumeWords(place):finishes[selected.id]!==undefined?'Start lesson again':'Start lesson';
   }
   function primaryPath(){return isCurrent()&&!(place.pinup&&suggested===selected)?uriFor(place):lessonPath(selected);}
-  function choose(unit,focus=false){
+  function choose(unit,focus=false,remember=true){
+    if(remember&&selected!==unit)trail.push(selected);
     selected=unit;drawDetail();
     for(const row of picker.querySelectorAll('[data-lesson]')){
       if(row.dataset.lesson===unit.id){row.setAttribute('aria-current','true');if(focus)row.focus();}else row.removeAttribute('aria-current');
@@ -141,13 +143,28 @@ function catalog(ctx,place,finishes,pages){
     })));
   }
   search.addEventListener('input',drawList);scope.addEventListener('change',drawList);
-  picker.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;
-    e.preventDefault();e.stopPropagation();if(e.key==='Enter'){ctx.go(primaryPath());return;}
+  function move(direction){
     const rows=[...picker.querySelectorAll('[data-lesson]')],i=rows.findIndex(b=>b.dataset.lesson===selected.id);
-    const b=rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))];
-    if(b)choose(pack.lessons.find(l=>l.id===b.dataset.lesson),true);
+    const row=rows[Math.max(0,Math.min(rows.length-1,i+direction))];
+    if(row)choose(pack.lessons.find(l=>l.id===row.dataset.lesson),true);
+  }
+  picker.addEventListener('keydown',e=>{
+    if(!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();if(e.key==='Enter')ctx.go(primaryPath());else move(e.key==='ArrowDown'?1:-1);
   });
-  screen.append(el('div',{class:'lesson-band'},link(ctx,'Desk','/desk'),link(ctx,'Drawing help','/help'),button('Print lesson list',()=>printCatalog(ctx))),
+  const onSelection=fn=>()=>{if(!detail.hidden)return fn();};
+  const prerequisite=n=>{const id=selected.prerequisites[n];if(id)ctx.go('/catalog/'+encodeURIComponent(id));};
+  ctx.command('launch',onSelection(()=>ctx.go(primaryPath())));
+  ctx.command('select-up',()=>move(-1));ctx.command('select-down',()=>move(1));
+  ctx.command('independent',onSelection(()=>ctx.go(lessonPath(selected,selected.transfer))));
+  ctx.command('worked-example',onSelection(()=>ctx.go(lessonPath(selected,selected.steps.find(s=>s.kind==='example')||selected.steps[0]))));
+  ctx.command('prerequisite',onSelection(()=>prerequisite(0)));
+  for(let i=0;i<9;i++)ctx.command('prerequisite-'+(i+1),onSelection(()=>prerequisite(i)));
+  ctx.command('use-skill',onSelection(()=>{
+    if(pack.lessons.some(l=>l.prerequisites.includes(selected.id)))ctx.go('/catalog/'+encodeURIComponent(selected.id)+'?related=1');
+  }));
+  ctx.command('catalog-back',()=>{if(trail.length)choose(trail.pop(),true,false);else ctx.back();});
+  screen.append(el('div',{class:'lesson-band'},link(ctx,'Desk','/desk'),link(ctx,'Drawing troubleshooting','/help?from=catalog'),button('Print lesson list',()=>printCatalog(ctx))),
     el('p',{class:'eyebrow'},related?'Use this skill':'Curriculum'),el('h1',{},related?'After '+source.title:'Your lessons'),
     related&&link(ctx,'All lessons','/catalog')||'',el('div',{class:'catalog-filters'},search,scope),
     el('div',{class:'catalog-launch'},selectedLabel,launch),el('div',{class:'catalog-columns'},picker,detail));
