@@ -10,6 +10,7 @@ import {
   pinupSuggestions,
   practiceChoices,
   shortExercise,
+  timedPractice,
 } from '../lesson-ui.js';
 const root = new URL('../../content/studio/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('pack.json', root)));
@@ -100,4 +101,13 @@ test('desk practice selects a checked exercise preceded by its nearest drill and
     ),
     [{ unit, project, page, skill: 'edges' }]
   );
+});
+
+test('catalog times sum guided steps, prefer authored minutes and retain legacy timed prompts', () => {
+  const step = (prompt, minutes) => ({prompt, minutes});
+  assert.equal(timedPractice({
+    steps: [step('1 hour · Draw.', 1), step('30 seconds · Look.'), step('Observe the second edge.')],
+    transfer: step('Independent observation.', 10),
+  }), '1 minute 30 seconds of timed practice');
+  assert.equal(timedPractice({steps: [step('Draw the third pane.')]}), '');
 });

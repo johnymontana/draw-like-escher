@@ -77,6 +77,22 @@ export function stageLabel(stage) {
     }[stage.kind] || 'Independent drawing'
   );
 }
+export function timedPractice(unit) {
+  const seconds = unit.steps.reduce((sum, step) => {
+    if (step.minutes > 0) return sum + step.minutes * 60;
+    const prefix = step.prompt.trim().match(/^(\d+) (second|minute|hour)s? · /);
+    const multiplier = { second: 1, minute: 60, hour: 3600 };
+    return sum + (prefix ? Number(prefix[1]) * multiplier[prefix[2]] : 0);
+  }, 0);
+  if (!seconds) return '';
+  const halves = Math.ceil(seconds / 30);
+  const minutes = Math.floor(halves / 2);
+  const duration = [
+    minutes && minutes + (minutes === 1 ? ' minute' : ' minutes'),
+    halves % 2 && '30 seconds',
+  ].filter(Boolean).join(' ');
+  return duration + ' of timed practice';
+}
 export function dateLabel(ms) {
   return new Date(ms).toLocaleDateString(undefined, {
     month: 'short',

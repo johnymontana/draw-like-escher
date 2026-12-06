@@ -1,4 +1,5 @@
 import {
+  evidence,
   getPhoto,
   getSetting,
   isPracticeOnly,
@@ -21,6 +22,7 @@ import {
   pinupSuggestions,
   practiceChoices,
   shortExercise,
+  timedPractice,
 } from './lesson-ui.js';
 import { lessonPage, pinupPath, reportReceipt } from './lesson-session.js';
 import { referencePage } from './lesson-reference.js';
@@ -254,6 +256,18 @@ function catalog(ctx, place, finishes, pages) {
   const pack = ctx.pack,
     order = ordered(pack),
     suggested = nextStudy(pack, finishes);
+  const levels = new Map();
+  const skills = evidence(pages, (page) => isPracticeOnly(page, pack));
+  // A lesson may teach several skills. Apply the strongest qualifying level last.
+  for (const [key, label] of [
+    ['practiced', 'Practiced'],
+    ['independent', 'Used independently'],
+    ['across', 'Used across projects'],
+  ]) {
+    for (const skill of skills.values()) {
+      for (const page of skill[key]) levels.set(page.lesson_id, label);
+    }
+  }
   let selected =
     pack.lessons.find((l) => l.id === ctx.route[1]) ||
     (place?.pinup ? suggested : place?.lesson) ||
@@ -381,9 +395,13 @@ function catalog(ctx, place, finishes, pages) {
       el(
         'p',
         { class: 'muted' },
-        selected.steps.length +
-          ' guided steps · ' +
-          (records.length === 1 ? '1 saved drawing' : records.length + ' saved drawings')
+        [
+          selected.steps.length + ' guided steps',
+          timedPractice(selected),
+          records.length === 1 ? '1 saved drawing' : records.length + ' saved drawings',
+          records.length && 'Last drawn ' + dateLabel(records[0].captured_at_ms),
+          levels.get(selected.id),
+        ].filter(Boolean).join(' · ')
       ),
       el('p', {}, selected.steps[0].headline),
       secondary
