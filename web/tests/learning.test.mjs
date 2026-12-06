@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {nextStudy,ordered,oriented,localDay,lessonPath} from '../lesson-ui.js';
+import {nextStudy,ordered,oriented,localDay,lessonPath,pinupSuggestions,practiceChoices,shortExercise} from '../lesson-ui.js';
 const root=new URL('../../content/studio/',import.meta.url);
 const manifest=JSON.parse(await readFile(new URL('pack.json',root)));
 const lessons=await Promise.all(manifest.lessons.map(async file=>({...JSON.parse(await readFile(new URL(file,root))),base:new URL('./',new URL(file,root)).href})));
@@ -33,4 +33,20 @@ test('only authored handedness substitutions change the prompt',()=>{
 test('return practice records use local calendar dates matching native archives',()=>{
   assert.equal(localDay(new Date(1970,0,1,12).valueOf()),719163);
   assert.equal(localDay(new Date(2026,11,6,23,59).valueOf()),localDay(new Date(2026,11,6,0,1).valueOf()));
+});
+
+test('pin-up alternatives are ready, unique and fall back to other studies for terminal lessons',()=>{
+  const done=Object.fromEntries(pack.lessons.map(l=>[l.id,1]));
+  for(const unit of [pack.lessons[0],pack.lessons.at(-1)]){
+    const cards=pinupSuggestions(pack,unit,done);assert.equal(cards.length,3);
+    assert.equal(new Set(cards.map(c=>c.unit)).size,3);assert.ok(cards.every(c=>c.unit!==unit));
+  }
+  for(const card of pinupSuggestions(pack,pack.lessons[0],{}))assert.equal(card.unit.prerequisites.length,0);
+});
+test('desk practice selects a checked exercise preceded by its nearest drill and excludes rehearsal evidence',()=>{
+  const unit={id:'prep',criteria:[{id:'check',skill:'edges'}],steps:[{id:'a',kind:'practice'},{id:'b',kind:'drill'},{id:'c',kind:'example'},{id:'d',kind:'practice',criterion:'check'}]};
+  const project={id:'nature-project',prerequisites:['prep']},course={lessons:[unit,project]};
+  const page={id:'page',lesson_id:'old',project_id:'other',skill_id:'edges',judgment:{outcome:'observed'},captured_at_ms:100};
+  assert.equal(shortExercise(unit,'edges').id,'b');
+  assert.deepEqual(practiceChoices(course,[{...page,project_id:project.id},{...page,practice_only:true},page],p=>p.practice_only),[{unit,project,page,skill:'edges'}]);
 });

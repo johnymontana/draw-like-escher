@@ -1,3 +1,4 @@
+import {getSetting} from './library-store.js';
 import {button,disclosure,el,lessonPath,link,linkedWords,oriented,plate} from './lesson-ui.js';
 import {demoData,demoPlayer} from './lesson-demos.js';
 import {printWarmup} from './lesson-print.js';
@@ -86,8 +87,8 @@ export async function loadDemo(ctx,parent,{unit,item},startStill=0) {
   const placeholder=el('div',{class:'learning-demo-slot','aria-busy':'true'},el('p',{},'Loading demonstration…'));
   parent.append(placeholder);
   try{
-    const loaded=await demoData(unit,item,ctx.signal);if(ctx.signal.aborted)return;
-    placeholder.replaceChildren(demoPlayer(ctx,unit,item,loaded,{startStill}));
+    const [loaded,playbackRate]=await Promise.all([demoData(unit,item,ctx.signal),getSetting('demo.speed',1)]);if(ctx.signal.aborted)return;
+    placeholder.replaceChildren(demoPlayer(ctx,unit,item,loaded,{startStill,playbackRate}));
   }catch(error){if(!ctx.signal.aborted)placeholder.replaceChildren(el('p',{role:'status'},error.message),button('Try again',()=>{placeholder.remove();loadDemo(ctx,parent,{unit,item},startStill);}));}
   finally{placeholder.removeAttribute('aria-busy');}
 }

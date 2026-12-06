@@ -21,7 +21,7 @@
 .kit-list{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:.3rem 1rem;font-size:.9rem}.kit-list dt{font-weight:bold}.kit-list dd{margin:0}
 .learning-clock,.learning-tally{border-top:1px solid var(--line);margin-top:1em;padding-top:.75rem;font-variant-numeric:tabular-nums}.learning-clock>span,.learning-tally output{font-weight:bold}
 .lesson-footer,.catalog-launch{background:var(--surface);border:1px solid var(--line);border-radius:.35rem;padding:.6rem .9rem;margin:0}
-.lesson-footer{position:sticky;bottom:0;z-index:2}.lesson-progress{display:flex;align-items:center;gap:.8rem;font-size:.84rem;color:var(--muted)}
+.lesson-footer{position:relative}.lesson-progress{display:flex;align-items:center;gap:.8rem;font-size:.84rem;color:var(--muted)}
 .lesson-step-strip{display:flex;gap:.23rem;flex:1}.lesson-step-strip a{flex:1;min-width:.12rem;padding:.45rem 0;display:block}
 .lesson-step-strip a:before{display:block;content:'';height:5px;border-radius:5px;background:var(--line)}.lesson-step-strip a[data-state=current]:before{background:var(--accent);height:6px}.lesson-step-strip a[data-state=earlier]:before{background:var(--muted)}
 .lesson-commands{justify-content:flex-start}.lesson-commands .next-buttons{margin-left:auto}.lesson-commands>.learning-disclosure[open]{flex-basis:100%}
