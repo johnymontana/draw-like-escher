@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {studyContext} from '../workshop-dom.js';
 import {crossings,dist,measure,slopeSummary,snap,tileCopy,tileExample,tileSeams} from '../workshop-geometry.js';
 
 test('the paper survey and steepness reverse with path direction',()=>{
@@ -25,4 +26,17 @@ test('measure original-image units, plumb and prediction geometry',()=>{
   assert.equal(measure([[0,0],[1,0],[1,0]]),null);
   assert.deepEqual(snap([11,17],[[10,90],[3,16]],1),[10,16]);
   assert.equal(dist([0,0],[3,4]),5);
+});
+
+test('saved and independent exercises keep their original reference and criterion', () => {
+  const lesson = {id:'mug', steps:[{id:'look'}], transfer:{id:'draw'},
+    criteria:[{id:'shape',skill:'negative-space',prompt:'Trace the edge.'}]};
+  const pack = {lessons:[lesson]};
+  const page = {lesson_id:'mug',exercise_id:'draw',criterion_id:'shape',skill_id:'negative-space',
+    criterion_prompt:'Trace the edge.'};
+  const query = new URLSearchParams({lesson:'mug',step:'draw'});
+  assert.equal(studyContext(pack,query).step,lesson.transfer);
+  assert.equal(studyContext(pack,query,page).current,true);
+  assert.equal(studyContext(pack,query,{...page,criterion_prompt:'An older check'}).current,false);
+  assert.equal(studyContext(pack,query,{...page,lesson_id:'retired'}).lesson,undefined);
 });
