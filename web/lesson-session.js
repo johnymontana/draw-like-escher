@@ -120,6 +120,7 @@ export async function lessonPage(ctx,unit,stage,resume){
     el('div',{class:'lesson-commands'},more,!['example','reflection','error'].includes(stage.kind)&&captureBtn,acrossBtn,
       el('div',{class:'next-buttons'},button('Back',()=>previousPage(ctx,unit,index)),button(nextLabel,next,true))));
   article.append(band,paper,footer,disclosure('Steps in this lesson',stageSelect));ctx.root.replaceChildren(article);
+  ctx.command('measure',()=>more.querySelector('a[href^="/bench/measure?"]').click());
   ctx.command('record',record);ctx.command('next',next);ctx.command('previous',()=>previousPage(ctx,unit,index));
   ctx.command('more',()=>{more.open=!more.open;more.querySelector('summary').focus();});
   ctx.command('across-desk',across);ctx.command('print',()=>printLesson(ctx,unit,stage));

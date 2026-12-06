@@ -87,3 +87,51 @@ export function linkedWords(ctx, unit, words) {
   output.append(text.slice(i));
   return output;
 }
+
+// Match native practice_match.cypher to observed work from another lesson and project.
+export function practiceChoices(pack,pages,practiceOnly) {
+  const matches=[];
+  for(const project of pack.lessons.filter(l=>l.id.endsWith('-project'))){
+    for(const id of project.prerequisites){
+      const unit=pack.lessons.find(l=>l.id===id);
+      if(!unit)continue;
+      for(const skill of new Set(unit.criteria.map(c=>c.skill))){
+        const page=pages.find(p=>p.skill_id===skill&&p.lesson_id!==id&&p.project_id!==project.id&&p.judgment?.outcome==='observed'&&!practiceOnly(p));
+        if(page)matches.push({unit,project,page,skill});
+      }
+    }
+  }
+  matches.sort((a,b)=>b.page.captured_at_ms-a.page.captured_at_ms||a.unit.id.localeCompare(b.unit.id)||a.skill.localeCompare(b.skill));
+  const seen=new Set();
+  return matches.filter(({unit})=>{if(seen.has(unit.id))return false;seen.add(unit.id);return true;});
+}
+export function shortExercise(unit,skill){
+  const target=unit.steps.findLastIndex(s=>s.kind==='practice'&&unit.criteria.find(c=>c.id===s.criterion)?.skill===skill);
+  if(target<0)return unit.steps.find(s=>s.kind==='drill')||unit.steps.find(s=>s.kind==='practice')||unit.steps[0];
+  for(let i=target-1;i>=0 && unit.steps[i].kind!=='practice';i--){
+    if(unit.steps[i].kind==='drill')return unit.steps[i];
+  }
+  return unit.steps[target];
+}
+export function pinupSuggestions(pack,unit,finishes){
+  const ready=l=>l.prerequisites.every(id=>finishes[id]!==undefined);
+  const successors=pack.lessons.filter(l=>l.prerequisites.includes(unit.id)&&ready(l));
+  const cards=[],seen=new Set([unit.id]);
+  function add(l,label,body){
+    if(l&&!seen.has(l.id)&&ready(l)&&cards.length<3){cards.push({unit:l,label,body});seen.add(l.id);}
+  }
+  const prefixes={'escher':'escher-','interface design':'ui-','cartography':'maps-','nature journaling':'nature-'};
+  for(const step of unit.steps.filter(s=>s.kind==='reflection')){
+    for(const sentence of step.prompt.match(/[^.!?]+[.!?]?/g)||[]){
+      const match=sentence.trim().match(/^For ([^,]+), (.+)$/);
+      if(!match)continue;
+      const prefix=prefixes[match[1].toLowerCase()];
+      if(prefix)add(successors.find(l=>l.id.startsWith(prefix)&&!seen.has(l.id)),match[1],match[2]);
+    }
+  }
+  const all=ordered(pack),start=all.indexOf(unit)+1,rotated=[...all.slice(start),...all.slice(0,start)];
+  for(const l of successors)add(l,'Build on this lesson');
+  for(const l of rotated.filter(l=>l.skills.some(id=>unit.skills.includes(id))))add(l,'Practise the same skill');
+  for(const l of rotated)add(l,'Explore another lesson');
+  return cards;
+}

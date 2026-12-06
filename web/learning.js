@@ -1,6 +1,6 @@
 import {getPhoto,getSetting,isPracticeOnly,listPages,setSetting,updateSetting} from './library-store.js';
 import {openCapture} from './library.js';
-import {button,dateLabel,disclosure,el,lessonPath,link,localDay,nextStudy,ordered,pageLabel,stageLabel} from './lesson-ui.js';
+import {button,dateLabel,disclosure,el,lessonPath,link,localDay,nextStudy,ordered,pageLabel,pinupSuggestions,practiceChoices,shortExercise} from './lesson-ui.js';
 import {lessonPage,pinupPath,reportReceipt} from './lesson-session.js';
 import {referencePage} from './lesson-reference.js';
 import {printCatalog} from './lesson-print.js';
@@ -45,18 +45,29 @@ function practicePanel(ctx,finishes,pages,skips) {
     el('div',{class:'learning-actions'},link(ctx,'Draw from memory',lessonPath(unit,unit.transfer),'button'),button('Skip today',async()=>{
       await updateSetting('skippedReturns',{},old=>({...old,[unit.id]:today}));ctx.refresh();
     }))));
-  const eligible=pages.find(p=>today-localDay(p.captured_at_ms)>=7 && !isPracticeOnly(p,ctx.pack) && ctx.pack.lessons.some(l=>l.id===p.lesson_id));
+  const eligible=pages.find(p=>Date.now()-p.captured_at_ms>=7*86400000 && !isPracticeOnly(p,ctx.pack) && ctx.pack.lessons.some(l=>l.id===p.lesson_id));
   if(eligible){
-    const unit=ctx.pack.lessons.find(l=>l.id===eligible.lesson_id),s=[...unit.steps,unit.transfer].find(s=>s.id===eligible.exercise_id);
-    if(s)panel.append(el('article',{class:'practice-option'},el('h3',{},'Revisit an earlier drawing'),el('p',{},pageLabel(eligible,ctx.pack)+' · '+dateLabel(eligible.captured_at_ms)),
-      el('div',{class:'learning-actions'},link(ctx,'Try the exercise again',lessonPath(unit,s),'button'),navPage(ctx,eligible))));
+    const unit=ctx.pack.lessons.find(l=>l.id===eligible.lesson_id);
+    panel.append(el('article',{class:'practice-option'},el('h3',{},'Revisit an earlier drawing'),el('p',{},pageLabel(eligible,ctx.pack)+' · '+dateLabel(eligible.captured_at_ms)),
+      el('div',{class:'learning-actions'},link(ctx,'Try the independent prompt again',lessonPath(unit,unit.transfer),'button'),navPage(ctx,eligible))));
   }
-  const needs=pages.find(p=>!isPracticeOnly(p,ctx.pack) && p.judgment && p.judgment.outcome!=='observed');
-  const unit=ctx.pack.lessons.find(l=>l.id===needs?.lesson_id) || nextStudy(ctx.pack,finishes) || ctx.pack.lessons[0];
-  const prompt=unit.steps.find(s=>s.kind==='drill')||unit.steps.find(s=>s.kind==='practice')||unit.steps[0];
-  panel.append(el('article',{class:'practice-option'},el('h3',{},prompt.headline),el('p',{},needs && needs.lesson_id===unit.id?'Return to a check from your sketchbook.':'A short paper exercise from '+unit.title+'.'),
-    el('div',{class:'learning-actions'},link(ctx,'Start this practice',lessonPath(unit,prompt),'button'),
-      needs&&navPage(ctx,needs),link(ctx,'One-minute warm-up','/warmup','button'))));
+  const options=practiceChoices(ctx.pack,pages,p=>isPracticeOnly(p,ctx.pack));
+  const study=el('article',{class:'practice-option'});let index=0;
+  function drawChoice(){
+    const match=options[index],page=match?.page||pages[0];
+    const unit=match?.unit||ctx.pack.lessons.find(l=>l.id===page?.lesson_id)||ctx.pack.lessons[0];
+    const prompt=page?shortExercise(unit,match?.skill||page.skill_id):unit.steps[0];
+    const name=page?pageLabel(page,ctx.pack):'';
+    const reason=match?'Use the skill from “'+name+'” again before “'+match.project.title+'”.':
+      page?'Return to the skill on “'+name+'”. Draw another attempt and compare the two.':'Start with a drawing from life. Keep your first sketch so you can compare it with your revision.';
+    study.replaceChildren(el('h3',{},prompt.headline),el('p',{},reason),
+      match?.page.judgment.observation&&el('blockquote',{},match.page.judgment.observation)||'',
+      el('div',{class:'learning-actions'},link(ctx,'Start this practice',lessonPath(unit,prompt),'button'),
+        page&&navPage(ctx,page),match&&link(ctx,'Open the project',lessonPath(match.project),'button'),
+        options.length>0&&button('Show another choice',()=>{index=(index+1)%(options.length+1);drawChoice();}),
+        link(ctx,'One-minute warm-up','/warmup','button')));
+  }
+  drawChoice();panel.append(study);
   return panel;
 }
 async function desk(ctx,place,finishes,pages) {
@@ -144,12 +155,11 @@ function catalog(ctx,place,finishes,pages){
 }
 async function pinup(ctx,unit,stage,finishes,pages) {
   const mine=pages.filter(p=>p.lesson_id===unit.id),today=mine.length?localDay(mine[0].captured_at_ms):null;
-  const session=mine.filter(p=>localDay(p.captured_at_ms)===today),suggested=nextStudy(ctx.pack,finishes),receipt=el('div',{class:'save-receipt',hidden:true});
+  const session=mine.filter(p=>localDay(p.captured_at_ms)===today).reverse(),suggested=nextStudy(ctx.pack,finishes),receipt=el('div',{class:'save-receipt',hidden:true});
   const point={lesson_id:unit.id,version:unit.version,exercise_id:stage.id,pinup_for:unit.transfer.id};
   // Deep links can show a session summary; guided completion is earned only through Finish.
   await setSetting('resume',point);if(ctx.signal.aborted)return;
-  const from=ctx.pack.lessons.filter(l=>l.prerequisites.includes(unit.id));
-  const alternatives=from.sort((a,b)=>Number(a.topic==='foundations')-Number(b.topic==='foundations'));
+  const alternatives=pinupSuggestions(ctx.pack,unit,finishes);
   const origin=stage===unit.transfer?'Independent session finished':finishes[unit.id]!==undefined?'Guided sequence finished':'Session pin-up';
   const heading=el('h2',{}), drawings=el('ul',{class:'session-drawings'});
   function drawWall(rows){
@@ -168,7 +178,7 @@ async function pinup(ctx,unit,stage,finishes,pages) {
   }
   let displayed=session;
   const record=()=>openCapture(ctx,{lesson:unit,exercise:stage,onSaved:page=>{
-    const day=localDay(page.captured_at_ms);displayed=[page,...displayed.filter(p=>p.id!==page.id&&localDay(p.captured_at_ms)===day)];
+    const day=localDay(page.captured_at_ms);displayed=[...displayed.filter(p=>p.id!==page.id&&localDay(p.captured_at_ms)===day),page];
     drawWall(displayed);reportReceipt(ctx,receipt,page);
   }});
   drawWall(displayed);
@@ -176,7 +186,7 @@ async function pinup(ctx,unit,stage,finishes,pages) {
     el('p',{class:'muted'},'Study focus · '+skillNames(ctx.pack,unit)),
     suggested?el('section',{class:'next-study'},el('h2',{},'Next study · '+suggested.title),el('p',{},suggested.steps[0].headline),nextPrompt(ctx,unit,suggested)):nextPrompt(ctx,unit,null),
     el('section',{class:'pinup-wall'},heading,drawings,receipt,button('Record drawing',record)),
-    disclosure('Explore other studies',el('div',{class:'term-list'},alternatives.map(l=>link(ctx,l.title,lessonPath(l))),link(ctx,'Independent prompt',lessonPath(unit,unit.transfer)),link(ctx,'All lessons','/catalog'))),
+    disclosure('Explore other studies',el('div',{class:'term-list'},alternatives.map(card=>el('div',{},el('small',{},card.label),link(ctx,card.unit.title,lessonPath(card.unit)),card.body&&el('p',{},card.body))),link(ctx,'Independent prompt',lessonPath(unit,unit.transfer)),link(ctx,'All lessons','/catalog'))),
     link(ctx,'Return to Desk','/desk')));
   ctx.command('record',record);
 }
