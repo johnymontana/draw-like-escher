@@ -6,24 +6,36 @@
   "outputDirectory": "dist/web",
   "trailingSlash": false,
   "rewrites": [
-    {"source":"/desk/:path*","destination":"/index.html"},
-    {"source":"/catalog/:path*","destination":"/index.html"},
-    {"source":"/lesson/:path*","destination":"/index.html"},
-    {"source":"/pinup/:path*","destination":"/index.html"},
-    {"source":"/techniques/:path*","destination":"/index.html"},
-    {"source":"/warmup/:path*","destination":"/index.html"},
-    {"source":"/help/:path*","destination":"/index.html"},
-    {"source":"/sketchbook/:path*","destination":"/index.html"},
-    {"source":"/bench/:path*","destination":"/index.html"}
+    { "source": "/desk/:path*", "destination": "/index.html" },
+    { "source": "/catalog/:path*", "destination": "/index.html" },
+    { "source": "/lesson/:path*", "destination": "/index.html" },
+    { "source": "/pinup/:path*", "destination": "/index.html" },
+    { "source": "/techniques/:path*", "destination": "/index.html" },
+    { "source": "/warmup/:path*", "destination": "/index.html" },
+    { "source": "/help/:path*", "destination": "/index.html" },
+    { "source": "/sketchbook/:path*", "destination": "/index.html" },
+    { "source": "/bench/:path*", "destination": "/index.html" }
   ],
   "headers": [
-    {"source":"/(.*)","headers":[
-      {"key":"X-Content-Type-Options","value":"nosniff"},
-      {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},
-      {"key":"Permissions-Policy","value":"geolocation=(), microphone=()"},
-      {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
-    ]},
-    {"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache, max-age=0, must-revalidate"}]},
-    {"source":"/offline.json","headers":[{"key":"Cache-Control","value":"no-cache, max-age=0, must-revalidate"}]}
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(), microphone=()" },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/offline.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }]
+    }
   ]
 }

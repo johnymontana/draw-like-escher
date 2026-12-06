@@ -4,6 +4,19 @@ Drawing Studio teaches pencil drawing on paper. Gather the drawing kit the studi
 
 The full catalog has 38 units. The 35-unit core includes fifteen foundations, sixteen workshop lessons and four independent projects. The full studio also includes the line-weight warm-up, the side-lit reference study and the atlas capstone. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
 
+## Browser edition
+
+The web studio and desktop programs use the same authored course. Open an exercise from its URL, record on paper or add a photo, then resume from the Desk. **Menu → Offline course → Download full course** installs the lessons and references for disconnected study after the first visit. Sketchbooks belong to the browser profile and site address. Use **Sketchbook → Backup / restore** to move a logical `.studio.json` archive between the web, Linux and macOS editions.
+
+From the repository root, Node.js 22 or newer can build and serve the web application.
+
+```sh
+npm --prefix web run build
+npm --prefix web start
+```
+
+Open `http://127.0.0.1:4173`. Run `npm --prefix web test` after building. The browser smoke test uses Chromium and ChromeDriver against the running server. [Web milestone plan](docs/WEB_STUDIO_PLAN.md) · [Deployment and parity checks](docs/WEB_RELEASE.md)
+
 ## Build and launch
 
 Start from the repository root with Cargo, the pinned Rust 1.100.1 toolchain, Python 3.11+, and npm. Linux needs GPUI’s native build dependencies and a Vulkan-capable graphical session. macOS needs full Xcode with the Metal tools. [Linux build prerequisites](https://zed.dev/docs/development/linux)

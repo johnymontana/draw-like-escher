@@ -1,0 +1,21 @@
+name: Web studio
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node web/build.mjs
+      - run: npm --prefix web test
+      - name: Browser lesson, static routes and offline sketchbook
+        run: |
+          PORT=4173 node web/serve.mjs > "$RUNNER_TEMP/studio-http.log" 2>&1 &
+          node web/tests/browser-smoke.mjs

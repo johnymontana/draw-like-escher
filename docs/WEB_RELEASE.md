@@ -1,0 +1,50 @@
+# Browser distribution
+
+Drawing Studio’s web entry points are `/`, `/desk`, `/catalog`, `/lesson/<lesson-id>/<exercise-id>`, `/sketchbook` and `/bench`. For example, `/lesson/mug/first-draft` takes a learner to the opening drawing. A link identifies a published exercise. A link to a saved page identifies a record in the current device’s sketchbook. Transfer the sketchbook itself through Backup / restore.
+
+## Build and publish
+
+Vercel uses the **repository root**, the **Other** framework preset, the command `node web/build.mjs` and the output directory `dist/web`; the checked-in `vercel.json` sets the build options. The site has no external runtime dependencies, backend account service or required environment variables. Git integration can publish main to production and branches to distinct preview origins. For an authenticated Vercel CLI deployment run `vercel deploy --prod` from the linked root. A production domain gives learners a stable storage origin. Changing the hostname makes a different browser sketchbook visible.
+
+Only the assembled public files belong on the static host. Original learner photos, library backups, private models, the development issue graph and test stores belong outside that output. The CLI source allowlist is in `.vercelignore`. Each build walks the published native pack, joins the authored metadata, and fingerprints the public files for an offline cache.
+
+## Verify a candidate
+
+```sh
+node web/build.mjs
+npm --prefix web test
+npm --prefix web start
+# In another terminal, with Chrome and ChromeDriver installed
+node web/tests/browser-smoke.mjs
+```
+
+The browser test uses a temporary profile, records a paper drawing, inspects its receipt, reopens the Desk, downloads the course and visits lessons, the Bench and Sketchbook offline. Use `STUDIO_TEST_URL` for a different origin and `CHROME_BIN` or `CHROMEDRIVER` for explicit binary locations. The native embedded interchange test covers format-aware transfer. The existing Rust, storage, converter, packaging and Project Desk suites continue to run for desktop.
+
+For an upgrade, an already-controlled tab finishes its current edition. After the existing tabs close, the next worker can activate. If the learner downloaded the full course, the new worker verifies the full replacement before taking over. Storage limits, explicit site-data clearing and private browsing can remove local records, so export a sketchbook to keep an independent copy.
+
+## Optional drawing coach
+
+Authored checks work directly in the browser. To review with an installed local model, export the selected request from the review tool, run the companion supplied in a current desktop build, then import its response into the review that requested it. The tool shows the command and validates the returned identity. Vercel does not receive the drawing or execute the model.
+
+```sh
+drawing-studio --review-exchange drawing-request.json /path/to/vision-pack.json drawing-result.json
+```
+
+[Local model setup](../research/vision/README.md) · [Native and browser data interchange](../crates/library/STORAGE.md#web-and-desktop-interchange) · [Parity plan](WEB_STUDIO_PLAN.md)
+
+## Parity verification
+
+The full web edition uses the same 31 skills, criteria, lesson text, illustrations and demonstration files as the full desktop edition. The web build compares each published lesson with its source. The following checks used disposable libraries and synthetic learner photos.
+
+| Learner task | Observed result |
+| --- | --- |
+| Start and finish a lesson | Chromium visited all 251 guided steps and 38 independent prompts. It matched the displayed prompt to the source and decoded the artwork on all 173 steps with a reference. First launch opened the mug drawing. Saving created a receipt and reopening the site returned to the Desk. |
+| Study an example or print it | Opened all 28 demonstrations, including 10 photo sequences. The mug packet produced 12 exercise sections and 23 decoded illustrations with repeated demonstrations keyed to their original storyboard. Checked left-handed references, reduced motion, a restored drill tally, playback speed and an individual exercise card. |
+| Keep and find a drawing | Recorded paper and photo studies. Reopened library version 1 after migration and found page 300 of a 300-drawing sketchbook at 200% text size. Compared it to page 298 and returned to the original search. Checked split, opacity, blink and revealing a previous observation. |
+| Recover and transfer work | Checked simultaneous tabs, an injected quota failure, invalid original media, stale restore previews and corrupt archives. Native and browser exports restored across editions, including photo bytes, frames and judgments. Rehearsal self-checks remained available for practice and were excluded from skill evidence. |
+| Work at the Bench | Verified tile seams and rotation, terrain crossings and profile scale, keyboard measurement, prediction and unaided retry. Compared reader and facilitator views of a paper prototype. Generated PDF proofs for a folded guide, cut cards and an ordered five-drawing edition. |
+| Review and revise | Exported the selected drawing and a bundled reference from Chromium, ran the installed Qwen3-VL-2B companion, imported its matching result, kept the observation and linked a later drawing as a revision. |
+| Study offline | Interrupted a full-course download and resumed it. A failed update preserved the previous complete course. A successful update then opened a previously unseen Atlas exercise and its illustration with HTTP disabled. |
+| Use a smaller screen | Chromium at 390 CSS pixels exercised the main rooms and tools. Teaching pages were checked at 100% and 200% text size. WebKitGTK at 450 pixels completed first exercise → saved drawing → Bench. Physical phone, Safari on Apple hardware, and paper-print observations remain follow-up checks. |
+
+The web and native programs use different local storage engines. Archives transfer a sketchbook on demand. The public hosting origin never receives that archive. An exercise URL can be shared with another learner. A private drawing ID only resolves on a device that holds that drawing.

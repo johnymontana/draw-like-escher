@@ -14,5 +14,11 @@ web/tests/**
 !crates/studio/assets/fonts/
 !crates/studio/assets/fonts/**
 !crates/studio/assets/icon/
+!crates/studio/assets/icon/drawing-studio.svg
 !crates/studio/assets/icon/png/
 !crates/studio/assets/icon/png/**
+!content/schema/
+!content/schema/legacy-rehearsals.json
+!crates/coach/
+!crates/coach/rubrics/
+!crates/coach/rubrics/*.md

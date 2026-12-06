@@ -1,21 +1,72 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4f1e9"><meta name="color-scheme" content="light dark">
-<meta name="description" content="Learn pencil drawing on paper with guided exercises, illustrated studies and your own private sketchbook.">
-<title>Drawing Studio</title>
-<link rel="icon" href="/icons/drawing-studio-32.png"><link rel="apple-touch-icon" href="/icons/drawing-studio-256.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/learning.css"><link rel="stylesheet" href="/library.css"><link rel="stylesheet" href="/workshop.css">
-<script type="module" src="/app.js"></script>
-</head>
-<body>
-<a class="skip" href="#studio">Skip to the current activity</a>
-<header class="mast"><div class="mast-inner"><a class="wordmark" href="/desk" data-route><img src="/icons/drawing-studio-64.png" width="36" height="36" alt=""><span>Drawing Studio</span></a>
-<nav class="rooms" aria-label="Studio rooms"><a href="/desk" data-room="desk" data-route>Desk</a><a href="/lesson" data-room="lesson" data-route>Easel</a><a href="/sketchbook" data-room="sketchbook" data-route>Sketchbook</a><a href="/bench" data-room="bench" data-route>Bench</a></nav>
-<button class="studio-menu" id="menu" aria-haspopup="dialog" title="Studio menu and display settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Menu</span></button></div></header>
-<main id="studio" tabindex="-1" aria-busy="true"><p>Opening the studio…</p></main>
-<noscript><p>Turn on JavaScript to use the interactive lessons and save pages on this device.</p></noscript>
-<div id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
-<dialog id="studio-dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="dismiss-dialog" aria-label="Close dialog">Close</button></div><div id="dialog-body"></div></dialog>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1e9" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Learn pencil drawing on paper with guided exercises, illustrated studies and your own private sketchbook."
+    />
+    <title>Drawing Studio</title>
+    <link rel="icon" href="/icons/drawing-studio-32.png" />
+    <link rel="apple-touch-icon" href="/icons/drawing-studio-256.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/learning.css" />
+    <link rel="stylesheet" href="/library.css" />
+    <link rel="stylesheet" href="/workshop.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#studio">Skip to the current activity</a>
+    <header class="mast">
+      <div class="mast-inner">
+        <a class="wordmark" href="/desk" data-route
+          ><img src="/icons/drawing-studio-64.png" width="36" height="36" alt="" /><span
+            >Drawing Studio</span
+          ></a
+        >
+        <nav class="rooms" aria-label="Studio rooms">
+          <a href="/desk" data-room="desk" data-route>Desk</a
+          ><a href="/lesson" data-room="lesson" data-route>Easel</a
+          ><a href="/sketchbook" data-room="sketchbook" data-route>Sketchbook</a
+          ><a href="/bench" data-room="bench" data-route>Bench</a>
+        </nav>
+        <button
+          class="studio-menu"
+          id="menu"
+          aria-haspopup="dialog"
+          title="Studio menu and display settings"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M3 12h18M3 18h18" /></svg
+          ><span>Menu</span>
+        </button>
+      </div>
+    </header>
+    <main id="studio" tabindex="-1" aria-busy="true"><p>Opening the studio…</p></main>
+    <noscript
+      ><p>
+        Turn on JavaScript to use the interactive lessons and save pages on this device.
+      </p></noscript
+    >
+    <div id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+    <dialog id="studio-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button id="dismiss-dialog" aria-label="Close dialog">Close</button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+  </body>
+</html>
