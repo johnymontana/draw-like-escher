@@ -1,6 +1,6 @@
 import {
   listPages,getPage,getPhoto,getSetting,setSetting,updateSetting,getEdition,editEdition,
-  newDrawing,getDraft,putDraft,deleteDraft,offeredPage,saveDrawing,answerCheck,evidence,
+  newDrawing,getDraft,putDraft,deleteDraft,offeredPage,saveDrawing,answerCheck,evidence,isPracticeOnly,
   exportBook,inspectBook,restoreBook
 } from './library-store.js';
 import {inspectPhoto,detectCorners,validCorners} from './library-photo.js';
@@ -62,6 +62,7 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
   const key=[lesson.id,lesson.version,exercise?.id||lesson.transfer.id].join('/');
   const existing=await getDraft(key);
   const draft=existing||{page:newDrawing(lesson,exercise,await offeredPage()),photo:null};
+  if(ctx.signal.aborted||document.querySelector('dialog.book-capture'))return;
   const dialog=node('dialog',null,'book-capture'),form=block('book-form');
   const previous=document.activeElement;
   const status=node('p',null,'book-muted');status.setAttribute('role','status');
@@ -85,9 +86,9 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
   }
   function cleanup(){
     if(anchorURL)URL.revokeObjectURL(anchorURL);
-    dialog.close();dialog.remove();if(previous?.isConnected)previous.focus();
+    ctx.signal.removeEventListener('abort',cleanup);dialog.close();dialog.remove();if(previous?.isConnected)previous.focus();
   }
-  async function cancel(){if(saving)return;await validation;await persist();cleanup();}
+  async function cancel(){if(saving)return;saving=true;try{await validation;await persist();cleanup();}finally{saving=false;}}
   async function previewPhoto(){
     if(anchorURL){URL.revokeObjectURL(anchorURL);anchorURL=null;}
     photoArea.replaceChildren();if(!draft.photo)return;
@@ -150,8 +151,9 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
   });
   push(form,heading,node('p',lesson.title,'book-muted'),field('Notebook page',page),field('Loose sheet · no page number',loose),
     field('Caption',caption),field('Photo of your page (optional)',file),photoArea,details,status,
-    push(block('book-actions'),saveButton,button('Return to drawing',cancel),button('Discard draft',async()=>{await validation;await queue.catch(()=>{});await deleteDraft(key);cleanup();})));
+    push(block('book-actions'),saveButton,button('Return to drawing',cancel),button('Discard draft',async()=>{if(saving)return;saving=true;try{await validation;await queue.catch(()=>{});await deleteDraft(key);cleanup();}finally{saving=false;}})));
   dialog.append(form);document.body.append(dialog);dialog.showModal();page.focus();
+  ctx.signal.addEventListener('abort',cleanup,{once:true});
   if(draft.photo) await previewPhoto();
   if(existing)status.textContent='Resumed your unfinished drawing.';
 }
@@ -160,8 +162,12 @@ async function showPhoto(host,p,ctx) {
   try {
     const blob=await getPhoto(p);
     if(ctx.signal.aborted||!host.isConnected)return;
-    const url=URL.createObjectURL(blob);ctx.signal.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});
-    const img=node('img');img.src=url;img.alt=pageTitle(p);host.replaceChildren(img);
+    const url=URL.createObjectURL(blob);
+    const img=node('img');
+    img.addEventListener('load',release,{once:true});img.addEventListener('error',release,{once:true});
+    function release(){URL.revokeObjectURL(url);ctx.signal.removeEventListener('abort',release);}
+    ctx.signal.addEventListener('abort',release,{once:true});
+    img.src=url;img.alt=pageTitle(p);host.replaceChildren(img);
   }catch{host.textContent='The photo could not be displayed.';}
 }
 function pageList(host,rows,ctx,openPage) {
@@ -218,7 +224,7 @@ async function saved(ctx,id) {
   const frame=block('book-study-image');root.append(frame);void showPhoto(frame,p,ctx);
   const area=block('panel book-check');area.append(node('h2','Drawing check'),node('p',p.criterion_prompt),
     node('strong',statusText(p.judgment)),node('p',p.judgment.observation));
-  if(p.practice_only) area.append(node('p','Practice-only drawing. You can answer this check for practice.','book-muted'));
+  if(isPracticeOnly(p,ctx.pack)) area.append(node('p','Practice-only drawing. You can answer this check for practice.','book-muted'));
   if(p.previous_answers?.length){
     const d=node('details');d.append(node('summary','Earlier answers'));for(const j of p.previous_answers)d.append(node('p',statusText(j)+' · '+j.observation));area.append(d);
   }
@@ -270,7 +276,7 @@ async function compare(ctx,ids) {
 async function skillEvidence(ctx){
   const pages=await listPages();if(ctx.signal.aborted)return;
   title(ctx.root,'Skill evidence','Open a drawing to see the page and the check behind it.');
-  const bySkill=evidence(pages,p=>ctx.pack.lessons.find(l=>l.id===p.lesson_id)?.steps.some(s=>s.id===p.exercise_id&&['drill','example'].includes(s.kind)));
+  const bySkill=evidence(pages,p=>isPracticeOnly(p,ctx.pack));
   if(!bySkill.size)ctx.root.append(node('p','Record a drawing from a lesson to start a skill record.'));
   for(const [id,g] of bySkill){
     const section=block('panel book-skill');section.append(node('h2',ctx.pack.skills.find(s=>s.id===id)?.title||id));
@@ -334,6 +340,9 @@ async function backup(ctx){
 import {listDrafts as transactionDrafts} from './library-store.js';
 
 export async function renderLibrary(ctx){
+  const content=block('book-view');
+  ctx.root.replaceChildren(content);
+  ctx={...ctx,root:content};
   const [,view,...args]=ctx.route;
   if(view==='page')return saved(ctx,args[0]);
   if(view==='choose')return drawers(ctx,args[0]);

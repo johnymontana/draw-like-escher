@@ -32,6 +32,12 @@ struct Page {
     previous_answers: Vec<Judgment>,
 }
 #[derive(Serialize, Deserialize)]
+struct Schedule {
+    #[serde(flatten)]
+    practice: ReturnPractice,
+    skipped_day: Option<i32>,
+}
+#[derive(Serialize, Deserialize)]
 struct Book {
     format: String,
     version: u32,
@@ -41,7 +47,9 @@ struct Book {
 }
 
 fn photo_geometry(path: &Path) -> Result<(u32, u32, Orientation)> {
-    let (w, h) = image::image_dimensions(path)?;
+    let (w, h) = image::ImageReader::open(path)?
+        .with_guessed_format()?
+        .into_dimensions()?;
     Ok((w, h, orientation::read(path)?))
 }
 fn upright_size(w: u32, h: u32, o: Orientation) -> (f64, f64) {
@@ -199,16 +207,30 @@ fn snapshot(repo: &mut Repository) -> Result<Book> {
     let mut finishes = BTreeMap::new();
     let mut exercises = BTreeMap::new();
     let mut skipped = BTreeMap::new();
+    let mut schedules = Vec::new();
     for r in rows::<ReturnPractice>(
         repo,
         "MATCH (r:ReturnPractice) RETURN r.payload ORDER BY r.finished_day,r.key",
         &[],
     )? {
         let key = format!("{}/{}", r.lesson, r.exercise);
-        if let Some(day)=repo.engine()?.query("MATCH (r:ReturnPractice {key:$key}) WHERE r.skipped_day IS NOT NULL RETURN toString(r.skipped_day)",&[("key",json!(key))])?.first(){skipped.insert(r.lesson.clone(),day.parse::<i32>()?);}
+        let skipped_day = repo.engine()?.query(
+            "MATCH (r:ReturnPractice {key:$key}) WHERE r.skipped_day IS NOT NULL RETURN toString(r.skipped_day)",
+            &[("key",json!(key))]
+        )?.first().map(|s| s.parse::<i32>()).transpose()?;
+        if let Some(day) = skipped_day {
+            skipped.insert(r.lesson.clone(), day);
+        } else {
+            skipped.remove(&r.lesson);
+        }
         finishes.insert(r.lesson.clone(), r.finished_day);
-        exercises.insert(r.lesson, r.exercise);
+        exercises.insert(r.lesson.clone(), r.exercise.clone());
+        schedules.push(Schedule {
+            practice: r,
+            skipped_day,
+        });
     }
+    put(&mut s, "returnSchedules", schedules)?;
     put(&mut s, "finishes", finishes)?;
     put(&mut s, "finishExercises", exercises)?;
     put(&mut s, "skippedReturns", skipped)?;
@@ -373,6 +395,16 @@ async fn restore_settings(lib: &Library, s: Settings) -> Result<()> {
     }
     let exercises: BTreeMap<String, String> = setting(&s, "finishExercises")?;
     let skipped: BTreeMap<String, i32> = setting(&s, "skippedReturns")?;
+    for schedule in setting::<Vec<Schedule>>(&s, "returnSchedules")? {
+        let practice = schedule.practice;
+        if exercises.get(&practice.lesson) == Some(&practice.exercise) {
+            continue;
+        }
+        lib.finish_for_return(practice.clone()).await?;
+        if let Some(day) = schedule.skipped_day {
+            lib.skip_return(practice, day).await?;
+        }
+    }
     for (lesson, day) in setting::<BTreeMap<String, i32>>(&s, "finishes")? {
         if let Some(exercise) = exercises.get(&lesson) {
             let r = ReturnPractice {

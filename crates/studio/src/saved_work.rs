@@ -18,87 +18,32 @@ pub(crate) fn rehearsal(format: u32, kind: &studio_curriculum::StepKind) -> bool
 // their own classification. This inventory follows first-parent main from 7bcef09
 // through dd3c112. Historical format 1 examples with the same slugs remain eligible.
 // Retain these version/step pairs when a lesson is removed or republished.
-const LEGACY_REHEARSALS: &[(&str, &[u32], &[&str])] = &[
-    ("angles", &[1, 2], &["plumb", "angle", "three-pairs"]),
-    (
-        "atlas-block",
-        &[3],
-        &["route", "specimen", "tile", "retrieval"],
-    ),
-    ("compose", &[2, 3], &["space", "expand"]),
-    (
-        "edges",
-        &[1, 2, 3],
-        &["three-kinds", "feather", "lost-and-found"],
-    ),
-    ("ellipses", &[1, 3, 4], &["axes", "orbit", "twenty"]),
-    ("escher-edge", &[4], &["rectangle", "recognize"]),
-    ("escher-pivot", &[3], &["anchor", "predict"]),
-    ("escher-project", &[3], &["origin"]),
-    ("escher-stairs", &[3], &["build", "bridge"]),
-    ("escher-tile", &[3], &["cut", "translate"]),
-    ("gesture", &[1, 2], &["watch", "five-minutes"]),
-    ("hatching", &[4, 5, 6, 7, 8, 9], &["wrap", "cross"]),
-    (
-        "hold-and-move",
-        &[1],
-        &[
-            "try-two-grips",
-            "float-the-arm",
-            "ghost-the-edge",
-            "six-landings",
-        ],
-    ),
-    ("line-weight-warmup", &[3, 4, 5], &["look"]),
-    ("maps-contours", &[3], &["survey", "crossings", "inspect"]),
-    ("maps-landmarks", &[3], &["survey", "strip"]),
-    ("maps-legend", &[4], &["trace", "separate"]),
-    ("maps-project", &[3], &["structure", "estimate"]),
-    ("maps-scale", &[3], &["bar", "turn"]),
-    (
-        "marks",
-        &[4, 5, 6, 7, 8, 9, 10, 11, 12],
-        &["lift", "repeat"],
-    ),
-    ("marks", &[10, 11, 12], &["taper-set"]),
-    ("materials", &[1, 2], &["prepare", "swatches", "erase"]),
-    ("measure", &[3, 4, 5, 6, 7], &["sight", "block"]),
-    (
-        "mug",
-        &[3, 4, 5, 6],
-        &["see-table", "locate", "connect", "surround"],
-    ),
-    ("mug", &[6], &["grip-minute"]),
-    ("nature-inset", &[3], &["reverse", "enlarge"]),
-    ("nature-observe", &[3], &["choose", "detail"]),
-    ("nature-project", &[3], &["evidence"]),
-    ("nature-return", &[3], &["early", "late"]),
-    ("nature-specimens", &[3], &["measure", "scale"]),
-    ("space", &[3, 4, 5], &["box", "ellipses"]),
-    ("sphere-light", &[1, 2], &["build", "bounce", "three"]),
-    ("texture", &[2, 3, 4], &["pattern", "turn"]),
-    ("ui-alternatives", &[4], &["task", "variants"]),
-    ("ui-flow", &[3], &["cards", "branch"]),
-    ("ui-hierarchy", &[4], &["two", "gaps"]),
-    ("ui-project", &[3], &["scenario"]),
-    ("ui-reader", &[3], &["roles", "notes"]),
-    (
-        "values",
-        &[4, 5, 6, 7, 8, 9, 10],
-        &["scale", "three-planes"],
-    ),
-];
+#[derive(serde::Deserialize)]
+struct LegacyRehearsal {
+    lesson: String,
+    versions: Vec<u32>,
+    exercises: Vec<String>,
+}
+
+static LEGACY_REHEARSALS: std::sync::LazyLock<Vec<LegacyRehearsal>> =
+    std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!(
+            "../../../content/schema/legacy-rehearsals.json"
+        ))
+        .expect("the bundled historical exercise inventory is valid")
+    });
 
 /// Unmarked drawings can be identified from the historical studio or their installed
 /// definition. The exercise version is used here only to recover its original kind.
 pub(crate) fn practice_only(pack: &Pack) -> Vec<NotEvidence> {
     let mut keys = BTreeSet::new();
-    for &(lesson, versions, exercises) in LEGACY_REHEARSALS {
-        for &version in versions {
+    for record in LEGACY_REHEARSALS.iter() {
+        for &version in &record.versions {
             keys.extend(
-                exercises
+                record
+                    .exercises
                     .iter()
-                    .map(|&exercise| (lesson, version, exercise)),
+                    .map(|exercise| (record.lesson.as_str(), version, exercise.as_str())),
             );
         }
     }
