@@ -29,3 +29,6 @@ target/
 __pycache__/
 *.pyc
 *.pyo
+
+# Local Vercel linkage
+/.vercel/
