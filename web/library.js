@@ -72,8 +72,18 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
   const file=node('input');file.type='file';file.accept='image/png,image/jpeg';
   const photoArea=block('book-photo-edit'), details=node('details');
   const check=judgmentFields(draft.page.judgment,draft.page.criterion_prompt);
-  details.append(node('summary','Optional drawing check'),check.el);
-  let queue=Promise.resolve(), validation=Promise.resolve(), sequence=0,saving=false,anchorURL;
+  let pickCriterion=null;
+  if(lesson.criteria.length>1){
+    const options=choice(lesson.criteria.map(c=>[c.id,ctx.pack?.skills?.find(s=>s.id===c.skill)?.title||c.skill]),draft.page.criterion_id);
+    options.onchange=()=>{
+      const c=lesson.criteria.find(c=>c.id===options.value);
+      Object.assign(draft.page,{criterion_id:c.id,criterion_prompt:c.prompt,skill_id:c.skill});
+      check.el.querySelector('p').textContent=c.prompt;persist();
+    };
+    pickCriterion=field(lesson.id==='atlas-block'&&!draft.page.practice_only?'Panel to check':'Skill to check',options);
+  }
+  details.append(node('summary','Optional drawing check'));if(pickCriterion&&(lesson.id!=='atlas-block'||draft.page.practice_only))details.append(pickCriterion);details.append(check.el);
+  let queue=Promise.resolve(), validation=Promise.resolve(), sequence=0,saving=false,anchorURL,draftVersion=existing?.edit_version||0;
   function sync(){
     draft.page.caption=caption.value.trim()||lesson.title;
     draft.page.paper_page=loose.checked?null:(page.value.trim()||null);
@@ -81,10 +91,16 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
   }
   function persist(){
     sync(); const snapshot=structuredClone(draft);
-    queue=queue.catch(()=>{}).then(()=>putDraft(key,snapshot));
-    queue.catch(error=>message(dialog,error.message));return queue;
+    queue=queue.catch(()=>{}).then(async()=>{draftVersion=await putDraft(key,snapshot,draftVersion);});
+    queue.catch(error=>{
+      message(dialog,error.message);
+      if(!dialog.querySelector('[data-leave]')){
+        const leave=button('Close without saving these edits',cleanup);leave.dataset.leave='';form.append(leave);
+      }
+    });return queue;
   }
   function cleanup(){
+    if(!dialog.isConnected)return;
     if(anchorURL)URL.revokeObjectURL(anchorURL);
     ctx.signal.removeEventListener('abort',cleanup);dialog.close();dialog.remove();if(previous?.isConnected)previous.focus();
   }
@@ -92,8 +108,9 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
   async function previewPhoto(){
     if(anchorURL){URL.revokeObjectURL(anchorURL);anchorURL=null;}
     photoArea.replaceChildren();if(!draft.photo)return;
-    const inspected=await inspectPhoto(draft.photo),image=node('img');
-    anchorURL=URL.createObjectURL(draft.photo);image.src=anchorURL;image.alt='Your original page photo';
+    const preview=draft.photo,inspected=await inspectPhoto(preview),image=node('img');
+    if(!dialog.isConnected||preview!==draft.photo)return;
+    anchorURL=URL.createObjectURL(preview);image.src=anchorURL;image.alt='Your original page photo';
     const frame=block('book-frame');frame.append(image);const markerLayer=block('book-corners');frame.append(markerLayer);
     const marks=[], names=['Top left','Top right','Bottom right','Bottom left'];
     const instructions=node('p','Keep the original framing, detect the paper, or mark its four corners.','book-muted');
@@ -127,8 +144,8 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
   }
   async function selectPhoto(blob) {
     const current=++sequence;
-    try{await inspectPhoto(blob);if(current!==sequence)return;draft.photo=blob;draft.page.framing=null;await previewPhoto();await persist();status.textContent='Photo attached to this page.';}
-    catch(error){file.value='';message(dialog,error.message);}
+    try{await inspectPhoto(blob);if(current!==sequence)return;draft.photo=blob;draft.page.framing=null;await previewPhoto();if(current!==sequence||!dialog.isConnected)return;await persist();status.textContent='Photo attached to this page.';}
+    catch(error){if(current===sequence&&dialog.isConnected){file.value='';message(dialog,error.message);}}
   }
   file.onchange=()=>{if(file.files[0])validation=selectPhoto(file.files[0]);};
   dialog.ondragover=e=>{e.preventDefault();};
@@ -139,7 +156,7 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
     if(saving)return; saving=true;
     try {
       await validation;await persist();
-      const p=await saveDrawing(key,draft.page,draft.photo);
+      const p=await saveDrawing(key,draft.page,draft.photo,draftVersion);
       cleanup();if(onSaved)await onSaved(p);
       else {ctx.notify(p.paper_page?'Saved notebook page '+p.paper_page+'.':'Saved your drawing.');}
     }finally{saving=false;}
@@ -150,8 +167,8 @@ export async function openCapture(ctx,{lesson,exercise,onSaved}) {
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();saveButton.click();}
   });
   push(form,heading,node('p',lesson.title,'book-muted'),field('Notebook page',page),field('Loose sheet · no page number',loose),
-    field('Caption',caption),field('Photo of your page (optional)',file),photoArea,details,status,
-    push(block('book-actions'),saveButton,button('Return to drawing',cancel),button('Discard draft',async()=>{if(saving)return;saving=true;try{await validation;await queue.catch(()=>{});await deleteDraft(key);cleanup();}finally{saving=false;}})));
+    field('Caption',caption),lesson.id==='atlas-block'&&!draft.page.practice_only&&pickCriterion,field('Photo of your page (optional)',file),photoArea,details,status,
+    push(block('book-actions'),saveButton,button('Return to drawing',cancel),button('Discard draft',async()=>{if(saving)return;saving=true;try{await validation;await queue.catch(()=>{});await deleteDraft(key,draftVersion);cleanup();}finally{saving=false;}})));
   dialog.append(form);document.body.append(dialog);dialog.showModal();page.focus();
   ctx.signal.addEventListener('abort',cleanup,{once:true});
   if(draft.photo) await previewPhoto();
@@ -171,7 +188,7 @@ async function showPhoto(host,p,ctx) {
   }catch{host.textContent='The photo could not be displayed.';}
 }
 function pageList(host,rows,ctx,openPage) {
-  host.replaceChildren();
+  host._bookWatchers?.forEach(stop=>stop());host._bookWatchers=[];host.replaceChildren();
   let count=0;
   function more(){
     const end=Math.min(rows.length,count+36);
@@ -180,7 +197,14 @@ function pageList(host,rows,ctx,openPage) {
       b.onclick=()=>openPage(p);
       const img=block('book-thumbnail');
       push(b,img,push(block('book-card-words'),node('strong',bookTitle(p)),node('small',[p.paper_page?'Page '+p.paper_page:'Loose sheet',date(p)].join(' · '))));
-      host.append(b);if(p.media)void showPhoto(img,p,ctx);else img.textContent=p.paper_page||'✎';
+      host.append(b);
+      if(p.media&&'IntersectionObserver' in window){
+        const watcher=new IntersectionObserver(entries=>{
+          if(entries.some(e=>e.isIntersecting)){stop();if(b.isConnected&&!ctx.signal.aborted)void showPhoto(img,p,ctx);}
+        },{rootMargin:'160px'});
+        function stop(){watcher.disconnect();ctx.signal.removeEventListener('abort',stop);}
+        watcher.observe(img);ctx.signal.addEventListener('abort',stop,{once:true});host._bookWatchers.push(stop);
+      }else if(p.media)void showPhoto(img,p,ctx);else img.textContent=p.paper_page||'✎';
     }
     if(count<rows.length){
       const load=button('Show more drawings',()=>{load.remove();more();});host.append(load);
@@ -201,16 +225,22 @@ async function drawers(ctx, chooser) {
   const find=input(ctx.query.get('q')||'');find.type='search';find.placeholder='Caption, notebook page or lesson';
   const results=block('book-grid'),status=node('p',null,'book-muted');status.setAttribute('role','status');
   const actions=block('book-actions');
+  if(!chooser&&pages.length)actions.append(link('Find earlier studies','/sketchbook/recall',ctx));
   if(chooser) actions.append(button('Cancel comparison',()=>ctx.back()));
   else actions.append(link('Portfolio','/sketchbook/portfolio',ctx),link('Skill evidence','/sketchbook/evidence',ctx),link('Backup / restore','/sketchbook/backup',ctx));
   push(root,actions,push(block('book-search'),field('Find a page',find),field('Skill drawer',groups)),status,results);
-  const select=p=>ctx.go(chooser?'/sketchbook/compare/'+chooser+'/'+p.id:pathFor(p.id));
+  function select(p){
+    const path=chooser?'/sketchbook/compare/'+chooser+'/'+p.id:pathFor(p.id);
+    const from=chooser?ctx.query.get('from'):location.pathname+location.search;
+    ctx.go(path+(from?'?from='+encodeURIComponent(from):''));
+  }
   function filter(){
     const filtered=pages.filter(p=>p.id!==chooser&&(!groups.value||p.skill_id===groups.value)&&matches(p,find.value,ctx));
     status.textContent=filtered.length?filtered.length+(filtered.length===1?' drawing':' drawings'):
       (pages.length?'No drawings match.':'Draw on paper, then choose Record drawing on the Easel.');
     pageList(results,filtered,ctx,select);
     const url=new URL(location.href),q=new URLSearchParams();
+    if(chooser&&ctx.query.get('from'))q.set('from',ctx.query.get('from'));
     if(find.value)q.set('q',find.value);if(groups.value)q.set('skill',groups.value);
     url.search=q.toString();history.replaceState(history.state,'',url);
   }
@@ -233,8 +263,12 @@ async function saved(ctx,id) {
     area.replaceChildren(node('h2','Answer the drawing check'),fields.el,button('Keep answer',async()=>{await answerCheck(id,p.judgment,fields.value());ctx.refresh();},true),
       button('Cancel',()=>ctx.refresh()));
   }));
+  const lesson=ctx.pack.lessons.find(l=>l.id===p.lesson_id),step=lesson&&[...lesson.steps,lesson.transfer].some(s=>s.id===p.exercise_id);
+  if(step&&lesson.criteria.some(c=>c.id===p.criterion_id&&c.skill===p.skill_id&&c.prompt===p.criterion_prompt)){
+    area.append(link('Revisit this exercise','/lesson/'+lesson.id+'/'+p.exercise_id,ctx));
+  }
   const included=(await getEdition()).includes(id);if(ctx.signal.aborted)return;
-  root.append(area,push(block('book-actions'),button('Compare with another drawing',()=>ctx.go('/sketchbook/choose/'+id),true),
+  root.append(area,push(block('book-actions'),button('Compare with another drawing',()=>ctx.go('/sketchbook/choose/'+id+(ctx.query.get('from')?'?from='+encodeURIComponent(ctx.query.get('from')):'')),true),
     button(included?'Remove from edition':'Add to edition',async()=>{await editEdition(id,included?'remove':'add');ctx.refresh();}),
     link('Measure a proportion','/bench/measure?page='+id,ctx),link('Review this drawing','/bench/review?page='+id,ctx),
     link('Portfolio','/sketchbook/portfolio',ctx),button('Return',()=>ctx.back())));
@@ -249,29 +283,83 @@ async function compare(ctx,ids) {
   root.append(images);
   pages.forEach((p,i)=>void showPhoto(images.children[i].firstChild,p,ctx));
   if(pages.every(p=>p.media)){
-    const opacity=input('50');opacity.type='range';opacity.min=0;opacity.max=100;
-    const slider=field('Later drawing opacity',opacity);slider.hidden=true;
-    opacity.oninput=()=>images.style.setProperty('--overlay-opacity',String(Number(opacity.value)/100));
-    const toggle=button('Overlay drawings',()=>{const enabled=images.classList.toggle('is-overlay');slider.hidden=!enabled;toggle.textContent=enabled?'Side by side':'Overlay drawings';});
-    root.append(push(block('book-actions'),toggle,slider));
-  }
+    const modes=[['split','Split'],['overlay','Onion skin'],['blink','Blink'],['side','Side by side']];
+    const mode=choice(modes,ctx.settings.reducedMotion?'blink':'split'), controls=block('book-actions');
+    const adjust=input('50');adjust.type='range';adjust.min=0;adjust.max=100;
+    const caption=node('span'),knob=push(node('label',null,'book-field'),caption,adjust),status=node('p');
+    status.setAttribute('role','status');
+    let later=false;const amounts={split:50,overlay:50};
+    const flip=button('Show later drawing',()=>{later=!later;paint();});
+    function paint(){
+      const kind=mode.value;images.dataset.mode=kind;images.dataset.later=String(later);
+      knob.hidden=!['split','overlay'].includes(kind);flip.hidden=kind!=='blink';
+      caption.textContent=kind==='split'?'Earlier drawing width':'Later drawing opacity';
+      if(!knob.hidden){adjust.value=amounts[kind];images.style.setProperty('--divider',adjust.value+'%');images.style.setProperty('--overlay-opacity',adjust.value/100);}
+      flip.textContent=later?'Show earlier drawing':'Show later drawing';
+      status.textContent=kind==='blink'?(later?'Later drawing':'Earlier drawing')+' · '+pageTitle(later?late:early):'Earlier · '+pageTitle(early)+' / Later · '+pageTitle(late);
+    }
+    mode.onchange=paint;adjust.oninput=()=>{amounts[mode.value]=Number(adjust.value);paint();};
+    function move(dir){if(mode.value==='blink')later=dir>0;else if(!knob.hidden)amounts[mode.value]=Math.min(100,Math.max(0,amounts[mode.value]+dir*5));paint();}
+    ctx.command?.('next',()=>move(1));ctx.command?.('previous',()=>move(-1));
+    ctx.root.addEventListener('keydown',event=>{if(ctx.settings.letters!==false&&event.key.toLowerCase()==='m'&&!event.target.closest('input,textarea,select')&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();mode.selectedIndex=(mode.selectedIndex+1)%modes.length;paint();}});
+    root.append(push(controls,field('Comparison view',mode),knob,flip),status);paint();
+  }else root.append(node('p','Put the paper pages next to one another. Find the same feature on both.','book-muted'));
   const notes=(await getSetting('revisionNotes',[])).filter(n=>n.earlier===early.id&&n.later===late.id);
   if(ctx.signal.aborted)return;
   const reflection=input('',true),check=block('panel book-check');
+  const starters=choice([['','Choose an observation'],...['The outline changed','The space between edges changed','The light and dark changed','I can’t tell yet'].map(v=>[v,v])],'');
+  starters.onchange=()=>{reflection.value=starters.value;};
+  const predict=push(block('book-fields'),field('What did you notice?',starters),field('Your observation',reflection));
+  if(late.media){
+    const edge=node('details'),target=block('book-edge'),pic=block('book-study-image'),pin=node('span','+','book-marker');pin.hidden=true;
+    const x=input('50'),y=input('50');
+    for(const control of [x,y]){control.type='number';control.min=0;control.max=100;control.step=1;}
+    const position=()=>{if(![x,y].every(c=>c.value!==''&&c.validity.valid))throw Error('Enter both positions between 0 and 100 percent.');
+      pin.style.left=x.value+'%';pin.style.top=y.value+'%';pin.hidden=false;
+      reflection.value='I marked a changed edge on the later drawing, '+x.value+'% from the left and '+y.value+'% from the top.';};
+    target.onclick=e=>{const box=pic.querySelector('img')?.getBoundingClientRect();if(!box)return;
+      x.value=Math.round(Math.min(1,Math.max(0,(e.clientX-box.left)/box.width))*100);
+      y.value=Math.round(Math.min(1,Math.max(0,(e.clientY-box.top)/box.height))*100);position();};
+    push(target,pic,pin);edge.append(node('summary','Mark a changed edge'),target,field('From the left (%)',x),field('From the top (%)',y),button('Mark this position',position));
+    edge.ontoggle=()=>{if(edge.open&&!pic.childNodes.length)void showPhoto(pic,late,ctx);};predict.append(edge);
+  }
+  const comparison=late.criterion_prompt+' Locate the same feature on each page. Trace it with a finger and describe one difference you can point to, or record that the difference is unclear.';
   const observe=button('Reveal comparison',()=>{
     if(!reflection.value.trim())throw Error('Write what changed on paper before revealing the check.');
-    const note=reflection.value.trim();reflection.readOnly=true;
-    observe.remove();check.append(node('h3','Check the later drawing'),node('p',late.criterion_prompt));
+    const note=reflection.value.trim();predict.replaceWith(node('blockquote',note));
+    observe.remove();check.append(node('h3','Check the later drawing'),node('p',comparison));
     if(early.skill_id===late.skill_id)check.append(button('Keep this note',async()=>{
       await updateSetting('revisionNotes',[],rows=>[...rows,{id:crypto.randomUUID(),earlier:early.id,later:late.id,skill:late.skill_id,
-        criterion_key:[late.lesson_id,late.version,late.criterion_id].join('/'),reflection:note,comparison:late.criterion_prompt,model:null,model_artifacts:null}]);ctx.refresh();
+        criterion_key:[late.lesson_id,late.version,late.criterion_id].join('/'),reflection:note,comparison,model:null,model_artifacts:null}]);ctx.refresh();
     },true));
     else check.append(node('p','Choose two studies of the same skill to keep a criterion-linked comparison.'));
-    if(early.media&&late.media)check.append(link('Review this revision','/bench/review?page='+late.id+'&earlier='+early.id,ctx));
+    if(early.skill_id===late.skill_id&&early.media&&late.media)check.append(link('Review this revision','/bench/review?page='+late.id+'&earlier='+early.id,ctx));
+    if(notes.length){
+      const history=node('details');history.append(node('summary','Earlier comparison notes'));
+      for(const n of notes)push(history,node('blockquote',n.reflection),node('p',n.comparison,'book-muted'));
+      check.append(history);
+    }
   },true);
-  push(check,node('h2','What changed between the drawings?'),field('Your observation',reflection),observe);
-  for(const n of notes)push(check,node('blockquote',n.reflection),node('p',n.comparison,'book-muted'));
-  push(root,check,button('Return to first drawing',()=>ctx.go(pathFor(ids[0]),{replace:true})),button('Back to drawing selection',()=>ctx.back()));
+  push(check,node('h2','What changed between the drawings?'),predict,observe);
+  const origin=ctx.query.get('from'),returnPath=origin&&/^\/sketchbook(?:\?|$)/.test(origin)?origin:'/sketchbook';
+  push(root,check,link('Return to sketchbook',returnPath,ctx),button('Return to first drawing',()=>ctx.go(pathFor(ids[0]),{replace:true})),button('Back to drawing selection',()=>ctx.back()));
+}
+async function recall(ctx){
+  const pages=await listPages();if(ctx.signal.aborted)return;
+  title(ctx.root,'Find earlier studies','Ask about gaps or negative space in your own drawings.');
+  const q=input(''),results=block('book-grid'),status=node('p');status.setAttribute('role','status');q.placeholder='Where have I drawn gaps between shapes?';
+  function search(){
+    const words=q.value.toLowerCase().match(/[a-z]+/g)||[],phrase=words.join(' ');
+    const opening=words.some(w=>['opening','openings'].includes(w))&&(words.length===1||words.some(w=>['drawing','drawings','draw','drew','drawn','sketch','page','pages','mug','cup','handle','tile','tiles','shape','shapes'].includes(w)));
+    const known=opening||/\bgaps?\b|\bnegative spaces?\b|\bspaces? between\b|\bfigure ground\b/.test(phrase);
+    const bySkill=new Map(),matches=[];
+    if(known)for(const p of pages){if(!['negative-space','figure-ground','translation-tiling'].includes(p.skill_id))continue;const count=bySkill.get(p.skill_id)||0;if(count<3){matches.push(p);bySkill.set(p.skill_id,count+1);}}
+    status.textContent=known?(matches.length?matches.length+' earlier studies':'No saved pages for these skills yet.'):'Try a question about gaps, openings or negative space.';
+    pageList(results,matches,ctx,p=>ctx.go(pathFor(p.id)));
+  }
+  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search();}};
+  q.oninput=()=>{results.replaceChildren();status.textContent='';};
+  push(ctx.root,field('Question about your drawings',q),button('Find studies',search,true),status,results,button('Return to drawers',()=>ctx.back()));
 }
 async function skillEvidence(ctx){
   const pages=await listPages();if(ctx.signal.aborted)return;
@@ -315,15 +403,15 @@ async function backup(ctx){
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   },true));
   const file=node('input');file.type='file';file.accept='.json,application/json';
-  const preview=block('book-actions');
+  const preview=block('book-actions');let selection=0;
   file.onchange=async()=>{
-    preview.replaceChildren();if(!file.files.length)return;
+    const current=++selection;preview.replaceChildren();if(!file.files.length)return;
     try{
       const inspected=await inspectBook(file.files[0]),count=inspected.book.pages.length;
-      if(ctx.signal.aborted)return;
+      if(ctx.signal.aborted||current!==selection)return;
       push(preview,node('p',count+' drawings and '+inspected.originals.size+' original photos verified. Restoring replaces the current browser sketchbook.'),
         button('Replace this sketchbook',async()=>{await restoreBook(inspected);ctx.notify('Sketchbook restored.');ctx.go('/sketchbook');}));
-    }catch(e){message(file,e.message);}
+    }catch(e){if(current===selection&&file.isConnected)message(file,e.message);}
   };
   const drafts=await transactionDrafts();
   push(ctx.root,field('Open a .studio.json backup',file),preview,
@@ -333,7 +421,7 @@ async function backup(ctx){
     for(const [key,draft] of drafts)sect.append(push(block('book-edition-row'),node('span',draft.page.caption||draft.page.lesson_id),
       button('Resume draft',()=>{const l=ctx.pack.lessons.find(l=>l.id===draft.page.lesson_id);
         if(!l)throw Error('This lesson is unavailable.');return openCapture(ctx,{lesson:l,exercise:l.steps.find(s=>s.id===draft.page.exercise_id) || l.transfer,onSaved:()=>ctx.refresh()});}),
-      button('Discard draft',async()=>{await deleteDraft(key);ctx.refresh();})));
+      button('Discard draft',async()=>{await deleteDraft(key,draft.edit_version||0);ctx.refresh();})));
     ctx.root.append(sect);
   }
 }
@@ -347,6 +435,7 @@ export async function renderLibrary(ctx){
   if(view==='page')return saved(ctx,args[0]);
   if(view==='choose')return drawers(ctx,args[0]);
   if(view==='compare')return compare(ctx,args.slice(0,2));
+  if(view==='recall')return recall(ctx);
   if(view==='evidence')return skillEvidence(ctx);
   if(view==='portfolio')return portfolio(ctx);
   if(view==='backup')return backup(ctx);
