@@ -1,4 +1,5 @@
 mod atlas_booklet;
+mod browser_review;
 mod canvas;
 mod coach;
 mod demo_player;
@@ -63,6 +64,10 @@ pub(crate) fn pilot_lookup_enabled() -> bool {
 }
 
 fn main() -> anyhow::Result<()> {
+    let mut args = std::env::args_os().skip(1);
+    if args.next().as_deref() == Some(std::ffi::OsStr::new("--review-exchange")) {
+        return browser_review::run(&args.collect::<Vec<_>>());
+    }
     let pack = Pack::load(studio_resources()?)?;
     // The bundled icons, served without networking or an installed asset folder.
     let app = gpui_platform::application().with_assets(icons::StudioAssets);
