@@ -2,6 +2,7 @@
 mod archive;
 mod engine;
 mod evidence;
+mod exchange;
 pub mod flows;
 pub mod suggestions;
 pub use evidence::SkillEvidence;

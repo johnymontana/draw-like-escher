@@ -323,7 +323,7 @@ fn restore(archive: &Path, destination: &Path) -> Result<()> {
     Ok(())
 }
 
-fn sync_tree(path: &Path) -> Result<()> {
+pub(super) fn sync_tree(path: &Path) -> Result<()> {
     for child in path.read_dir()? {
         let child = child?;
         if child.file_type()?.is_dir() {

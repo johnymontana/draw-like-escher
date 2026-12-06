@@ -97,3 +97,22 @@ The resume cursor stores the transfer exercise ID in `pinup_for` while the learn
 The current exercise's resume cursor optionally stores the learner's repetition tally. Older cursors begin at zero. Restarting the app restores the current set, capped at the target in the installed pack. Turning to a different step starts a fresh set. A tally, finished timer, viewed example, or recorded warm-up alone adds no skill evidence.
 
 The studio shows **Practiced** for a saved guided drawing of a criterion-bearing exercise after the curriculum's rehearsal exclusions are applied. The learner can return to its judgment later. Independent and across-project evidence still require the observed checks described above. A pair of distinct saved sheets of one lesson, including earlier lesson versions, changes the default for the next demonstration. The learner can always show it. Reopening a sheet or retrying a save does not count as another attempt. The educator follow-up for I-drill-reps will evaluate the teaching threshold.
+
+## Web and desktop interchange
+
+In **Backup / restore**, choose a new filename ending in `.studio.json` to move a
+sketchbook between the web, Linux and macOS. A desktop ZIP still restores through
+the existing archive command. To use an older ZIP on the web, open it on desktop
+and export a `.studio.json` copy. On the web, export from **Sketchbook → Backup /
+restore**. Verify the page and photo counts before replacing the current browser
+library. Saving a drawing remains local to the browser origin, including its
+photo and draft. Clearing site data removes that library.
+
+The version 1 `drawing-studio.exchange` document contains native attempt records,
+per-page judgment history, ordered editions, reader and comparison notes, saved
+reviews and paper flows. It embeds the original PNG/JPEG bytes, identified by
+SHA-256. Each per-page crop uses four normalized points in upright reading
+order. Desktop converts these points to its camera-raster coordinates on restore.
+Native restore validates and opens a private temporary library before publishing
+the new directory. Browser restore verifies the hashes, decodes the originals
+and replaces its records in a single IndexedDB transaction.
