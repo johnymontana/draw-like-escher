@@ -30,3 +30,15 @@ test('legacy studio examples use the version in which the drawing was captured',
   assert.equal(isPracticeOnly({...saved,version:7},pack),true);
   assert.equal(isPracticeOnly({...saved,version:3,practice_only:false},pack),false);
 });
+
+test('archive preflight requires valid drawing links before replacing a sketchbook',async()=>{
+  const {validateBookSettings}=await import('../library-validation.js');
+  const a=draw('practice','guided','nature-project'),b={...a,id:'8e3bfbdb-758f-4d18-bcde-91cb4ad609db'};
+  const settings={edition:[a.id,b.id],readerNotes:{[a.id]:['Reader saw the opening.']},'web.presentation':{appearance:'contrast',scale:2}};
+  validateBookSettings(settings,[a,b]);
+  for(const bad of [{edition:[a.id,a.id]},{readerNotes:{ghost:['orphan']}},{coachReviews:[{}]},
+    {revisionNotes:[{}]},{flows:[[a.id,b.id]]},{resume:{lesson_id:'ghost'}},{finishes:{mug:1}},
+    {reviewExchange:{page:{}}},{'web.presentation':{scale:0}}]){
+    assert.throws(()=>validateBookSettings({...settings,...bad},[a,b]),/invalid/);
+  }
+});

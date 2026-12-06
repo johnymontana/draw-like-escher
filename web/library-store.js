@@ -1,6 +1,7 @@
 // Each visible save is the commit of a single IndexedDB transaction, including the
 // original and its digest, the page metadata, and removal of the matching draft.
 import { inspectPhoto, framedPhoto, validCorners } from './library-photo.js';
+import { validateBookSettings } from './library-validation.js';
 
 const stores = ['pages', 'originals', 'settings', 'drafts'];
 const archiveType = 'drawing-studio.exchange';
@@ -16,10 +17,10 @@ function required(condition, message) {
 function open() {
   if (connection) return connection;
   connection = new Promise((resolve, reject) => {
-    const request = indexedDB.open('drawing-studio.sketchbook', 1);
+    const request = indexedDB.open('drawing-studio.sketchbook', 2);
     request.onupgradeneeded = () => {
       const db = request.result;
-      for (const name of stores) db.createObjectStore(name);
+      for (const name of [...stores,'state']) if(!db.objectStoreNames.contains(name)) db.createObjectStore(name);
     };
     request.onsuccess = () => {
       const db = request.result;
@@ -38,18 +39,23 @@ function requestValue(request) {
 }
 async function transaction(names, mode, action) {
   const db = await open();
-  const tx = db.transaction(names, mode);
+  const tx = db.transaction(mode==='readwrite' ? [...new Set([...names,'state'])] : names, mode);
   const completed = new Promise((resolve, reject) => {
     tx.oncomplete = resolve;
     tx.onabort = () => reject(tx.error || new Error('The sketchbook operation was interrupted.'));
   });
   try {
     const result = await action(name => tx.objectStore(name));
+    if(mode==='readwrite'){
+      const state=tx.objectStore('state');
+      state.put(((await requestValue(state.get('revision'))) || 0)+1,'revision');
+    }
     await completed;
     return result;
   } catch (error) {
     try { tx.abort(); } catch { /* Already complete or aborted. */ }
     await completed.catch(() => {});
+    if(error?.name==='QuotaExceededError'||tx.error?.name==='QuotaExceededError')throw new Error('This browser has no more sketchbook space. Keep this window open, choose a smaller photo or free device storage, then retry.');
     throw error;
   }
 }
@@ -100,8 +106,24 @@ export function editEdition(id, change) {
   });
 }
 export const getDraft = key => read('drafts', key);
-export const putDraft = (key, draft) => write('drafts', key, draft);
-export const deleteDraft = key => transaction(['drafts'], 'readwrite', s => requestValue(s('drafts').delete(key)));
+const changedDraft='This drawing changed in another tab. Close this form and reopen the current draft.';
+export function putDraft(key, draft, expected=0) {
+  return transaction(['drafts','pages'],'readwrite',async store=>{
+    const current=await requestValue(store('drafts').get(key));
+    required(!await requestValue(store('pages').getKey(draft.page.id)),'This drawing was already saved in another tab.');
+    required((current?.edit_version||0)===expected && (!current||current.page.id===draft.page.id),changedDraft);
+    const edit_version=expected+1;
+    store('drafts').put({...draft,edit_version},key);
+    return edit_version;
+  });
+}
+export function deleteDraft(key, expected) {
+  return transaction(['drafts'],'readwrite',async store=>{
+    const current=await requestValue(store('drafts').get(key));
+    required(!current||expected===(current.edit_version||0),changedDraft);
+    store('drafts').delete(key);
+  });
+}
 const emptyJudgment = () => ({source:'self-review', outcome:'unreviewed', observation:''});
 
 export function newDrawing(lesson, exercise, page, id = crypto.randomUUID(), now = Date.now()) {
@@ -151,7 +173,7 @@ export async function sha(blob) {
 const canonical = o => JSON.stringify(o, (_, value) =>
   value && typeof value === 'object' && !Array.isArray(value)
   ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
-export async function saveDrawing(draftKey, page, photo) {
+export async function saveDrawing(draftKey, page, photo, expectedDraft) {
   const p = structuredClone(page);
   if (photo) {
     const {ext} = await inspectPhoto(photo);
@@ -161,16 +183,15 @@ export async function saveDrawing(draftKey, page, photo) {
   validatePage(p);
   return transaction(['pages','originals','drafts'], 'readwrite', async s => {
     const previous = await requestValue(s('pages').get(p.id));
+    const draft = draftKey!=null ? await requestValue(s('drafts').get(draftKey)) : null;
+    if(!previous && expectedDraft!=null)required(draft?.page.id===p.id && draft.edit_version===expectedDraft,changedDraft);
     if (previous) required(canonical(previous) === canonical(p), 'A different drawing already uses this save ID.');
     else {
       if (p.media && !photo) required(await requestValue(s('originals').getKey(p.media.digest)), 'The original photo is missing.');
       if (photo) s('originals').put(photo, p.media.digest);
       s('pages').add(p, p.id);
     }
-    if (draftKey != null) {
-      const draft = await requestValue(s('drafts').get(draftKey));
-      if (draft?.page.id === p.id) s('drafts').delete(draftKey);
-    }
+    if (draft?.page.id === p.id) s('drafts').delete(draftKey);
     return p;
   });
 }
@@ -231,34 +252,49 @@ export async function exportBook() {
     required(!draftKeys.length, 'Finish or discard the open drawing before exporting.');
     return {pages,settings:Object.fromEntries(keys.map((key,i)=>[key,settings[i]])),photos,photoKeys};
   });
-  const media = {};
-  for (let i=0;i<snap.photos.length;i++) media[snap.photoKeys[i]] = toBase64(new Uint8Array(await snap.photos[i].arrayBuffer()));
+  const media = {}, requiredPhotos=new Set(snap.pages.filter(p=>p.media).map(p=>p.media.digest));
+  required(requiredPhotos.size===snap.photoKeys.length && snap.photoKeys.every(k=>requiredPhotos.has(k)), 'The photo inventory is incomplete. Restore the missing original before making a backup.');
+  for (let i=0;i<snap.photos.length;i++){
+    const photo=snap.photos[i],digest=snap.photoKeys[i];
+    required(await sha(photo)===digest,'A stored photo failed its checksum. Restore a verified copy before making a backup.');
+    media[digest]=toBase64(new Uint8Array(await photo.arrayBuffer()));
+  }
+  validateBookSettings(snap.settings,snap.pages);
   return {format:archiveType,version:1,pages:snap.pages,settings:snap.settings,media};
 }
 export async function inspectBook(file) {
+  const revision = await read('state','revision') || 0;
   const book = JSON.parse(await file.text());
   required(book?.format === archiveType && book.version === 1 && Array.isArray(book.pages) &&
     book.media && typeof book.media === 'object' && !Array.isArray(book.media) &&
     book.settings && typeof book.settings === 'object' && !Array.isArray(book.settings), 'Choose a Drawing Studio exchange (.studio.json) file.');
   const ids = new Set(), originals = new Map();
   for (const p of book.pages) { validatePage(p); required(!ids.has(p.id),'Duplicate page ID in archive.'); ids.add(p.id); }
-  const byDigest = new Map(book.pages.filter(p=>p.media).map(p=>[p.media.digest,p.media.relative_path]));
+  validateBookSettings(book.settings,book.pages);
+  const byDigest=new Map();
+  for(const {media} of book.pages){
+    if(!media)continue;
+    required(!byDigest.has(media.digest)||byDigest.get(media.digest)===media.relative_path,'A photo has conflicting formats.');
+    byDigest.set(media.digest,media.relative_path);
+  }
   for (const [digest, data] of Object.entries(book.media)) {
     required(byDigest.has(digest) && typeof data === 'string' && data.length <= 180000000,'Invalid original photo entry.');
-    const bytes=Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+    let bytes;
+    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(data);
+    else{const raw=atob(data);bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);}
     const blob = new Blob([bytes],{type:byDigest.get(digest).endsWith('.jpg')?'image/jpeg':'image/png'});
     required(await sha(blob) === digest,'A photo checksum does not match its record.');
-    await inspectPhoto(blob); originals.set(digest,blob);
+    const {ext}=await inspectPhoto(blob);
+    required(byDigest.get(digest).endsWith('.'+ext),'A photo format does not match its record.');
+    originals.set(digest,blob);
   }
   required(originals.size === byDigest.size,'The archive is missing a photo.');
-  const idsOnly = array => Array.isArray(array) && new Set(array).size === array.length && array.every(id => ids.has(id));
-  required(idsOnly(book.settings.edition || []),'The edition contains an unknown drawing.');
-  for (const flow of book.settings.flows || []) required(idsOnly(flow) && flow.length >= 3 && flow.length <= 4,'Invalid paper flow.');
-  return {book, originals};
+  return {book, originals, revision};
 }
 export async function restoreBook(inspected) {
   return transaction(stores,'readwrite',async s=>{
     required(!(await requestValue(s('drafts').count())),'Finish or discard your drawing before restoring.');
+    required(((await requestValue(s('state').get('revision'))) || 0)===inspected.revision,'The sketchbook changed while this backup was open. Select the backup again to review it.');
     for (const name of stores) s(name).clear();
     for (const p of inspected.book.pages) s('pages').add(p,p.id);
     for (const [k,v] of Object.entries(inspected.book.settings)) s('settings').put(v,k);
