@@ -1,0 +1,89 @@
+// Keep authored and learner text as text nodes; use links for navigable destinations.
+export function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (name === 'class') node.className = value;
+    else if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
+    else node.setAttribute(name, value === true ? '' : String(value));
+  }
+  for (const child of children.flat(Infinity)) {
+    if (child !== undefined && child !== null && child !== false) node.append(child);
+  }
+  return node;
+}
+export function button(label, fn, primary = false) {
+  return el('button', {type:'button', class:primary ? 'button primary' : 'button', onclick:fn}, label);
+}
+export function link(ctx, label, path, cls = '', options) {
+  return el('a', {href:path, class:cls, onclick:event => {
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      ctx.go(event.currentTarget.getAttribute('href'),options);
+    }
+  }}, label);
+}
+export function disclosure(title, ...children) {
+  return el('details', {class:'learning-disclosure'}, el('summary', {}, title), ...children);
+}
+export function lessonPath(unit, stage = unit.steps[0]) {
+  return '/lesson/' + encodeURIComponent(unit.id) + '/' + encodeURIComponent(stage.id);
+}
+export function oriented(unit, text, left) {
+  return (left && unit.left_hand_text?.[text]) || text || '';
+}
+export function localDay(ms = Date.now()) {
+  const day = new Date(ms);
+  return Date.UTC(day.getFullYear(),day.getMonth(),day.getDate())/86400000 + 719163;
+}
+export function ordered(pack) {
+  return pack.topics.flatMap(topic => pack.lessons.filter(unit => unit.topic === topic.id));
+}
+export function nextStudy(pack, finishes) {
+  return ordered(pack).find(unit => finishes[unit.id] === undefined &&
+    unit.prerequisites.every(id => finishes[id] !== undefined));
+}
+export function stageLabel(stage) {
+  return ({example:'Worked example',practice:'Practice',error:'Look for the error',revision:'Revision',self_check:'Self-check',drill:'Pencil drill',reflection:'Reflection'})[stage.kind] || 'Independent drawing';
+}
+export function dateLabel(ms) {
+  return new Date(ms).toLocaleDateString(undefined, {month:'short',day:'numeric',year:'numeric'});
+}
+export function pageLabel(page, pack) {
+  return page.caption || (page.paper_page != null ? 'Notebook page ' + page.paper_page : (pack.lessons.find(l => l.id===page.lesson_id)?.title || 'Drawing') + ' · ' + dateLabel(page.captured_at_ms));
+}
+export function plate(unit, asset, settings) {
+  const desc = (settings.leftHanded && asset.left_hand_description) || asset.description;
+  return el('figure',{class:'learning-plate'},
+    el('img',{src:unit.base+asset.path,alt:desc, decoding:'async',class:settings.leftHanded && asset.left_hand_description ? 'mirrored' : ''}),
+    el('figcaption',{},desc),
+    disclosure('Image credits',el('p',{},asset.attribution),el('p',{},asset.source),el('p',{},asset.rights)));
+}
+export function kit(pack) {
+  return disclosure('Drawing kit', el('dl',{class:'kit-list'},(pack.kit || []).map(row => [
+    el('dt',{},row.item), el('dd',{},row.reason)
+  ])));
+}
+export function linkedWords(ctx, unit, words) {
+  const text=oriented(unit,words,ctx.settings.leftHanded);
+  const terms=[];
+  for (const lesson of ctx.pack.lessons) for (const asset of lesson.assets)
+    for (const entry of asset.glossary || []) for (const term of [entry.term,...(entry.aliases || [])])
+      terms.push({term,canonical:entry.term});
+  const names = new Map(terms.map(t=>[t.term.toLowerCase(), t.canonical]));
+  if (!names.size) return text;
+  const alternatives = [...names.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const re = new RegExp('\\b('+alternatives.join('|')+')\\b','gi');
+  const output = document.createDocumentFragment();
+  let i=0;
+  // Link each term once so repeated words stay easy to read.
+  const linked=new Set();
+  for (const match of text.matchAll(re)) {
+    const canonical=names.get(match[0].toLowerCase());
+    if (linked.has(canonical)) continue;
+    output.append(text.slice(i,match.index),link(ctx,match[0],'/techniques/glossary/'+encodeURIComponent(canonical),'term-link'));
+    linked.add(canonical); i=match.index+match[0].length;
+  }
+  output.append(text.slice(i));
+  return output;
+}
