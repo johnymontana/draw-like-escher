@@ -94,7 +94,8 @@ export async function migrateLegacy(db,native,hook=async()=>{}) {
   const root=await navigator.storage.getDirectory();
   const previous=await marker(root);
   if(previous?.active)throw Error('The previously active OPFS catalog is missing. Recover it before opening this sketchbook.');
-  let journal=query(db,"MATCH (g:StudioGeneration) RETURN g.key AS generation,g.source AS source,g.format AS format");
+  let journal=query(db,"MATCH (g:StudioGeneration) RETURN g.key AS generation,g.source AS source,g.format AS format,g.published AS published");
+  if(journal.some(g=>g.published!=null))throw Error('A published generation exists without its active selector. Open recovery before saving.');
   if(journal.length>1 || (journal.length && (!previous || journal[0].generation!==previous.generation || journal[0].format!==version)))throw Error('Found an existing OPFS generation without a valid selector. Open recovery.');
   if(!journal.length && query(db,'MATCH(n) RETURN count(n) AS n')[0].n)throw Error('Existing sketchbook records have no valid migration journal. Open recovery.');
   const old=await openLegacy();
