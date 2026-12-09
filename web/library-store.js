@@ -156,7 +156,7 @@ function validateJudgment(j) {
     'Write what you observed on the page.'
   );
 }
-function validatePage(p) {
+export function validatePage(p) {
   required(
     p &&
       uuid.test(p.id) &&
@@ -454,7 +454,7 @@ export function evidence(pages, rehearsal = () => false) {
   }
   return skills;
 }
-const toBase64 = (bytes) => {
+export const toBase64 = (bytes) => {
   const parts = [];
   for (let off = 0; off < bytes.length; off += 24576)
     parts.push(btoa(String.fromCharCode(...bytes.subarray(off, off + 24576))));
@@ -481,6 +481,11 @@ export async function exportBook({ completedOnly = false } = {}) {
       photoKeys,
     };
   });
+  return createBookArchive(snap);
+}
+
+export async function createBookArchive(snap) {
+  snap.pages.forEach(validatePage);
   const media = {},
     requiredPhotos = new Set(snap.pages.filter((p) => p.media).map((p) => p.media.digest));
   required(

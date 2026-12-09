@@ -1475,6 +1475,7 @@ async function backup(ctx) {
     'Backup / restore',
     'Keep a portable copy of your drawings, original photos, checks and ordered edition. Linux and macOS can open the same .studio.json file.'
   );
+  ctx.root.append(link('Recover a previous sketchbook or unfinished drawings', '/sketchbook/recovery', ctx));
   const drafts = await transactionDrafts();
   if (drafts.length)
     ctx.root.append(
@@ -1595,6 +1596,7 @@ export async function renderLibrary(ctx) {
   if (view === 'recall') return recall(ctx);
   if (view === 'evidence') return skillEvidence(ctx);
   if (view === 'portfolio') return portfolio(ctx);
+  if (view === 'recovery') return (await import('./sketchbook-recovery.js')).showRecovery(ctx);
   if (view === 'backup') return backup(ctx);
   return drawers(ctx, null);
 }
