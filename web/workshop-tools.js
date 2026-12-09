@@ -55,7 +55,16 @@ export function seamDiagnosis(points, rotate) {
   return seams.length ? seams.length + ' unmatched edge segments. Follow the accented edges.' : 'Every edge of the center tile meets its neighbor.';
 }
 
+// Preserve the order of fast pen and keyboard edits across asynchronous storage commits.
+let tileWrites = Promise.resolve();
+function saveTile(change) {
+  const write = tileWrites.then(() => updateSetting('tileStudies', {}, change));
+  tileWrites = write.catch(() => {});
+  return write;
+}
+
 export async function tile(ctx) {
+  await tileWrites;
   const saved = await getSetting('tileStudies', {});
   if (ctx.signal.aborted) return;
   const host = mount(
@@ -73,7 +82,7 @@ export async function tile(ctx) {
     const draft = {points:structuredClone(points),rotate}, fingerprint=JSON.stringify(draft);
     if (previous === fingerprint) return;
     previous = fingerprint;
-    updateSetting('tileStudies', {}, (old) => ({...old,draft})).catch((error) => {
+    saveTile((old) => ({...old,draft})).catch((error) => {
       previous = null;
       ctx.notify(error.message);
     });
@@ -187,7 +196,7 @@ export async function tile(ctx) {
         button('Keep this construction', async () => {
           if (!points.length) return ctx.notify('Mark an outline first.');
           const entry = {id:crypto.randomUUID(), points:structuredClone(points), rotate};
-          await updateSetting('tileStudies', {}, (old) => ({
+          await saveTile((old) => ({
             ...old, alternatives:[...(old.alternatives || []),entry],
           }));
           if (!ctx.signal.aborted) showAlternatives((await getSetting('tileStudies', {})).alternatives || []);
