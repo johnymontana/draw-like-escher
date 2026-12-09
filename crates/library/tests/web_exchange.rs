@@ -41,6 +41,14 @@ fn logical_exchange_round_trips_the_desktop_release_fixture() -> Result<()> {
         std::fs::write(&framed_file, serde_json::to_vec(&framed)?)?;
         let bad_file = temp.path().join("invalid.studio.json");
         let bad_dir = temp.path().join("rejected");
+        let mut future = framed.clone();
+        future["version"] = serde_json::json!(99);
+        std::fs::write(&bad_file, serde_json::to_vec(&future)?)?;
+        let failure = Library::restore_exchange(bad_file.clone(), bad_dir.clone())
+            .await
+            .unwrap_err();
+        assert!(failure.to_string().contains("Unsupported sketchbook exchange"));
+        assert!(!bad_dir.exists());
         let mut bad = framed.clone();
         bad["settings"]["readerTrials"] = serde_json::json!([{
             "id":uuid::Uuid::new_v4(),"task":"Find the map","cards":[uuid::Uuid::new_v4()],"notes":[]
