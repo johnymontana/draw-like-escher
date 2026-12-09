@@ -103,74 +103,79 @@ try {
       },
     })
   ).sessionId;
-  await navigate('/');
-  assert.match(await body(), /Divide the page/);
-  await press('Record drawing');
-  await until(
-    () => js('return !!document.querySelector("dialog.book-capture[open]")'),
-    'Record form failed to open'
-  );
-  await press('Save drawing');
-  await until(async () => (await body()).includes('View saved page'), 'No save receipt');
-  await press('View saved page');
-  await until(
-    () => js('return location.pathname.includes("/sketchbook/page/")'),
-    'Saved sheet was not opened'
-  );
-  await navigate('/');
-  assert.match(await body(), /Your desk/i);
-  await navigate('/lesson/mug/see-table');
-  await until(
-    () => js('return !!navigator.serviceWorker.controller'),
-    'Service worker did not activate'
-  );
-  await press('Menu');
-  await press('Offline course');
-  await until(
-    () =>
-      js(
-        'return document.querySelector("dialog[open]").innerText.includes("Download full course")'
-      ),
-    'Offline menu unavailable'
-  );
-  await press('Download full course');
-  await until(async () => {
-    const t = await js('return document.querySelector("dialog[open]").innerText');
-    if (t.includes('try again.')) throw Error(t);
-    return !t.includes('Checking course availability');
-  }, 'Download status missing');
-  await until(
-    () =>
-      js(
-        'return document.querySelector("dialog[open]").innerText.includes("full course is available offline")'
-      ),
-    'Offline course failed to install',
-    120000
-  );
-  await press('Close');
-  await cdp('Network.enable');
-  await cdp('Network.emulateNetworkConditions', {
-    offline: true,
-    latency: 0,
-    downloadThroughput: 0,
-    uploadThroughput: 0,
-  });
-  await navigate('/lesson/mug/see-table');
-  assert.match(await body(), /handle/i);
-  await navigate('/bench/terrain');
-  assert.match(await body(), /Terrain profile/);
-  await navigate('/sketchbook');
-  assert.match(await body(), /1/);
-  const errors = (await call('/log', 'POST', { type: 'browser' })).filter(
-    (row) => row.level === 'SEVERE'
-  );
-  assert.deepEqual(
-    errors.map((e) => e.message),
-    []
-  );
-  console.log(
-    'Passed paper capture, page inspection, reopen, course download and offline deep links.'
-  );
+  if (process.argv.includes('--sketchbook')) {
+    const { checkSketchbookJourney } = await import('./sketchbook-journey.mjs');
+    await checkSketchbookJourney({ navigate, js, press, until, body, call });
+  } else {
+    await navigate('/');
+    assert.match(await body(), /Divide the page/);
+    await press('Record drawing');
+    await until(
+      () => js('return !!document.querySelector("dialog.book-capture[open]")'),
+      'Record form failed to open'
+    );
+    await press('Save drawing');
+    await until(async () => (await body()).includes('View saved page'), 'No save receipt');
+    await press('View saved page');
+    await until(
+      () => js('return location.pathname.includes("/sketchbook/page/")'),
+      'Saved sheet was not opened'
+    );
+    await navigate('/');
+    assert.match(await body(), /Your desk/i);
+    await navigate('/lesson/mug/see-table');
+    await until(
+      () => js('return !!navigator.serviceWorker.controller'),
+      'Service worker did not activate'
+    );
+    await press('Menu');
+    await press('Offline course');
+    await until(
+      () =>
+        js(
+          'return document.querySelector("dialog[open]").innerText.includes("Download full course")'
+        ),
+      'Offline menu unavailable'
+    );
+    await press('Download full course');
+    await until(async () => {
+      const t = await js('return document.querySelector("dialog[open]").innerText');
+      if (t.includes('try again.')) throw Error(t);
+      return !t.includes('Checking course availability');
+    }, 'Download status missing');
+    await until(
+      () =>
+        js(
+          'return document.querySelector("dialog[open]").innerText.includes("full course is available offline")'
+        ),
+      'Offline course failed to install',
+      120000
+    );
+    await press('Close');
+    await cdp('Network.enable');
+    await cdp('Network.emulateNetworkConditions', {
+      offline: true,
+      latency: 0,
+      downloadThroughput: 0,
+      uploadThroughput: 0,
+    });
+    await navigate('/lesson/mug/see-table');
+    assert.match(await body(), /handle/i);
+    await navigate('/bench/terrain');
+    assert.match(await body(), /Terrain profile/);
+    await navigate('/sketchbook');
+    assert.match(await body(), /1/);
+    const errors = (await call('/log', 'POST', { type: 'browser' })).filter(
+      (row) => row.level === 'SEVERE'
+    );
+    assert.deepEqual(
+      errors.map((e) => e.message),
+      []
+    );
+    console.log(
+      'Passed paper capture, page inspection, reopen, course download and offline deep links.'
+    );
+  }
 } finally {
   if (sid) await call('', 'DELETE').catch(() => {});
   driver.kill();
