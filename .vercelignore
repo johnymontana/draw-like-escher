@@ -22,3 +22,10 @@ web/tests/**
 !crates/coach/
 !crates/coach/rubrics/
 !crates/coach/rubrics/*.md
+
+web/node_modules/**
+!crates/library/
+!crates/library/queries/
+!crates/library/queries/*.cypher
+!packaging/
+!packaging/Relate-LICENSE.txt

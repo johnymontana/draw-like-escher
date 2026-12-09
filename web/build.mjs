@@ -119,6 +119,24 @@ export async function build(output = defaultOutput) {
       if (!assets.some((asset) => asset.url === '/' + name))
         throw Error('Missing required web module ' + name);
     }
+    const engine = path.join(web, 'node_modules/@relate/relate-wasm');
+    const enginePackage = await parse(path.join(engine, 'package.json'));
+    const lock = await parse(path.join(web, 'package-lock.json'));
+    if (enginePackage.version !== lock.packages['node_modules/@relate/relate-wasm'].version)
+      throw Error('Install the locked Relate runtime with npm ci --prefix web.');
+    for (const name of ['relate.js', 'relate_bg.wasm', 'trap.js', 'envelope.js'])
+      await emit('/relate/' + name, await readFile(path.join(engine, name)));
+    for (const file of await files(path.join(engine, 'snippets'))) {
+      if (path.extname(file) === '.js')
+        await emit('/relate/' + path.relative(engine, file).split(path.sep).join('/'), await readFile(file));
+    }
+    await emit('/relate/LICENSE.txt', await readFile(path.join(project, 'packaging/Relate-LICENSE.txt')));
+    const queryDir = path.join(project, 'crates/library/queries');
+    const queries = {};
+    for (const name of (await readdir(queryDir)).sort())
+      if (name.endsWith('.cypher'))
+        queries[path.basename(name, '.cypher')] = (await readFile(path.join(queryDir, name), 'utf8')).trim();
+    await emit('/data/library-queries.json', JSON.stringify(queries));
     const nativeAssets = path.join(project, 'crates/studio/assets');
     for (const file of await files(path.join(nativeAssets, 'fonts'))) {
       if (/\.(ttf|txt)$/.test(file))
