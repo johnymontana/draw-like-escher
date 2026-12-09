@@ -19,6 +19,7 @@ A temporary preview can expire and each preview has a separate browser storage o
 ## Verify a candidate
 
 ```sh
+npm ci --prefix web --ignore-scripts
 node web/build.mjs
 npm --prefix web test
 npm --prefix web start

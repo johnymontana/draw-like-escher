@@ -32,3 +32,5 @@ __pycache__/
 
 # Local Vercel linkage
 /.vercel/
+
+/web/node_modules/

@@ -1,10 +1,16 @@
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { defaultOutput } from './build.mjs';
 
+const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+const headerRules = config.headers.map(({ source, headers }) => ({
+  route: new RegExp('^' + source + '$'),
+  headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),
+}));
 const types = {
+  '.wasm': 'application/wasm',
   '.js': 'text/javascript',
   '.json': 'application/json',
   '.css': 'text/css',
@@ -48,6 +54,7 @@ http
         'Content-Type': types[path.extname(file)] || 'application/octet-stream',
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'no-cache',
+        ...Object.assign({}, ...headerRules.filter((rule) => rule.route.test(route)).map((rule) => rule.headers)),
       });
       if (req.method === 'HEAD') res.end();
       else

@@ -11,6 +11,7 @@ The web studio and desktop programs use the same authored course. Open an exerci
 From the repository root, Node.js 22 or newer can build and serve the web application.
 
 ```sh
+npm ci --prefix web --ignore-scripts
 npm --prefix web run build
 npm --prefix web start
 ```
