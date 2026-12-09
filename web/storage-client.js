@@ -42,7 +42,7 @@ export async function graphTransaction(names, mode, action) {
         return [...rows].sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0);
       }
       function edit(key,value,remove=false) {
-        if (!write || name === 'state') throw Error('This record is read-only.');
+        if (!write || (name === 'state' && key === 'revision')) throw Error('This record is read-only.');
         if (typeof key !== 'string' || !key.length) throw Error('Missing sketchbook key.');
         edits.set(key,{table:name,key,...(remove?{remove:true}:{value})});
         return key;

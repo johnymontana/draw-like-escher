@@ -1,6 +1,6 @@
 // Only the dedicated storage worker owns this connection. The generation prefix
 // allows a complete replacement to be verified before publishing the catalog.
-export const tableNames = ['pages', 'settings', 'drafts', 'originals'];
+export const tableNames = ['pages', 'settings', 'drafts', 'originals', 'state'];
 export const storageVersion = 1;
 
 export function query(db, text, params = {}) {

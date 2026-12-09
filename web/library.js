@@ -14,12 +14,24 @@ import {
   offeredPage,
   saveDrawing,
   answerCheck,
+  saveComparison,
+  editPage,
+  deletionPreview,
+  deletePage,
+  getOriginal,
   evidence,
   isPracticeOnly,
   exportBook,
   inspectBook,
   restoreBook,
 } from './library-store.js';
+import {
+  compareOrder,
+  comparisonEligibility,
+  checkLabel,
+  supportingCriteria,
+  pictureIdentity,
+} from './page-records.js';
 import { inspectPhoto, detectCorners, validCorners } from './library-photo.js';
 
 function node(tag, text, cls) {
@@ -123,6 +135,16 @@ const outcomes = [
 function statusText(j) {
   return outcomes.find(([v]) => v === j.outcome)?.[1] || j.outcome;
 }
+function description(j) {
+  const source = sourceLabels.find(([id]) => id === j.source)?.[1] || 'Assessor unknown';
+  const when =
+    j.checked_at_ms == null
+      ? 'Assessment date unknown'
+      : new Date(j.checked_at_ms).toLocaleString();
+  return [source, when, j.previous_image && 'Checked against the previous image']
+    .filter(Boolean)
+    .join(' · ');
+}
 function judgmentFields(j, prompt, required = false) {
   const out = choice(
     required ? outcomes.slice(1) : outcomes,
@@ -142,113 +164,11 @@ function judgmentFields(j, prompt, required = false) {
   };
 }
 
-export async function openCapture(ctx, { lesson, exercise, onSaved }) {
-  if (document.querySelector('dialog.book-capture')) return;
-  const key = [lesson.id, lesson.version, exercise?.id || lesson.transfer.id].join('/');
-  const existing = await getDraft(key);
-  const draft = existing || {
-    page: newDrawing(lesson, exercise, await offeredPage()),
-    photo: null,
-  };
-  if (ctx.signal.aborted || document.querySelector('dialog.book-capture')) return;
-  const dialog = node('dialog', null, 'book-capture'),
-    form = block('book-form');
-  const previous = document.activeElement;
-  const status = node('p', null, 'book-muted');
-  status.setAttribute('role', 'status');
-  const heading = node('h2', 'Record your drawing');
-  heading.id = 'capture-heading';
-  dialog.setAttribute('aria-labelledby', heading.id);
-  const page = input(draft.page.paper_page),
-    loose = node('input');
-  loose.type = 'checkbox';
-  loose.checked = draft.page.paper_page == null;
-  page.disabled = loose.checked;
-  const caption = input(draft.page.caption === lesson.title ? '' : draft.page.caption);
-  caption.placeholder = lesson.title;
-  const file = node('input');
-  file.type = 'file';
-  file.accept = 'image/png,image/jpeg';
-  const photoArea = block('book-photo-edit'),
-    details = node('details');
-  const check = judgmentFields(draft.page.judgment, draft.page.criterion_prompt);
-  let pickCriterion = null;
-  if (lesson.criteria.length > 1) {
-    const options = choice(
-      lesson.criteria.map((c) => [
-        c.id,
-        ctx.pack?.skills?.find((s) => s.id === c.skill)?.title || c.skill,
-      ]),
-      draft.page.criterion_id
-    );
-    options.onchange = () => {
-      const c = lesson.criteria.find((c) => c.id === options.value);
-      Object.assign(draft.page, {
-        criterion_id: c.id,
-        criterion_prompt: c.prompt,
-        skill_id: c.skill,
-      });
-      check.el.querySelector('p').textContent = c.prompt;
-      persist();
-    };
-    pickCriterion = field(
-      lesson.id === 'atlas-block' && !draft.page.practice_only
-        ? 'Panel to check'
-        : 'Skill to check',
-      options
-    );
-  }
-  details.append(node('summary', 'Optional drawing check'));
-  if (pickCriterion && (lesson.id !== 'atlas-block' || draft.page.practice_only))
-    details.append(pickCriterion);
-  details.append(check.el);
-  let queue = Promise.resolve(),
-    validation = Promise.resolve(),
-    sequence = 0,
-    saving = false,
-    anchorURL,
-    draftVersion = existing?.edit_version || 0;
-  function sync() {
-    draft.page.caption = caption.value.trim() || lesson.title;
-    draft.page.paper_page = loose.checked ? null : page.value.trim() || null;
-    draft.page.judgment = check.value();
-  }
-  function persist() {
-    sync();
-    const snapshot = structuredClone(draft);
-    queue = queue
-      .catch(() => {})
-      .then(async () => {
-        draftVersion = await putDraft(key, snapshot, draftVersion);
-      });
-    queue.catch((error) => {
-      message(dialog, error.message);
-      if (!dialog.querySelector('[data-leave]')) {
-        const leave = button('Close without saving these edits', cleanup);
-        leave.dataset.leave = '';
-        form.append(leave);
-      }
-    });
-    return queue;
-  }
-  function cleanup() {
-    if (!dialog.isConnected) return;
+function photoEditor({ draft, dialog, photoArea, file, persist }) {
+  let anchorURL;
+  function release() {
     if (anchorURL) URL.revokeObjectURL(anchorURL);
-    ctx.signal.removeEventListener('abort', cleanup);
-    dialog.close();
-    dialog.remove();
-    if (previous?.isConnected) previous.focus();
-  }
-  async function cancel() {
-    if (saving) return;
-    saving = true;
-    try {
-      await validation;
-      await queue;
-      cleanup();
-    } finally {
-      saving = false;
-    }
+    anchorURL = null;
   }
   async function previewPhoto() {
     if (anchorURL) {
@@ -371,6 +291,140 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     photoArea.append(frame, instructions, markerFields, controls);
     markers();
   }
+  return { preview: previewPhoto, release };
+}
+
+export async function openCapture(ctx, { lesson, exercise, onSaved }) {
+  if (document.querySelector('dialog.book-capture')) return;
+  const key = [lesson.id, lesson.version, exercise?.id || lesson.transfer.id].join('/');
+  const existing = await getDraft(key);
+  const draft = existing || {
+    page: newDrawing(lesson, exercise, await offeredPage()),
+    photo: null,
+  };
+  if (ctx.signal.aborted || document.querySelector('dialog.book-capture')) return;
+  const dialog = node('dialog', null, 'book-capture'),
+    form = block('book-form');
+  const previous = document.activeElement;
+  const status = node('p', null, 'book-muted');
+  status.setAttribute('role', 'status');
+  const heading = node('h2', 'Record your drawing');
+  heading.id = 'capture-heading';
+  dialog.setAttribute('aria-labelledby', heading.id);
+  const page = input(draft.page.paper_page),
+    loose = node('input');
+  loose.type = 'checkbox';
+  loose.checked = draft.page.paper_page == null;
+  page.disabled = loose.checked;
+  const observedDate = input(draft.page.observation_date);
+  observedDate.type = 'date';
+  const caption = input(draft.page.caption === lesson.title ? '' : draft.page.caption);
+  caption.placeholder = lesson.title;
+  const file = node('input');
+  file.type = 'file';
+  file.accept = 'image/png,image/jpeg';
+  const photoArea = block('book-photo-edit'),
+    details = node('details');
+  const check = judgmentFields(draft.page.judgment, draft.page.criterion_prompt);
+  let pickCriterion = null;
+  const step = exercise || lesson.transfer;
+  const support = supportingCriteria(lesson, step);
+  if (lesson.criteria.length > 1 && support.length === 0) {
+    const options = choice(
+      lesson.criteria.map((c) => [c.id, checkLabel(c) + ' · ' + c.prompt]),
+      draft.page.criterion_id
+    );
+    options.onchange = () => {
+      const c = lesson.criteria.find((c) => c.id === options.value);
+      Object.assign(draft.page, {
+        criterion_id: c.id,
+        criterion_prompt: c.prompt,
+        criterion_label: checkLabel(c),
+        skill_id: c.skill,
+      });
+      check.el.querySelector('p').textContent = c.prompt;
+      details.querySelector('h3').textContent = checkLabel(c);
+      persist();
+    };
+    pickCriterion = field(
+      lesson.id === 'atlas-block' && !draft.page.practice_only
+        ? 'Panel to check'
+        : 'Skill to check',
+      options
+    );
+  }
+  details.append(node('summary', 'Optional drawing check'));
+  if (pickCriterion && (lesson.id !== 'atlas-block' || draft.page.practice_only))
+    details.append(pickCriterion);
+  details.append(
+    node('h3', draft.page.criterion_label || checkLabel({ id: draft.page.criterion_id })),
+    check.el
+  );
+  const supporting = support.map((c) => {
+    const saved = draft.page.supporting_checks?.find((v) => v.criterion_id === c.id) || {
+      criterion_id: c.id,
+      criterion_label: checkLabel(c),
+      criterion_prompt: c.prompt,
+      skill_id: c.skill,
+      judgment: { source: 'self-review', outcome: 'unreviewed', observation: '' },
+    };
+    const fields = judgmentFields(saved.judgment, c.prompt);
+    details.append(node('h3', checkLabel(c)), fields.el);
+    return { saved, fields };
+  });
+  if (supporting.length) draft.page.supporting_checks = supporting.map(({ saved }) => saved);
+  let queue = Promise.resolve(),
+    validation = Promise.resolve(),
+    sequence = 0,
+    saving = false,
+    draftVersion = existing?.edit_version || 0;
+  function sync() {
+    draft.page.caption = caption.value.trim() || lesson.title;
+    draft.page.paper_page = loose.checked ? null : page.value.trim() || null;
+    draft.page.judgment = check.value();
+    if (observedDate.value) draft.page.observation_date = observedDate.value;
+    else delete draft.page.observation_date;
+    for (const { saved, fields } of supporting) saved.judgment = fields.value();
+  }
+  function persist() {
+    sync();
+    const snapshot = structuredClone(draft);
+    queue = queue
+      .catch(() => {})
+      .then(async () => {
+        draftVersion = await putDraft(key, snapshot, draftVersion);
+      });
+    queue.catch((error) => {
+      message(dialog, error.message);
+      if (!dialog.querySelector('[data-leave]')) {
+        const leave = button('Close without saving these edits', cleanup);
+        leave.dataset.leave = '';
+        form.append(leave);
+      }
+    });
+    return queue;
+  }
+  function cleanup() {
+    if (!dialog.isConnected) return;
+    editor.release();
+    ctx.signal.removeEventListener('abort', cleanup);
+    dialog.close();
+    dialog.remove();
+    if (previous?.isConnected) previous.focus();
+  }
+  async function cancel() {
+    if (saving) return;
+    saving = true;
+    try {
+      await validation;
+      await queue;
+      cleanup();
+    } finally {
+      saving = false;
+    }
+  }
+  const editor = photoEditor({ draft, dialog, photoArea, file, persist });
+  const previewPhoto = editor.preview;
   async function selectPhoto(blob) {
     const current = ++sequence;
     try {
@@ -412,6 +466,12 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     try {
       await validation;
       await persist();
+      const answered = [
+        draft.page.judgment,
+        ...(draft.page.supporting_checks || []).map((c) => c.judgment),
+      ];
+      for (const answer of answered)
+        if (answer.outcome !== 'unreviewed') answer.checked_at_ms ??= Date.now();
       const p = await saveDrawing(key, draft.page, draft.photo, draftVersion);
       cleanup();
       if (onSaved) await onSaved(p);
@@ -439,10 +499,15 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     form,
     heading,
     node('p', lesson.title, 'book-muted'),
-    node('p', 'Your drawing and photo stay in this browser on this site. Export a copy from Sketchbook → Backup / restore to keep it elsewhere.', 'book-muted'),
+    node(
+      'p',
+      'Your drawing and photo stay in this browser on this site. Export a copy from Sketchbook → Backup / restore to keep it elsewhere.',
+      'book-muted'
+    ),
     field('Notebook page', page),
     field('Loose sheet · no page number', loose),
     field('Caption', caption),
+    field('Date observed (optional)', observedDate),
     lesson.id === 'atlas-block' && !draft.page.practice_only && pickCriterion,
     field('Photo of your page (optional)', file),
     photoArea,
@@ -458,7 +523,11 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
         try {
           await validation;
           await queue.catch(() => {});
-          if (draftVersion && !window.confirm('Discard this unfinished drawing and its attached photo?')) return;
+          if (
+            draftVersion &&
+            !window.confirm('Discard this unfinished drawing and its attached photo?')
+          )
+            return;
           await deleteDraft(key, draftVersion);
           cleanup();
         } finally {
@@ -605,7 +674,12 @@ async function drawers(ctx, chooser) {
   const actions = block('book-actions');
   if (chooser && selected && pages.length === 1) {
     const exercisePath = '/lesson/' + selected.lesson_id + '/' + selected.exercise_id;
-    root.append(node('p', 'Comparison takes two drawings. Draw this study again and record the second attempt.'));
+    root.append(
+      node(
+        'p',
+        'Comparison takes two drawings. Draw this study again and record the second attempt.'
+      )
+    );
     actions.append(link('Draw this study again', exercisePath, ctx));
   }
   if (!chooser && pages.length)
@@ -640,9 +714,19 @@ async function drawers(ctx, chooser) {
       : chooser && selected && pages.length === 1
         ? 'Your first page is saved.'
         : pages.length
-        ? 'No drawings match these filters.'
-        : 'Draw on paper, then choose Record drawing on the Easel.';
+          ? 'No drawings match these filters.'
+          : 'Draw on paper, then choose Record drawing on the Easel.';
     pageList(results, filtered, ctx, select);
+    if (
+      selected &&
+      filtered.length &&
+      filtered.every(
+        (p) => !comparisonEligibility(selected, p, (page) => isPracticeOnly(page, ctx.pack))
+      )
+    ) {
+      status.textContent +=
+        '. These pairs can take a general observation. A criterion-linked note needs two eligible studies of the same skill.';
+    }
     const url = new URL(location.href),
       q = new URLSearchParams();
 
@@ -657,6 +741,160 @@ async function drawers(ctx, chooser) {
   };
   filter();
 }
+async function editSaved(ctx, page) {
+  const draft = { page: structuredClone(page), photo: await getOriginal(page) };
+  if (ctx.signal.aborted) return;
+  const original = draft.photo,
+    dialog = node('dialog', null, 'book-capture'),
+    form = block('book-form');
+  dialog.setAttribute('aria-label', 'Edit saved page');
+  const caption = input(page.caption),
+    paper = input(page.paper_page),
+    dateField = input(page.observation_date);
+  dateField.type = 'date';
+  const file = node('input'),
+    photoArea = block('book-photo-edit');
+  file.type = 'file';
+  file.accept = 'image/jpeg,image/png';
+  const editor = photoEditor({ draft, dialog, photoArea, file, persist: () => {} });
+  let sequence = 0,
+    validation = Promise.resolve();
+  const opener = document.activeElement;
+  function close() {
+    editor.release();
+    dialog.close();
+    dialog.remove();
+    ctx.signal.removeEventListener('abort', close);
+    if (opener?.isConnected) opener.focus();
+  }
+  ctx.signal.addEventListener('abort', close, { once: true });
+  dialog.oncancel = (e) => {
+    e.preventDefault();
+    close();
+  };
+  file.onchange = () => {
+    const value = file.files[0],
+      current = ++sequence;
+    if (!value) return;
+    validation = (async () => {
+      await inspectPhoto(value);
+      if (current !== sequence || !dialog.isConnected) return;
+      draft.photo = value;
+      draft.page.framing = null;
+      await editor.preview();
+    })();
+    validation.catch((e) => message(dialog, e.message));
+  };
+  form.append(
+    node('h2', 'Edit saved page'),
+    field('Caption', caption),
+    field('Notebook page', paper),
+    field('Date observed (optional)', dateField),
+    field('Replace or attach photo', file),
+    photoArea,
+    node(
+      'p',
+      'Changing the photo or its framing keeps earlier observations labelled with the previous image.'
+    ),
+    push(
+      block('book-actions'),
+      button(
+        'Save page changes',
+        async () => {
+          await validation;
+          await editPage(
+            page,
+            {
+              caption: caption.value.trim(),
+              paper_page: paper.value.trim() || null,
+              observation_date: dateField.value || null,
+              framing: draft.page.framing,
+            },
+            draft.photo === original ? undefined : draft.photo
+          );
+          close();
+          await ctx.refresh();
+        },
+        true
+      ),
+      button('Cancel editing', close)
+    )
+  );
+  document.body.append(dialog);
+  dialog.append(form);
+  dialog.showModal();
+  caption.focus();
+  await editor.preview();
+}
+async function confirmDelete(ctx, page) {
+  const { revision, shared, counts } = await deletionPreview(page.id);
+  if (ctx.signal.aborted) return;
+  const dialog = node('dialog', null, 'book-capture'),
+    form = block('book-form'),
+    opener = document.activeElement;
+  dialog.setAttribute('aria-label', 'Delete saved drawing');
+  const close = () => {
+    dialog.close();
+    dialog.remove();
+    ctx.signal.removeEventListener('abort', close);
+    if (opener?.isConnected) opener.focus();
+  };
+  ctx.signal.addEventListener('abort', close, { once: true });
+  dialog.oncancel = (e) => {
+    e.preventDefault();
+    close();
+  };
+  form.append(
+    node('h2', 'Delete “' + bookTitle(page) + '”?'),
+    node(
+      'p',
+      'This removes the drawing and its checks from this sketchbook. Independent backups remain yours.'
+    )
+  );
+  const names = {
+    edition: 'Edition places',
+    flows: 'Paper flows',
+    comparisons: 'Light table notes',
+    revisionNotes: 'Revision notes',
+    coachReviews: 'Reviews',
+    coachRevisions: 'Revision links',
+    readerNotes: 'Reader notes',
+    reviewExchange: 'Review requests',
+    readerTrials: 'Reader trials',
+  };
+  const list = node('ul');
+  for (const [k, n] of Object.entries(counts))
+    list.append(node('li', (names[k] || k) + ' affected: ' + n));
+  form.append(
+    list,
+    node(
+      'p',
+      page.media
+        ? shared
+          ? 'The shared original remains with the other drawing.'
+          : 'The unshared original photo will be removed.'
+        : 'This page has no original photo.'
+    )
+  );
+  const cancel = button('Keep drawing', close);
+  form.append(
+    push(
+      block('book-actions'),
+      cancel,
+      button('Delete this drawing', async () => {
+        await deletePage(page.id, revision);
+        close();
+        ctx.notify('Drawing deleted.');
+        await ctx.go('/sketchbook', { replace: true });
+      })
+    )
+  );
+  dialog.append(form);
+  document.body.append(dialog);
+  dialog.showModal();
+  cancel.focus();
+}
+
 async function saved(ctx, id) {
   const p = await getPage(id);
   if (ctx.signal.aborted) return;
@@ -669,7 +907,14 @@ async function saved(ctx, id) {
   title(
     root,
     bookTitle(p),
-    [p.paper_page ? 'Notebook page ' + p.paper_page : 'Loose sheet', date(p), p.mode].join(' · ')
+    [
+      p.paper_page ? 'Notebook page ' + p.paper_page : 'Loose sheet',
+      'Recorded ' + date(p),
+      p.observation_date && 'Observed ' + p.observation_date,
+      p.mode,
+    ]
+      .filter(Boolean)
+      .join(' · ')
   );
   const frame = block('book-study-image');
   root.append(frame);
@@ -677,24 +922,48 @@ async function saved(ctx, id) {
   const area = block('panel book-check');
   area.append(
     node('h2', 'Drawing check'),
+    node('h3', p.criterion_label || checkLabel({ id: p.criterion_id })),
     node('p', p.criterion_prompt),
     node('strong', statusText(p.judgment)),
+    node('p', description(p.judgment)),
     node('p', p.judgment.observation)
   );
+  area.querySelector('h2').tabIndex = -1;
   if (isPracticeOnly(p, ctx.pack))
     area.append(
       node('p', 'Practice-only drawing. You can answer this check for practice.', 'book-muted')
     );
+  for (const c of p.supporting_checks || []) {
+    area.append(
+      node('h3', c.criterion_label),
+      node('p', c.criterion_prompt),
+      node('p', statusText(c.judgment) + ' · ' + description(c.judgment)),
+      node('p', c.judgment.observation)
+    );
+  }
+  if (p.judgment.previous_image || p.supporting_checks?.some((c) => c.judgment.previous_image)) {
+    area.append(
+      node(
+        'p',
+        'Photo or framing has changed since a previous assessment. Check the current image before drawing conclusions.'
+      )
+    );
+  }
   if (p.previous_answers?.length) {
     const d = node('details');
     d.append(node('summary', 'Earlier answers'));
-    for (const j of p.previous_answers) d.append(node('p', statusText(j) + ' · ' + j.observation));
+    for (const j of p.previous_answers)
+      d.append(node('p', statusText(j) + ' · ' + description(j) + ' · ' + j.observation));
     area.append(d);
   }
-  if (['unreviewed', 'uncertain'].includes(p.judgment.outcome))
+  if (p.judgment.outcome !== 'not-observed')
     area.append(
       button(
-        p.judgment.outcome === 'uncertain' ? 'Reassess this check' : 'Answer the check',
+        p.judgment.outcome === 'observed'
+          ? 'Correct this check'
+          : p.judgment.outcome === 'uncertain'
+            ? 'Reassess this check'
+            : 'Answer the check',
         () => {
           const fields = judgmentFields(p.judgment, p.criterion_prompt, true);
           area.replaceChildren(
@@ -704,12 +973,17 @@ async function saved(ctx, id) {
               'Keep answer',
               async () => {
                 await answerCheck(id, p.judgment, fields.value());
-                ctx.refresh();
+                await ctx.refresh();
+                document.querySelector('.book-check h2')?.focus();
               },
               true
             ),
-            button('Cancel', () => ctx.refresh())
+            button('Cancel', async () => {
+              await ctx.refresh();
+              document.querySelector('.book-check button')?.focus();
+            })
           );
+          fields.el.querySelector('select')?.focus();
         }
       )
     );
@@ -729,18 +1003,13 @@ async function saved(ctx, id) {
     area,
     push(
       block('book-actions'),
-      button(
-        'Compare with another drawing',
-        () =>
-          ctx.go(
-            '/sketchbook/choose/' + id
-          ),
-        true
-      ),
+      button('Compare with another drawing', () => ctx.go('/sketchbook/choose/' + id), true),
       button(included ? 'Remove from edition' : 'Add to edition', async () => {
         await editEdition(id, included ? 'remove' : 'add');
         ctx.refresh();
       }),
+      button('Edit saved page', () => editSaved(ctx, p)),
+      button('Delete drawing…', () => confirmDelete(ctx, p)),
       link('Measure a proportion', '/bench/measure?page=' + id, ctx),
       link('Review this drawing', '/bench/review?page=' + id, ctx),
       link('Portfolio', '/sketchbook/portfolio', ctx),
@@ -753,20 +1022,20 @@ async function compare(ctx, ids) {
   if (ctx.signal.aborted) return;
   if (pages.some((p) => !p) || pages[0].id === pages[1].id)
     throw Error('Choose two different saved drawings.');
-  const [early, late] = pages.sort(
-    (a, b) => a.captured_at_ms - b.captured_at_ms || a.id.localeCompare(b.id)
-  );
+  const order = compareOrder(...pages);
+  const [early, late] = order.pages;
   const { root } = ctx;
   title(root, 'Light table');
+  root.append(node('p', order.basis, 'book-muted'));
   const images = block('book-pair');
-  for (const p of pages) {
+  for (const p of order.pages) {
     const f = node('figure'),
       art = block('book-study-image');
     push(f, art, node('figcaption', pageTitle(p)));
     images.append(f);
   }
   root.append(images);
-  pages.forEach((p, i) => void showPhoto(images.children[i].firstChild, p, ctx));
+  order.pages.forEach((p, i) => void showPhoto(images.children[i].firstChild, p, ctx));
   if (pages.every((p) => p.media)) {
     const modes = [
       ['split', 'Split'],
@@ -845,9 +1114,14 @@ async function compare(ctx, ids) {
         'book-muted'
       )
     );
-  const notes = (await getSetting('revisionNotes', [])).filter(
-    (n) => n.earlier === early.id && n.later === late.id
+  const notes = [
+    ...(await getSetting('revisionNotes', [])),
+    ...(await getSetting('comparisons', [])),
+  ].filter(
+    (n) => [n.earlier, n.later].includes(early.id) && [n.earlier, n.later].includes(late.id)
   );
+  const eligible = comparisonEligibility(early, late, (page) => isPracticeOnly(page, ctx.pack));
+  let marker = null;
   if (ctx.signal.aborted) return;
   const reflection = input('', true),
     check = block('panel book-check');
@@ -863,9 +1137,7 @@ async function compare(ctx, ids) {
     ],
     ''
   );
-  starters.onchange = () => {
-    reflection.value = starters.value;
-  };
+
   const predict = push(
     block('book-fields'),
     field('What did you notice?', starters),
@@ -891,12 +1163,12 @@ async function compare(ctx, ids) {
       pin.style.left = x.value + '%';
       pin.style.top = y.value + '%';
       pin.hidden = false;
-      reflection.value =
-        'I marked a changed edge on the later drawing, ' +
-        x.value +
-        '% from the left and ' +
-        y.value +
-        '% from the top.';
+      marker = {
+        page: late.id,
+        x: Number(x.value) / 100,
+        y: Number(y.value) / 100,
+        image: pictureIdentity(late),
+      };
     };
     target.onclick = (e) => {
       const box = pic.querySelector('img')?.getBoundingClientRect();
@@ -926,39 +1198,35 @@ async function compare(ctx, ids) {
     () => {
       if (!reflection.value.trim())
         throw Error('Write what changed on paper before revealing the check.');
-      const note = reflection.value.trim();
-      predict.replaceWith(node('blockquote', note));
       observe.remove();
       check.append(node('h3', 'Check the later drawing'), node('p', comparison));
-      if (early.skill_id === late.skill_id)
-        check.append(
-          button(
-            'Keep this note',
-            async () => {
-              await updateSetting('revisionNotes', [], (rows) => [
-                ...rows,
-                {
-                  id: crypto.randomUUID(),
-                  earlier: early.id,
-                  later: late.id,
-                  skill: late.skill_id,
-                  criterion_key: [late.lesson_id, late.version, late.criterion_id].join('/'),
-                  reflection: note,
-                  comparison,
-                  model: null,
-                  model_artifacts: null,
-                },
-              ]);
-              ctx.refresh();
-            },
-            true
-          )
-        );
-      else
-        check.append(
-          node('p', 'Choose two studies of the same skill to keep a criterion-linked comparison.')
-        );
-      if (early.skill_id === late.skill_id && early.media && late.media)
+      const noteId = crypto.randomUUID();
+      check.append(
+        button(
+          'Keep this note',
+          async () => {
+            const note = reflection.value.trim();
+            if (!note) throw Error('Write an observation before saving.');
+            await saveComparison(early, late, {
+              id: noteId,
+              earlier: early.id,
+              later: late.id,
+              kind: eligible ? 'criterion' : 'general',
+              criterion_key: eligible
+                ? [late.lesson_id, late.version, late.criterion_id].join('/')
+                : null,
+              reflection: note,
+              comparison,
+              starter: starters.value,
+              marker,
+            });
+            ctx.notify('Comparison saved.');
+            await ctx.refresh();
+          },
+          true
+        )
+      );
+      if (eligible && early.media && late.media && early.captured_at_ms <= late.captured_at_ms)
         check.append(
           link(
             'Review this revision',
@@ -966,17 +1234,46 @@ async function compare(ctx, ids) {
             ctx
           )
         );
-      if (notes.length) {
-        const history = node('details');
-        history.append(node('summary', 'Earlier comparison notes'));
-        for (const n of notes)
-          push(history, node('blockquote', n.reflection), node('p', n.comparison, 'book-muted'));
-        check.append(history);
-      }
     },
     true
   );
-  push(check, node('h2', 'What changed between the drawings?'), predict, observe);
+  push(
+    check,
+    node('h2', 'What changed between the drawings?'),
+    node(
+      'p',
+      eligible
+        ? 'These pages share a skill. You can keep a criterion-linked observation.'
+        : 'Keep a general observation for these pages. It does not count as skill evidence.'
+    ),
+    predict,
+    observe
+  );
+  if (notes.length) {
+    const history = node('details');
+    history.append(node('summary', 'Earlier comparison notes'));
+    for (const n of notes) {
+      push(
+        history,
+        node('blockquote', n.reflection),
+        n.starter && node('p', n.starter),
+        n.marker &&
+          node(
+            'p',
+            'Marked at ' +
+              Math.round(n.marker.x * 100) +
+              '% across, ' +
+              Math.round(n.marker.y * 100) +
+              '% down' +
+              (n.marker.image !== pictureIdentity(pages.find((p) => p.id === n.marker.page))
+                ? ' on a previous image.'
+                : '.')
+          ),
+        node('p', n.comparison, 'book-muted')
+      );
+    }
+    check.append(history);
+  }
   const returnPath = '/sketchbook';
   push(
     root,
@@ -1110,7 +1407,13 @@ async function portfolio(ctx) {
     );
   const change = async (id, c) => {
     await editEdition(id, c);
-    ctx.refresh();
+    await ctx.refresh();
+    const row = document.querySelector('[data-edition-page="' + id + '"]');
+    const focus =
+      row?.querySelector('button:not([disabled])') ||
+      document.querySelector('.book-grid button') ||
+      document.querySelector('.book-view a');
+    focus?.focus();
   };
   for (const [i, id] of edition.entries()) {
     const p = byId.get(id);
@@ -1119,9 +1422,11 @@ async function portfolio(ctx) {
       later = button('Later', () => change(id, 1));
     earlier.disabled = i === 0;
     later.disabled = i === edition.length - 1;
+    const row = block('book-edition-row');
+    row.dataset.editionPage = id;
     ctx.root.append(
       push(
-        block('book-edition-row'),
+        row,
         link(i + 1 + '. ' + pageTitle(p), pathFor(id), ctx),
         earlier,
         later,
@@ -1171,7 +1476,13 @@ async function backup(ctx) {
     'Keep a portable copy of your drawings, original photos, checks and ordered edition. Linux and macOS can open the same .studio.json file.'
   );
   const drafts = await transactionDrafts();
-  if (drafts.length) ctx.root.append(node('p', 'Your backup contains completed drawings. Unfinished drawings and their photos stay here; resume or discard them below.'));
+  if (drafts.length)
+    ctx.root.append(
+      node(
+        'p',
+        'Your backup contains completed drawings. Unfinished drawings and their photos stay here; resume or discard them below.'
+      )
+    );
   ctx.root.append(
     button(
       drafts.length ? 'Export completed drawings' : 'Export sketchbook',
@@ -1271,7 +1582,11 @@ export async function renderLibrary(ctx) {
     const clean = new URL(location.href);
     clean.searchParams.delete('q');
     clean.searchParams.delete('from');
-    history.replaceState({ ...history.state, ...(legacySearch ? { bookSearch: legacySearch } : {}) }, '', clean);
+    history.replaceState(
+      { ...history.state, ...(legacySearch ? { bookSearch: legacySearch } : {}) },
+      '',
+      clean
+    );
     ctx.query = clean.searchParams;
   }
   if (view === 'page') return saved(ctx, args[0]);

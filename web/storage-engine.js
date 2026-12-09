@@ -56,7 +56,6 @@ export async function dispatchStorage(db,command,args,id) {
   if(command==='view') return {generation:current.active,revision:current.revision};
   if(command==='records') {
     if(args.generation!==current.active||args.revision!==current.revision)return {conflict:true};
-    if(args.table==='state') return {rows:[['revision',current.revision]]};
     const source=records(db,current.active,args.table,args.key);
     const rows=[];
     for(const [key,value] of source)rows.push([key,args.keysOnly?null:await decodeRecord(args.table,value)]);

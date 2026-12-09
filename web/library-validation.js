@@ -125,6 +125,38 @@ export function validateBookSettings(settings, pages) {
     );
   });
   ensure(unique(comparisons.map((n) => n.id)), 'comparison identifiers');
+  const observations = rows('comparisons', (n) => {
+    const a = byId.get(n?.earlier),
+      b = byId.get(n?.later);
+    if (
+      !a ||
+      !b ||
+      a.id === b.id ||
+      !uuid(n.id) ||
+      !text(n.reflection) ||
+      !text(n.comparison) ||
+      typeof n.starter !== 'string' ||
+      !['general', 'criterion'].includes(n.kind)
+    )
+      return false;
+    if (
+      n.kind === 'criterion'
+        ? a.skill_id !== b.skill_id ||
+          a.practice_only ||
+          b.practice_only ||
+          n.criterion_key !== [b.lesson_id, b.version, b.criterion_id].join('/')
+        : n.criterion_key != null
+    )
+      return false;
+    const marker = n.marker;
+    return (
+      marker == null ||
+      (marker.page === b.id &&
+        typeof marker.image === 'string' &&
+        [marker.x, marker.y].every((v) => Number.isFinite(v) && v >= 0 && v <= 1))
+    );
+  });
+  ensure(unique(observations.map((n) => n.id)), 'comparison observation IDs');
   map(
     'reviewExchange',
     (key) => text(key),

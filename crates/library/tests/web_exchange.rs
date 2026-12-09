@@ -33,6 +33,10 @@ fn logical_exchange_round_trips_the_desktop_release_fixture() -> Result<()> {
         let picture_id = picture["id"].as_str().unwrap().to_string();
         let corners = serde_json::json!([[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]);
         picture["framing"] = corners.clone();
+        picture["observation_date"] = serde_json::json!("2026-12-02");
+        picture["criterion_label"] = serde_json::json!("Original label");
+        picture["judgment"]["checked_at_ms"] = serde_json::json!(123456);
+        framed["version"] = serde_json::json!(2);
         let framed_file = temp.path().join("framed.studio.json");
         std::fs::write(&framed_file, serde_json::to_vec(&framed)?)?;
         let framed_dir = temp.path().join("framed");
@@ -48,6 +52,9 @@ fn logical_exchange_round_trips_the_desktop_release_fixture() -> Result<()> {
             .find(|p| p["id"] == picture_id)
             .unwrap();
         assert_eq!(returned["framing"], corners);
+        assert_eq!(returned["observation_date"], "2026-12-02");
+        assert_eq!(returned["criterion_label"], "Original label");
+        assert_eq!(returned["judgment"]["checked_at_ms"], 123456);
         framed_lib.close().await?;
         let dest = temp.path().join("returned");
         Library::restore_exchange(exchange_file, dest.clone()).await?;
