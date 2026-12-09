@@ -58,6 +58,22 @@ with tempfile.TemporaryDirectory(prefix='studio-rescue-', dir=os.environ.get('ST
           } finally {db.free()}
         };
     """)
+    # The quota rehearsal invokes the real migration preflight on a disposable graph.
+    (source/'quota-worker.js').write_text("""
+        import init,{RelateDb} from './relate/relate.js';
+        import {installSchema} from './storage-graph.js';
+        import {migrateLegacy} from './storage-migrate.js';
+        onmessage=async()=>{
+          await init();const db=await RelateDb.open('opfs://quota-test');
+          try {
+            const queries=await(await fetch('/data/library-queries.json')).json();
+            installSchema(db,queries);
+            Object.defineProperty(navigator.storage,'estimate',{value:async()=>({quota:1,usage:1})});
+            await migrateLegacy(db,queries);postMessage('unexpected publication');
+          } catch(e){postMessage(e.code || String(e))}
+          finally {db.free()}
+        };
+    """)
     old=source/'old' 
     old.mkdir()
     browser.release_assets(old,2)
@@ -139,4 +155,10 @@ with tempfile.TemporaryDirectory(prefix='studio-rescue-', dir=os.environ.get('ST
         print('An OPFS-only save survived worker loss. A bad selector exposed a validated retained generation including the new drawing.',flush=True)
         cmd('/url',{'url':previous+'/old/index.html'})
         assert execute("const s=await import('./library-store.js');return [(await s.listPages()).length,(await s.listDrafts()).length]")==[300,1]
+        # Reconnect only the engine for this separate, space-constrained migration attempt.
+        (source/'relate').symlink_to(dist/'relate')
+        assert execute("const w=new Worker('/quota-worker.js',{type:'module'});return new Promise((ok,no)=>{w.onmessage=e=>{w.terminate();ok(e.data)};w.onerror=no;w.postMessage('try')});")=='quota'
+        previous_report=execute("const l=await import('/storage-legacy.js');const db=await l.openLegacy();try{return await l.inspectLegacy(db)}finally{db.close()}")
+        assert previous_report['version']==2 and previous_report['counts']['drafts']==1 and previous_report['counts']['pages']==300
+        print('Low space rejected migration before fencing; the old source and photo draft remained available.',flush=True)
         print('Draft preview, cancellation, confirmed import, reload, digest check, duplicate protection, completed-work restore, and retained-copy export passed.',flush=True)
