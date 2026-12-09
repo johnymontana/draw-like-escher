@@ -1,6 +1,9 @@
 import init, { RelateDb } from './relate/relate.js';
 
-const runtime = init();
+import { isWasmTrap } from './relate/trap.js';
+
+let runtime, ready, database, dispatch, queue = Promise.resolve();
+const initialize = () => (runtime ??= init());
 
 function execute(db, statement, parameters) {
   const result = JSON.parse(db.execute(statement, JSON.stringify(parameters)));
@@ -10,7 +13,7 @@ function execute(db, statement, parameters) {
 
 // This checks real persistence, including reopening; exposing the OPFS APIs alone is insufficient.
 async function probe() {
-  await runtime;
+  await initialize();
   const name = 'studio-probe-' + crypto.randomUUID();
   const uri = 'opfs://' + name;
   let db;
@@ -25,19 +28,59 @@ async function probe() {
     return true;
   } finally {
     db?.free();
-    const root = await navigator.storage?.getDirectory?.();
-    if (root) {
-      const directory = await root.getDirectoryHandle('relate').catch(() => null);
-      if (directory) await directory.removeEntry(name, { recursive: true }).catch(() => {});
-    }
+    await cleanProbe(name);
   }
 }
 
-self.onmessage = async ({ data }) => {
+async function cleanProbe(name) {
   try {
-    if (data.command !== 'probe') throw Error('Unknown storage command.');
-    self.postMessage({ id: data.id, value: await probe() });
-  } catch (error) {
-    self.postMessage({ id: data.id, error: String(error.message || error) });
+    const root = await navigator.storage.getDirectory();
+    const directory = await root.getDirectoryHandle('relate');
+    await directory.removeEntry(name, { recursive: true });
+  } catch {
+    // An unsupported or restricted filesystem may not have created the scratch directory.
   }
-};
+}
+
+function ensureReady() {
+  ready ??= probe().catch((error) => {
+    ready = undefined;
+    throw error;
+  });
+  return ready;
+}
+
+function issueCode(error) {
+  if (error.code && typeof error.code === 'string') return error.code;
+  const detail = String(error);
+  if (/quota|disk full|no space/i.test(detail)) return 'quota';
+  if (/locked|busy/i.test(detail)) return 'busy';
+  if (/permission|notallowed|securityerror|denied/i.test(detail)) return 'permission';
+  if (/checksum|corrupt|unknown schema|invalid catalog/i.test(detail)) return 'damage';
+  if (/not available|not supported|unsupported|not a function|wasm.*compile|WebAssembly/i.test(detail)) return 'unavailable';
+}
+
+async function handle({ id, command, args, replyTo }) {
+  try {
+    if (command === 'probe') {
+      await ensureReady();
+      self.postMessage({ id, replyTo, value: true });
+      return;
+    }
+    await ensureReady();
+    dispatch ??= (await import('./storage-engine.js')).dispatchStorage;
+    database ??= await RelateDb.open('opfs://drawing-studio');
+    const value = await dispatch(database, command, args, id);
+    self.postMessage({ id, replyTo, value });
+  } catch (error) {
+    if (isWasmTrap(error)) {
+      // A poisoned WASM instance cannot safely process later requests.
+      setTimeout(() => { throw error; });
+      return;
+    }
+    self.postMessage({ id, replyTo, code: issueCode(error), error: String(error.message || error) });
+  }
+}
+
+// Serialize the entire command, including asynchronous file staging and opening.
+self.onmessage = ({ data }) => { queue = queue.then(() => handle(data)); };

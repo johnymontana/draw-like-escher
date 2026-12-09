@@ -18,6 +18,7 @@ await withBrowser(site, async ({ call, asyncJs }) => {
     worker.onmessage = ({data}) => {worker.terminate(); done(data)};
     worker.postMessage({id:'test', command:'probe'});
   `);
-  assert.deepEqual(result, { id: 'test', value: true });
+  assert.equal(result.id, 'test');
+  assert.equal(result.value, true, result.error);
 });
 console.log('Production-policy dedicated worker verified an OPFS write, close and reopen.');
