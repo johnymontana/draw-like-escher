@@ -46,13 +46,19 @@ with tempfile.TemporaryDirectory(prefix='studio-rescue-', dir=os.environ.get('ST
     install(source)
     install(target)
     (source/'relate').unlink()
+    (target/'sketchbook').mkdir()
+    (target/'sketchbook/index.html').symlink_to(dist/'index.html')
     (target/'probe.html').write_text('<title>Recovery verification</title>')
     # Run only on the disposable profile after closing its regular writer.
     (target/'selector-test.js').write_text("""
         import init,{RelateDb} from './relate/relate.js';
-        onmessage=async()=>{
+        onmessage=async({data})=>{
           await init();const db=await RelateDb.open('opfs://drawing-studio');
           try {
+            if(data==='remove'){
+              const result=JSON.parse(db.execute("MATCH(c:StudioCatalog) DETACH DELETE c", '{}'));
+              postMessage(result.error || 'removed');return;
+            }
             const result=JSON.parse(db.execute("MATCH (c:StudioCatalog) SET c.active='missing-generation' RETURN c.active AS active",'{}'));
             postMessage(result.rows?.[0]?.active || result.error);
           } finally {db.free()}
@@ -146,13 +152,28 @@ with tempfile.TemporaryDirectory(prefix='studio-rescue-', dir=os.environ.get('ST
         assert execute("return (await (await import('/library-store.js')).getPage(arguments[0])).caption",new_id)=='OPFS-only pressure study'
         cmd('/url',{'url':current+'/probe.html'})
         assert execute("const w=new Worker('/selector-test.js',{type:'module'});return new Promise((ok,no)=>{w.onmessage=e=>{w.terminate();ok(e.data)};w.onerror=no;w.postMessage('damage')});")=='missing-generation'
-        open_recovery(cmd,execute,current)
-        wait_for(execute,'Download retained copy')
+        for scenario in ['invalid pointer', 'missing selector', 'unreadable marker']:
+            if scenario == 'missing selector':
+                cmd('/url',{'url':current+'/probe.html'})
+                assert execute("const w=new Worker('/selector-test.js',{type:'module'});return new Promise((ok,no)=>{w.onmessage=e=>{w.terminate();ok(e.data)};w.onerror=no;w.postMessage('remove')});")=='removed'
+            if scenario == 'unreadable marker':
+                cmd('/url',{'url':current+'/probe.html'})
+                execute("""
+                    const dir=await navigator.storage.getDirectory();
+                    const file=await dir.getFileHandle('drawing-studio-library.json');
+                    const writer=await file.createWritable();
+                    await writer.write('{');await writer.close();
+                """)
+            cmd('/url',{'url':current+'/sketchbook/'})
+            wait_for(execute,'Sketchbook unavailable')
+            assert execute("return document.querySelector('.storage-notice [role=status]').textContent.includes('could not be verified')")
+            execute("document.querySelector('.storage-notice a').click()")
+            wait_for(execute,'Download retained copy')
         execute("const create=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{window.downloaded=b;return create(b)};HTMLAnchorElement.prototype.click=function(){};")
         execute("[...document.querySelectorAll('main button')].find(b=>b.textContent.startsWith('Download retained copy')).click();")
         wait_for(execute,'prepared for download')
         assert execute("const book=JSON.parse(await window.downloaded.text());return book.pages.find(p=>p.id===arguments[0])?.caption;",new_id)=='OPFS-only pressure study'
-        print('An OPFS-only save survived worker loss. A bad selector exposed a validated retained generation including the new drawing.',flush=True)
+        print('An OPFS-only save survived worker loss. Invalid pointer, missing selector, and malformed marker each opened recovery from Sketchbook and kept the new drawing.',flush=True)
         cmd('/url',{'url':previous+'/old/index.html'})
         assert execute("const s=await import('./library-store.js');return [(await s.listPages()).length,(await s.listDrafts()).length]")==[300,1]
         # Reconnect only the engine for this separate, space-constrained migration attempt.
