@@ -39,6 +39,28 @@ fn logical_exchange_round_trips_the_desktop_release_fixture() -> Result<()> {
         framed["version"] = serde_json::json!(2);
         let framed_file = temp.path().join("framed.studio.json");
         std::fs::write(&framed_file, serde_json::to_vec(&framed)?)?;
+        let bad_file = temp.path().join("invalid.studio.json");
+        let bad_dir = temp.path().join("rejected");
+        let mut bad = framed.clone();
+        bad["settings"]["readerTrials"] = serde_json::json!([{
+            "id":uuid::Uuid::new_v4(),"task":"Find the map","cards":[uuid::Uuid::new_v4()],"notes":[]
+        }]);
+        std::fs::write(&bad_file, serde_json::to_vec(&bad)?)?;
+        assert!(
+            Library::restore_exchange(bad_file.clone(), bad_dir.clone())
+                .await
+                .is_err()
+        );
+        assert!(!bad_dir.exists());
+        bad = framed.clone();
+        bad["pages"][0]["observation_date"] = serde_json::json!("2026-02-29");
+        std::fs::write(&bad_file, serde_json::to_vec(&bad)?)?;
+        assert!(
+            Library::restore_exchange(bad_file, bad_dir.clone())
+                .await
+                .is_err()
+        );
+        assert!(!bad_dir.exists());
         let framed_dir = temp.path().join("framed");
         Library::restore_exchange(framed_file, framed_dir.clone()).await?;
         let framed_lib = Library::open(framed_dir).await?;
