@@ -1,5 +1,5 @@
-// Each visible save is the commit of a single IndexedDB transaction, including the
-// original and its digest, the page metadata, and removal of the matching draft.
+// Domain operations run against a revision-checked Relate transaction.
+import { graphTransaction as transaction } from './storage-client.js';
 import { inspectPhoto, framedPhoto, validCorners } from './library-photo.js';
 import { validateBookSettings } from './library-validation.js';
 
@@ -9,70 +9,12 @@ const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const slug = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const sources = ['self-review', 'reader-test', 'geometric-check'];
 const outcomes = ['unreviewed', 'observed', 'not-observed', 'uncertain'];
-let connection;
+
 
 function required(condition, message) {
   if (!condition) throw new Error(message);
 }
-function open() {
-  if (connection) return connection;
-  connection = new Promise((resolve, reject) => {
-    const request = indexedDB.open('drawing-studio.sketchbook', 2);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      for (const name of [...stores, 'state'])
-        if (!db.objectStoreNames.contains(name)) db.createObjectStore(name);
-    };
-    request.onsuccess = () => {
-      const db = request.result;
-      db.onversionchange = () => {
-        db.close();
-        connection = undefined;
-      };
-      resolve(db);
-    };
-    request.onerror = () => {
-      connection = undefined;
-      reject(request.error);
-    };
-  });
-  return connection;
-}
-function requestValue(request) {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-async function transaction(names, mode, action) {
-  const db = await open();
-  const tx = db.transaction(mode === 'readwrite' ? [...new Set([...names, 'state'])] : names, mode);
-  const completed = new Promise((resolve, reject) => {
-    tx.oncomplete = resolve;
-    tx.onabort = () => reject(tx.error || new Error('The sketchbook operation was interrupted.'));
-  });
-  try {
-    const result = await action((name) => tx.objectStore(name));
-    if (mode === 'readwrite') {
-      const state = tx.objectStore('state');
-      state.put(((await requestValue(state.get('revision'))) || 0) + 1, 'revision');
-    }
-    await completed;
-    return result;
-  } catch (error) {
-    try {
-      tx.abort();
-    } catch {
-      /* Already complete or aborted. */
-    }
-    await completed.catch(() => {});
-    if (error?.name === 'QuotaExceededError' || tx.error?.name === 'QuotaExceededError')
-      throw new Error(
-        'This browser has no more sketchbook space. Keep this window open, choose a smaller photo or free device storage, then retry.'
-      );
-    throw error;
-  }
-}
+const requestValue = value => Promise.resolve(value);
 const read = (store, key) =>
   transaction([store], 'readonly', (s) => requestValue(s(store).get(key)));
 const write = (store, key, value) =>
