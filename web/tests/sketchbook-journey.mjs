@@ -94,6 +94,93 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
     () => js('return document.querySelector("input[type=search]")?.value==="Private linocut"'),
     'Back lost the filter'
   );
+  // Resume the first learner's unfinished second attempt and compare two actual paper records.
+  await navigate(lesson);
+  await press('Record drawing');
+  await until(modal, 'Second paper attempt did not resume');
+  await enterCaption('The handle after tracing the gap');
+  await press('Save drawing');
+  await until(async () => (await body()).includes('View saved page'), 'Second receipt missing');
+  await press('View saved page');
+  await until(
+    async () => (await body()).includes('Compare with another drawing'),
+    'Second sheet missing'
+  );
+  await press('Compare with another drawing');
+  await until(() => js("return !!document.querySelector('.book-card')"), 'First attempt missing');
+  await js("document.querySelector('.book-card').click()");
+  await until(
+    () => js("return !!document.querySelector('.book-check textarea')"),
+    'Comparison did not open'
+  );
+  await js(
+    "document.querySelector('.book-check textarea').value='The second handle has a narrower gap.'"
+  );
+  await press('Reveal comparison');
+  await press('Keep this note');
+  await until(
+    async () => (await body()).includes('Earlier comparison notes'),
+    'Mug comparison was lost'
+  );
+  const mugNote = (await read("await store.getSetting('comparisons',[])"))[0];
+  assert.equal(mugNote.reflection, 'The second handle has a narrower gap.');
+  assert.notEqual(mugNote.earlier, mugNote.later);
+  // Complete the authored closing step and choose the cartography branch from the pin-up.
+  await navigate('/lesson/mug/next-study');
+  await press('Finish lesson');
+  await until(
+    () => js("return !!document.querySelector('.learning-pinup')"),
+    'Pin-up did not open'
+  );
+  const mapChoice =
+    await js(`const summary=[...document.querySelectorAll('summary')].find(s=>s.textContent==='Choose a study direction');
+    summary.parentElement.open=true;
+    return [...summary.parentElement.querySelectorAll('small')].find(s=>s.textContent.toLowerCase()==='cartography')?.parentElement.querySelector('button').textContent`);
+  assert.ok(mapChoice, 'Missing authored cartography branch');
+  await press(mapChoice);
+  await until(
+    () => js("return location.pathname.startsWith('/lesson/maps-')"),
+    'Chosen branch did not open'
+  );
+  assert.equal(await read("await store.getSetting('studyBranch')"), 'maps');
+  // Advance the browser document's clock ten days while preserving the original completion evidence.
+  const clock = await call('/goog/cdp/execute', 'POST', {
+    cmd: 'Page.addScriptToEvaluateOnNewDocument',
+    params: {
+      source: 'const studioRealNow=Date.now.bind(Date);Date.now=()=>studioRealNow()+10*86400000;',
+    },
+  });
+  try {
+    await navigate('/desk');
+    await until(
+      async () => (await body()).includes('Return to The shape inside a handle'),
+      'Late invitation missing'
+    );
+    await press('Try the independent drawing');
+    await until(
+      () =>
+        js(
+          "return location.pathname==='/lesson/mug/chair-arm' && !!document.querySelector('.learning-session')"
+        ),
+      'Wrong independent return'
+    );
+    await press('Record drawing');
+    await until(modal, 'Late independent capture missing');
+    await enterCaption('A chair arm ten days later');
+    await press('Save drawing');
+    await until(
+      async () => (await body()).includes('View saved page'),
+      'Late return receipt missing'
+    );
+    await navigate('/desk');
+    assert.doesNotMatch(await body(), /Return to The shape inside a handle/);
+    assert.equal(await read("await store.getSetting('studyBranch')"), 'maps');
+  } finally {
+    await call('/goog/cdp/execute', 'POST', {
+      cmd: 'Page.removeScriptToEvaluateOnNewDocument',
+      params: clock,
+    });
+  }
   const seeded = await read(`(async()=>{
     const pack=await (await fetch('/data/course.json')).json();
     const l=pack.lessons.find(l=>l.id==='maps-project');
@@ -140,10 +227,11 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
   await press('Keep this note');
   await until(async () => (await body()).includes('Earlier comparison notes'), 'Comparison absent');
   const notes = await read("await store.getSetting('comparisons',[])");
-  assert.equal(notes[0].reflection, 'The bridge now turns north.');
-  assert.equal(notes[0].marker.x, 0.5);
-  assert.ok(notes[0].starter);
-  assert.equal(notes[0].kind, 'criterion');
+  const mapNote = notes.find((n) => n.earlier === a || n.later === a);
+  assert.equal(mapNote.reflection, 'The bridge now turns north.');
+  assert.equal(mapNote.marker.x, 0.5);
+  assert.ok(mapNote.starter);
+  assert.equal(mapNote.kind, 'criterion');
   const nativeSafe = await read(`(async()=>{
     const source=await store.getPage(${JSON.stringify(a)});
     const same=await store.editPage(source,{caption:'First map corrected'});
@@ -192,7 +280,7 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
     async () => js('return location.pathname==="/sketchbook"'),
     'Deletion stayed on stale page'
   );
-  assert.deepEqual(await read("await store.getSetting('comparisons',[])"), []);
+  assert.deepEqual(await read("await store.getSetting('comparisons',[])"), [mugNote]);
   assert.equal(await read('!!await store.getPage(' + JSON.stringify(a) + ')'), false);
   assert.equal(
     await read('!!await store.getOriginal(await store.getPage(' + JSON.stringify(b) + '))'),
@@ -208,8 +296,43 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
     checks[0].querySelector('textarea').value='The reader followed my branch.';
     checks[1].querySelectorAll('select')[1].value='uncertain';
     checks[1].querySelector('textarea').value='No clear estimate of the second flank.';`);
+  // Deliver a synthetic transport error after the real worker has committed a page.
+  // Replace only that response; draft saves and all graph writes use the production path.
+  await js(`const original=Worker.prototype.postMessage;
+    Worker.prototype.postMessage=function(message,...args) {
+      if(message.command==='commit' && message.args.changes.some(c=>c.table==='pages' && c.value)){
+        const worker=this, reply=this.onmessage;
+        Worker.prototype.postMessage=original;
+        this.onmessage=function(event) {
+          if(event.data.id!==message.id || event.data.error) return reply.call(worker,event);
+          worker.onmessage=reply;
+          return reply.call(worker,{data:{...event.data,error:'Interrupted after durable page save.'}});
+        };
+      }
+      return original.call(this,message,...args);
+    };`);
+  await press('Save drawing');
+  await until(
+    () => js("return document.body.textContent.includes('Interrupted after durable page save.')"),
+    'Test did not interrupt the page receipt'
+  );
+  const beforeRetry = await read(
+    "(await store.listPages()).find(p=>p.supporting_checks?.some(c=>c.judgment.observation==='No clear estimate of the second flank.'))"
+  );
+  assert.ok(beforeRetry.judgment.checked_at_ms);
+  assert.ok(beforeRetry.supporting_checks[0].judgment.checked_at_ms);
   await press('Save drawing');
   await until(async () => (await body()).includes('View saved page'), 'No map receipt');
+  assert.deepEqual(
+    await read('await store.getPage(' + JSON.stringify(beforeRetry.id) + ')'),
+    beforeRetry
+  );
+  assert.equal(
+    await read(
+      '(await store.listPages()).filter(p=>p.id===' + JSON.stringify(beforeRetry.id) + ').length'
+    ),
+    1
+  );
   await press('View saved page');
   await until(
     async () => (await body()).includes('No clear estimate'),
@@ -230,7 +353,9 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
   await press('Reveal comparison');
   await press('Keep this note');
   await until(async () => (await body()).includes('Earlier comparison notes'), 'Paper note absent');
-  const general = await read("await store.getSetting('comparisons',[])");
+  const general = (await read("await store.getSetting('comparisons',[])")).filter(
+    (n) => n.id !== mugNote.id
+  );
   assert.equal(general[0].kind, 'general');
   assert.equal(general[0].criterion_key, null);
   assert.equal(general[0].marker, null);

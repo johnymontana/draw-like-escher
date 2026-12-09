@@ -15,6 +15,8 @@ Manifest entries hash ordered key–value pairs, including each Blob's MIME type
 
 The active catalog selects a generation and revision. Each page retains its full logical payload and uses native Attempt, Judgment, ExerciseVersion, CriterionVersion, Skill, Project and Media relationships. Internal attempt and exercise/criterion identities are generation-scoped; the observable UUID and authored identifiers remain in the payload. Browser settings and drafts retain versioned JSON including unrecognized keys. Original bytes are referenced by digest. A receipt binds a stable operation ID to its command digest. Run `python web/tests/storage/schema-browser.py` for the native contract in a real persistent WASM worker and checks of retries, stale revisions, rejected writes and schema-version recovery.
 
+Run `python web/tests/storage/scale-browser.py` on Linux after building the web bundle for the frozen 300-page and photo-heavy timing suite. The benchmark compares fresh copies of the same legacy library, holds the actual engine download to test the public first lesson, and verifies a near-limit photo by digest. [Runner, results and reproduction](../../../docs/evidence/browser-storage-performance.md)
+
 
 Run `python web/tests/storage/rescue-browser.py` after `node web/build.mjs` to rehearse recovery with Chromium. The suite creates two disposable localhost origins and a fresh browser profile. Set `STUDIO_TEST_PROFILE_ROOT` to a writable directory on a disk with room for the course cache.
 

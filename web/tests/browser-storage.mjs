@@ -1,15 +1,20 @@
 import assert from 'node:assert/strict';
-import {withBrowser} from './browser-driver.mjs';
-const site=process.env.STUDIO_TEST_URL || 'http://127.0.0.1:4173';
-await withBrowser(site,async({call,asyncJs})=>{
-  await call('/timeouts','POST',{script:150000});
-  await call('/url','POST',{url:site+'/robots.txt'});
-  async function run(source,...args) {
-    const r=await asyncJs('const done=arguments[arguments.length-1];(async()=>{const s=await import("/library-store.js");'+source+'})().then(value=>done({value}),e=>done({error:e.message,stack:e.stack}));',...args);
-    assert.ok(!r.error,JSON.stringify(r));
+import { withBrowser } from './browser-driver.mjs';
+const site = process.env.STUDIO_TEST_URL || 'http://127.0.0.1:4173';
+await withBrowser(site, async ({ call, asyncJs }) => {
+  await call('/timeouts', 'POST', { script: 150000 });
+  await call('/url', 'POST', { url: site + '/robots.txt' });
+  async function run(source, ...args) {
+    const r = await asyncJs(
+      'const done=arguments[arguments.length-1];(async()=>{const s=await import("/library-store.js");' +
+        source +
+        '})().then(value=>done({value}),e=>done({error:e.message,stack:e.stack}));',
+      ...args
+    );
+    assert.ok(!r.error, JSON.stringify(r));
     return r.value;
   }
-  const base=await run(`
+  const base = await run(`
     const id=n=>'b7faa000-0000-4000-8000-'+String(n).padStart(12,'0');
     const lesson={id:'mug',version:3,title:'Mug',topic:'nature',criteria:[{id:'rim',skill:'ellipse',prompt:'Does it meet?'}],transfer:{id:'cup',criterion:'rim'}};
     const pages=Array.from({length:300},(_,i)=>s.newDrawing(lesson,null,String(i+1),id(i+1),i+1));
@@ -23,8 +28,10 @@ await withBrowser(site,async({call,asyncJs})=>{
     const eligible=s.evidence(rows,p=>s.isPracticeOnly(p,{legacy_rehearsals:[{lesson_id:'mug',exercise_id:'connect',version:3}],lessons:[]}));
     return {count:rows.length,first:rows[0].id,last:rows.at(-1).id,settings:out.settings,outcomes:out.pages.slice(0,3).map(p=>p.judgment.outcome),practice:rows.at(-1).practice_only};
   `);
-  assert.equal(base.count,300); assert.ok(base.first.endsWith('300'));assert.ok(base.last.endsWith('001'));
-  assert.deepEqual(base.settings['future.key'],{nested:[3,'é']});
+  assert.equal(base.count, 300);
+  assert.ok(base.first.endsWith('300'));
+  assert.ok(base.last.endsWith('001'));
+  assert.deepEqual(base.settings['future.key'], { nested: [3, 'é'] });
   await run(`
     const pixels=document.createElement('canvas');pixels.width=12;pixels.height=8;pixels.getContext('2d').fillRect(1,1,6,3);
     const photo=await new Promise(ok=>pixels.toBlob(ok,'image/png')),draftKey='mug/3/rim';
@@ -36,7 +43,7 @@ await withBrowser(site,async({call,asyncJs})=>{
     if(await s.sha(draft.photo)!==await s.sha(photo))throw Error('draft media mismatch');
     await s.setSetting('expected.photo',await s.sha(photo));
   `);
-  await call('/url','POST',{url:site+'/sketchbook'});
+  await call('/url', 'POST', { url: site + '/sketchbook' });
   await run(`
     const k='mug/3/rim',d=await s.getDraft(k);if(d.page.caption!=='Draft ellipse')throw Error('draft lost');
     const p=await s.saveDrawing(k,d.page,d.photo,d.edit_version);
@@ -50,5 +57,7 @@ await withBrowser(site,async({call,asyncJs})=>{
     const edition=await s.getEdition();await s.editEdition(edition[1],-1);
     if((await s.getEdition())[0]!==edition[1])throw Error('order lost');
   `);
-  console.log('300-page restore/list, 301-page reopen, original photo, draft version, idempotent capture, ordered settings and concurrent updates passed.');
+  console.log(
+    '300-page restore/list, 301-page reopen, original photo, draft version, idempotent capture, ordered settings and concurrent updates passed.'
+  );
 });
