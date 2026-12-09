@@ -1,3 +1,4 @@
+import { validateWorkshopRecords } from './workshop-records.js';
 // Validate relationships before replacing a complete sketchbook.
 const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -13,6 +14,7 @@ function ensure(ok, key) {
   if (!ok) throw Error('The sketchbook has invalid ' + key + '.');
 }
 export function validateBookSettings(settings, pages) {
+  validateWorkshopRecords(settings, pages);
   const byId = new Map(pages.map((p) => [p.id, p]));
   const known = (a) => unique(a) && a.every((id) => byId.has(id));
   const field = (key, fallback, test) => {

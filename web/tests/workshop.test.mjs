@@ -119,3 +119,28 @@ test('saved and independent exercises keep their original reference and criterio
   );
   assert.equal(studyContext(pack, query, { ...page, lesson_id: 'retired' }).lesson, undefined);
 });
+
+import { validateWorkshopRecords } from '../workshop-records.js';
+test('explicit tile closure and an implicit return to the first vertex are equivalent', () => {
+  const square=[[0,0],[8,0],[8,8],[0,8]];
+  assert.deepEqual(tileSeams([...square,square[0]],true),tileSeams(square,true));
+  const model=crossings([90,218],[690,218]);
+  assert.equal(model.filter((m)=>m.kind==='spot').length,1);
+  assert.equal(model.filter((m)=>m.kind==='contour').length,10);
+});
+
+test('historic endpoints, actual marks and separate reader trials survive validation', () => {
+  const id=()=>crypto.randomUUID();
+  const cards=[id(),id(),id(),id()];
+  const legacy={start:[90,218],end:[690,218]};
+  const survey={...legacy,id:id(),marks:[{kind:'contour',t:.04,h:100,site:[114,218]}],revealed:false};
+  const rows=[{id:id(),task:'Locate a leaf',cards:cards.slice(0,3),notes:['The top strip']},
+    {id:id(),task:'Change the location',cards:[cards[0],cards[2],cards[3]],notes:['Edit']}];
+  const settings={terrainProfiles:[legacy,survey],readerTrials:rows,tileStudies:{draft:{points:[],rotate:true}}};
+  const pages=cards.map((id)=>({id}));
+  assert.doesNotThrow(()=>validateWorkshopRecords(settings,pages));
+  assert.throws(()=>validateWorkshopRecords({...settings,readerTrials:[...rows,rows[0]]},pages),/trial/);
+  assert.throws(()=>validateWorkshopRecords(settings,pages.slice(1)),/trial/);
+  assert.throws(()=>validateWorkshopRecords({terrainProfiles:[{...legacy,revealed:true}]},pages),/terrain/);
+  assert.throws(()=>validateWorkshopRecords({tileStudies:{draft:{points:[[0,0.5]],rotate:true}}},pages),/tile/);
+});

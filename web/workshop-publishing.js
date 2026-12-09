@@ -56,7 +56,7 @@ function shorten(value) {
   const chars = Array.from(value);
   return chars.length <= 65 ? value : chars.slice(0, 64).join('') + '…';
 }
-export async function documentFor(kind, pages, pack) {
+export async function documentFor(kind, pages, pack, task = '') {
   const doc = document.implementation.createHTMLDocument(''),
     titles = {
       guide: 'An atlas of one square block',
@@ -157,6 +157,7 @@ export async function documentFor(kind, pages, pack) {
     }
     body.append(
       el('p', {}, 'Cut along the dashed lines. Give only the cards to the reader.'),
+      ...(task ? [el('p', {}, 'Reader’s task · '+task)] : []),
       grid,
       el('section', { class: 'key' }, el('h2', {}, 'Facilitator key'), el('p', {}, paperTest), key)
     );
@@ -179,6 +180,17 @@ export async function publication(ctx, kind) {
     const flows = await getSetting('flows', []),
       chosen = flows.find((f) => f[0] === requested);
     if (chosen) ids = chosen.filter((id) => byId.has(id));
+  }
+  let task = '';
+  if (kind === 'cards' && ctx.query.has('trial')) {
+    const selected = history.state?.paperTrial;
+    const trial = (await getSetting('readerTrials', [])).find((item) => item.id === selected);
+    if (!trial || trial.cards.some((id) => !byId.has(id))) {
+      mount(ctx, 'Trial unavailable', 'Return to Paper screens to select an available trial.');
+      return;
+    }
+    ids = trial.cards;
+    task = trial.task;
   }
   let chosen = kind === 'edition' ? [...ids] : ids.slice(0, 4);
   if (ctx.signal.aborted) return;
@@ -293,7 +305,7 @@ export async function publication(ctx, kind) {
       const html = await documentFor(
         kind,
         chosen.map((id) => byId.get(id)),
-        ctx.pack
+        ctx.pack, task
       );
       if (job !== revision || ctx.signal.aborted) return;
       output = html;
@@ -312,16 +324,41 @@ export async function screens(ctx) {
   const pages = await listPages(),
     byId = new Map(pages.map((p) => [p.id, p])),
     edition = (await getEdition()).filter((id) => byId.has(id));
-  let flows = (await getSetting('flows', [])).filter(
-    (ids) => ids.length >= 3 && ids.every((id) => byId.has(id))
-  );
+  const legacyFlows = await getSetting('flows', []);
+  const legacyNotes = await getSetting('readerNotes', {});
+  const historic = legacyFlows.filter((ids) => ids.every((id) => byId.has(id))).map((cards, i) =>
+    ({ id:'historic-'+i, cards, task:'', notes:[], historic:true }));
+  let trials = await getSetting('readerTrials', []);
   if (ctx.signal.aborted) return;
-  // Keep the active trial while the facilitator visits Portfolio in this tab.
-  const state = views.get(ctx.root) || { ids: [], card: 0, task: '', note: '', reader: false };
+  const data = () => [...trials, ...historic];
+  const state = views.get(ctx.root) || { card:0, task:'', note:'', reader:false };
   views.set(ctx.root, state);
-  if (state.ids.some((id) => !byId.has(id)))
-    Object.assign(state, { ids: [], card: 0, reader: false });
-  if (!state.ids.length && flows.length) state.ids = flows[0].slice();
+  const saved = history.state?.paperReader || {};
+  function select(trial, reset = true) {
+    const same = trial && state.id === trial.id;
+    Object.assign(state, { id:trial?.id, ids:trial?.cards || [], task:trial?.task || '',
+      card:reset || !same ? 0 : Math.min(state.card,trial.cards.length-1),
+      note:reset || !same ? '' : state.note, reader:false });
+  }
+  select(data().find((r) => r.id === (saved.id || state.id)) || data()[0], false);
+  if (saved.id === state.id && saved.id) {
+    state.reader = Boolean(saved.reader);
+    state.card = Math.min(state.ids.length-1,Math.max(0,saved.card || 0));
+  }
+  function remember() {
+    history.replaceState({...history.state, paperReader:{id:state.id, card:state.card, reader:state.reader}},'');
+  }
+  async function updateTrial(change) {
+    const identifier = state.id;
+    const expected = trials.find((t)=>t.id===identifier);
+    await updateSetting('readerTrials', [], (all) => {
+      const prior = all.find((t)=>t.id===identifier);
+      if (!prior || JSON.stringify(prior)!==JSON.stringify(expected))
+        throw new Error('This trial changed in another tab. Reopen it before editing.');
+      return all.map((t) => t.id === identifier ? change(t) : t);
+    });
+    trials = await getSetting('readerTrials', []);
+  }
   const host = mount(
     ctx,
     'Paper screens',
@@ -357,6 +394,7 @@ export async function screens(ctx) {
   }
   function changeCard(i) {
     state.card = i;
+    remember();
     render();
   }
   async function render() {
@@ -376,6 +414,7 @@ export async function screens(ctx) {
           images,
           button('Facilitator controls', () => {
             state.reader = false;
+            remember();
             render();
           })
         )
@@ -412,44 +451,39 @@ export async function screens(ctx) {
         button('Print blank cut cards', () => ctx.go('/bench/print/cards?blank=1'))
       )
     );
+    const newTask = el('input', {type:'text', placeholder:'Find the saved observation'});
     if (edition.length >= 3)
-      setup.append(
-        action('Save edition as a flow', async (e) => {
-          e.currentTarget.disabled = true;
+      setup.append(label('Task for a new trial', newTask),
+        action('Start a new reader trial', async (e) => {
+          const submit = e.currentTarget;
+          if (!newTask.value.trim()) { error.textContent = 'Enter the task for this trial.'; newTask.focus(); return; }
+          submit.disabled = true;
           try {
-            const ids = edition.slice(0, 4);
-            await updateSetting('flows', [], (prev) =>
-              prev.filter((f) => f[0] !== ids[0]).concat([ids])
-            );
-            flows = await getSetting('flows', []);
-            Object.assign(state, { ids, card: 0, note: '', reader: false });
+            const entry = { id:crypto.randomUUID(), task:newTask.value.trim(), cards:edition.slice(0,4), notes:[] };
+            await updateSetting('readerTrials', [], (all) => [...all,entry]);
+            trials = await getSetting('readerTrials', []);
+            select(entry);
+            remember();
             await render();
-          } catch (err) {
-            error.textContent = err.message;
-            e.target.disabled = false;
-          }
+          } catch (err) { error.textContent = err.message; submit.disabled = false; }
         })
       );
     body.append(setup, error);
-    if (flows.length) {
-      const chooser = el(
-        'select',
-        {},
-        ...flows.map((f) => el('option', { value: f[0] }, titleOf(byId.get(f[0]), ctx.pack)))
-      );
-      chooser.value = selected[0] || '';
-      chooser.addEventListener('change', () => {
-        Object.assign(state, {
-          ids: [...flows.find((f) => f[0] === chooser.value)],
-          card: 0,
-          note: '',
-          reader: false,
-        });
-        render();
-      });
-      body.append(label('Saved flows', chooser));
+    if (data().length) {
+      const chooser = el('select', {}, ...data().map((t) => el('option', {value:t.id},
+        t.historic ? 'Historic order · '+titleOf(byId.get(t.cards[0]),ctx.pack) : t.task)));
+      chooser.value = state.id || '';
+      chooser.addEventListener('change', () => { select(data().find((t)=>t.id===chooser.value)); remember(); render(); });
+      body.append(label('Saved trials and historic orders', chooser));
+    }
+    const older = Object.entries(legacyNotes);
+    if (older.length) {
+      body.append(group('Historic notes · trial unknown', ...older.map(([id,notes]) =>
+        el('div', {}, el('h3',{}, byId.has(id) ? titleOf(byId.get(id),ctx.pack) : 'Former start card'),
+          ...notes.map((text) => el('blockquote', {}, text))))));
     }
     if (!selected.length) return;
+    const trial = data().find((t) => t.id===state.id);
     const task = el('input', {
       type: 'text',
       value: state.task,
@@ -458,7 +492,7 @@ export async function screens(ctx) {
         state.task = e.target.value;
       },
     });
-    const notes = await getSetting('readerNotes', {});
+    task.disabled = Boolean(trial.historic);
     if (id !== drawCount || ctx.signal.aborted) return;
     const turns = [
       [['Begin entry', 1]],
@@ -482,39 +516,45 @@ export async function screens(ctx) {
         'Reader trial',
         el('p', {}, paperTest),
         label('Reader’s task', task),
-        action('Show card to reader', () => {
+        action('Show card to reader', async () => {
+          if (!trial.historic && state.task.trim() !== trial.task) {
+            const edited = state.task.trim();
+            if (!edited) {error.textContent='Enter the task for this trial.'; task.focus(); return;}
+            await updateTrial((prior) => ({...prior,task:edited}));
+          }
           state.reader = true;
+          remember();
           render();
         }),
         el('h3', {}, 'Card ' + (state.card + 1) + ' · ' + roles[state.card]),
         images,
-        row(...turns.map(([title, n]) => button(title, () => changeCard(n))))
+        row(...turns.filter(([,n])=>n<selected.length).map(([title, n]) => button(title, () => changeCard(n))))
       ),
       group(
-        'Reader notes for the start study',
-        ...(notes[selected[0]] || []).map((text) => el('blockquote', {}, text)),
-        label('First attempt', editor),
+        'Responses to this trial',
+        ...trial.notes.map((text) => el('blockquote', {}, text)),
+        trial.historic ? null : label('First attempt', editor),
         row(
-          button('Keep reader note', async () => {
+          trial.historic ? null : button('Keep reader note', async () => {
             const value = state.note.trim();
             if (!value) {
               error.textContent = 'Enter the reader’s first action.';
               return;
             }
             try {
-              await updateSetting('readerNotes', {}, (prev) => ({
-                ...prev,
-                [selected[0]]: [...new Set([...(prev[selected[0]] || []), value])],
-              }));
+              await updateTrial((prior) => ({...prior, notes:[...prior.notes,value], task:state.task.trim() || prior.task}));
               state.note = '';
               await render();
             } catch (err) {
               error.textContent = err.message;
             }
           }),
-          button('Export cut cards', () =>
-            ctx.go('/bench/print/cards?flow=' + encodeURIComponent(selected[0]))
-          )
+          button('Export cut cards', async () => {
+            if (trial.historic) return ctx.go('/bench/print/cards?flow=' + encodeURIComponent(selected[0]));
+            if (state.task.trim() && state.task.trim() !== trial.task)
+              await updateTrial((prior) => ({...prior,task:state.task.trim()}));
+            return ctx.go('/bench/print/cards?trial=selected', { state: { paperTrial:trial.id } });
+          })
         )
       )
     );
