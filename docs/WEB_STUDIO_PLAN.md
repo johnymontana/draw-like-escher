@@ -36,3 +36,5 @@ The first twelve issues cover independent components against the shared route, c
 ## Design decisions
 
 A responsive HTML interface uses the browser’s own keyboard, touch, print and assistive technology services. The native GPUI shell continues to serve desktops. Browser records and image blobs share atomic IndexedDB transactions, with portable interchange at the logical drawing level. Vercel delivers authored public files without receiving a sketchbook. These choices and their alternatives are recorded in the [web distribution ADR](decisions/ADR/ADR-web-distribution-861c41fe.md) and [browser library ADR](decisions/ADR/ADR-browser-library-2a79cc96.md).
+
+The initial web release shipped that storage design. On December 9 the owner selected Relate WASM on OPFS for the browser sketchbook. The replacement has six implementation milestones covering compatibility through production cutover. [Browser storage migration plan](WEB_OPFS_MIGRATION.md)
