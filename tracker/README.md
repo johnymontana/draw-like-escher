@@ -4,7 +4,7 @@ A native Rust and GPUI application for the drawing studio's shared Relate issue 
 
 ## Run
 
-Install a current stable Rust toolchain with Cargo and the Relate 1.5 CLI. Put `relate` on the application process's `PATH`. On macOS, install Xcode and its command-line tools for GPUI's Metal build. On Linux, use a graphical Wayland or X11 session with the native GPUI build dependencies for your distribution. The first Cargo build needs the crate dependencies available locally or from the registry. The installed application reads and writes both stores offline. [GPUI 0.2.2](https://docs.rs/gpui/0.2.2/gpui/) · [Linux development dependencies](https://zed.dev/docs/development/linux)
+Install a current stable Rust toolchain with Cargo and the Relate 1.6 CLI. Put `relate` on the application process's `PATH`. On macOS, install Xcode and its command-line tools for GPUI's Metal build. On Linux, use a graphical Wayland or X11 session with the native GPUI build dependencies for your distribution. The first Cargo build needs the crate dependencies available locally or from the registry. The installed application reads and writes both stores offline. [GPUI 0.2.2](https://docs.rs/gpui/0.2.2/gpui/) · [Linux development dependencies](https://zed.dev/docs/development/linux)
 
 From the draw-like-escher root, launch from a terminal in your graphical desktop session. If a debug build already exists, use it directly:
 

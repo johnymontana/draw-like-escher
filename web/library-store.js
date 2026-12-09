@@ -1,4 +1,5 @@
 // Domain operations run against a revision-checked Relate transaction.
+import { storageCommand } from './storage-broker.js';
 import { graphTransaction as transaction } from './storage-client.js';
 import {
   validObservationDate,
@@ -461,30 +462,13 @@ export const toBase64 = (bytes) => {
   return parts.join('');
 };
 export async function exportBook({ completedOnly = false } = {}) {
-  const snap = await transaction(stores, 'readonly', async (s) => {
-    const [pages, keys, settings, photos, photoKeys, draftKeys] = await Promise.all([
-      requestValue(s('pages').getAll()),
-      requestValue(s('settings').getAllKeys()),
-      requestValue(s('settings').getAll()),
-      requestValue(s('originals').getAll()),
-      requestValue(s('originals').getAllKeys()),
-      requestValue(s('drafts').getAllKeys()),
-    ]);
-    required(
-      completedOnly || !draftKeys.length,
-      'An unfinished drawing was added. Reopen Backup / restore to export completed drawings.'
-    );
-    return {
-      pages,
-      settings: Object.fromEntries(keys.map((key, i) => [key, settings[i]])),
-      photos,
-      photoKeys,
-    };
-  });
-  return createBookArchive(snap);
+  const view = await storageCommand('view');
+  const snap = await storageCommand('exportIndex', { ...view, completedOnly });
+  // Read one original at a time and require the same pinned revision throughout.
+  return createBookArchive(snap, i => storageCommand('exportPhoto', {...view, digest:snap.photoKeys[i]}));
 }
 
-export async function createBookArchive(snap) {
+export async function createBookArchive(snap, getPhotoAt = i => snap.photos[i]) {
   snap.pages.forEach(validatePage);
   const media = {},
     requiredPhotos = new Set(snap.pages.filter((p) => p.media).map((p) => p.media.digest));
@@ -493,8 +477,8 @@ export async function createBookArchive(snap) {
       snap.photoKeys.every((k) => requiredPhotos.has(k)),
     'The photo inventory is incomplete. Restore the missing original before making a backup.'
   );
-  for (let i = 0; i < snap.photos.length; i++) {
-    const photo = snap.photos[i],
+  for (let i = 0; i < snap.photoKeys.length; i++) {
+    const photo = await getPhotoAt(i),
       digest = snap.photoKeys[i];
     required(
       (await sha(photo)) === digest,

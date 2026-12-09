@@ -70,7 +70,7 @@ For the routes into each learner feature, see the [feature inventory](docs/revie
 
 ## Project Desk and the Relate files
 
-Project Desk is the separate Rust/GPUI app for issues, milestones, dependencies, the burndown chart, and architecture decisions. Install the Relate 1.5 CLI and put `relate` on your path. On a fresh standalone checkout, restore the current issue checkpoint before opening the tracker.
+Project Desk is the separate Rust/GPUI app for issues, milestones, dependencies, the burndown chart, and architecture decisions. Install the Relate 1.6 CLI and put `relate` on your path. On a fresh standalone checkout, restore the current issue checkpoint before opening the tracker.
 
 ```sh
 export DLE_ISSUES="$PWD/.studio-state/issues"

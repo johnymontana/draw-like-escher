@@ -354,6 +354,11 @@ async fn restore(path: PathBuf, dest: PathBuf) -> Result<()> {
         .canonicalize()?;
     let mut document: Value =
         serde_json::from_reader(std::io::BufReader::new(fs::File::open(path)?))?;
+    ensure!(
+        document["format"] == FORMAT && matches!(document["version"].as_u64(), Some(1 | 2)),
+        "Unsupported sketchbook exchange file"
+    );
+    super::exchange_validate::validate(&document)?;
     let mut metadata = BTreeMap::new();
     let pages = document
         .get_mut("pages")

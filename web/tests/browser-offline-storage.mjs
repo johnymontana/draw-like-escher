@@ -19,6 +19,7 @@ const server=http.createServer(async(req,res)=>{
   for await (const bytes of req) privateBytes.push(bytes);
   traffic.push([raw,req.headers.referer,Buffer.concat(privateBytes).toString()]);
   try {
+    if (mode==='disconnected') { res.destroy(); return; }
     const pathname=new URL(raw,'http://localhost').pathname;
     const file = !assets.has(pathname) && /^(?:\/$|\/(?:lesson|sketchbook|desk)(?:\/|$))/.test(pathname) ? '/index.html' : pathname;
     const extra = Object.fromEntries(policy.headers.filter(({source})=>new RegExp('^'+source+'$').test(pathname)).flatMap(r=>r.headers.map(({key,value})=>[key,value])));
@@ -37,7 +38,7 @@ server.listen(0,'127.0.0.1'); await once(server,'listening');
 const site='http://127.0.0.1:'+server.address().port;
 const id='c0a1f00d-a589-41b5-a5d3-455a5b123410', caption='offline private texture study 83154';
 try {
-  await withBrowser(site,async({call,js,asyncJs,until})=>{
+  await withBrowser(site,async({call,js,asyncJs,until,restart})=>{
     await call('/timeouts','POST',{script:120000});
     const go=path=>call('/url','POST',{url:site+path});
     async function run(source,...args) {
@@ -57,8 +58,10 @@ try {
       assert.equal(state,'redundant',mode);
       assert.equal(await run(`return !!await(await caches.open('drawing-studio-course-'+arguments[0])).match('/__studio_offline_complete__')`,info.version),true);
     }
-    mode='old';
-    // Reopening offline after navigation must start a new worker and use only verified assets.
+    mode='disconnected';
+    // Restart the whole browser with the same disposable profile. The HTTP server
+    // stops serving bytes before the old process dies, including background workers.
+    await restart();
     await call('/goog/cdp/execute','POST',{cmd:'Network.enable',params:{}});
     await call('/goog/cdp/execute','POST',{cmd:'Network.emulateNetworkConditions',params:{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0}});
     await go('/lesson/mug/first-draft');

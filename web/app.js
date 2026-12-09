@@ -2,6 +2,7 @@ import { localRoute, routeParts, routeQuery } from './private-routes.js';
 import { rememberStorageFailure, storageNotice, storageProblem, teachingValue } from './storage-availability.js';
 import { getSetting, setSetting } from './library-store.js';
 import { renderLearning } from './learning.js';
+import { kit, oriented } from './lesson-ui.js';
 import { renderLibrary } from './library.js';
 import { renderWorkshop } from './workshop.js';
 
@@ -796,6 +797,24 @@ document.addEventListener('keydown', (event) => {
   if (name && dispatch(name)) event.preventDefault();
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pref);
+// The course is public. A slow engine download or a large first migration must
+// not stand between a learner and the instruction on the page they opened.
+function showFirstInstruction() {
+  const [area, lessonId, stepId] = routeLocation();
+  if (area && area !== 'lesson') return;
+  const lesson = lessonId ? pack.lessons.find(unit => unit.id === lessonId) : pack.lessons[0];
+  if (!lesson) return;
+  const stage = stepId
+    ? [...lesson.steps, lesson.transfer].find(step => step.id === stepId)
+    : lesson.steps[0];
+  if (!stage) return;
+  const instruction = elem('section');
+  instruction.className = 'lesson-instruction';
+  const prompt = elem('p', oriented(lesson, stage.prompt, settings.leftHanded));
+  prompt.className = 'drawing-prompt';
+  instruction.append(elem('p', lesson.title), elem('h1', stage.headline || lesson.title), prompt, kit(pack, lesson, stage));
+  root.replaceChildren(instruction);
+}
 async function start() {
   if ('serviceWorker' in navigator)
     workerPending = navigator.serviceWorker
@@ -809,6 +828,7 @@ async function start() {
   const response = await fetch('/data/course.json');
   if (!response.ok) throw Error('The course could not be loaded. Reconnect and try again.');
   pack = await response.json();
+  showFirstInstruction();
   const stored = await teachingValue(() => getSetting('web.presentation', {}), {});
   settings = { ...defaults, ...stored };
   settings.bindings = stored?.bindings || {};
