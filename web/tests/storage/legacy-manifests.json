@@ -2,7 +2,7 @@
   "v1-draft": {
     "drafts": {
       "count": 1,
-      "sha256": "12b4bf694309999f1fc89de529461ebe1c7fc89f4a2ef6f8ae277da5fe781cb4"
+      "sha256": "d275505084134e0cd99686aa45a3a9f537bfa9f9932a42fc423ccfe2ff8c6bc5"
     },
     "originals": {
       "count": 0,
@@ -38,7 +38,7 @@
   "v1-large": {
     "drafts": {
       "count": 1,
-      "sha256": "7426042fa4234ee3bcc9f678fcb9af2fcb4c45726b6f2c84f4f8e44cb93a66fd"
+      "sha256": "ea649984e178fb0b2ee03e3bd9c56a132b9786079c619b03c315ae488728b718"
     },
     "originals": {
       "count": 0,
@@ -56,15 +56,15 @@
   "v1-mixed": {
     "drafts": {
       "count": 1,
-      "sha256": "12b4bf694309999f1fc89de529461ebe1c7fc89f4a2ef6f8ae277da5fe781cb4"
+      "sha256": "d275505084134e0cd99686aa45a3a9f537bfa9f9932a42fc423ccfe2ff8c6bc5"
     },
     "originals": {
       "count": 1,
-      "sha256": "4cd20c4216d19b21a02c0a51cb97fbd99f5c656a200cea6ca7487508a9b03517"
+      "sha256": "fa6f54f66a73fcedf6a9d33543d367e0f68bdd5e6986b4d0f8e5ee96b3698ffe"
     },
     "pages": {
       "count": 300,
-      "sha256": "724caf6695d5b51ae925027e4d50fae5067b3f9d71bc5cecc02695815687c654"
+      "sha256": "9906e47fb3e52ca49942999b2f628153a55c35eacb3d9fa672face6aaa5642fc"
     },
     "settings": {
       "count": 7,
@@ -74,7 +74,7 @@
   "v2-draft": {
     "drafts": {
       "count": 1,
-      "sha256": "c0df95b6fef4eec81a895ed22235f056851f2e0f150b1aba72962eeb6c348c58"
+      "sha256": "3bceee22e6b42b3dfcdbb327e3ad7989d2c5a1ccc01c2b49c5cce40b9e220cc8"
     },
     "originals": {
       "count": 0,
@@ -118,7 +118,7 @@
   "v2-large": {
     "drafts": {
       "count": 1,
-      "sha256": "59e10f8897427ce04b18bc0227da9366887dfced32f10e53140d67d5193da98c"
+      "sha256": "8f99f3efcbe8c22aee1bd062e77b9d29352c2f63c3c7d0aebf7a8055fd360fd4"
     },
     "originals": {
       "count": 0,
@@ -140,15 +140,15 @@
   "v2-mixed": {
     "drafts": {
       "count": 1,
-      "sha256": "c0df95b6fef4eec81a895ed22235f056851f2e0f150b1aba72962eeb6c348c58"
+      "sha256": "3bceee22e6b42b3dfcdbb327e3ad7989d2c5a1ccc01c2b49c5cce40b9e220cc8"
     },
     "originals": {
       "count": 1,
-      "sha256": "4cd20c4216d19b21a02c0a51cb97fbd99f5c656a200cea6ca7487508a9b03517"
+      "sha256": "fa6f54f66a73fcedf6a9d33543d367e0f68bdd5e6986b4d0f8e5ee96b3698ffe"
     },
     "pages": {
       "count": 300,
-      "sha256": "724caf6695d5b51ae925027e4d50fae5067b3f9d71bc5cecc02695815687c654"
+      "sha256": "9906e47fb3e52ca49942999b2f628153a55c35eacb3d9fa672face6aaa5642fc"
     },
     "settings": {
       "count": 8,

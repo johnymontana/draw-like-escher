@@ -156,7 +156,7 @@ function validateJudgment(j) {
     'Write what you observed on the page.'
   );
 }
-function validatePage(p) {
+export function validatePage(p) {
   required(
     p &&
       uuid.test(p.id) &&

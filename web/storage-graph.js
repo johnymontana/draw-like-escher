@@ -40,7 +40,7 @@ export function catalog(db) {
   return state;
 }
 export function publish(db,generation,revision) {
-  one(query(db,"MATCH (g:StudioGeneration {key:$generation}) MERGE (c:StudioCatalog {key:'book'}) SET c.version=$version,c.active=g.key,c.revision=$revision RETURN c.active AS id",{generation,revision,version:storageVersion}));
+  one(query(db,"MATCH (g:StudioGeneration {key:$generation}) MERGE (c:StudioCatalog {key:'book'}) SET g.published=$revision,c.version=$version,c.active=g.key,c.revision=$revision RETURN c.active AS id",{generation,revision,version:storageVersion}));
 }
 export function createGeneration(db, generation) {
   query(db,'MERGE (:StudioGeneration {key:$generation})',{generation});
@@ -103,7 +103,14 @@ export function commitChanges(db,native,{generation,revision,changes,operation,s
     const current=catalog(db);
     if (current?.active!==generation || current.revision!==revision) return {conflict:true};
     const dest=replace?crypto.randomUUID():generation;
-    if (replace) createGeneration(db,dest);
+    if (replace) {
+      createGeneration(db,dest);
+      // A restore can reintroduce selected pages and explicitly clears their
+      // tombstones. Keep all other deletion markers to reject stale clients.
+      for (const [key,value] of records(db,generation,'state')) {
+        if (key !== 'revision') writeRecord(db,native,dest,'state',key,value);
+      }
+    }
     for (const {table,key,value,remove} of changes) {
       if (remove) deleteRecord(db,dest,table,key);
       else writeRecord(db,native,dest,table,key,value);
