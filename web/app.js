@@ -526,7 +526,7 @@ function go(path, opts = {}) {
   if (dialog.open) dialog.close();
   const depth = history.state?.studioDepth || 0;
   history[opts.replace ? 'replaceState' : 'pushState'](
-    { studioDepth: depth + (opts.replace ? 0 : 1) },
+    { ...opts.state, studioDepth: depth + (opts.replace ? 0 : 1) },
     '',
     target
   );

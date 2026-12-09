@@ -83,6 +83,7 @@ function crosses(a, b, c, d) {
 }
 
 export function tileSeams(points, rotate = false) {
+  if (points.length > 1 && dist(points[0], points.at(-1)) === 0) points = points.slice(0, -1);
   const n = points.length;
   if (n < 3) return null;
   for (let i = 0; i < n; i++) {
@@ -109,7 +110,7 @@ export function crossings(start, end) {
     len = dist(start, end),
     points = [];
   if (len < 1) return points;
-  const append = (t, h) => points.push({ t, h, site: [start[0] + dx * t, start[1] + dy * t] });
+  const append = (t, h, kind = 'contour') => points.push({ t, h, kind, site: [start[0] + dx * t, start[1] + dy * t] });
   for (const [cx, rx, ry, h] of contours) {
     const x = (start[0] - cx) / rx,
       y = (start[1] - hillY) / ry,
@@ -126,7 +127,7 @@ export function crossings(start, end) {
   const summit = [515, hillY],
     t = ((summit[0] - start[0]) * dx + (summit[1] - start[1]) * dy) / (len * len);
   if (t >= 0 && t <= 1 && dist(summit, [start[0] + t * dx, start[1] + t * dy]) < 1e-6)
-    append(t, 145);
+    append(t, 145, 'spot');
   return points.sort((a, b) => a.t - b.t);
 }
 

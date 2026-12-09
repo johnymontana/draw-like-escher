@@ -48,16 +48,42 @@ function toolControl(text, fn, draw) {
   });
 }
 
-export function tile(ctx) {
+export function seamDiagnosis(points, rotate) {
+  if (new Set(points.map((p)=>p.join(','))).size < 3) return 'Mark at least three distinct corners.';
+  const seams = tileSeams(points, rotate);
+  if (!seams) return 'The outline crosses or retraces itself. Undo the crossing and follow the perimeter once.';
+  return seams.length ? seams.length + ' unmatched edge segments. Follow the accented edges.' : 'Every edge of the center tile meets its neighbor.';
+}
+
+export async function tile(ctx) {
+  const saved = await getSetting('tileStudies', {});
+  if (ctx.signal.aborted) return;
   const host = mount(
     ctx,
     'Tile preview',
     'Trace a boundary on the shaded square. Test whether a neighbor receives the same edge.'
   );
-  let points = tileExample.map((p) => [...p]),
+  let points = structuredClone(saved.draft?.points || tileExample),
     cursor = [0, 0],
-    rotate = false,
+    rotate = saved.draft?.rotate || false,
     zoom = false;
+  const kept = el('div');
+  let previous = JSON.stringify({points,rotate});
+  function rememberDraft() {
+    const draft = {points:structuredClone(points),rotate}, fingerprint=JSON.stringify(draft);
+    if (previous === fingerprint) return;
+    previous = fingerprint;
+    updateSetting('tileStudies', {}, (old) => ({...old,draft})).catch((error) => {
+      previous = null;
+      ctx.notify(error.message);
+    });
+  }
+  function showAlternatives(items) {
+    kept.replaceChildren(...items.map((entry, i) => button(
+      'Open construction ' + (i+1) + ' · ' + (entry.rotate ? 'Quarter-turn' : 'Slide') + ' · ' + seamDiagnosis(entry.points, entry.rotate),
+      () => {points = structuredClone(entry.points); rotate = entry.rotate; draw();}
+    )));
+  }
   const status = el('p', { role: 'status' }),
     outline = el('p'),
     repeat = graphic('svg', {
@@ -116,12 +142,8 @@ export function tile(ctx) {
       }
     const seams = tileSeams(points, rotate);
     if (seams) for (const [a, b] of seams) repeat.append(line(a, b, { class: 'ws-seam' }));
-    const message =
-      seams === null
-        ? 'Mark at least three points around a simple outline.'
-        : seams.length
-          ? seams.length + ' unmatched edge segments. Follow the accented edges.'
-          : 'Every edge of the center tile meets its neighbor.';
+    const message = seamDiagnosis(points, rotate);
+    rememberDraft();
     status.textContent = message;
     outline.textContent =
       'Grid cursor ' +
@@ -161,9 +183,18 @@ export function tile(ctx) {
           )
         )
       ),
-      group('Repeat', repeat, row(slide, turn, scale), status)
+      group('Repeat', repeat, row(slide, turn, scale), status,
+        button('Keep this construction', async () => {
+          if (!points.length) return ctx.notify('Mark an outline first.');
+          const entry = {id:crypto.randomUUID(), points:structuredClone(points), rotate};
+          await updateSetting('tileStudies', {}, (old) => ({
+            ...old, alternatives:[...(old.alternatives || []),entry],
+          }));
+          if (!ctx.signal.aborted) showAlternatives((await getSetting('tileStudies', {})).alternatives || []);
+        }), kept)
     )
   );
+  showAlternatives(saved.alternatives || []);
   draw();
 }
 
@@ -179,7 +210,7 @@ export async function terrain(ctx) {
     end = [690, hillY],
     cursor = [390, hillY],
     marks = [],
-    checked = false,
+    checked = false, revealed = false,
     points = crossings(start, end),
     records = initial,
     message = 'Mark the crossings of the west-to-east line.';
@@ -235,7 +266,9 @@ export async function terrain(ctx) {
       message = 'Place a tick where a contour meets the path.';
       return;
     }
-    marks = marks.includes(hit) ? marks.filter((i) => i !== hit) : [...marks, hit];
+    const along = clamp(((cursor[0]-start[0])*(end[0]-start[0]) + (cursor[1]-start[1])*(end[1]-start[1])) / dist(start,end)**2, 0, 1);
+    marks = marks.some((m) => m.index===hit) ? marks.filter((m) => m.index!==hit) :
+      [...marks, {index:hit, t:along, site:[...cursor], kind:points[hit].kind, h:points[hit].h}];
     checked = false;
     message = marks.length + ' survey marks placed.';
   }
@@ -243,26 +276,23 @@ export async function terrain(ctx) {
     start = example ? [90, hillY] : null;
     end = example ? [690, hillY] : null;
     marks = [];
+    revealed = false;
     points = example ? crossings(start, end) : [];
     checked = false;
     message = example ? 'Mark the west-to-east crossings.' : 'Mark the start of a path.';
     draw();
   }
   function survey(points) {
-    return points.map((p) => p.h + ' m at ' + Math.round(p.t * 100) + '%').join(', ');
+    return points.map((p) => (p.kind === 'spot' ? 'spot height ' : 'contour ') + p.h + ' m at ' + Math.round(p.t * 100) + '%').join(', ');
   }
   function report(r) {
-    const pts = crossings(r.start, r.end);
-    return (
-      'From (' +
-      r.start.join(', ') +
-      ') to (' +
-      r.end.join(', ') +
-      '). ' +
-      survey(pts) +
-      '. ' +
-      slopeSummary(pts)
-    );
+    const path = 'From (' + r.start.join(', ') + ') to (' + r.end.join(', ') + '). ';
+    if (!Array.isArray(r.marks)) return path + 'Historic transect. Only the endpoints were recorded.';
+    const model = crossings(r.start,r.end);
+    const count = r.marks.length;
+    const summary = count === 0 ? (r.revealed ? 'Model study. No learner marks.' : 'Unmarked path.') :
+      (count === model.length ? 'Complete survey' : 'Partial survey') + ' · ' + count + ' learner marks. ' + survey(r.marks);
+    return path + summary + (r.revealed ? ' Model revealed. ' + survey(model) : ' Model kept covered.');
   }
   function draw() {
     grid.replaceChildren();
@@ -280,11 +310,10 @@ export async function terrain(ctx) {
         graphic('rect', { x: end[0] - 4, y: end[1] - 4, width: 8, height: 8, class: 'ws-point' })
       );
     }
-    for (const [i, p] of points.entries())
-      if (marks.includes(i) || checked)
-        grid.append(
-          marks.includes(i) ? dot(p.site, 4, { class: 'ws-point' }) : crosshair(p.site, 5)
-        );
+    if (checked) {
+      for (const p of points) grid.append(crosshair(p.site, 5));
+    }
+    for (const mark of marks) grid.append(dot(mark.site, 4, { class: 'ws-point' }));
     grid.append(crosshair(cursor, 8));
     coord.textContent =
       'Cursor ' +
@@ -297,7 +326,7 @@ export async function terrain(ctx) {
       line([22, 140], [488, 140], { class: 'ws-axis' })
     );
     for (const h of [100, 120, 140]) plot.append(textSvg([0, 143 - (h - 100) * 2.5], String(h)));
-    const visible = points.filter((_, i) => checked || marks.includes(i));
+    const visible = checked ? points : [...marks].sort((a,b) => a.t-b.t);
     const heights = visible.map((p) => [22 + p.t * 457, 140 - (p.h - 100) * 2.5]);
     if (heights.length) {
       plot.append(graphic('polyline', { points: pts(heights), class: 'ws-transect' }));
@@ -306,7 +335,7 @@ export async function terrain(ctx) {
     plot.setAttribute(
       'aria-label',
       visible.length
-        ? 'Elevation profile. ' + survey(visible)
+        ? (checked ? 'Model profile. ' : 'Your placed marks. ') + survey(visible)
         : 'Elevation profile awaiting survey marks.'
     );
     result.textContent = checked
@@ -319,26 +348,22 @@ export async function terrain(ctx) {
   }
   const check = button('Check crossings', () => {
     if (points.length) {
-      checked = true;
-      message = marks.length + ' of ' + points.length + ' survey marks placed.';
+      checked = revealed = true;
+      const count = (items, kind) => items.filter((p) => p.kind===kind).length;
+      message = count(marks,'contour')+' of '+count(points,'contour')+' contour crossings and '+count(marks,'spot')+' of '+count(points,'spot')+' spot heights marked. Model revealed.';
     } else message = 'Choose a transect that crosses the hill.';
     draw();
   });
   const keep = button('Record path', async () => {
-    if (!checked || !points.length) {
-      message = 'Check this path before recording it.';
+    if (!start || !end) {
+      message = 'Choose both endpoints before recording.';
       draw();
       return;
     }
-    const record = { start: [...start], end: [...end] };
+    const record = { id:crypto.randomUUID(), start:[...start], end:[...end],
+      marks:marks.map(({index,...mark})=>mark), revealed };
     try {
-      await updateSetting('terrainProfiles', [], (prev) =>
-        prev
-          .filter(
-            (r) => String(r.start) !== String(record.start) || String(r.end) !== String(record.end)
-          )
-          .concat(record)
-      );
+      await updateSetting('terrainProfiles', [], (prev) => [...prev,record]);
       records = await getSetting('terrainProfiles', []);
       message = 'Path recorded.';
     } catch (e) {
