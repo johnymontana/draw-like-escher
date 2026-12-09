@@ -1,5 +1,7 @@
 # Browser distribution
 
+The [complete browser qualification](../web/tests/storage/README.md#run-the-full-release-qualification) builds the locked bundle and runs the migration, learner, native exchange, browser-matrix and performance suites.
+
 Drawing Studio’s web entry points are `/`, `/desk`, `/catalog`, `/lesson/<lesson-id>/<exercise-id>`, `/sketchbook` and `/bench`. For example, `/lesson/mug/first-draft` takes a learner to the opening drawing. A link identifies a published exercise. A link to a saved page identifies a record in the current device’s sketchbook. Transfer the sketchbook itself through Backup / restore.
 
 ## Build and publish

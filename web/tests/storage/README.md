@@ -21,3 +21,24 @@ Run `python web/tests/storage/scale-browser.py` on Linux after building the web 
 Run `python web/tests/storage/rescue-browser.py` after `node web/build.mjs` to rehearse recovery with Chromium. The suite creates two disposable localhost origins and a fresh browser profile. Set `STUDIO_TEST_PROFILE_ROOT` to a writable directory on a disk with room for the course cache.
 
 In **Sketchbook recovery**, a previous browser copy can export completed drawings to a portable `.studio.json` file and unfinished drawings to a separate `.studio-drafts.json` file. On the receiving origin, restore completed work first using **Backup / restore**. Then select the drafts file in **Sketchbook recovery**, review its drawing and photo counts, and confirm. Return to the original lesson and exercise to resume the draft with its existing photo and frame. If the active selector is damaged, choose a previously published Relate revision to export its completed drawings. The recovery screen identifies previous IndexedDB data separately because it cannot contain later Relate saves.
+
+## Run the full release qualification
+
+Use Linux, Node 22 or newer, the repository's pinned Rust toolchain, Python 3, the packaged Relate 1.5.0 native library and CLI, and a Git checkout containing the two released web adapter commits. Set `RELATE_LIB` to the absolute native library filename and put that release's `relate` on `PATH`. The browser runs need Chromium and ChromeDriver, Firefox and geckodriver, `cjpeg`, and Python GI with GTK 3 and WebKitGTK 4.1. On a headless machine install `xvfb-run` and `xauth`. The Ubuntu dependency installation and checksum verification appear in the [web workflow](../../../.github/workflows/web.yml).
+
+```sh
+npm ci --prefix web --ignore-scripts --no-audit --no-fund
+python3 web/tests/storage/qualify.py
+```
+
+The runner builds the candidate once, starts its own localhost server with the production headers, then exercises five groups. Use `--group migration`, `journeys`, `exchange`, `browsers`, or `benchmark` to repeat an individual group. `STUDIO_TEST_PROFILE_ROOT` can point to a disk-backed directory with several GiB free. Override browser binaries with `CHROME_BIN`, `CHROMEDRIVER`, `FIREFOX_BIN` or `GECKODRIVER`.
+
+| Group | Evidence |
+| --- | --- |
+| Migration | Released v1/v2 artifacts, real same-origin upgrades and fences, original bytes and draft recovery, interrupted copy/restore, low space, worker and media faults |
+| Journeys | Real learner controls and the populated sketchbook, private routes, worker ownership, multi-tab contention, coherent exports, offline upgrades, corrupt public assets and storage unavailability |
+| Exchange | Native 1.5.0 contracts and embedded suites, release ZIP to browser, revised browser records to desktop, native re-export back to browser |
+| Browsers | Chromium and Firefox in ordinary and private profiles, plus the Linux WebKitGTK course, printing and recovery path |
+| Benchmark | Same-runner released and candidate timing for 300-page and photo-heavy books, frozen interactive budgets and the first lesson while WASM is delayed |
+
+`.studio-state/web-qualification/qualification.json` records the released and candidate IDs, OS, engine version, WASM hash, browser versions, group check results and timings. The benchmark writes `benchmark.json`. CI uploads these summaries from each independently failing job. Temporary profiles and synthetic archives are removed when the runner exits. Actual desktop Safari and physical-device observations remain in their linked field-qualification issue.
