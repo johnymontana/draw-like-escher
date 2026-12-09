@@ -34,7 +34,7 @@ def serve(directory):
         finally: server.shutdown()
 
 @contextlib.contextmanager
-def browser(profile):
+def browser(profile, extra_args=()):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port=sock.getsockname()[1]
@@ -47,7 +47,7 @@ def browser(profile):
         for _ in range(100):
             try: request('/status');break
             except OSError: time.sleep(.1)
-        chrome=dict(binary=os.environ.get('CHROME_BIN',shutil.which('chromium') or '/usr/bin/google-chrome'),args=['--headless','--disable-dev-shm-usage','--disable-background-networking','--no-sandbox','--user-data-dir='+str(profile)])
+        chrome=dict(binary=os.environ.get('CHROME_BIN',shutil.which('chromium') or '/usr/bin/google-chrome'),args=['--headless','--disable-dev-shm-usage','--disable-background-networking','--no-sandbox','--user-data-dir='+str(profile),*extra_args])
         session=request('/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:chromeOptions':chrome}}})['sessionId']
         def cmd(path,body): return request('/session/'+session+path,body)
         cmd('/timeouts',{'script':150000})

@@ -1,5 +1,6 @@
 // Only teaching content may supply defaults for unavailable private storage.
 const messages = {
+  paused: 'Sketchbook setup is temporarily paused. Your existing drawings are preserved. You can read or print lessons and export previous work in Sketchbook recovery.',
   unavailable: 'This browser cannot open a durable sketchbook. You can read and print lessons here.',
   busy: 'Another Studio tab is using this sketchbook. Return to that tab or retry.',
   quota: 'This device has insufficient space for the sketchbook. Free space and retry.',

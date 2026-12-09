@@ -181,6 +181,10 @@ export async function migrateLegacy(db, native, hook = async () => {}) {
     throw damage('Found an existing OPFS generation without a valid selector. Open recovery.');
   if (!journal.length && query(db, 'MATCH(n) RETURN count(n) AS n')[0].n)
     throw damage('Existing sketchbook records have no valid migration journal. Open recovery.');
+  // Active OPFS catalogs never enter migration. Check the release switch before
+  // inspecting or fencing a dormant profile, including a previously interrupted copy.
+  if ('__STUDIO_MIGRATION_MODE__' === 'paused')
+    throw Object.assign(Error('Sketchbook setup is paused for this release.'), { code: 'paused' });
   const old = await openLegacy();
   try {
     await preflight(old);
