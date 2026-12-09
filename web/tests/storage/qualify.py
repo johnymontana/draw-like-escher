@@ -50,7 +50,6 @@ def qualify(groups, report_dir, work):
     env['STUDIO_TEST_PROFILE_ROOT'] = str(work)
     env.setdefault('CHROME_BIN', shutil.which('google-chrome') or shutil.which('chromium') or 'chromium')
     env['PYTHONUNBUFFERED'] = '1'
-    # Python's temp selection is independent of Chromium's TMPDIR socket paths.
     report = {'commit':output('git','rev-parse','HEAD'), 'platform':platform.platform(), 'checks':[]}
     report_file = report_dir / 'qualification.json'
 
@@ -72,11 +71,7 @@ def qualify(groups, report_dir, work):
         result.check_returncode()
 
     def python(script, *args):
-        # Centralize the work location for fixtures using tempfile.TemporaryDirectory().
-        # Avoid TMPDIR when starting browsers; their session sockets have small path limits.
-        fixture = ROOT / 'web/tests' / script
-        launcher = "import runpy,sys,tempfile;tempfile.tempdir=sys.argv.pop(1);sys.argv.pop(0);runpy.run_path(sys.argv[0],run_name='__main__')"
-        return [sys.executable,'-c',launcher,str(work),str(fixture),*map(str,args)]
+        return [sys.executable, str(ROOT / 'web/tests' / script), *map(str,args)]
 
     run('Build locked public bundle',['node','web/build.mjs'])
     dist = ROOT/'dist/web'
