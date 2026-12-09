@@ -582,6 +582,7 @@ function pageList(host, rows, ctx, openPage) {
       const p = rows[count],
         b = node('button', null, 'book-card');
       b.type = 'button';
+      b.dataset.availablePage = p.id;
       b.onclick = () => openPage(p);
       const img = block('book-thumbnail');
       push(
@@ -976,6 +977,7 @@ async function saved(ctx, id) {
                 await answerCheck(id, p.judgment, fields.value());
                 await ctx.refresh();
                 document.querySelector('.book-check h2')?.focus();
+                ctx.notify('Drawing check saved for ' + bookTitle(p) + '.');
               },
               true
             ),
@@ -1412,9 +1414,12 @@ async function portfolio(ctx) {
     const row = document.querySelector('[data-edition-page="' + id + '"]');
     const focus =
       row?.querySelector('button:not([disabled])') ||
+      document.querySelector('[data-available-page="' + id + '"]') ||
       document.querySelector('.book-grid button') ||
       document.querySelector('.book-view a');
     focus?.focus();
+    const name = bookTitle(byId.get(id));
+    ctx.notify(c === 'remove' ? name + ' removed from portfolio.' : name + ' at position ' + ((await getEdition()).indexOf(id) + 1) + '.');
   };
   for (const [i, id] of edition.entries()) {
     const p = byId.get(id);
