@@ -1,3 +1,4 @@
+import { localRoute, routeParts, routeQuery } from './private-routes.js';
 import { rememberStorageFailure, storageNotice, storageProblem, teachingValue } from './storage-availability.js';
 import { getSetting, setSetting } from './library-store.js';
 import { renderLearning } from './learning.js';
@@ -518,12 +519,15 @@ async function offlinePanel() {
     line.textContent = error.message;
   }
 }
-const routeLocation = () => location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+const routeLocation = () => routeParts();
+const normalizedRoute = localRoute(location.href);
+if (normalizedRoute !== location.pathname + location.search + location.hash)
+  history.replaceState(history.state, '', normalizedRoute);
 function go(path, opts = {}) {
   const uri = new URL(path, location.origin);
   if (uri.origin !== location.origin) return;
-  const target = uri.pathname + uri.search;
-  if (target === location.pathname + location.search && !opts.replace) return;
+  const target = localRoute(uri);
+  if (target === location.pathname + location.search + location.hash && !opts.replace) return;
   if (dialog.open) dialog.close();
   const depth = history.state?.studioDepth || 0;
   history[opts.replace ? 'replaceState' : 'pushState'](
@@ -582,7 +586,7 @@ async function render(focus) {
     const ctx = {
       root,
       route,
-      query: new URLSearchParams(location.search),
+      query: routeQuery(),
       go,
       back: routeBack,
       pack,
@@ -642,7 +646,7 @@ document.addEventListener('click', (event) => {
   )
     return;
   event.preventDefault();
-  choosePage(anchor.pathname + anchor.search);
+  choosePage(anchor.pathname + anchor.search + anchor.hash);
 });
 window.addEventListener('popstate', () => {
   if (dialog.open) dialog.close();
