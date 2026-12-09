@@ -1,30 +1,14 @@
-import { catalog, commitChanges, createGeneration, installSchema, publish, query, records, transaction } from './storage-graph.js';
-import { digestBytes, readPhoto, reconcilePhotos, stagePhoto } from './storage-media.js';
-import { openLegacy } from './storage-legacy.js';
+import { catalog, commitChanges, installSchema, query, records } from './storage-graph.js';
+import { digestBytes, reconcilePhotos } from './storage-media.js';
+import { encodeChange,decodeRecord } from './storage-codec.js';
+import {recoverable,recoverRecords} from './storage-recover.js';
+import { migrateLegacy } from './storage-migrate.js';
 
 let native, opened;
 async function nativeQueries() {
   const response=await fetch('/data/library-queries.json');
   if(!response.ok)throw Error('The sketchbook queries could not be loaded. Reconnect or restore the offline course.');
   return response.json();
-}
-export async function encodeChange(change) {
-  if(change.remove)return change;
-  const {table,key,value}=change;
-  if(table==='originals')return {table,key,value:await stagePhoto(value,key)};
-  if(table==='drafts' && value.photo instanceof Blob) {
-    const photoRef=await stagePhoto(value.photo);
-    return {table,key,value:{...value,photo:null,photoRef}};
-  }
-  return change;
-}
-export async function decodeRecord(table,value) {
-  if(table==='originals')return readPhoto(value);
-  if(table==='drafts' && value.photoRef) {
-    const {photoRef,...draft}=value;
-    return {...draft,photo:await readPhoto(photoRef)};
-  }
-  return value;
 }
 export async function cleanMedia(db) {
   const refs = new Set();
@@ -40,17 +24,13 @@ async function open(db) {
   installSchema(db,native);
   const active=catalog(db);
   if(!active) {
-    // Never infer an empty sketchbook if an existing source or a partial
-    // destination is present. The migration path must validate it first.
-    const old=await openLegacy();
-    if(old)old.close();
-    const [found]=query(db,'MATCH (n) RETURN count(n) AS total');
-    if(old || found.total) throw Error('This existing sketchbook needs migration or recovery before saving.');
-    transaction(db,()=>{const id=crypto.randomUUID();createGeneration(db,id);publish(db,id,0);});
+    await migrateLegacy(db,native);
   }
   await cleanMedia(db);
 }
 export async function dispatchStorage(db,command,args,id) {
+  if(command==='recoverable') return recoverable(db);
+  if(command==='recoverRecords') return recoverRecords(db,args.generation);
   if(opened!==db) {await open(db);opened=db;}
   const current=catalog(db);
   if(command==='view') return {generation:current.active,revision:current.revision};

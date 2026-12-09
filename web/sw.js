@@ -43,7 +43,9 @@ async function fetchAsset(cache, entry) {
 async function collect(all) {
   const cache = await caches.open(cacheName);
   const info = await manifest();
-  const items = all ? info.assets : info.assets.filter((item) => !item.url.startsWith('/content/'));
+  const items = all ? info.assets : info.assets.filter((item) =>
+    !item.url.startsWith('/content/') && !item.url.startsWith('/relate/')
+  );
   let index = 0,
     done = 0;
   const send = async (message) => {

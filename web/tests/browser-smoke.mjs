@@ -25,6 +25,11 @@ await withBrowser(site, async ({ call, js, until }) => {
     await call('/element/' + Object.values(id)[0] + '/click', 'POST', {});
   }
   const body = () => js('return document.querySelector("main").innerText');
+  if (process.argv.includes('--exchange')) {
+    const { checkExchange } = await import('./exchange-journey.mjs');
+    await checkExchange({navigate,call});
+    return;
+  }
   if (process.argv.includes('--sketchbook')) {
     const { checkSketchbookJourney } = await import('./sketchbook-journey.mjs');
     await checkSketchbookJourney({ navigate, js, press, until, body, call });
@@ -42,7 +47,7 @@ await withBrowser(site, async ({ call, js, until }) => {
   await until(async () => (await body()).includes('View saved page'), 'No save receipt');
   await press('View saved page');
   await until(
-    () => js('return location.pathname.includes("/sketchbook/page/")'),
+    () => js('return location.pathname === "/sketchbook/page" && location.hash.includes("drawing=")'),
     'Saved sheet was not opened'
   );
   await navigate('/');

@@ -1,3 +1,4 @@
+import { localRoute } from './private-routes.js';
 // Keep authored and learner text as text nodes; use links for navigable destinations.
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -23,7 +24,7 @@ export function link(ctx, label, path, cls = '', options) {
   return el(
     'a',
     {
-      href: path,
+      href: localRoute(path),
       class: cls,
       onclick: (event) => {
         if (

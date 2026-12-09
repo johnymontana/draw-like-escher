@@ -98,7 +98,9 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
     const pack=await (await fetch('/data/course.json')).json();
     const l=pack.lessons.find(l=>l.id==='maps-project');
     const first=store.newDrawing(l,null,'Map A'),next=store.newDrawing(l,null,'Map B');
-    const photo=new Blob([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6eQAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0))],{type:'image/png'});
+    const canvas=document.createElement('canvas');canvas.width=20;canvas.height=20;
+    const pencil=canvas.getContext('2d');pencil.fillStyle='#fff';pencil.fillRect(0,0,20,20);pencil.fillStyle='#444';pencil.fillRect(6,2,2,13);
+    const photo=await new Promise(done=>canvas.toBlob(done,'image/png'));
     first.caption='First map'; first.observation_date='2026-11-13';first.captured_at_ms=1000;
     next.caption='Second map';next.observation_date='2026-11-12';next.captured_at_ms=2000;
     first.judgment={source:'reader-test',outcome:'observed',observation:'The reader reached the fork.'};
@@ -142,6 +144,17 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
   assert.equal(notes[0].marker.x, 0.5);
   assert.ok(notes[0].starter);
   assert.equal(notes[0].kind, 'criterion');
+  const nativeSafe = await read(`(async()=>{
+    const source=await store.getPage(${JSON.stringify(a)});
+    const same=await store.editPage(source,{caption:'First map corrected'});
+    let conflict=false;
+    try { await store.editPage(source,{caption:'Lost overwrite'}); } catch { conflict=true; }
+    let bad=false;
+    try { await store.editPage(same,{},new Blob(['invalid picture'])) } catch {bad=true;}
+    const stored=await store.getPage(source.id);
+    return conflict && bad && stored.caption==='First map corrected' && stored.media.digest===source.media.digest;
+  })()`);
+  assert.equal(nativeSafe, true, 'Stale edit or bad media modified the saved drawing');
   await navigate('/sketchbook/page/' + a);
   await press('Edit saved page');
   await until(modal, 'Page editor absent');
@@ -149,7 +162,10 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
     `const field=[...document.querySelectorAll('dialog label')].find(x=>x.firstChild.textContent==='Caption');field.querySelector('input').value='Edited map';`
   );
   await press('Cancel editing');
-  assert.equal((await read('await store.getPage(' + JSON.stringify(a) + ')')).caption, 'First map');
+  assert.equal(
+    (await read('await store.getPage(' + JSON.stringify(a) + ')')).caption,
+    'First map corrected'
+  );
   await press('Edit saved page');
   await until(modal, 'Page editor absent');
   await press('Remove photo');
@@ -182,4 +198,40 @@ export async function checkSketchbookJourney({ navigate, js, press, until, body,
     await read('!!await store.getOriginal(await store.getPage(' + JSON.stringify(b) + '))'),
     true
   );
+  await navigate('/lesson/maps-project/second-reader');
+  await press('Record drawing');
+  await until(modal, 'Map record form did not open');
+  await js(`document.querySelector('dialog details').open=true; const checks=[...document.querySelectorAll('dialog .book-fields')];
+    if (checks.length!==2) throw Error('Expected independent route and slope checks');
+    checks[0].querySelectorAll('select')[0].value='reader-test';
+    checks[0].querySelectorAll('select')[1].value='observed';
+    checks[0].querySelector('textarea').value='The reader followed my branch.';
+    checks[1].querySelectorAll('select')[1].value='uncertain';
+    checks[1].querySelector('textarea').value='No clear estimate of the second flank.';`);
+  await press('Save drawing');
+  await until(async () => (await body()).includes('View saved page'), 'No map receipt');
+  await press('View saved page');
+  await until(
+    async () => (await body()).includes('No clear estimate'),
+    'Supporting result missing'
+  );
+  await press('Review this drawing');
+  await until(
+    async () => (await body()).includes('No clear estimate'),
+    'Review lost supporting check'
+  );
+  const cross = await read(`(async()=>{
+    const rows=await store.listPages(), mug=rows.find(p=>p.lesson_id==='mug'), map=rows.find(p=>p.lesson_id==='maps-project'&&!p.media);
+    return [mug.id,map.id];
+  })()`);
+  await navigate('/sketchbook/compare/' + cross.join('/'));
+  assert.match(await body(), /general observation/);
+  await js("document.querySelector('.book-check textarea').value='The turn reads sooner.'");
+  await press('Reveal comparison');
+  await press('Keep this note');
+  await until(async () => (await body()).includes('Earlier comparison notes'), 'Paper note absent');
+  const general = await read("await store.getSetting('comparisons',[])");
+  assert.equal(general[0].kind, 'general');
+  assert.equal(general[0].criterion_key, null);
+  assert.equal(general[0].marker, null);
 }

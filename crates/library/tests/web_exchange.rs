@@ -88,3 +88,21 @@ fn logical_exchange_round_trips_the_desktop_release_fixture() -> Result<()> {
         original.close().await
     })
 }
+
+#[test]
+#[ignore = "requires the native Relate library and browser fixture environment"]
+fn exchange_browser_candidate_through_native() -> Result<()> {
+    let Some(source) = std::env::var_os("DLE_BROWSER_EXCHANGE_IN") else {
+        return Ok(());
+    };
+    let output = std::env::var_os("DLE_BROWSER_EXCHANGE_OUT")
+        .expect("Provide an unused destination for the returned archive");
+    futures::executor::block_on(async {
+        let temp = tempfile::tempdir()?;
+        let restored = temp.path().join("browser-return");
+        Library::restore_exchange(source.into(), restored.clone()).await?;
+        let lib = Library::open(restored).await?;
+        lib.export_exchange(output.into()).await?;
+        lib.close().await
+    })
+}

@@ -1,5 +1,5 @@
 // A one-pixel synthetic PNG, with a distinct second byte sequence for the draft.
-const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv9kAAAAASUVORK5CYII='), ch => ch.charCodeAt(0));
+const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='), ch => ch.charCodeAt(0));
 const id = n => 'a5faa000-0000-4000-8000-' + String(n).padStart(12, '0');
 const lesson = {
   id: 'mug', version: 3, title: 'Mug', topic: 'nature',

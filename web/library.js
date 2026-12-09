@@ -1,3 +1,4 @@
+import { localRoute } from './private-routes.js';
 import {
   listPages,
   getPage,
@@ -76,7 +77,7 @@ function message(from, text) {
 }
 function link(text, path, ctx) {
   const a = node('a', text, 'button');
-  a.href = path;
+  a.href = localRoute(path);
   a.onclick = (e) => {
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
