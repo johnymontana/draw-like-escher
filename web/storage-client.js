@@ -1,6 +1,6 @@
 // A read view is pinned by generation and revision. A change derived from that
 // view is retried on conflict rather than executing UI callbacks in the worker.
-import { storageCommand } from './storage-broker.js';
+import { StorageUnavailableError, storageCommand } from './storage-broker.js';
 
 export async function graphTransaction(names, mode, action) {
   const write = mode === 'readwrite';
@@ -8,8 +8,15 @@ export async function graphTransaction(names, mode, action) {
     // The command broker serializes each worker request. Hold a separate fair
     // Web Lock while a tab reads, runs its update callback, and publishes, so a
     // rapid sequence in the owner tab cannot starve a forwarded writer.
-    return navigator.locks.request('drawing-studio.sketchbook-transaction',
-      () => applyTransaction(names, true, action));
+    try {
+      return await navigator.locks.request('drawing-studio.sketchbook-transaction',
+        () => applyTransaction(names, true, action));
+    } catch (error) {
+      if (['NotAllowedError', 'SecurityError'].includes(error.name)) {
+        throw new StorageUnavailableError('Permission to open the sketchbook was denied.', 'permission');
+      }
+      throw error;
+    }
   }
   return applyTransaction(names, write, action);
 }

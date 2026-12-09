@@ -5,7 +5,8 @@ import path from 'node:path';
 import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export async function withBrowser(site, check) {
+export async function withBrowser(site, check, { browser = 'chrome', privateMode = false } = {}) {
+  const firefox = browser === 'firefox';
   const profile = await mkdtemp(
     path.join(process.env.STUDIO_TEST_PROFILE_ROOT || tmpdir(), 'studio-web-test-')
   );
@@ -13,10 +14,14 @@ export async function withBrowser(site, check) {
   await new Promise((resolve) => probe.listen(0, '127.0.0.1', resolve));
   const port = probe.address().port;
   await new Promise((resolve) => probe.close(resolve));
-  const driver = spawn(process.env.CHROMEDRIVER || 'chromedriver', ['--port=' + port], {
-    stdio: 'ignore',
-  });
-  let sid, driverError;
+  const driver = spawn(
+    firefox ? process.env.GECKODRIVER || 'geckodriver' : process.env.CHROMEDRIVER || 'chromedriver',
+    firefox ? ['--port', String(port)] : ['--port=' + port],
+    {
+      stdio: 'ignore',
+    }
+  );
+  let sid, driverError, capabilities;
   driver.on('error', (e) => {
     driverError = e;
   });
@@ -55,7 +60,7 @@ export async function withBrowser(site, check) {
           () => true,
           () => false
         ),
-      'Chromedriver did not start'
+      'Browser driver did not start'
     );
     await until(
       () =>
@@ -65,22 +70,33 @@ export async function withBrowser(site, check) {
         ),
       'The local studio is unavailable'
     );
-    const options = {
-      args: ['--headless', '--no-sandbox', '--disable-dev-shm-usage', '--user-data-dir=' + profile],
-    };
-    if (process.env.CHROME_BIN) options.binary = process.env.CHROME_BIN;
+    const options = firefox
+      ? {
+          args: ['-headless', '-profile', profile],
+          prefs: { 'browser.privatebrowsing.autostart': privateMode },
+        }
+      : {
+          args: [
+            '--headless',
+            '--no-sandbox',
+            '--disable-dev-shm-usage',
+            '--user-data-dir=' + profile,
+            ...(privateMode ? ['--incognito'] : []),
+          ],
+        };
+    if (firefox && process.env.FIREFOX_BIN) options.binary = process.env.FIREFOX_BIN;
+    if (!firefox && process.env.CHROME_BIN) options.binary = process.env.CHROME_BIN;
+    const alwaysMatch = firefox
+      ? { browserName: 'firefox', 'moz:firefoxOptions': options }
+      : {
+          browserName: 'chrome',
+          'goog:chromeOptions': options,
+          'goog:loggingPrefs': { browser: 'ALL' },
+        };
     const startSession = async () => {
-      sid = (
-        await api('/session', 'POST', {
-          capabilities: {
-            alwaysMatch: {
-              browserName: 'chrome',
-              'goog:chromeOptions': options,
-              'goog:loggingPrefs': { browser: 'ALL' },
-            },
-          },
-        })
-      ).sessionId;
+      const session = await api('/session', 'POST', { capabilities: { alwaysMatch } });
+      sid = session.sessionId;
+      capabilities = session.capabilities;
     };
     await startSession();
     const restart = async () => {
@@ -90,7 +106,7 @@ export async function withBrowser(site, check) {
     };
 
     const asyncJs = (script, ...args) => call('/execute/async', 'POST', { script, args });
-    return await check({ call, js, asyncJs, until, restart });
+    return await check({ call, js, asyncJs, until, restart, capabilities });
   } finally {
     if (sid) await call('', 'DELETE').catch(() => {});
     driver.kill();

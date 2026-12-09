@@ -45,7 +45,10 @@ async function cleanProbe(name) {
 function ensureReady() {
   ready ??= probe().catch((error) => {
     ready = undefined;
-    throw error;
+    if (isWasmTrap(error)) throw error;
+    throw Object.assign(new Error(String(error.message || error)), {
+      code: issueCode(error) || 'unavailable',
+    });
   });
   return ready;
 }
@@ -56,8 +59,8 @@ function issueCode(error) {
   if (/quota|disk full|no space/i.test(detail)) return 'quota';
   if (/locked|busy/i.test(detail)) return 'busy';
   if (/permission|notallowed|securityerror|denied/i.test(detail)) return 'permission';
-  if (/checksum|corrupt|unknown schema|invalid catalog/i.test(detail)) return 'damage';
-  if (/not available|not supported|unsupported|not a function|wasm.*compile|WebAssembly/i.test(detail)) return 'unavailable';
+  if (/checksum|corrupt|damaged|unknown schema|invalid catalog|recovery|catalog selector|legacy sketchbook layout|legacy book is intact|source changed/i.test(detail)) return 'damage';
+  if (/not available|not supported|does not support|unsupported|not a function|wasm.*compile|WebAssembly/i.test(detail)) return 'unavailable';
 }
 
 async function handle({ id, command, args, replyTo }) {

@@ -31,6 +31,29 @@ The browser test uses a temporary profile, records a paper drawing, inspects its
 
 For an upgrade, an already-controlled tab finishes its current edition. After the existing tabs close, the next worker can activate. If the learner downloaded the full course, the new worker verifies the full replacement before taking over. Storage limits, explicit site-data clearing and private browsing can remove local records, so export a sketchbook to keep an independent copy.
 
+### Relate and OPFS browser qualification
+
+The December 9 Linux qualification started each run with an empty, disposable profile and used a synthetic drawing and photo.
+
+| Browser | Normal profile | Private session |
+| --- | --- | --- |
+| Chromium 158.0.8127.107 | Relate reopened its probe. A saved drawing and its exact photo bytes survived transfer to a second tab, closure of the original owner and a complete browser restart. | The drawing survived tab takeover within the same private session. Closing the final private window and restarting cleared it. Capture and backup explain when to export. |
+| Firefox 162.0 | The same durable probe, photo hash, tab takeover and cold restart passed. | The probe declined private saving. The public lesson displayed a storage announcement and recovery opened. |
+| WebKitGTK 2.54.1 | This configuration declined durable OPFS. The lesson displayed its teaching prompt, disabled saving, generated a printable exercise and exposed a focusable recovery link. The recovery view announced its status. | A persistent disposable WebKitGTK profile was tested. Physical Safari and device-specific private modes are tracked in the device follow-up. |
+
+Chromium’s accessibility tree exposed the status and recovery link for both unsupported and deliberately denied storage. Keyboard Enter activated recovery. Fault and restore rehearsals separately exercised quota exhaustion, owner loss and damaged publications. These tests covered programmatic announcements and focus. A human screen-reader session remains part of device qualification.
+
+With the built app served locally, run the matrix using the following commands. Chromium uses ChromeDriver. Firefox uses geckodriver and accepts explicit binary paths in `GECKODRIVER` and `FIREFOX_BIN`. WebKitGTK requires a Linux display and Python with the GTK 3 and WebKit2 4.1 GObject typelibs. Set `STUDIO_TEST_URL` to the local origin if its port differs from 4173.
+
+```sh
+node web/tests/browser-matrix.mjs
+STUDIO_PRIVATE=1 node web/tests/browser-matrix.mjs
+STUDIO_BROWSER=firefox node web/tests/browser-matrix.mjs
+STUDIO_BROWSER=firefox STUDIO_PRIVATE=1 node web/tests/browser-matrix.mjs
+python3 web/tests/storage/webkit-matrix.py
+node web/tests/browser-unavailable.mjs
+```
+
 ## Optional drawing coach
 
 Authored checks work directly in the browser. To review with an installed local model, export the selected request from the review tool, run the companion supplied in a current desktop build, then import its response into the review that requested it. The tool shows the command and validates the returned identity. Vercel does not receive the drawing or execute the model.

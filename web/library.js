@@ -502,7 +502,7 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     node('p', lesson.title, 'book-muted'),
     node(
       'p',
-      'Your drawing and photo stay in this browser on this site. Export a copy from Sketchbook → Backup / restore to keep it elsewhere.',
+      'Your drawing and photo stay in this browser. If you draw in a private window, export from Sketchbook → Backup / restore before closing it.',
       'book-muted'
     ),
     field('Notebook page', page),
@@ -1474,7 +1474,7 @@ async function backup(ctx) {
   title(
     ctx.root,
     'Backup / restore',
-    'Keep a portable copy of your drawings, original photos, checks and ordered edition. Linux and macOS can open the same .studio.json file.'
+    'Keep a portable copy of your drawings, original photos, checks and ordered edition. Export before closing a private browsing session. Linux and macOS can open the same .studio.json file.'
   );
   ctx.root.append(link('Recover a previous sketchbook or unfinished drawings', '/sketchbook/recovery', ctx));
   const drafts = await transactionDrafts();
