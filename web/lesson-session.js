@@ -1,3 +1,4 @@
+import { storageProblem, teachingValue } from './storage-availability.js';
 import {
   button,
   disclosure,
@@ -140,7 +141,7 @@ export async function finishSession(ctx, unit, step) {
     exercise_id: step.id,
     pinup_for: unit.transfer.id,
   };
-  await finishLearning(point, unit.transfer.id, localDay(), step.id !== unit.transfer.id);
+  await teachingValue(() => finishLearning(point, unit.transfer.id, localDay(), step.id !== unit.transfer.id));
   if (!ctx.signal.aborted) ctx.go(pinupPath(unit, step));
 }
 export function reportReceipt(ctx, element, page) {
@@ -291,7 +292,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
         }
       : {}),
   };
-  await setSetting('resume', point);
+  await teachingValue(() => setSetting('resume', point));
   if (ctx.signal.aborted) return;
   const article = el('article', { class: 'learning-session' }),
     receipt = el('div', { class: 'save-receipt', hidden: true });
@@ -345,7 +346,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
     index === count - 1 || independent
       ? finishSession(ctx, unit, stage)
       : ctx.go(lessonPath(unit, unit.steps[index + 1]));
-  const record = () =>
+  const record = () => storageProblem() ? ctx.notify(storageProblem()) :
     openCapture(ctx, {
       lesson: unit,
       exercise: stage,
@@ -360,6 +361,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
     };
   const acrossBtn = button('Across the desk', across);
   const captureBtn = button('Record drawing', record);
+  if (storageProblem()) captureBtn.disabled = true;
   if (['example', 'reflection', 'error'].includes(stage.kind))
     more.lastElementChild.prepend(captureBtn);
   const stageSelect = el(

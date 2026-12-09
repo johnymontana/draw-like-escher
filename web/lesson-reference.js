@@ -1,3 +1,4 @@
+import { teachingValue } from './storage-availability.js';
 import { getSetting } from './library-store.js';
 import {
   button,
@@ -245,7 +246,7 @@ export async function loadDemo(ctx, parent, { unit, item }, startStill = 0) {
   try {
     const [loaded, playbackRate] = await Promise.all([
       demoData(unit, item, ctx.signal),
-      getSetting('demo.speed', 1),
+      teachingValue(() => getSetting('demo.speed', 1), 1),
     ]);
     if (ctx.signal.aborted) return;
     placeholder.replaceChildren(demoPlayer(ctx, unit, item, loaded, { startStill, playbackRate }));

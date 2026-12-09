@@ -1,3 +1,4 @@
+import { storageProblem, teachingValue } from './storage-availability.js';
 import {
   evidence,
   getPhoto,
@@ -186,7 +187,7 @@ function practicePanel(ctx, finishes, pages, skips) {
   return panel;
 }
 async function desk(ctx, place, finishes, pages) {
-  const skips = await getSetting('skippedReturns', {});
+  const skips = await teachingValue(() => getSetting('skippedReturns', {}), {});
   if (ctx.signal.aborted) return;
   const first = ctx.pack.lessons[0],
     suggested = nextStudy(ctx.pack, finishes);
@@ -515,7 +516,7 @@ async function pinup(ctx, unit, stage, finishes, pages) {
     pinup_for: unit.transfer.id,
   };
   // Deep links can show a session summary; guided completion is earned only through Finish.
-  await setSetting('resume', point);
+  await teachingValue(() => setSetting('resume', point));
   if (ctx.signal.aborted) return;
   const alternatives = pinupSuggestions(ctx.pack, unit, finishes);
   const origin =
@@ -554,7 +555,7 @@ async function pinup(ctx, unit, stage, finishes, pages) {
     );
   }
   let displayed = session;
-  const record = () =>
+  const record = () => storageProblem() ? ctx.notify(storageProblem()) :
     openCapture(ctx, {
       lesson: unit,
       exercise: stage,
@@ -618,10 +619,10 @@ async function pinup(ctx, unit, stage, finishes, pages) {
 }
 export async function renderLearning(ctx) {
   const [resume, allFinishes, exerciseIds, pages] = await Promise.all([
-    getSetting('resume', null),
-    getSetting('finishes', {}),
-    getSetting('finishExercises', {}),
-    listPages(),
+    teachingValue(() => getSetting('resume', null), null),
+    teachingValue(() => getSetting('finishes', {}), {}),
+    teachingValue(() => getSetting('finishExercises', {}), {}),
+    teachingValue(listPages, []),
   ]);
   const finishes = Object.fromEntries(
     Object.entries(allFinishes).filter(([id]) =>
