@@ -660,24 +660,43 @@ fn one(rows: Vec<String>) -> Result<String> {
     Ok(rows.into_iter().next().expect("checked result length"))
 }
 
+struct LibraryLease(fs::File);
+
+impl LibraryLease {
+    fn acquire(root: &Path) -> Result<Self> {
+        let file = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(root.join("library.lock"))?;
+        file.try_lock()
+            .context("This learner library is already open in another studio")?;
+        Ok(Self(file))
+    }
+}
+
+impl Drop for LibraryLease {
+    fn drop(&mut self) {
+        // Close alone keeps the lock alive if another thread has just forked a child
+        // that inherited our file description and has not yet called exec.
+        if let Err(error) = self.0.unlock() {
+            eprintln!("Could not unlock the learner library: {error}");
+        }
+    }
+}
+
 struct Repository {
+    // Rust drops fields in declaration order: checkpoint before releasing the lease.
     engine: Option<Engine>,
-    _lease: fs::File,
+    _lease: LibraryLease,
     root: PathBuf,
 }
 
 impl Repository {
     fn open(root: PathBuf) -> Result<Self> {
         fs::create_dir_all(&root).context("Create learner library directory")?;
-        let lease = fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(root.join("library.lock"))?;
-        lease
-            .try_lock()
-            .context("This learner library is already open in another studio")?;
+        let lease = LibraryLease::acquire(&root)?;
         let mut engine = Engine::open(&root.join("learner"))?;
         for statement in include_str!("../queries/schema.cypher")
             .split(';')
@@ -895,4 +914,27 @@ fn media_path(root: &Path, media: &MediaRef) -> Result<PathBuf> {
         "The image must be inside the learner library"
     );
     Ok(path)
+}
+
+#[cfg(all(test, unix))]
+mod lease_tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires packaged librelate_ffi or RELATE_LIB"]
+    fn closing_releases_the_lease_even_with_an_inherited_file_description() -> Result<()> {
+        futures::executor::block_on(async {
+            let root = tempfile::tempdir()?;
+            let library = Library::open(root.path().into()).await?;
+            // A child between fork and exec holds the same open file description.
+            let inherited = library
+                .dispatch(|repo| Ok(repo._lease.0.try_clone()?))
+                .await?;
+            assert!(Library::open(root.path().into()).await.is_err());
+            library.close().await?;
+            let reopened = Library::open(root.path().into()).await?;
+            drop(inherited);
+            reopened.close().await
+        })
+    }
 }
