@@ -97,7 +97,7 @@ def qualify(groups, report_dir, work):
             run('Web unit, release and cache contracts',['npm','--prefix','web','test'])
             run('Released IndexedDB manifests, including photo limit',python('storage/legacy-browser.py','--large'))
             for name in ('legacy-inventory','fence-browser','schema-browser','media-browser','upgrade-browser',
-                         'migration-resume','paused-resume','restore-publication','fault-browser','rescue-browser'):
+                         'migration-resume','paused-resume','restore-publication','fault-browser','rescue-browser','release-cutover'):
                 run(name,python('storage/'+name+'.py'))
         if 'journeys' in groups:
             for name in ('browser-runtime','browser-broker','browser-storage','browser-snapshot','browser-contention',

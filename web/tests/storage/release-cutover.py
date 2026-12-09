@@ -68,9 +68,12 @@ self.postMessage({ready:true});
 """
 
 class Handler(h.Handler):
+    def log_request(self, code='-', size='-'):
+        request_target = self.requestline.split(' ')[1]
+        self.server.requests.append((self.command,request_target,self.headers.get('Referer')))
+
     def do_GET(self):
         route = urlsplit(self.path)
-        self.server.requests.append((self.command,self.path,self.headers.get('Referer')))
         published = self.server.edition
         self.directory = str(published)
         if route.path == '/_audit-worker.js':
@@ -80,7 +83,7 @@ class Handler(h.Handler):
         if route.path.startswith('/_legacy/'):
             self.directory = str(self.server.editions['legacy'])
             self.path = route.path.removeprefix('/_legacy')
-        elif route.path in ('/sketchbook','/lesson/mug/first-draft','/desk'):
+        elif route.path in ('/sketchbook','/sketchbook/page','/lesson/mug/first-draft','/desk'):
             self.path = '/index.html'
         super().do_GET()
 
@@ -137,7 +140,7 @@ def manifest(directory):
 
 def enter(cmd,execute,origin,directory,route):
     # Ask the real registration to update, then release every old controlled page.
-    print('Loading',directory.name,route,flush=True)
+    print('Loading',directory.name,urlsplit(route).path,flush=True)
     cmd('/url',{'url':origin+'/_release.html'})
     execute("""
         const reg=await navigator.serviceWorker.register('/sw.js');
@@ -235,6 +238,9 @@ def main():
                     cmd('/url',{'url':origin+'/sketchbook'})
                     saved,digest=execute(SAVE,PNG)
                     assert digest==FINGERPRINT,digest
+                    private_route='/sketchbook/page#drawing='+saved
+                    cmd('/url',{'url':origin+private_route})
+                    wait_text(execute,'Private pencil curve')
                     refused=execute("try{await (await import('/_legacy/library-store.js')).setSetting('late',true)}catch(e){return e.name}")
                     assert refused=='VersionError',refused
                     headers=execute("""
@@ -245,13 +251,21 @@ def main():
                     assert "'wasm-unsafe-eval'" not in headers[2] and headers[3]=='no-referrer'
                 switch('paused')
                 with h.browser(profile,args) as (cmd,execute):
-                    enter(cmd,execute,origin,editions['paused'],'/sketchbook')
+                    enter(cmd,execute,origin,editions['paused'],private_route)
+                    wait_text(execute,'Private pencil curve')
                     result=execute(READ,saved)
                     assert result==['Private pencil curve',FINGERPRINT,'pencil' if cohort=='dormant' else None],result
                     audit(cmd,execute,origin,cohort=='fresh')
-                assert all(saved not in path and digest not in path and 'Private' not in path
-                           and not ref for _,path,ref in requests if path.startswith('/sketchbook'))
-                assert all(saved not in path and digest not in path for _,path,_ in requests)
+                allowed = {'/', '/favicon.ico', '/sw.js', '/offline.json', '/sketchbook', '/desk',
+                           '/lesson/mug/first-draft', '/sketchbook/page', '/_audit-worker.js', '/_release.html'}
+                for edition in editions.values():
+                    allowed.update(asset['url'] for asset in manifest(edition)['assets'])
+                for method, path, referrer in requests:
+                    assert method in ('GET', 'HEAD') and path.removeprefix('/_legacy') in allowed, (method, path)
+                    for private_value in (saved, digest, 'Private%20pencil%20curve', 'drawing='):
+                        assert private_value not in path and private_value not in (referrer or '')
+                    if path.startswith('/sketchbook'):
+                        assert not referrer, referrer
                 print(cohort,'paused → enabled → paused: same-origin save, exact original, fence and zero legacy writes passed',flush=True)
 
 if __name__=='__main__':

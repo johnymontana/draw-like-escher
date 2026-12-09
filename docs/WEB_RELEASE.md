@@ -45,6 +45,8 @@ On December 9 the owner deferred permanent Vercel deployment. The following proc
 
 The retained legacy source is a point-in-time recovery copy. Offer a verified external export before reclaiming space. This release includes no automatic source purge. Clearing all site data also removes current OPFS drawings and drafts. Independent photo originals, frames and settings can be transferred in a portable sketchbook. The separate drafts file preserves unfinished work.
 
+The December 9 rehearsal used legacy edition `ee8cd06bbecb9213b7b9`, enabled edition `893bd89b0cc4a422336f` and paused recovery edition `bc2d2cdfdeb46b16dac8`. These are content fingerprints from the public offline manifest.
+
 Run `python3 web/tests/storage/release-cutover.py` with Chromium, ChromeDriver and OpenSSL on a checkout with full Git history. It rebuilds the old application, activates its real service worker, and changes editions on the same local HTTPS origin. Chromium trusts only the disposable test certificate’s public key for this origin. The test compares the post-cutover photo digest, reopens the book in the recovery edition, and checks the obsolete adapter and IndexedDB write operations. Run `python3 web/tests/storage/paused-resume.py` for an interrupted 300-page migration.
 
 ### Relate and OPFS browser qualification

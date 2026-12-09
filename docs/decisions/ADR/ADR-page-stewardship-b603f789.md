@@ -36,3 +36,7 @@ Deleting and recreating the drawing would break its references. Overwriting a pr
 ## Verification for adoption
 
 Exercise edits, deletion, cancellation, simultaneous tabs and retry with disposable paper pages and two differently framed pages sharing one photo. Confirm that a cross-skill note survives a reveal and contributes no evidence, and that a corrected judgment changes the current evidence exactly once. Import a version 1 archive, then transfer the revised records browser → desktop → browser and desktop → browser → desktop. Check the original bytes, surviving links, observation and capture dates, criterion versions and source history. Select the exchange format after testing old readers for safe preservation or explicit refusal before replacement. Keep the native ZIP restore path. [Storage contract](../../../crates/library/STORAGE.md#web-and-desktop-interchange)
+
+## Implementation evidence on December 9, 2026
+
+The integrated candidate edits pages by stable UUID, reference-counts original photos, and preserves both the earlier assessment and its source when a learner corrects a judgment. The capture retry test interrupted a receipt after the durable commit and recovered exactly one drawing with its original assessment timestamps. Synthetic desktop archives passed through the browser, back to desktop, and into a fresh browser with matching original bytes and provenance. [Journey evidence](../../evidence/web-persona-journeys.md) · [Interchange contract](../../../crates/library/STORAGE.md#web-and-desktop-interchange)

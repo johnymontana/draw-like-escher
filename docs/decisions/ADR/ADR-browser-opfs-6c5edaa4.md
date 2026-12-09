@@ -7,7 +7,7 @@ proposed_on: "2026-12-09"
 decided_on: "2026-12-09"
 decided_by: Project owner
 decision_ref: "December 9 request to migrate away from IndexedDB and use Relate in the browser with OPFS. Delivery and verification are tracked in docs/WEB_OPFS_MIGRATION.md."
-issue_ids: ["I-opfs-bundle","I-opfs-broker","I-opfs-availability","I-opfs-contract","I-opfs-schema","I-opfs-media","I-opfs-capture","I-opfs-learning","I-opfs-workshops","I-opfs-inventory","I-opfs-fence","I-opfs-copy","I-opfs-activate","I-opfs-rescue","I-opfs-snapshot","I-opfs-restore","I-opfs-interop","I-opfs-faults","I-opfs-browsers","I-opfs-offline","I-opfs-scale","I-opfs-ci","I-opfs-candidate","I-opfs-rollout","I-opfs-retire","I-opfs-devices"]
+issue_ids: ["I-opfs-bundle","I-opfs-broker","I-opfs-availability","I-opfs-contract","I-opfs-schema","I-opfs-media","I-opfs-capture","I-opfs-learning","I-opfs-workshops","I-opfs-inventory","I-opfs-fence","I-opfs-copy","I-opfs-activate","I-opfs-rescue","I-opfs-snapshot","I-opfs-restore","I-opfs-interop","I-opfs-faults","I-opfs-browsers","I-opfs-offline","I-opfs-scale","I-opfs-ci","I-opfs-candidate","I-opfs-rollout","I-opfs-retire","I-opfs-devices","I-opfs-pause","I-opfs-selector-recovery"]
 SUPERSEDES:
   - "[[ADR/ADR-browser-library-2a79cc96]]"
 REFINES:
@@ -34,3 +34,9 @@ Use a dedicated worker, one writer across tabs, recoverable operation IDs and ve
 The legacy bridge fences old clients and reads existing records, including draft-only photos. New or migrated books use OPFS for all normal learner mutations. The deployed offline course continues to use its public asset cache. Keep private sketchbook data out of network requests and service-worker caches. Avoid erasing source data on migration or automatically selecting a stale copy if the destination fails to open.
 
 The implementation team must demonstrate crash recovery, media integrity, multi-tab handoff, resumable v1/v2 migration, both desktop exchange directions, offline startup and tested browser behavior on disposable profiles. Record supported configurations from measurements. Hardware-dependent observations remain in the qualification milestone. The permanent-origin rollout has its own dependency on Vercel project ownership. [Release verification](../../WEB_OPFS_MIGRATION.md#verification-and-release-evidence)
+
+## Candidate qualification on December 9, 2026
+
+The candidate runs the locked Relate 1.6.0 engine on OPFS in a dedicated worker. Normal Chromium and Firefox profiles retained drawings and original photo bytes across full restarts. Firefox private browsing and the tested WebKitGTK build exposed lessons, printing and recovery when a durable sketchbook could not open. Native Relate 1.5 and the web candidate exchanged logical archives in both directions. The 300-page workloads passed the 250 ms interaction budget. [Browser results and release procedure](../../WEB_RELEASE.md) · [Storage measurements](../../evidence/browser-storage-performance.md)
+
+At one disposable HTTPS origin, the released IndexedDB application upgraded to the enabled candidate and then to a recovery edition built from the same commit. Pausing before activation preserved the previous database version. Pausing after activation preserved the new drawing and its exact photo bytes. An interrupted copy could export all 300 original pages and the unfinished photo draft before resuming. The owner deferred permanent Vercel deployment and its production checks on December 9. [Deployment and deferred gates](../../WEB_OPFS_MIGRATION.md#i-opfs-rollout)

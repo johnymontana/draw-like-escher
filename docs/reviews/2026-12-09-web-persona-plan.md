@@ -2,6 +2,8 @@
 
 The December 9, 2026 review exercised the web edition at commit `4c3fb41` in disposable Chromium profiles. The review covered the first pencil drawing, return to study, classroom assessment, Escher construction, field observation, cartography, paper-interface trials, accessibility and mobile layout. The observations below come from expert walkthroughs, authored content and synthetic records. Physical phone use, assistive-technology speech and classroom or print outcomes need separate observation. [Web release baseline](../WEB_RELEASE.md) · [Earlier journey design](2026-12-05-learning-journey.md)
 
+All 25 implementation issues from this review passed their local release-candidate checks. The field-qualification issue remains available for physical devices, educator feedback and participant observation. [Integrated learner journeys](../evidence/web-persona-journeys.md) · [Browser qualification](../WEB_RELEASE.md#relate-and-opfs-browser-qualification)
+
 ## Delivery order
 
 Start with the P1 issues that protect a learner’s words, drawings and evidence, and the actions that open the wrong content. Independent lesson, workshop and accessibility fixes can proceed in parallel. P2 improves the day-to-day learning journey. P3 covers duration labels and later device observation. The live Relate graph owns status, claims and dependencies. Every issue below has one primary milestone and links back to the work that exposed it.

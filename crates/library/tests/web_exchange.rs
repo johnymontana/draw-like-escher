@@ -47,7 +47,11 @@ fn logical_exchange_round_trips_the_desktop_release_fixture() -> Result<()> {
         let failure = Library::restore_exchange(bad_file.clone(), bad_dir.clone())
             .await
             .unwrap_err();
-        assert!(failure.to_string().contains("Unsupported sketchbook exchange"));
+        assert!(
+            failure
+                .to_string()
+                .contains("Unsupported sketchbook exchange")
+        );
         assert!(!bad_dir.exists());
         let mut bad = framed.clone();
         bad["settings"]["readerTrials"] = serde_json::json!([{

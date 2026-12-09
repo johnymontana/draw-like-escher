@@ -24,7 +24,7 @@ In **Sketchbook recovery**, a previous browser copy can export completed drawing
 
 ## Run the full release qualification
 
-Use Linux, Node 22 or newer, the repository's pinned Rust toolchain, Python 3, the packaged Relate 1.5.0 native library and CLI, and a Git checkout containing the two released web adapter commits. Set `RELATE_LIB` to the absolute native library filename and put that release's `relate` on `PATH`. The browser runs need Chromium and ChromeDriver, Firefox and geckodriver, `cjpeg`, and Python GI with GTK 3 and WebKitGTK 4.1. On a headless machine install `xvfb-run` and `xauth`. The Ubuntu dependency installation and checksum verification appear in the [web workflow](../../../.github/workflows/web.yml).
+Use Linux, Node 22 or newer, the repository's pinned Rust toolchain, Python 3, the packaged Relate 1.5.0 native library and CLI, and a Git checkout containing the two released web adapter commits. Set `RELATE_LIB` to the absolute native library filename and put that release's `relate` on `PATH`. The browser runs need Chromium and ChromeDriver, Firefox and geckodriver, OpenSSL, `cjpeg`, and Python GI with GTK 3 and WebKitGTK 4.1. On a headless machine install `xvfb-run` and `xauth`. The Ubuntu dependency installation and checksum verification appear in the [web workflow](../../../.github/workflows/web.yml).
 
 ```sh
 npm ci --prefix web --ignore-scripts --no-audit --no-fund
@@ -35,7 +35,7 @@ The runner builds the candidate once, starts its own localhost server with the p
 
 | Group | Evidence |
 | --- | --- |
-| Migration | Released v1/v2 artifacts, real same-origin upgrades and fences, original bytes and draft recovery, interrupted copy/restore, low space, worker and media faults |
+| Migration | Released v1/v2 artifacts, HTTPS release cutover and pause, same-origin upgrades and fences, original bytes and draft recovery, interrupted copy/restore, low space, worker and media faults |
 | Journeys | Real learner controls and the populated sketchbook, private routes, worker ownership, multi-tab contention, coherent exports, offline upgrades, corrupt public assets and storage unavailability |
 | Exchange | Native 1.5.0 contracts and embedded suites, release ZIP to browser, revised browser records to desktop, native re-export back to browser |
 | Browsers | Chromium and Firefox in ordinary and private profiles, plus the Linux WebKitGTK course, printing and recovery path |
