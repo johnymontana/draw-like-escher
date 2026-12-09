@@ -1,6 +1,6 @@
 # Migrate the browser sketchbook to Relate on OPFS
 
-The project owner selected Relate WASM on December 9, 2026. The production web app currently uses IndexedDB. This plan moves durable learner records into a local Relate graph and original photo bytes into the browser’s Origin Private File System (OPFS). It preserves the existing drawing, backup and offline workflows at their normal entry points. Linux and macOS keep their native storage and share the logical exchange format with the web app. [Architecture decision](decisions/ADR/ADR-browser-opfs-6c5edaa4.md) · [Original browser evaluation](decisions/ADR/ADR-browser-library-2a79cc96.md) · [Current release evidence](WEB_RELEASE.md#parity-verification)
+The project owner selected Relate WASM on December 9, 2026. The released web build used IndexedDB. The local release candidate stores durable learner records in a local Relate graph and original photo bytes in the browser’s Origin Private File System (OPFS). It preserves the existing drawing, backup and offline workflows at their normal entry points. Linux and macOS keep their native storage and share the logical exchange format with the web app. [Architecture decision](decisions/ADR/ADR-browser-opfs-6c5edaa4.md) · [Original browser evaluation](decisions/ADR/ADR-browser-library-2a79cc96.md) · [Current release evidence](WEB_RELEASE.md#parity-verification)
 
 | Milestone | Issues | Handoff |
 | --- | ---: | --- |
@@ -8,8 +8,8 @@ The project owner selected Relate WASM on December 9, 2026. The production web a
 | [Sketchbook parity](#preserve-sketchbook-behavior-on-relate-and-opfs) | 6 | Native queries, durable originals, drafts and learning records |
 | [Existing users](#transfer-existing-sketchbooks-without-losing-acknowledged-work) | 5 | Fenced, resumable, verified transfer and recovery |
 | [Archive exchange](#keep-browser-and-desktop-archives-interchangeable) | 3 | Consistent export, atomic restore and desktop round trips |
-| [Verification](#prove-durability-browser-behavior-and-offline-use) | 5 | Repeatable fault, browser, offline and performance results |
-| [Release](#switch-the-stable-origin-and-retain-a-working-recovery-path) | 3 | Candidate, controlled production cutover and retirement |
+| [Verification](#prove-durability-browser-behavior-and-offline-use) | 6 | Repeatable fault, browser, offline and performance results |
+| [Release](#switch-the-stable-origin-and-retain-a-working-recovery-path) | 4 | Candidate, controlled production cutover and retirement |
 
 One additional issue in the [existing qualification milestone](#physical-device-follow-up) records physical-device results as equipment becomes available.
 
@@ -228,6 +228,10 @@ Requires `I-opfs-activate`, `I-opfs-restore`.
 
 Requires `I-opfs-rescue`, `I-opfs-activate`.
 
+#### I-opfs-selector-recovery
+
+Startup through Sketchbook classifies an unreadable marker, a missing catalog selector or a dangling pointer as damaged storage. The recovery action can export a verified publication, including drawings saved after migration. The Chromium regression opens the normal Sketchbook route in all three cases and checks that the 301st drawing survives.
+
 #### I-opfs-offline
 
 **Save, reopen and upgrade the sketchbook offline.** Pin a coherent worker, WASM, query set and shell with the versioned public service-worker cache. Avoid a synchronous engine fetch before teaching content can render. Keep all learner bytes out of Cache Storage, requests and logs.
@@ -255,6 +259,10 @@ Requires `I-opfs-faults`, `I-opfs-browsers`, `I-opfs-offline`, `I-opfs-scale`, `
 ### Switch the stable origin and retain a working recovery path
 
 **M-opfs-release**. A verified Relate-capable build serves the permanent origin. A synthetic upgrade, recovery deployment and offline save pass. The release has a bounded legacy bridge and zero learner-data writes to IndexedDB after activation.
+
+#### I-opfs-pause
+
+Build enabled and paused editions from the same lockfile. The paused release lets an active OPFS sketchbook open and keeps the earlier store accessible to recovery when first-time activation is paused. Rehearse the two editions at one HTTPS origin and recover a partially copied 300-page book. [Operating procedure and release fingerprints](WEB_RELEASE.md#pause-and-resume-a-sketchbook-rollout)
 
 #### I-opfs-candidate
 
