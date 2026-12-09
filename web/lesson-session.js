@@ -9,6 +9,7 @@ import {
   localDay,
   oriented,
   plate,
+  predictionPlate,
   stageLabel,
 } from './lesson-ui.js';
 import { loadDemo } from './lesson-reference.js';
@@ -126,10 +127,6 @@ function tally(unit, step, resume) {
   render();
   return root;
 }
-function previousPage(ctx, unit, index) {
-  if (index > 0) ctx.go(lessonPath(unit, unit.steps[index - 1]));
-  else ctx.go('/catalog/' + unit.id);
-}
 export function pinupPath(unit, stage) {
   return '/pinup/' + encodeURIComponent(unit.id) + '/' + encodeURIComponent(stage.id);
 }
@@ -160,7 +157,7 @@ function referencePanel(ctx, unit, stage, article) {
     hide = button('Hide reference', hideImage);
   let hidden = false,
     zoom = 1;
-  if (asset) frame.append(plate(unit, asset, ctx.settings));
+  if (asset) frame.append(plate(unit, asset, ctx.settings, predictionPlate(unit, stage)));
   else if (meta)
     frame.append(
       el(
@@ -269,7 +266,10 @@ function moreLinks(ctx, unit, stage) {
         ),
       button('Print exercise card', () => printLesson(ctx, unit, stage)),
       button('Print lesson packet', () => printLesson(ctx, unit, stage, true)),
-      button('Print warm-up sheet', printWarmup)
+      unit.assets.filter((a) => a.path.endsWith('/brief.html') || a.path === 'brief.html').map((a) =>
+        el('a', { class: 'button', href: unit.base + a.path, target: '_blank', rel: 'noopener' }, 'Open project brief')
+      ),
+      button('Print five-minute warm-up sheet', printWarmup)
     )
   );
 }
@@ -291,7 +291,8 @@ export async function lessonPage(ctx, unit, stage, resume) {
         }
       : {}),
   };
-  await setSetting('resume', point);
+  const preview = Boolean(resume && (!same || resume.pinup_for));
+  if (!resume) await updateSetting('resume', null, (current) => current || point);
   if (ctx.signal.aborted) return;
   const article = el('article', { class: 'learning-session' }),
     receipt = el('div', { class: 'save-receipt', hidden: true });
@@ -317,7 +318,11 @@ export async function lessonPage(ctx, unit, stage, resume) {
     ),
     el('p', { class: 'drawing-prompt' }, linkedWords(ctx, unit, stage.prompt))
   );
-  if (index === 0) instruction.append(kit(ctx.pack));
+  if (preview) instruction.append(button('Make this my active study', async () => {
+    await setSetting('resume', point);
+    if (!ctx.signal.aborted) ctx.refresh();
+  }));
+  instruction.append(kit(ctx.pack, unit, stage));
   const criterion = unit.criteria.find((c) => c.id === stage.criterion);
   if (criterion)
     instruction.append(
@@ -332,7 +337,17 @@ export async function lessonPage(ctx, unit, stage, resume) {
   if (stage.repetitions) instruction.append(tally(unit, stage, point));
   const paper = el('div', { class: 'easel-spread' }, instruction);
   const reference = referencePanel(ctx, unit, stage, article);
-  if (reference) paper.append(reference);
+  if (reference) {
+    reference.id = 'exercise-reference';
+    reference.tabIndex = -1;
+    const jump = button('View drawing reference', () => {
+      reference.focus();
+      reference.scrollIntoView({block:'start'});
+    });
+    jump.classList.add('phone-reference');
+    instruction.querySelector('.drawing-prompt').after(jump);
+    paper.append(reference);
+  }
   else paper.classList.add('text-study');
   const nextLabel = independent
     ? 'Finish independent drawing'
@@ -341,10 +356,14 @@ export async function lessonPage(ctx, unit, stage, resume) {
       : stage.kind === 'example' && unit.steps[index + 1]?.kind === 'example'
         ? 'Next stage'
         : 'Next';
-  const next = () =>
-    index === count - 1 || independent
-      ? finishSession(ctx, unit, stage)
-      : ctx.go(lessonPath(unit, unit.steps[index + 1]));
+  async function move(step) {
+    if (!preview) await updateSetting('resume', null, (prior) =>
+      prior?.lesson_id === unit.id && prior.exercise_id === stage.id && !prior.pinup_for
+        ? {lesson_id:unit.id, version:unit.version, exercise_id:step.id} : prior);
+    if (!ctx.signal.aborted) ctx.go(lessonPath(unit, step));
+  }
+  const previous = () => index > 0 ? move(unit.steps[index-1]) : ctx.go('/catalog/' + unit.id);
+  const next = () => index === count - 1 || independent ? finishSession(ctx, unit, stage) : move(unit.steps[index + 1]);
   const record = () =>
     openCapture(ctx, {
       lesson: unit,
@@ -367,14 +386,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
     {
       'aria-label': 'Choose a lesson step',
       onchange: (e) =>
-        ctx.go(
-          lessonPath(
-            unit,
-            e.target.value === unit.transfer.id
-              ? unit.transfer
-              : unit.steps.find((s) => s.id === e.target.value)
-          )
-        ),
+        move(e.target.value === unit.transfer.id ? unit.transfer : unit.steps.find((s) => s.id === e.target.value)),
     },
     [...unit.steps, unit.transfer].map((s, n) =>
       el(
@@ -390,7 +402,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
         'div',
         { class: 'lesson-step-strip', 'aria-label': 'Step ' + (index + 1) + ' of ' + count },
         unit.steps.map((s, n) => {
-          const a = link(ctx, '', lessonPath(unit, s));
+          const a = link({ ...ctx, go: () => move(s) }, '', lessonPath(unit, s));
           a.setAttribute('aria-label', 'Step ' + (n + 1) + '. ' + s.headline);
           a.title = s.headline;
           a.dataset.state = n === index ? 'current' : n < index ? 'earlier' : 'later';
@@ -417,7 +429,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
       el(
         'div',
         { class: 'next-buttons' },
-        button('Back', () => previousPage(ctx, unit, index)),
+        button('Back', previous),
         button(nextLabel, next, true)
       )
     )
@@ -438,7 +450,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
   ctx.command('packet', () => printLesson(ctx, unit, stage, true));
   ctx.command('record', record);
   ctx.command('next', next);
-  ctx.command('previous', () => previousPage(ctx, unit, index));
+  ctx.command('previous', previous);
   ctx.command('more', () => {
     more.open = !more.open;
     more.querySelector('summary').focus();
@@ -448,7 +460,7 @@ export async function lessonPage(ctx, unit, stage, resume) {
   if (stage.kind === 'example' && unit.steps[index + 1]?.kind === 'example')
     ctx.command('play', next);
   if (stage.kind === 'example' && unit.steps[index - 1]?.kind === 'example')
-    ctx.command('previous-example', () => previousPage(ctx, unit, index));
+    ctx.command('previous-example', previous);
   ctx.command('escape', () => {
     if (article.classList.contains('across-desk')) across();
     else if (article.classList.contains('isolated-reference'))

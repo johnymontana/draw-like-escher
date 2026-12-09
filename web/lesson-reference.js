@@ -118,7 +118,7 @@ export async function referencePage(ctx, resume) {
         'div',
         { class: 'learning-actions' },
         back(ctx),
-        button('Print warm-up sheet', () => printWarmup())
+        button('Print five-minute warm-up sheet', () => printWarmup())
       )
     );
     if (entry) await loadDemo(ctx, shell, entry);

@@ -1,5 +1,5 @@
 import { demoData, demoPlayer } from './lesson-demos.js';
-import { el, oriented, stageLabel } from './lesson-ui.js';
+import { el, oriented, stageLabel, sessionKit, predictionPlate } from './lesson-ui.js';
 
 const printStyles = `
   @page{margin:15mm}
@@ -77,13 +77,14 @@ export function printLesson(ctx, unit, step, packet = false) {
         if (s.minutes) section.append(el('p', {}, s.minutes + ' min'));
         if (s.repetitions) section.append(el('p', {}, 'Repetitions · ' + s.repetitions));
         if (asset) {
-          const desc = (left && asset.left_hand_description) || asset.description;
+          const question = predictionPlate(unit, s);
+          const desc = question?.description || (left && asset.left_hand_description) || asset.description;
           section.append(
             el(
               'figure',
               {},
               el('img', {
-                src: new URL(unit.base + asset.path, location.origin),
+                src: new URL(unit.base + (question?.path || asset.path), location.origin),
                 alt: desc,
                 class: left && asset.left_hand_description ? 'mirrored' : '',
               }),
@@ -192,7 +193,7 @@ export function printLesson(ctx, unit, step, packet = false) {
         if ((!packet || index === 0) && ctx.pack.kit?.length)
           section.append(
             el('h3', {}, 'Drawing kit'),
-            el('p', {}, ctx.pack.kit.map((r) => r.item).join(' · '))
+            el('p', {}, sessionKit(unit, s).join(' · '))
           );
         body.append(section);
       }
