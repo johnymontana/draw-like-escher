@@ -128,13 +128,13 @@ export async function showRecovery(ctx) {
     controls.push(b);return b;
   }
   ctx.root.replaceChildren(el('h1',{},'Sketchbook recovery'),status,
-    el('p',{},'Keep this site’s data. Use the same browser, profile and studio address to retry the current sketchbook. Clearing site data also removes its original photos.'),
+    el('p',{},'Keep this site’s data. Retry at the same studio address in the same browser profile. If no verified copy is readable, use an independent backup or retry when browser storage is available. Clearing site data removes its original photos.'),
     el('div',{class:'learning-actions'}, link(ctx,'Open current sketchbook','/sketchbook','button'),
       link(ctx,'Restore a completed-work backup','/sketchbook/backup','button'),
       link(ctx,'Continue with lessons','/catalog','button')),legacy,form);
   legacy.append(el('p',{},'The previous IndexedDB copy can contain work from before the move to Relate. It cannot include later OPFS saves.'),actions);
   const input=el('input',{type:'file',accept:'.json,application/json'});
-  form.append(el('p',{},'On a supported browser, choose the unfinished-drawings file. Its photos, frames and notes return to the original exercise as drafts. Existing drawings and drafts are protected.'),
+  form.append(el('p',{},'On a supported browser, restore your completed-work backup first. Then choose the unfinished-drawings file. Its photos, frames and notes return to the original exercise as drafts. Existing drawings and drafts are protected.'),
     el('label',{},'Unfinished-drawings file ',input));
   const preview=el('div',{});form.append(preview);
   let sequence=0;

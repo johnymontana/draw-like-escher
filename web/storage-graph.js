@@ -34,9 +34,12 @@ export function catalog(db) {
   if (!rows.length) return null;
   const state = one(rows);
   if (state.version !== storageVersion || !state.active || !Number.isSafeInteger(state.revision)) {
-    throw Error('This sketchbook needs recovery or a newer studio. Its files have been preserved.');
+    throw Object.assign(Error('This sketchbook needs recovery or a newer studio. Its files have been preserved.'), {code:'damage'});
   }
-  one(query(db,'MATCH (g:StudioGeneration {key:$generation}) RETURN g.key AS id',{generation:state.active}));
+  const selected = query(db,'MATCH (g:StudioGeneration {key:$generation}) RETURN g.key AS id',{generation:state.active});
+  if (selected.length !== 1) {
+    throw Object.assign(Error('The saved sketchbook selector is damaged. Open recovery to inspect its retained copies.'), {code:'damage'});
+  }
   return state;
 }
 export function publish(db,generation,revision) {
