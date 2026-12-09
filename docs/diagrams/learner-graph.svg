@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 512" role="img" aria-labelledby="title desc">
+  <title id="title">How a drawing becomes skill evidence in Relate</title>
+  <desc id="desc">An Attempt may be IN_PROJECT a Project or SHOWS a Media original. It TRIED an ExerciseVersion and HAS_EVIDENCE a Judgment. The ExerciseVersion CHECKS the same CriterionVersion that the Judgment is AGAINST. The CriterionVersion ASSESSES a Skill. The SHOWS relationship holds this drawing's framing.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#466154" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#243b33;text-anchor:middle}
+      .node{font-family:Georgia,'Liberation Serif',serif;font-size:26px}
+      .description{font-size:15.5px}
+      .edge{font-family:'Courier New',monospace;font-size:15px;font-weight:bold;fill:#335146}
+      .connection{fill:none;stroke:#466154;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+      .optional{stroke-dasharray:5 4}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="958" height="510" rx="18" fill="#fbf9f2" stroke="#d9d5c7"/>
+  <!-- The optional project and original are referenced independently by the same attempt. -->
+  <g class="connection optional"><path d="M365 72H235"/><path d="M595 72H725"/></g>
+  <text x="299" y="61" class="edge">IN_PROJECT</text><text x="660" y="61" class="edge">SHOWS</text>
+  <path class="connection" d="M431 110V154H250V194"/>
+  <path class="connection" d="M529 110V154H710V194"/>
+  <text x="331" y="145" class="edge">TRIED</text><text x="627" y="145" class="edge">HAS_EVIDENCE</text>
+  <path class="connection" d="M250 267V332H349"/>
+  <path class="connection" d="M710 267V332H611"/>
+  <text x="295" y="321" class="edge">CHECKS</text><text x="664" y="321" class="edge">AGAINST</text>
+  <path class="connection" d="M480 372V415"/><text x="533" y="399" class="edge">ASSESSES</text>
+  <g fill="#fffdf8" stroke="#b7b9a9" stroke-width="1.5">
+    <rect x="28" y="35" width="202" height="75" rx="10"/>
+    <rect x="730" y="35" width="202" height="75" rx="10"/>
+  </g>
+  <rect x="365" y="35" width="230" height="75" rx="10" fill="#25483d" stroke="#25483d"/>
+  <text x="129" y="67" class="node">Project</text><text x="129" y="91" class="description">Optional project context</text>
+  <text x="480" y="67" class="node" style="fill:#fffaf0">Attempt</text><text x="480" y="91" class="description" style="fill:#e2eee5">One saved drawing</text>
+  <text x="831" y="67" class="node">Media</text><text x="831" y="91" class="description">Original photo by digest</text>
+  <rect x="120" y="197" width="260" height="70" rx="10" fill="#f4e9d8" stroke="#ccb99e"/>
+  <rect x="580" y="197" width="260" height="70" rx="10" fill="#e7efe7" stroke="#adbfaf"/>
+  <text x="250" y="228" class="node">ExerciseVersion</text><text x="250" y="251" class="description">The exercise as it was taught</text>
+  <text x="710" y="228" class="node">Judgment</text><text x="710" y="251" class="description">Source, outcome, observation</text>
+  <rect x="352" y="295" width="256" height="77" rx="10" fill="#f4e9d8" stroke="#ccb99e"/>
+  <text x="480" y="328" class="node">CriterionVersion</text><text x="480" y="352" class="description">The exact check on the page</text>
+  <rect x="375" y="418" width="210" height="65" rx="10" fill="#f4e9d8" stroke="#ccb99e"/>
+  <text x="480" y="446" class="node">Skill</text><text x="480" y="469" class="description">e.g. negative space</text>
+</svg>

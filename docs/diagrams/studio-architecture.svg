@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 542" role="img" aria-labelledby="title desc">
+  <title id="title">Course delivery and local sketchbook storage</title>
+  <desc id="desc">The authored course pack feeds the static web build and the installed Rust curriculum loader. Browser tabs share one dedicated Relate WASM writer on OPFS. The GPUI desktop app sends commands to its embedded Relate library worker. Each edition stores its own graph and original photos. A learner can transfer work with a portable sketchbook file.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#576860" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="book" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 4Q9 2 15 6V24Q9 20 2 22ZM28 4Q21 2 15 6V24Q21 20 28 22Z"/><path d="M6 9Q10 9 12 11M19 11Q22 9 25 9"/>
+    </g>
+    <g id="window" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="26" height="20" rx="3"/><path d="M2 11H28M6 8H8M10 8H12"/></g>
+    <g id="folder" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 8V5H12L15 8H27V23H2ZM2 12H27"/></g>
+    <g id="tabs" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 4H28V20M5 7H25V23"/><rect x="2" y="10" width="20" height="15" rx="2"/></g>
+    <g id="desktop" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="26" height="18" rx="2"/><path d="M15 21V26M9 26H21M2 17H28"/></g>
+    <g id="db" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="15" cy="6" rx="11" ry="4"/><path d="M4 6V22C4 28 26 28 26 22V6M4 14C4 20 26 20 26 14"/></g>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#243b33}
+      .serif{font-family:Georgia,'Liberation Serif',serif;font-size:26px}
+      .body{font-size:16px}
+      .lane{font-size:15px;font-weight:bold;letter-spacing:1.1px}
+      .cap{font-size:15px}
+      .line{fill:none;stroke:#576860;stroke-width:1.8;stroke-linejoin:round;marker-end:url(#arrow)}
+      .webicon{color:#2e6657}.nativeicon{color:#8a5838}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="958" height="540" rx="18" fill="#fbf9f2" stroke="#d9d5c7"/>
+  <g>
+    <rect x="233" y="19" width="494" height="70" rx="10" fill="#25483d"/>
+    <use href="#book" x="257" y="39" color="#ffedc7"/>
+    <text x="308" y="49" class="serif" style="fill:#fffaf0">Shared course pack</text>
+    <text x="308" y="73" class="cap" style="fill:#e2eee5">content/studio/ · lessons, references and demonstrations</text>
+  </g>
+  <path class="line" d="M480 89V103H246V122"/><path class="line" d="M480 103H714V122"/>
+  <rect x="24" y="126" width="444" height="329" rx="12" fill="#edf3ec" stroke="#bacdbf"/>
+  <rect x="492" y="126" width="444" height="329" rx="12" fill="#f6eee2" stroke="#d9c4ab"/>
+  <text x="46" y="155" class="lane">WEB BROWSER</text>
+  <text x="514" y="155" class="lane" style="fill:#734a30">LINUX AND macOS</text>
+  <g fill="#fffefa" stroke="#c7d4c9"><rect x="44" y="169" width="404" height="70" rx="8"/><rect x="44" y="268" width="404" height="70" rx="8"/><rect x="44" y="367" width="404" height="70" rx="8"/></g>
+  <g fill="#fffefa" stroke="#dccdb8"><rect x="512" y="169" width="404" height="70" rx="8"/><rect x="512" y="268" width="404" height="70" rx="8"/><rect x="512" y="367" width="404" height="70" rx="8"/></g>
+  <g class="webicon"><use href="#window" x="61" y="190"/><use href="#tabs" x="61" y="288"/><use href="#db" x="61" y="387"/></g>
+  <g class="nativeicon"><use href="#folder" x="529" y="190"/><use href="#desktop" x="529" y="288"/><use href="#db" x="529" y="387"/></g>
+  <text x="105" y="198" class="serif">Static web build</text><text x="105" y="222" class="body">Course, interface and WASM at one origin</text>
+  <text x="105" y="297" class="serif">Browser tabs</text><text x="105" y="321" class="body">One tab holds the sketchbook writer lock</text>
+  <text x="105" y="396" class="serif">Dedicated storage worker</text><text x="105" y="420" class="body">Relate 1.6.0 · graph and photos in OPFS</text>
+  <text x="573" y="198" class="serif">Bundled curriculum</text><text x="573" y="222" class="body">Rust loads the course and its references</text>
+  <text x="573" y="297" class="serif">GPUI studio</text><text x="573" y="321" class="body">The interface queues sketchbook commands</text>
+  <text x="573" y="396" class="serif">Library worker</text><text x="573" y="420" class="body">Native Relate 1.5.0 and photos in app data</text>
+  <path class="line" d="M246 239V264"/><path class="line" d="M246 338V363"/>
+  <path class="line" d="M714 239V264"/><path class="line" d="M714 338V363"/>
+  <g fill="none" stroke="#576860" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="4 4">
+    <path d="M246 440V495H315" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M714 440V495H645" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <rect x="317" y="470" width="326" height="51" rx="24" fill="#fffdf6" stroke="#b8bcaa"/>
+  <text x="480" y="492" text-anchor="middle" font-size="17" font-weight="bold">Portable sketchbook</text>
+  <text x="480" y="510" text-anchor="middle" class="cap">.studio.json · manual export and restore</text>
+</svg>

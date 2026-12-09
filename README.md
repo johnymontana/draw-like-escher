@@ -1,26 +1,77 @@
 # Drawing Studio
 
-Drawing Studio teaches pencil drawing on paper. Gather the drawing kit the studio lists before the first lesson, with pencils from 2H to 6B, then start with a mug. Save a notebook page or a photograph, and compare your next attempt with the first. The native Rust app uses GPUI for the interface and embedded Relate for the sketchbook. Lessons, progress, printing, and backups work offline.
+Drawing Studio teaches pencil drawing on paper. Start with a mug, save a notebook page or photograph, then put your first and second attempts on the Light table to see what changed. The browser, Linux and macOS editions share the same course. Each keeps a local sketchbook.
+
+[Build for the web](#browser-edition) · [Screenshots](#inside-the-studio) · [Architecture](#architecture) · [Relate graph model](#how-the-sketchbook-uses-relate) · [Build for desktop](#build-and-launch)
+
+[![The Easel opens with a three-minute pencil exercise beside a large photograph of a mug.](docs/screenshots/easel-mug.webp)](docs/screenshots/easel-mug.webp)
 
 The full catalog has 38 units. The 35-unit core includes fifteen foundations, sixteen workshop lessons and four independent projects. The full studio also includes the line-weight warm-up, the side-lit reference study and the atlas capstone. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
 
 ## Browser edition
 
-The web studio and desktop programs use the same authored course. Open an exercise from its URL, record on paper or add a photo, then resume from the Desk. **Menu → Offline course → Download full course** installs the lessons and references for disconnected study after the first visit. Sketchbooks belong to the browser profile and site address. Use **Sketchbook → Backup / restore** to move a logical `.studio.json` archive between the web, Linux and macOS editions.
-
-From the repository root, Node.js 22 or newer can build and serve the web application.
+From the **repository root**, use Node.js 22 or newer and npm. The build pulls lessons, art, fonts and sketchbook queries from across the repository and writes a static site to `dist/web/`.
 
 ```sh
 npm ci --prefix web --ignore-scripts
 npm --prefix web run build
+npm --prefix web test
 npm --prefix web start
 ```
 
-Open `http://127.0.0.1:4173`. Run `npm --prefix web test` after building. The browser smoke test uses Chromium and ChromeDriver against the running server. [Web milestone plan](docs/WEB_STUDIO_PLAN.md) · [Deployment and parity checks](docs/WEB_RELEASE.md)
+Open the studio at **[127.0.0.1:4173](http://127.0.0.1:4173/)** or jump to the [first mug exercise](http://127.0.0.1:4173/lesson/mug/first-draft). Run the build again after editing a lesson or web source, then reload. To choose another port, start with `PORT=4200 npm --prefix web start`. Use the same browser profile, hostname and port to return to the same sketchbook.
+
+- **Work offline.** In **Menu → Offline course**, choose **Download full course** and wait for confirmation. Lessons and references then reopen while disconnected. **Sketchbook → Backup / restore** exports the drawings so you can keep a separate copy or take them to another edition.
+- **Exercise the running app.** With Chromium and a matching ChromeDriver installed, run `node web/tests/browser-smoke.mjs` in a second terminal. For a custom port, set `STUDIO_TEST_URL` to the server’s full origin. The smoke test uses its own profile to save and reopen a drawing and visit the downloaded course offline. [Full browser qualification](web/tests/storage/README.md#run-the-full-release-qualification)
+- **Host on Vercel.** Import the repository with its root as the project directory and select **Other** as the framework. The checked-in configuration installs the locked dependencies, runs `node web/build.mjs`, publishes `dist/web`, and sets the worker headers and lesson-route rewrites. Give learners a stable HTTPS origin so they can return to their existing work. [Vercel configuration](vercel.json) · [Release and recovery guide](docs/WEB_RELEASE.md)
+
+## Inside the studio
+
+The **Sketchbook** keeps paper entries and photographed studies together. Search by caption or notebook page, or filter by skill to find a drawing for comparison.
+
+[![Ten sample sketchbook pages, with a caption search, a skill filter, and thumbnails of studies in line, value and texture.](docs/screenshots/sketchbook.webp)](docs/screenshots/sketchbook.webp)
+
+| Compare two observations | Work through a terrain profile |
+| --- | --- |
+| [![The Light table displays two photographs of a date seed, before and after germination.](docs/screenshots/light-table.webp)](docs/screenshots/light-table.webp) | [![The Terrain bench shows a west-to-east transect across contour lines beside the resulting elevation profile.](docs/screenshots/terrain-profile.webp)](docs/screenshots/terrain-profile.webp) |
+| The **Light table** orders these field pages by observation date. Compare them side by side or overlay them to inspect where the form changed. | On the **Bench**, mark where a path crosses each contour before revealing its elevation profile. Here the learner found all ten crossings and the spot height. |
+
+The screenshots use a disposable web sketchbook and bundled course references. The two germination photographs are by Amada44 and are in the public domain. [Field lesson and image credits](content/studio/nature/return/lesson.json)
+
+## Architecture
+
+The course is authored once in `content/studio/`. The desktop curriculum loader reads the installed pack. The web builder validates it and packages it with the browser interface, shared Cypher queries and WASM engine. Both editions can open the same exercise and assessment wording, with a separate implementation of the interface on each platform. [Course source](content/studio/) · [Native curriculum loader](crates/curriculum/) · [Web builder](web/build.mjs)
+
+![The shared course feeds a static web build and an installed desktop app. Each has a local Relate writer and photo storage. A portable sketchbook moves between them by explicit export and restore.](docs/diagrams/studio-architecture.svg)
+
+- **Browser.** The service worker caches public assets for offline use. For a sketchbook operation, a Web Lock elects one owner tab. Other tabs send it commands over a `BroadcastChannel`. The owner’s dedicated storage worker opens `opfs://drawing-studio` with Relate WASM 1.6.0. Graph records and original photo files live in the browser’s Origin Private File System (OPFS). Earlier IndexedDB books are checked, migrated and retained for recovery. [Tab coordination](web/storage-broker.js) · [Storage worker](web/storage-worker.js) · [Migration contract](docs/WEB_OPFS_MIGRATION.md)
+- **Desktop.** The Rust/GPUI interface submits drawing and review commands to a library worker. It embeds the native Relate 1.5.0 engine and holds a lease on the learner’s library directory. The graph and original image files live in per-user application data. A second worker prepares thumbnails for the sketchbook. [Studio](crates/studio/) · [Library implementation](crates/library/src/lib.rs)
+- **Exchange.** Export a `.studio.json` sketchbook to move completed drawings, originals, framing and assessment data between web and desktop. Desktop also supports a native ZIP backup. The optional vision coach runs locally on desktop; the browser can exchange a review request and result with that companion. [Archive formats](crates/library/STORAGE.md#web-and-desktop-interchange) · [Coach workflow](docs/WEB_RELEASE.md#optional-drawing-coach)
+
+### How the sketchbook uses Relate
+
+A saved drawing is an `Attempt`. In the mug lesson, a learner draws the opening inside the handle and checks its top, bottom and widest span. Relate preserves which version of the exercise they tried, the criterion’s wording, who made the judgment and what they observed. That connects a specific page to **negative space**, even if the lesson is revised later. [Mug lesson](content/studio/mug/lesson.json) · [Shared save queries](crates/library/queries/)
+
+![Shared graph relationships: an Attempt TRIED an ExerciseVersion and HAS_EVIDENCE a Judgment. The exercise CHECKS and the judgment is AGAINST a CriterionVersion, which ASSESSES a Skill. Optional IN_PROJECT and SHOWS links identify a project and a photo.](docs/diagrams/learner-graph.svg)
+
+The same original can appear on several pages. Its `Media` node identifies the file by SHA-256 digest. The `SHOWS` relationship stores **that drawing’s framing**, so cropping one page preserves the other page’s view. A paper-only attempt still has an exercise and a judgment. Drills and worked examples keep their practice self-checks and are excluded from skill evidence. [Photo attachment query](crates/library/queries/attach_media.cypher) · [Skill evidence query](crates/library/queries/skill_evidence.cypher)
+
+For example, this read-only Cypher query finds mug studies and returns the wording of the check alongside each recorded observation. The two paths meet at the same criterion.
+
+```cypher
+MATCH (a:Attempt)-[:TRIED]->(e:ExerciseVersion)-[:CHECKS]->(c:CriterionVersion),
+      (a)-[:HAS_EVIDENCE]->(j:Judgment)-[:AGAINST]->(c)-[:ASSESSES]->(s:Skill)
+WHERE e.lesson_id = 'mug' AND s.id = 'negative-space'
+RETURN a.paper_page AS page, c.prompt AS check, j.source AS assessor,
+       j.outcome AS outcome, j.observation AS observation
+ORDER BY a.captured_at_ms DESC
+```
+
+The browser adds a few records to support reliable saves and restores. `StudioRecord` holds items such as drafts and settings. `StudioCatalog` selects the active `StudioGeneration` and its revision, so a verified restore can replace the whole book in one transaction. A `StudioReceipt` identifies an already-committed command when a tab retries a save. Project Desk uses a separate Relate store for development issues and a Markdown vault for architecture decisions. [Browser graph implementation](web/storage-graph.js) · [Native storage contract](crates/library/STORAGE.md) · [Project Desk](#project-desk-and-the-relate-files)
 
 ## Build and launch
 
-Start from the repository root with Cargo, the pinned Rust 1.100.1 toolchain, Python 3.11+, and npm. Linux needs GPUI’s native build dependencies and a Vulkan-capable graphical session. macOS needs full Xcode with the Metal tools. [Linux build prerequisites](https://zed.dev/docs/development/linux)
+For the native Linux or macOS edition, start from the repository root with Cargo, the pinned Rust 1.100.1 toolchain, Python 3.11+, and npm. Linux needs GPUI’s native build dependencies and a Vulkan-capable graphical session. macOS needs full Xcode with the Metal tools. [Linux build prerequisites](https://zed.dev/docs/development/linux)
 
 Fetch the Rust dependencies and the official Relate 1.5.0 engine for your build machine once. On Linux and macOS, the following commands select the native package for Intel/AMD or ARM64.
 
@@ -49,6 +100,8 @@ open "dist/Drawing Studio.app"
 The assembler takes a new output path, verifies the engine archive, and bundles the curriculum and embedded engine. Once built, launch the installed app directly. For a development build, set `RELATE_LIB` to the absolute path of the native library and run `cargo run --locked -p drawing-studio`. Use `DLE_CURRICULUM_DIR` to load another local pack. [Development engine setup](crates/library/STORAGE.md#embedded-engine) · [Packaging and installation](packaging/README.md)
 
 ## Use the studio
+
+These controls describe the native desktop interface.
 
 | Task | Controls |
 | --- | --- |
