@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {withBrowser} from './browser-driver.mjs';
-const site=process.env.STUDIO_TEST_URL||'http://127.0.0.1:4173';
-await withBrowser(site,async({call,asyncJs})=>{
-  await call('/url','POST',{url:site+'/robots.txt'});
-  const res=await asyncJs(`
+import { withBrowser } from './browser-driver.mjs';
+const site = process.env.STUDIO_TEST_URL || 'http://127.0.0.1:4173';
+await withBrowser(site, async ({ call, asyncJs }) => {
+  await call('/url', 'POST', { url: site + '/robots.txt' });
+  const res = await asyncJs(`
     const done=arguments[0];(async()=>{
       const s=await import('/library-store.js'),{storageCommand:c}=await import('/storage-broker.js');
       const lesson={id:'mug',version:1,title:'Pot',criteria:[{id:'rim',skill:'ellipse',prompt:'Even rim?'}],transfer:{id:'next',criterion:'rim'}};
@@ -26,6 +26,16 @@ await withBrowser(site,async({call,asyncJs})=>{
         unaffected:await s.getSetting('after.preview')});
     })().catch(e=>done({error:e.message}));
   `);
-  assert.deepEqual(res,{stale:true,refused:true,match:true,count:1,encoded:true,coherent:true,unaffected:true});
+  assert.deepEqual(res, {
+    stale: true,
+    refused: true,
+    match: true,
+    count: 1,
+    encoded: true,
+    coherent: true,
+    unaffected: true,
+  });
 });
-console.log('Original bytes and coherent snapshot verified across a concurrent edit and a stale restore.');
+console.log(
+  'Original bytes and coherent snapshot verified across a concurrent edit and a stale restore.'
+);
