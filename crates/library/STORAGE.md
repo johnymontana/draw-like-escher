@@ -116,3 +116,12 @@ order. Desktop converts these points to its camera-raster coordinates on restore
 Native restore validates and opens a private temporary library before publishing
 the new directory. Browser restore verifies the hashes, decodes the originals
 and replaces its records in a single IndexedDB transaction.
+
+Version 2 carries optional field observation dates, labelled supporting criteria,
+dated check corrections, general comparison notes and workshop records. A browser
+export containing these fields requires a version 2 reader. Both editions accept
+version 1. Existing pages keep their original capture time, and a missing field
+date, assessor date, supporting judgment or terrain mark remains unknown. A
+native restore saves the browser-specific page metadata with the attempt and
+re-associates a dated assessment with its matching answer when exporting.
+Distinct paper-reader trials preserve the order of cards each reader saw.

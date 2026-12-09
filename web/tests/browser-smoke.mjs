@@ -103,7 +103,10 @@ try {
       },
     })
   ).sessionId;
-  if (process.argv.includes('--sketchbook')) {
+  if (process.argv.includes('--exchange')) {
+    const { checkExchange } = await import('./exchange-journey.mjs');
+    await checkExchange({navigate,call});
+  } else if (process.argv.includes('--sketchbook')) {
     const { checkSketchbookJourney } = await import('./sketchbook-journey.mjs');
     await checkSketchbookJourney({ navigate, js, press, until, body, call });
   } else {
