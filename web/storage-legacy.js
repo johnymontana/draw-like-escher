@@ -23,19 +23,58 @@ export async function openLegacy() {
     db.close();
     throw Error('A newer studio owns this sketchbook. Open it with that version to recover your work.');
   }
-  const names = [...db.objectStoreNames];
-  const expected = db.version === 1 ? legacyTables.slice(0,4) : legacyTables;
-  if (names.some(name => !legacyTables.includes(name)) ||
-      (db.version !== legacyFenceVersion && expected.some(name => !names.includes(name)))) {
-    db.close();
-    throw Error('Unrecognized legacy sketchbook layout. Its records have been preserved.');
-  }
-  if (db.version === legacyFenceVersion && names.length &&
-      legacyTables.slice(0,4).some(name => !names.includes(name))) {
-    db.close();
-    throw Error('The fenced sketchbook is incomplete. Its records have been preserved.');
-  }
+  validateLayout(db,db.version);
   return db;
+}
+
+function validateLayout(db, version) {
+  const names = [...db.objectStoreNames];
+  const expected = version === 1 ? legacyTables.slice(0,4) : legacyTables;
+  const invalid = names.some(name => !legacyTables.includes(name))
+    || (version < legacyFenceVersion && expected.some(name => !names.includes(name)))
+    || (version === legacyFenceVersion && names.length > 0 && legacyTables.slice(0,4).some(name => !names.includes(name)));
+  if (invalid) {
+    db.close();
+    throw Object.assign(Error('Unrecognized legacy sketchbook layout. Its records have been preserved.'), {code:'damage'});
+  }
+}
+
+// Caller preflights OPFS and space first. A successful return has drained every earlier
+// read/write transaction. This metadata-only upgrade permanently fences v1/v2 callers.
+export async function fenceLegacy({ onBlocked } = {}) {
+  const r = indexedDB.open(databaseName, legacyFenceVersion);
+  return new Promise((resolve,reject) => {
+    let cancelled = false;
+    let invalid;
+    r.onblocked = () => {
+      cancelled = true;
+      const error = Object.assign(Error('Close the other Drawing Studio tabs so the existing sketchbook can be transferred. Then retry.'), {code:'busy'});
+      reject(error);
+      onBlocked?.(error);
+    };
+    r.onupgradeneeded = ({ oldVersion }) => {
+      if (!cancelled && oldVersion > 0) {
+        try { validateLayout(r.result, oldVersion); }
+        catch (e) { invalid=e; }
+      }
+      // IDB offers no way to withdraw an open request while it is blocked.
+      // Abort its eventual upgrade so a reported failure cannot fence a later save.
+      if (cancelled || invalid) r.transaction.abort();
+    };
+    r.onerror = () => {
+      const e = r.error;
+      reject(invalid || (e.name === 'VersionError'
+        ? Object.assign(Error('A newer Studio owns this sketchbook. Open it with that version to recover your work.'), {code:'damage'})
+        : e));
+    };
+    r.onsuccess = () => {
+      const db = r.result;
+      if (cancelled) { db.close(); return; }
+      db.onversionchange = () => db.close();
+      try { validateLayout(db, db.version); resolve(db); }
+      catch (e) { reject(e); }
+    };
+  });
 }
 
 export async function* legacyBatches(db, name, size = 32) {
