@@ -1,3 +1,4 @@
+import { storageProblem, teachingValue } from './storage-availability.js';
 import {
   evidence,
   getPhoto,
@@ -55,7 +56,7 @@ function resumeWords(place) {
 function nextPrompt(ctx, unit, suggested) {
   if (!suggested) return link(ctx, 'Choose a lesson', '/catalog', 'button primary');
   return button(suggested === unit ? 'Start guided lesson' : 'Start next study', async () => {
-    await setSetting('resume', { lesson_id: suggested.id, version: suggested.version, exercise_id: suggested.steps[0].id });
+    await teachingValue(() => setSetting('resume', { lesson_id: suggested.id, version: suggested.version, exercise_id: suggested.steps[0].id }));
     ctx.go(lessonPath(suggested));
   }, true);
 }
@@ -157,7 +158,7 @@ function practicePanel(ctx, finishes, pages) {
   return panel;
 }
 async function desk(ctx, place, finishes, pages) {
-  const skips = await getSetting('skippedReturns', {});
+  const skips = await teachingValue(() => getSetting('skippedReturns', {}), {});
   if (ctx.signal.aborted) return;
   const first = ctx.pack.lessons[0],
     suggested = nextStudy(ctx.pack, finishes, ctx.branch);
@@ -255,8 +256,8 @@ function catalog(ctx, place, finishes, pages) {
     launch = button('', async () => {
       const path = primaryPath();
       if (!isCurrent() || launchLabel() === 'Start guided lesson') {
-        await setSetting('resume', { lesson_id:selected.id, version:selected.version, exercise_id:selected.steps[0].id });
-        if (['escher','nature','maps','ui','atlas'].includes(selected.topic)) await setSetting('studyBranch', selected.topic);
+        await teachingValue(() => setSetting('resume', { lesson_id:selected.id, version:selected.version, exercise_id:selected.steps[0].id }));
+        if (['escher','nature','maps','ui','atlas'].includes(selected.topic)) await teachingValue(() => setSetting('studyBranch', selected.topic));
       }
       ctx.go(path);
     }, true),
@@ -494,7 +495,8 @@ async function pinup(ctx, unit, stage, finishes, pages) {
   };
   // Deep links can show a session summary; guided completion is earned only through Finish.
   // Opening a shared pin-up is a preview. Finish already wrote the authoritative resume.
-  if (!await getSetting('resume', null)) await updateSetting('resume', null, (prior) => prior || point);
+  if (!await teachingValue(() => getSetting('resume', null), null))
+    await teachingValue(() => updateSetting('resume', null, (prior) => prior || point));
   if (ctx.signal.aborted) return;
   const alternatives = pinupSuggestions(ctx.pack, unit, finishes);
   const origin =
@@ -533,7 +535,7 @@ async function pinup(ctx, unit, stage, finishes, pages) {
     );
   }
   let displayed = session;
-  const record = () =>
+  const record = () => storageProblem() ? ctx.notify(storageProblem()) :
     openCapture(ctx, {
       lesson: unit,
       exercise: stage,
@@ -583,8 +585,8 @@ async function pinup(ctx, unit, stage, finishes, pages) {
               {},
               el('small', {}, card.label),
               button(card.unit.title, async () => {
-                await setSetting('studyBranch', card.unit.topic);
-                await setSetting('resume', { lesson_id: card.unit.id, version: card.unit.version, exercise_id: card.unit.steps[0].id });
+                await teachingValue(() => setSetting('studyBranch', card.unit.topic));
+                await teachingValue(() => setSetting('resume', { lesson_id: card.unit.id, version: card.unit.version, exercise_id: card.unit.steps[0].id }));
                 ctx.go(lessonPath(card.unit));
               }),
               card.body && el('p', {}, card.body)
@@ -601,11 +603,11 @@ async function pinup(ctx, unit, stage, finishes, pages) {
 }
 export async function renderLearning(ctx) {
   const [resume, allFinishes, exerciseIds, pages, branch] = await Promise.all([
-    getSetting('resume', null),
-    getSetting('finishes', {}),
-    getSetting('finishExercises', {}),
-    listPages(),
-    getSetting('studyBranch', null),
+    teachingValue(() => getSetting('resume', null), null),
+    teachingValue(() => getSetting('finishes', {}), {}),
+    teachingValue(() => getSetting('finishExercises', {}), {}),
+    teachingValue(listPages, []),
+    teachingValue(() => getSetting('studyBranch', null), null),
   ]);
   ctx.branch = branch;
   const finishes = Object.fromEntries(

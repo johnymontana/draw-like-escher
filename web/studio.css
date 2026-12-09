@@ -417,3 +417,11 @@ dialog::backdrop {
   vertical-align: middle;
   pointer-events: none;
 }
+
+.storage-notice {
+  margin-block-end: 1rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid currentColor;
+}
+.storage-notice p { margin: 0 0 0.5rem; }
+.storage-notice a { margin-inline-end: 1rem; }

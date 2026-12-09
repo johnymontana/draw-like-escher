@@ -1,3 +1,4 @@
+import { rememberStorageFailure, storageNotice, storageProblem, teachingValue } from './storage-availability.js';
 import { getSetting, setSetting } from './library-store.js';
 import { renderLearning } from './learning.js';
 import { renderLibrary } from './library.js';
@@ -543,7 +544,7 @@ function routeBack() {
   return go(area === 'desk' ? '/catalog' : '/desk', { replace: true });
 }
 async function locationForLesson() {
-  const point = await getSetting('resume', null);
+  const point = await teachingValue(() => getSetting('resume', null), null);
   const unit = pack.lessons.find((l) => l.id === point?.lesson_id);
   if (!unit) return '/lesson/' + pack.lessons[0].id + '/' + pack.lessons[0].steps[0].id;
   const usable = [...unit.steps, unit.transfer].some((s) => s.id === point.exercise_id);
@@ -566,7 +567,7 @@ async function render(focus) {
   try {
     const route = routeLocation();
     if (!route.length || route.join('/') === 'lesson') {
-      const resume = await getSetting('resume', null);
+      const resume = await teachingValue(() => getSetting('resume', null), null);
       if (signal.aborted) return;
       const path = !route.length && resume ? '/desk' : await locationForLesson();
       if (signal.aborted) return;
@@ -598,6 +599,7 @@ async function render(focus) {
       root.replaceChildren(elem('h1', 'Page not found'), actionLink('Open the studio', '/desk'));
     }
     if (signal.aborted) return;
+    if (storageProblem() && room !== 'sketchbook') root.prepend(storageNotice());
     document.title = (root.querySelector('h1')?.textContent || 'Studio') + ' · Drawing Studio';
     if (focus) {
       root.focus({ preventScroll: true });
@@ -605,6 +607,10 @@ async function render(focus) {
     }
   } catch (error) {
     if (signal.aborted) return;
+    if (rememberStorageFailure(error)) {
+      root.replaceChildren(elem('h1', 'Sketchbook unavailable'), storageNotice(), actionLink('Browse lessons', '/catalog'));
+      return;
+    }
     console.error(error);
     root.replaceChildren(
       elem('h1', 'Could not open this activity'),
@@ -799,7 +805,7 @@ async function start() {
   const response = await fetch('/data/course.json');
   if (!response.ok) throw Error('The course could not be loaded. Reconnect and try again.');
   pack = await response.json();
-  const stored = await getSetting('web.presentation', {});
+  const stored = await teachingValue(() => getSetting('web.presentation', {}), {});
   settings = { ...defaults, ...stored };
   settings.bindings = stored?.bindings || {};
   pref();
