@@ -2,7 +2,7 @@
 
 Drawing Studio teaches pencil drawing on paper. Start with a mug, save a notebook page or photograph, then put your first and second attempts on the Light table to see what changed. The browser, Linux and macOS editions share the same course. Each keeps a local sketchbook.
 
-[Build for the web](#browser-edition) · [Screenshots](#inside-the-studio) · [Architecture](#architecture) · [Relate graph model](#how-the-sketchbook-uses-relate) · [Build for desktop](#desktop-editions)
+[Build for the web](#browser-edition) · [Screenshots](#inside-the-studio) · [Architecture](#architecture) · [Relate graph model](#how-the-sketchbook-uses-relate) · [Build for desktop](#desktop-editions) · [Project Desk](#project-desk-and-the-relate-files)
 
 [![The Easel opens with a three-minute pencil exercise beside a large photograph of a mug.](docs/screenshots/easel-mug.webp)](docs/screenshots/easel-mug.webp)
 
@@ -125,18 +125,94 @@ For the routes into each learner feature, see the [feature inventory](docs/revie
 
 ## Project Desk and the Relate files
 
-Project Desk is the separate Rust/GPUI app for issues, milestones, dependencies, the burndown chart, and architecture decisions. Install the Relate 1.6 CLI and put `relate` on your path. On a fresh standalone checkout, restore the current issue checkpoint before opening the tracker.
+Project Desk is the native Linux and macOS app the team uses to build Drawing Studio. Open **Overview** to see what can start, **Milestones** to read what counts as finished, **Issues** to claim work or inspect a blocker, and **Decisions** to find the reasoning behind a change. The desk reads two project stores through the Relate CLI. The learner’s sketchbook has its own database.
+
+[![Project Desk Overview with issue counts, milestone progress and the burndown chart.](docs/screenshots/project-desk-overview.webp)](docs/screenshots/project-desk-overview.webp)
+
+The screenshots use a disposable restore of the December 9 checkpoint. In **Overview**, 16 issues remain and none are ready to claim. Choose **Issues → Waiting** to read the recorded reasons.
+
+### Open Project Desk
+
+Use Rust with Cargo, the native GPUI build dependencies and the Relate 1.6 CLI (`relate`) on your `PATH`. Run these commands from the repository root in a desktop session. For a standalone checkout, they restore the Git checkpoint on first use. On a team, set `DLE_ISSUES` to the coordinator’s existing absolute directory first. Local worktrees share that directory, and remote workers make their claims through the coordinator. [Project Desk build prerequisites](tracker/README.md#run)
 
 ```sh
-export DLE_ISSUES="$PWD/.studio-state/issues"
-mkdir -p "$PWD/.studio-state"
+export DLE_ISSUES="${DLE_ISSUES:-$(pwd -P)/.studio-state/issues}"
+mkdir -p "$(dirname "$DLE_ISSUES")"
 if [ ! -e "$DLE_ISSUES" ]; then
   relate clone project-tracking/implementation-checkpoint.rl "$DLE_ISSUES"
 fi
 cargo run --locked --manifest-path tracker/Cargo.toml -- --project "$PWD"
 ```
 
-Git carries the [current tracker checkpoint](project-tracking/implementation-checkpoint.rl), the [original backlog](project-tracking/initial-backlog.rl), and the [Markdown ADRs](docs/decisions/ADR/). A team shares one live issue directory on the coordinator’s host. The drawing app keeps the learner’s sketchbook in the platform’s per-user data directory. [Team workflow and checkpoint updates](AGENTS.md) · [Project Desk guide](tracker/README.md)
+| Where to look | What it holds |
+| --- | --- |
+| `$DLE_ISSUES` | The writable issue graph. Project Desk and CLI users see each other’s claims, dependencies and handoff notes on refresh. |
+| [Current checkpoint](project-tracking/implementation-checkpoint.rl) · [Original backlog](project-tracking/initial-backlog.rl) | The checkpoint is a restorable snapshot. The coordinator exports it, verifies a fresh restore, then commits it for the next handoff. The original 76-issue backlog is preserved as a fixture. |
+| [Decision notes](docs/decisions/ADR/) | Git tracks one Markdown file per architecture decision record (ADR). Project Desk opens the parent directory, `docs/decisions/`, as a Relate Markdown vault. Set `DLE_ADRS` to use another vault. |
+
+### Follow an issue from proposal to handoff
+
+Start in **Milestones** and read the exit test. In **Issues**, draft an issue with its scope, acceptance criteria and milestone. Add prerequisites and publish it. The **Ready** filter finds open work whose prerequisites are all done. Choose **Claim** and enter a branch or work reference. A single Relate write rechecks readiness, sets the owner and claim token, and moves the issue to `in_progress`. If two contributors try to claim it, only one receives the claim.
+
+Choose **Complete** with the integrated work reference and verification evidence, **Release** to return runnable work to the queue, or **Park** to record why work is waiting and what would let it resume. Each action checks the claim token. On refresh, **Overview** records the count of unfinished issues for that UTC day. Adding scope can raise the burndown line. [Project Desk controls](tracker/README.md#working-in-the-app) · [Team handoff procedure](AGENTS.md#working-and-handing-off)
+
+[![The Waiting filter in Project Desk with “Activate the migration at the existing permanent origin” selected.](docs/screenshots/project-desk-issue.webp)](docs/screenshots/project-desk-issue.webp)
+
+### Read the issue graph with Cypher
+
+An `Issue` has a stable `id`, title, scope, acceptance criteria, priority and status. A `Milestone` has an `id`, title and `exit_test`. A `BurndownDay` stores a UTC `day` and the observed `remaining` count. The direction of each issue relationship answers a different question.
+
+| Graph pattern | Question it answers |
+| --- | --- |
+| `(issue:Issue)-[:IN_MILESTONE]->(m:Milestone)` | Which milestone owns this issue? Each issue has one primary milestone. |
+| `(issue:Issue)-[:DEPENDS_ON]->(prerequisite:Issue)` | What must finish before this issue can be claimed? Follow the arrow from the dependent to its prerequisite. |
+| `(followup:Issue)-[:DISCOVERED_FROM]->(origin:Issue)` | Which earlier issue led to this follow-up? This records provenance. Only `DEPENDS_ON` affects readiness. |
+
+**What can I pick up?** Run this from the shell where you set `DLE_ISSUES`. An empty result means there is no ready open work in that store.
+
+```sh
+relate query --database "$DLE_ISSUES" --read-only --mode table \
+  'MATCH (i:Issue)
+   WHERE i.status = "open" AND i.claim IS NULL AND NOT EXISTS {
+     MATCH (i)-[:DEPENDS_ON]->(p:Issue) WHERE p.status <> "done"
+   }
+   RETURN i.id AS issue, i.title AS title, i.priority AS priority
+   ORDER BY priority, issue LIMIT 10'
+```
+
+**What is holding up the browser rollout?** In the checked-in snapshot, `I-opfs-rollout` is waiting on `I-web-deploy`, and `I-opfs-retire` in turn depends on the rollout. This query shows each unfinished prerequisite alongside its dependent.
+
+```sh
+relate query --database "$DLE_ISSUES" --read-only --mode table \
+  'MATCH (i:Issue)-[:DEPENDS_ON]->(p:Issue)
+   WHERE i.status IN ["open", "waiting"] AND p.status <> "done"
+   RETURN i.id AS issue, p.id AS prerequisite, p.status AS status
+   ORDER BY issue, prerequisite'
+```
+
+The [issue-tracker skill](skills/relate-issues/SKILL.md) and [Cypher recipes](skills/relate-issues/references/queries.md) also cover guarded claims, dependency edits and closing work from the CLI.
+
+### Trace an architecture decision
+
+In **Decisions**, select **Use Relate WASM on OPFS as the browser sketchbook**. Its note explains why browser storage changed, records the verification evidence, and links to the earlier IndexedDB decision and the issues delivering the migration. Select a linked issue to open its scope and handoff in **Issues**. [Accepted OPFS decision](docs/decisions/ADR/ADR-browser-opfs-6c5edaa4.md) · [Earlier browser storage decision](docs/decisions/ADR/ADR-browser-library-2a79cc96.md)
+
+[![The Decisions view showing the accepted browser OPFS decision and the evidence and trade-offs behind it.](docs/screenshots/project-desk-decision.webp)](docs/screenshots/project-desk-decision.webp)
+
+Each note’s filename stem is its stable `ADR.name`. The Markdown body holds the reasoning and trade-offs. Frontmatter carries the status and the `issue_ids` that Project Desk looks up in the separate tracker. Links between notes become `REFINES`, `RELATES_TO` or `SUPERSEDES` edges.
+
+New decisions start as `proposed`. Accept or reject a proposal in **Decisions** and record the supporting evidence. The note preserves who decided and when. If a new decision replaces an accepted one, enter the older ADR’s ID when accepting the replacement. Project Desk marks the older note `superseded` and links the new decision to it in the same transaction.
+
+**Which decision covers rollout, and what did it replace?** Open Project Desk once to initialize the vault from the tracked notes. Then run this read-only query against the vault directory.
+
+```sh
+relate query --database "${DLE_ADRS:-$PWD/docs/decisions}" \
+  --snapshot-format markdown --read-only --mode table \
+  'MATCH (d:ADR)-[:SUPERSEDES]->(old:ADR)
+   WHERE "I-opfs-rollout" IN d.issue_ids
+   RETURN d.name AS decision, d.status AS status, old.name AS replaced'
+```
+
+The result pairs the accepted `ADR-browser-opfs-6c5edaa4` with `ADR-browser-library-2a79cc96`. To share a decision, review and commit its `ADR/ADR-*.md` note. Relate rebuilds the local vault indexes from those files. [ADR authoring and verification](skills/relate-adrs/SKILL.md)
 
 ## Verify a checkout
 

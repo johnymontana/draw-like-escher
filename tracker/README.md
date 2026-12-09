@@ -2,6 +2,8 @@
 
 A native Rust and GPUI application for the drawing studio's shared Relate issue tracker and its Markdown architecture decision vault. It runs as a separate process and releases the database writer lock after each operation.
 
+[Screenshot tour](../README.md#project-desk-and-the-relate-files) · [Issue graph and Cypher examples](../README.md#read-the-issue-graph-with-cypher) · [Trace an architecture decision](../README.md#trace-an-architecture-decision)
+
 ## Run
 
 Install a current stable Rust toolchain with Cargo and the Relate 1.6 CLI. Put `relate` on the application process's `PATH`. On macOS, install Xcode and its command-line tools for GPUI's Metal build. On Linux, use a graphical Wayland or X11 session with the native GPUI build dependencies for your distribution. The first Cargo build needs the crate dependencies available locally or from the registry. The installed application reads and writes both stores offline. [GPUI 0.2.2](https://docs.rs/gpui/0.2.2/gpui/) · [Linux development dependencies](https://zed.dev/docs/development/linux)
