@@ -69,20 +69,28 @@ export async function withBrowser(site, check) {
       args: ['--headless', '--no-sandbox', '--disable-dev-shm-usage', '--user-data-dir=' + profile],
     };
     if (process.env.CHROME_BIN) options.binary = process.env.CHROME_BIN;
-    sid = (
-      await api('/session', 'POST', {
-        capabilities: {
-          alwaysMatch: {
-            browserName: 'chrome',
-            'goog:chromeOptions': options,
-            'goog:loggingPrefs': { browser: 'ALL' },
+    const startSession = async () => {
+      sid = (
+        await api('/session', 'POST', {
+          capabilities: {
+            alwaysMatch: {
+              browserName: 'chrome',
+              'goog:chromeOptions': options,
+              'goog:loggingPrefs': { browser: 'ALL' },
+            },
           },
-        },
-      })
-    ).sessionId;
+        })
+      ).sessionId;
+    };
+    await startSession();
+    const restart = async () => {
+      await call('', 'DELETE');
+      sid = undefined;
+      await startSession();
+    };
 
     const asyncJs = (script, ...args) => call('/execute/async', 'POST', { script, args });
-    return await check({ call, js, asyncJs, until });
+    return await check({ call, js, asyncJs, until, restart });
   } finally {
     if (sid) await call('', 'DELETE').catch(() => {});
     driver.kill();
