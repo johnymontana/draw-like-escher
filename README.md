@@ -2,28 +2,11 @@
 
 Drawing Studio teaches pencil drawing on paper. Start with a mug, save a notebook page or photograph, then put your first and second attempts on the Light table to see what changed. The browser, Linux and macOS editions share the same course. Each keeps a local sketchbook.
 
-[Build for the web](#browser-edition) · [Screenshots](#inside-the-studio) · [Architecture](#architecture) · [Relate graph model](#how-the-sketchbook-uses-relate) · [Build for desktop](#build-and-launch)
+[Build for the web](#browser-edition) · [Screenshots](#inside-the-studio) · [Architecture](#architecture) · [Relate graph model](#how-the-sketchbook-uses-relate) · [Build for desktop](#desktop-editions)
 
 [![The Easel opens with a three-minute pencil exercise beside a large photograph of a mug.](docs/screenshots/easel-mug.webp)](docs/screenshots/easel-mug.webp)
 
 The full catalog has 38 units. The 35-unit core includes fifteen foundations, sixteen workshop lessons and four independent projects. The full studio also includes the line-weight warm-up, the side-lit reference study and the atlas capstone. Each workshop leads to an independent project in Escher-inspired tiling, interface sketching, hand-drawn cartography, or nature journaling. The final project combines a route, a field observation, a repeating edge, and a paper interface into a foldable atlas. [Project plan](PROJECT_PLAN.md)
-
-## Browser edition
-
-From the **repository root**, use Node.js 22 or newer and npm. The build pulls lessons, art, fonts and sketchbook queries from across the repository and writes a static site to `dist/web/`.
-
-```sh
-npm ci --prefix web --ignore-scripts
-npm --prefix web run build
-npm --prefix web test
-npm --prefix web start
-```
-
-Open the studio at **[127.0.0.1:4173](http://127.0.0.1:4173/)** or jump to the [first mug exercise](http://127.0.0.1:4173/lesson/mug/first-draft). Run the build again after editing a lesson or web source, then reload. To choose another port, start with `PORT=4200 npm --prefix web start`. Use the same browser profile, hostname and port to return to the same sketchbook.
-
-- **Work offline.** In **Menu → Offline course**, choose **Download full course** and wait for confirmation. Lessons and references then reopen while disconnected. **Sketchbook → Backup / restore** exports the drawings so you can keep a separate copy or take them to another edition.
-- **Exercise the running app.** With Chromium and a matching ChromeDriver installed, run `node web/tests/browser-smoke.mjs` in a second terminal. For a custom port, set `STUDIO_TEST_URL` to the server’s full origin. The smoke test uses its own profile to save and reopen a drawing and visit the downloaded course offline. [Full browser qualification](web/tests/storage/README.md#run-the-full-release-qualification)
-- **Host on Vercel.** Import the repository with its root as the project directory and select **Other** as the framework. The checked-in configuration installs the locked dependencies, runs `node web/build.mjs`, publishes `dist/web`, and sets the worker headers and lesson-route rewrites. Give learners a stable HTTPS origin so they can return to their existing work. [Vercel configuration](vercel.json) · [Release and recovery guide](docs/WEB_RELEASE.md)
 
 ## Inside the studio
 
@@ -70,6 +53,25 @@ ORDER BY a.captured_at_ms DESC
 The browser adds a few records to support reliable saves and restores. `StudioRecord` holds items such as drafts and settings. `StudioCatalog` selects the active `StudioGeneration` and its revision, so a verified restore can replace the whole book in one transaction. A `StudioReceipt` identifies an already-committed command when a tab retries a save. Project Desk uses a separate Relate store for development issues and a Markdown vault for architecture decisions. [Browser graph implementation](web/storage-graph.js) · [Native storage contract](crates/library/STORAGE.md) · [Project Desk](#project-desk-and-the-relate-files)
 
 ## Build and launch
+
+### Browser edition
+
+From the **repository root**, use Node.js 22 or newer and npm. The build pulls lessons, art, fonts and sketchbook queries from across the repository and writes a static site to `dist/web/`.
+
+```sh
+npm ci --prefix web --ignore-scripts
+npm --prefix web run build
+npm --prefix web test
+npm --prefix web start
+```
+
+Open the studio at **[127.0.0.1:4173](http://127.0.0.1:4173/)** or jump to the [first mug exercise](http://127.0.0.1:4173/lesson/mug/first-draft). Run the build again after editing a lesson or web source, then reload. To choose another port, start with `PORT=4200 npm --prefix web start`. Use the same browser profile, hostname and port to return to the same sketchbook.
+
+- **Work offline.** In **Menu → Offline course**, choose **Download full course** and wait for confirmation. Lessons and references then reopen while disconnected. **Sketchbook → Backup / restore** exports the drawings so you can keep a separate copy or take them to another edition.
+- **Exercise the running app.** With Chromium and a matching ChromeDriver installed, run `node web/tests/browser-smoke.mjs` in a second terminal. For a custom port, set `STUDIO_TEST_URL` to the server’s full origin. The smoke test uses its own profile to save and reopen a drawing and visit the downloaded course offline. [Full browser qualification](web/tests/storage/README.md#run-the-full-release-qualification)
+- **Host on Vercel.** Import the repository with its root as the project directory and select **Other** as the framework. The checked-in configuration installs the locked dependencies, runs `node web/build.mjs`, publishes `dist/web`, and sets the worker headers and lesson-route rewrites. Give learners a stable HTTPS origin so they can return to their existing work. [Vercel configuration](vercel.json) · [Release and recovery guide](docs/WEB_RELEASE.md)
+
+### Desktop editions
 
 For the native Linux or macOS edition, start from the repository root with Cargo, the pinned Rust 1.100.1 toolchain, Python 3.11+, and npm. Linux needs GPUI’s native build dependencies and a Vulkan-capable graphical session. macOS needs full Xcode with the Metal tools. [Linux build prerequisites](https://zed.dev/docs/development/linux)
 
