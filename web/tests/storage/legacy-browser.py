@@ -14,6 +14,11 @@ import time
 from threading import Thread
 from urllib.request import Request, urlopen
 
+# Put disposable sketchbooks and browser profiles on the selected test volume. Do
+# not override the browser's TMPDIR: Unix-domain socket names have a length limit.
+if os.environ.get('STUDIO_TEST_PROFILE_ROOT'):
+    tempfile.tempdir = os.environ['STUDIO_TEST_PROFILE_ROOT']
+
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = Path(__file__).resolve().parent
 VERSIONS = {1: '51cc964e57dd35949b2cf9b39e25fa31cec7a704', 2: '299955a5d2036bd3bfe297f61e62dcf90c35c05c'}
