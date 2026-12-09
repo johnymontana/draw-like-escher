@@ -1,5 +1,6 @@
 // This bridge is only for recognizing, fencing and recovering an existing sketchbook.
 const databaseName = 'drawing-studio.sketchbook';
+const handoffGraceMs = 1500;
 export const legacyTables = ['pages', 'originals', 'settings', 'drafts', 'state'];
 export const legacyFenceVersion = 3;
 const request = (r) =>
@@ -59,18 +60,23 @@ export async function fenceLegacy({ onBlocked } = {}) {
   return new Promise((resolve, reject) => {
     let cancelled = false;
     let invalid;
+    let blockedTimer;
     r.onblocked = () => {
-      cancelled = true;
-      const error = Object.assign(
-        Error(
-          'Close the other Drawing Studio tabs so the existing sketchbook can be transferred. Then retry.'
-        ),
-        { code: 'busy' }
-      );
-      reject(error);
-      onBlocked?.(error);
+      // A connection that has started closing can still be draining its last transaction.
+      blockedTimer = setTimeout(() => {
+        cancelled = true;
+        const error = Object.assign(
+          Error(
+            'Close the other Drawing Studio tabs so the existing sketchbook can be transferred. Then retry.'
+          ),
+          { code: 'busy' }
+        );
+        reject(error);
+        onBlocked?.(error);
+      }, handoffGraceMs);
     };
     r.onupgradeneeded = ({ oldVersion }) => {
+      clearTimeout(blockedTimer);
       if (!cancelled && oldVersion > 0) {
         try {
           validateLayout(r.result, oldVersion);
@@ -83,6 +89,7 @@ export async function fenceLegacy({ onBlocked } = {}) {
       if (cancelled || invalid) r.transaction.abort();
     };
     r.onerror = () => {
+      clearTimeout(blockedTimer);
       const e = r.error;
       reject(
         invalid ||
@@ -97,6 +104,7 @@ export async function fenceLegacy({ onBlocked } = {}) {
       );
     };
     r.onsuccess = () => {
+      clearTimeout(blockedTimer);
       const db = r.result;
       if (cancelled) {
         db.close();
@@ -113,16 +121,26 @@ export async function fenceLegacy({ onBlocked } = {}) {
   });
 }
 
+// Await completion before closing the preflight connection or requesting the writer fence.
+// IndexedDB can resolve all individual reads while still holding the transaction open.
+async function readStore(db, name, read) {
+  const tx = db.transaction(name, 'readonly');
+  const completed = new Promise((resolve, reject) => {
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error || new Error('The legacy sketchbook read was interrupted.'));
+  });
+  const [result] = await Promise.all([read(tx.objectStore(name)), completed]);
+  return result;
+}
+
 export async function* legacyBatches(db, name, size = 32) {
   if (!db || !db.objectStoreNames.contains(name)) return;
   let last;
   for (;;) {
-    const table = db.transaction(name, 'readonly').objectStore(name);
     const range = last === undefined ? null : IDBKeyRange.lowerBound(last, true);
-    const [keys, values] = await Promise.all([
-      request(table.getAllKeys(range, size)),
-      request(table.getAll(range, size)),
-    ]);
+    const [keys, values] = await readStore(db, name, (table) =>
+      Promise.all([request(table.getAllKeys(range, size)), request(table.getAll(range, size))])
+    );
     if (!keys.length) return;
     yield keys.map((key, i) => [key, values[i]]);
     if (keys.length < size) return;
@@ -135,11 +153,11 @@ export async function inspectLegacy(db) {
     budget = (await navigator.storage?.estimate?.()) || {};
   for (const name of legacyTables) {
     counts[name] = db?.objectStoreNames.contains(name)
-      ? await request(db.transaction(name).objectStore(name).count())
+      ? await readStore(db, name, (table) => request(table.count()))
       : 0;
   }
   const revision = counts.state
-    ? await request(db.transaction('state').objectStore('state').get('revision'))
+    ? await readStore(db, 'state', (table) => request(table.get('revision')))
     : 0;
   return {
     version: db?.version ?? null,

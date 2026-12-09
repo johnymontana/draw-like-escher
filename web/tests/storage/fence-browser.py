@@ -20,6 +20,22 @@ with tempfile.TemporaryDirectory(prefix='studio-fence-', dir=os.environ.get('STU
                 cmd('/url', {'url': url})
                 assert execute("""
                   const legacy=await import('./library-store.js'), bridge=await import('./storage-legacy.js');
+                  await legacy.setSetting('written','last acknowledged');
+                  const closing=await bridge.openLegacy();
+                  // Keep a real connection through the blocked event, as happens
+                  // when the browser is still processing the previous transaction.
+                  closing.onversionchange=()=>setTimeout(()=>closing.close(),150);
+                  const handedOff=await bridge.fenceLegacy();
+                  try {
+                    const rows=[];
+                    for await(const batch of bridge.legacyBatches(handedOff,'settings')) rows.push(...batch);
+                    return handedOff.version===3 && rows.some(([key,v])=>key==='written' && v==='last acknowledged');
+                  } finally { handedOff.close(); }
+                """)
+            with released.serve(assets) as url:
+                cmd('/url', {'url': url})
+                assert execute("""
+                  const legacy=await import('./library-store.js'), bridge=await import('./storage-legacy.js');
                   await legacy.setSetting('written','before handoff');
                   const old=await bridge.openLegacy(); old.onversionchange=()=>{};
                   let busy;
@@ -48,4 +64,4 @@ with tempfile.TemporaryDirectory(prefix='studio-fence-', dir=os.environ.get('STU
                   try{await old.setSetting('new','old first launch')}catch(e){stale=e.name;}
                   return empty && stale==='VersionError' && (await indexedDB.databases())[0].version===3;
                 """)
-            print(f'v{version}: blocked handoff, last acknowledged write, old writer refusal and fresh metadata-only fence passed')
+            print(f'v{version}: transient and persistent blockers, last acknowledged write, old writer refusal and fresh metadata-only fence passed')
