@@ -25,7 +25,7 @@ async function manifest() {
   return manifestPromise;
 }
 
-async function fetchAsset(cache, entry) {
+async function fetchAsset(cache, entry, requireCached = true) {
   const current = await cache.match(entry.url);
   if (current) return current;
   const reply = await fetch(entry.url, { cache: 'reload' });
@@ -36,7 +36,13 @@ async function fetchAsset(cache, entry) {
   ).join('');
   if (hash !== entry.hash)
     throw Error('Course file changed during download. Reopen the studio to get the new edition.');
-  await cache.put(entry.url, reply.clone());
+  try {
+    await cache.put(entry.url, reply.clone());
+  } catch (error) {
+    // Online reads can use measured bytes even when temporary cache space is full.
+    // Installing or downloading an edition must retain every promised asset.
+    if (requireCached) throw error;
+  }
   return reply;
 }
 
@@ -132,7 +138,7 @@ self.addEventListener('fetch', (event) => {
       if (hit) return hit;
       const info = await manifest();
       const asset = info.assets.find((entry) => entry.url === file);
-      if (asset) return fetchAsset(cache, asset);
+      if (asset) return fetchAsset(cache, asset, false);
       return fetch(request);
     })().catch(
       () =>
