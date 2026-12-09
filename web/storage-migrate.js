@@ -21,6 +21,7 @@ import { validatePage } from './library-store.js';
 
 const version = 1;
 const markerName = 'drawing-studio-library.json';
+const damage = (message) => Object.assign(new Error(message), { code: 'damage' });
 const canonical = (value) =>
   JSON.stringify(value, (_k, v) =>
     v && typeof v === 'object' && !Array.isArray(v)
@@ -38,9 +39,15 @@ async function marker(root) {
     if (e.name === 'NotFoundError') return null;
     throw e;
   }
-  const record = JSON.parse(await (await handle.getFile()).text());
-  if (record.version !== version || !record.generation)
-    throw Error('The sketchbook migration marker is damaged. Preserve this origin for recovery.');
+  const bytes = await (await handle.getFile()).text();
+  let record;
+  try {
+    record = JSON.parse(bytes);
+  } catch {
+    throw damage('The migration marker is unreadable. Open recovery to inspect retained copies.');
+  }
+  if (record?.version !== version || typeof record.generation !== 'string' || !record.generation)
+    throw damage('The sketchbook migration marker is damaged. Preserve this origin for recovery.');
   return record;
 }
 async function writeMarker(root, record) {
@@ -69,16 +76,16 @@ async function preflight(source) {
   }
 }
 async function sourceEntry(table, key, value) {
-  if (typeof key !== 'string' || !key) throw Error('A legacy record has an unrecognized key.');
+  if (typeof key !== 'string' || !key) throw damage('A legacy record has an unrecognized key.');
   if (table === 'pages') {
     validatePage(value);
-    if (key !== value.id) throw Error('A page has a mismatched identity.');
+    if (key !== value.id) throw damage('A page has a mismatched identity.');
   }
   if (
     table === 'drafts' &&
     (!value.page?.id || (value.edit_version != null && !Number.isSafeInteger(value.edit_version)))
   )
-    throw Error('A legacy draft has an unreadable identity or version.');
+    throw damage('A legacy draft has an unreadable identity or version.');
   return encodeChange({ table, key, value });
 }
 async function compareAndCopy(db, native, source, initial, hook) {
@@ -122,11 +129,11 @@ async function compareAndCopy(db, native, source, initial, hook) {
         });
         await hook('batch', table, next);
       } else if (next === checkpoint.copied && chain !== checkpoint.hash)
-        throw Error('The frozen source changed. Migration stopped before publication.');
+        throw damage('The frozen source changed. Migration stopped before publication.');
       copied = next;
     }
     if (checkpoint && copied < checkpoint.copied)
-      throw Error('The source is missing previously copied records.');
+      throw damage('The source is missing previously copied records.');
     manifest[table] = { count: copied, hash: chain };
     const target = records(db, generation, table);
     let actual = '';
@@ -139,14 +146,14 @@ async function compareAndCopy(db, native, source, initial, hook) {
       actual = await hash([actual, rows]);
     }
     if (target.length !== copied || chain !== actual)
-      throw Error('The copied ' + table + ' did not match its source. The legacy book is intact.');
+      throw damage('The copied ' + table + ' did not match its source. The legacy book is intact.');
   }
   for (const digest of needed)
     if (!seenPhotos.has(digest))
-      throw Error('A drawing is missing its original. Recover the source before migration.');
+      throw damage('A drawing is missing its original. Recover the source before migration.');
   for (const digest of seenPhotos)
     if (!needed.has(digest))
-      throw Error('An unattached original needs recovery. The source has been preserved.');
+      throw damage('An unattached original needs recovery. The source has been preserved.');
   validateBookSettings(settings, pages);
   return hash(manifest);
 }
@@ -155,7 +162,7 @@ export async function migrateLegacy(db, native, hook = async () => {}) {
   const root = await navigator.storage.getDirectory();
   const previous = await marker(root);
   if (previous?.active)
-    throw Error(
+    throw damage(
       'The previously active OPFS catalog is missing. Recover it before opening this sketchbook.'
     );
   let journal = query(
@@ -163,7 +170,7 @@ export async function migrateLegacy(db, native, hook = async () => {}) {
     'MATCH (g:StudioGeneration) RETURN g.key AS generation,g.source AS source,g.format AS format,g.published AS published'
   );
   if (journal.some((g) => g.published != null))
-    throw Error(
+    throw damage(
       'A published generation exists without its active selector. Open recovery before saving.'
     );
   if (
@@ -171,9 +178,13 @@ export async function migrateLegacy(db, native, hook = async () => {}) {
     (journal.length &&
       (!previous || journal[0].generation !== previous.generation || journal[0].format !== version))
   )
-    throw Error('Found an existing OPFS generation without a valid selector. Open recovery.');
+    throw damage('Found an existing OPFS generation without a valid selector. Open recovery.');
   if (!journal.length && query(db, 'MATCH(n) RETURN count(n) AS n')[0].n)
-    throw Error('Existing sketchbook records have no valid migration journal. Open recovery.');
+    throw damage('Existing sketchbook records have no valid migration journal. Open recovery.');
+  // Active OPFS catalogs never enter migration. Check the release switch before
+  // inspecting or fencing a dormant profile, including a previously interrupted copy.
+  if ('__STUDIO_MIGRATION_MODE__' === 'paused')
+    throw Object.assign(Error('Sketchbook setup is paused for this release.'), { code: 'paused' });
   const old = await openLegacy();
   try {
     await preflight(old);
@@ -186,7 +197,7 @@ export async function migrateLegacy(db, native, hook = async () => {}) {
     const identity = await hash([info.counts, info.revision, [...source.objectStoreNames]]);
     const generation = previous?.generation || crypto.randomUUID();
     if (previous && previous.source !== identity)
-      throw Error('The fenced source changed. Open recovery.');
+      throw damage('The fenced source changed. Open recovery.');
     if (!previous)
       await writeMarker(root, { version, generation, source: identity, active: false });
     if (!journal.length)
@@ -199,12 +210,15 @@ export async function migrateLegacy(db, native, hook = async () => {}) {
         );
       });
     else if (journal[0].source !== identity)
-      throw Error('The existing migration journal identifies a different source.');
+      throw damage('The existing migration journal identifies a different source.');
     await hook('fenced');
     const signature = await compareAndCopy(db, native, source, { generation }, hook);
     await hook('verified');
     transaction(db, () => {
-      if (catalog(db)) throw Error('Another client published a sketchbook during migration.');
+      if (catalog(db))
+        throw Object.assign(new Error('Another client published a sketchbook during migration.'), {
+          code: 'busy',
+        });
       publish(db, generation, info.revision);
       query(
         db,

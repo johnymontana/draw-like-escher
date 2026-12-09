@@ -76,7 +76,9 @@ async function files(dir) {
   return result;
 }
 
-export async function build(output = defaultOutput) {
+export async function build(output = defaultOutput, migrationMode = process.env.STUDIO_MIGRATION_MODE ?? 'enabled') {
+  if (!['enabled', 'paused'].includes(migrationMode))
+    throw Error('STUDIO_MIGRATION_MODE must be enabled or paused.');
   await mkdir(path.dirname(output), { recursive: true });
   const temp = output + '.building-' + randomUUID();
   await mkdir(temp);
@@ -103,7 +105,10 @@ export async function build(output = defaultOutput) {
           ['index.html', 'manifest.webmanifest'].includes(ent.name)) &&
         ent.name !== 'sw.js'
       ) {
-        await emit('/' + ent.name, await readFile(path.join(web, ent.name)));
+        let bytes = await readFile(path.join(web, ent.name));
+        if (ent.name === 'storage-migrate.js')
+          bytes = bytes.toString().replace('__STUDIO_MIGRATION_MODE__', migrationMode);
+        await emit('/' + ent.name, bytes);
       }
     }
     for (const name of [
