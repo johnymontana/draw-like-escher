@@ -78,7 +78,9 @@ class Handler(h.Handler):
         self.directory = str(published)
         if route.path == '/_audit-worker.js':
             return self.fixture(AUDIT_WORKER,'text/javascript')
-        if route.path == '/_release.html':
+        if route.path == '/_rehearsal/control.js':
+            return self.fixture('// Isolated service worker for the release observer.','text/javascript')
+        if route.path in ('/_release.html','/_rehearsal/control.html'):
             return self.fixture('<!doctype html><title>Release verification</title>','text/html')
         if route.path.startswith('/_legacy/'):
             self.directory = str(self.server.editions['legacy'])
@@ -138,29 +140,64 @@ def https(root, editions):
 def manifest(directory):
     return json.loads((directory/'offline.json').read_text())
 
-def enter(cmd,execute,origin,directory,route):
-    # Ask the real registration to update, then release every old controlled page.
-    print('Loading',directory.name,urlsplit(route).path,flush=True)
-    cmd('/url',{'url':origin+'/_release.html'})
-    execute("""
-        const reg=await navigator.serviceWorker.register('/sw.js');
+# Observe the root worker from a narrower registration. A page controlled by
+# the previous root worker would itself prevent that worker from retiring.
+CONTROL = '/_rehearsal/control.html'
+WAIT_FOR_ACTIVATION = """
+    const activated = async reg => {
+        const worker = reg.installing || reg.waiting || reg.active;
+        if (!worker) throw Error('No service worker registered for ' + reg.scope);
+        if (!['activated', 'redundant'].includes(worker.state)) {
+            await new Promise(resolve => worker.addEventListener('statechange', () => {
+                if (['activated', 'redundant'].includes(worker.state)) resolve();
+            }));
+        }
+        if (worker.state !== 'activated' || reg.active !== worker)
+            throw Error('Service worker failed to take ownership of ' + reg.scope);
+        return worker;
+    };
+"""
+COURSE_STATUS = """
+    const status = worker => new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const timer = setTimeout(() => {
+            channel.port1.close();
+            reject(Error('Timed out waiting for the service worker to identify its edition.'));
+        }, 10000);
+        channel.port1.onmessage = event => {
+            clearTimeout(timer);
+            channel.port1.close();
+            resolve(event.data);
+        };
+        worker.postMessage('course-status', [channel.port2]);
+    });
+"""
+
+def enter(cmd, execute, origin, directory, route):
+    print('Loading', directory.name, urlsplit(route).path, flush=True)
+    expected = manifest(directory)['version']
+    cmd('/url', {'url': origin + CONTROL})
+    execute(WAIT_FOR_ACTIVATION + """
+        await activated(await navigator.serviceWorker.register('/_rehearsal/control.js'));
+    """)
+    # Navigate again so the active, more specific registration controls this page.
+    cmd('/url', {'url': origin + CONTROL})
+    result = execute(WAIT_FOR_ACTIVATION + COURSE_STATUS + """
+        if (navigator.serviceWorker.controller?.scriptURL !== location.origin + '/_rehearsal/control.js')
+            throw Error('Release observer is still controlled by the previous edition.');
+        const reg = await navigator.serviceWorker.register('/sw.js');
         await reg.update();
-        const w=reg.installing;
-        if(w && !['installed','activated','redundant'].includes(w.state))
-          await new Promise(ok=>w.addEventListener('statechange',()=>{
-            if(['installed','activated','redundant'].includes(w.state))ok();
-          }));
+        return status(await activated(reg));
     """)
-    cmd('/url',{'url':'about:blank'})
-    cmd('/url',{'url':origin+route})
-    result=execute("""
-      const registration=await navigator.serviceWorker.ready;
-      const channel=new MessageChannel();
-      const result=new Promise(ok=>channel.port1.onmessage=e=>ok(e.data));
-      registration.active.postMessage('course-status',[channel.port2]);return result;
+    assert result.get('version') == expected, (expected, result)
+    cmd('/url', {'url': origin + route})
+    actual = execute(COURSE_STATUS + """
+        const worker = navigator.serviceWorker.controller;
+        if (worker?.scriptURL !== location.origin + '/sw.js')
+            throw Error('Studio page opened without its course worker.');
+        return status(worker);
     """)
-    expected=manifest(directory)['version']
-    assert result.get('version')==expected,(expected,result)
+    assert actual.get('version') == expected, (expected, actual)
 
 def wait_text(execute, needle):
     for _ in range(120):
@@ -257,7 +294,8 @@ def main():
                     assert result==['Private pencil curve',FINGERPRINT,'pencil' if cohort=='dormant' else None],result
                     audit(cmd,execute,origin,cohort=='fresh')
                 allowed = {'/', '/favicon.ico', '/sw.js', '/offline.json', '/sketchbook', '/desk',
-                           '/lesson/mug/first-draft', '/sketchbook/page', '/_audit-worker.js', '/_release.html'}
+                           '/lesson/mug/first-draft', '/sketchbook/page', '/_audit-worker.js', '/_release.html',
+                           CONTROL, '/_rehearsal/control.js'}
                 for edition in editions.values():
                     allowed.update(asset['url'] for asset in manifest(edition)['assets'])
                 for method, path, referrer in requests:
