@@ -244,7 +244,7 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     saving = true;
     try {
       await validation;
-      await persist();
+      await queue;
       cleanup();
     } finally {
       saving = false;
@@ -439,6 +439,7 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     form,
     heading,
     node('p', lesson.title, 'book-muted'),
+    node('p', 'Your drawing and photo stay in this browser on this site. Export a copy from Sketchbook → Backup / restore to keep it elsewhere.', 'book-muted'),
     field('Notebook page', page),
     field('Loose sheet · no page number', loose),
     field('Caption', caption),
@@ -457,6 +458,7 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
         try {
           await validation;
           await queue.catch(() => {});
+          if (draftVersion && !window.confirm('Discard this unfinished drawing and its attached photo?')) return;
           await deleteDraft(key, draftVersion);
           cleanup();
         } finally {
@@ -594,13 +596,18 @@ async function drawers(ctx, chooser) {
     ],
     ctx.query.get('skill') || ''
   );
-  const find = input(ctx.query.get('q') || '');
+  const find = input(history.state?.bookSearch || ctx.query.get('q') || '');
   find.type = 'search';
   find.placeholder = 'Caption, notebook page or lesson';
   const results = block('book-grid'),
     status = node('p', null, 'book-muted');
   status.setAttribute('role', 'status');
   const actions = block('book-actions');
+  if (chooser && selected && pages.length === 1) {
+    const exercisePath = '/lesson/' + selected.lesson_id + '/' + selected.exercise_id;
+    root.append(node('p', 'Comparison takes two drawings. Draw this study again and record the second attempt.'));
+    actions.append(link('Draw this study again', exercisePath, ctx));
+  }
   if (!chooser && pages.length)
     actions.append(link('Find earlier studies', '/sketchbook/recall', ctx));
   if (chooser) actions.append(button('Cancel comparison', () => ctx.back()));
@@ -619,8 +626,7 @@ async function drawers(ctx, chooser) {
   );
   function select(p) {
     const path = chooser ? '/sketchbook/compare/' + chooser + '/' + p.id : pathFor(p.id);
-    const from = chooser ? ctx.query.get('from') : location.pathname + location.search;
-    ctx.go(path + (from ? '?from=' + encodeURIComponent(from) : ''));
+    ctx.go(path);
   }
   function filter() {
     const filtered = pages.filter(
@@ -631,17 +637,18 @@ async function drawers(ctx, chooser) {
     );
     status.textContent = filtered.length
       ? filtered.length + (filtered.length === 1 ? ' drawing' : ' drawings')
-      : pages.length
-        ? 'No drawings match.'
+      : chooser && selected && pages.length === 1
+        ? 'Your first page is saved.'
+        : pages.length
+        ? 'No drawings match these filters.'
         : 'Draw on paper, then choose Record drawing on the Easel.';
     pageList(results, filtered, ctx, select);
     const url = new URL(location.href),
       q = new URLSearchParams();
-    if (chooser && ctx.query.get('from')) q.set('from', ctx.query.get('from'));
-    if (find.value) q.set('q', find.value);
+
     if (groups.value) q.set('skill', groups.value);
     url.search = q.toString();
-    history.replaceState(history.state, '', url);
+    history.replaceState({ ...history.state, bookSearch: find.value }, '', url);
   }
   find.oninput = filter;
   groups.onchange = filter;
@@ -726,9 +733,7 @@ async function saved(ctx, id) {
         'Compare with another drawing',
         () =>
           ctx.go(
-            '/sketchbook/choose/' +
-              id +
-              (ctx.query.get('from') ? '?from=' + encodeURIComponent(ctx.query.get('from')) : '')
+            '/sketchbook/choose/' + id
           ),
         true
       ),
@@ -972,8 +977,7 @@ async function compare(ctx, ids) {
     true
   );
   push(check, node('h2', 'What changed between the drawings?'), predict, observe);
-  const origin = ctx.query.get('from'),
-    returnPath = origin && /^\/sketchbook(?:\?|$)/.test(origin) ? origin : '/sketchbook';
+  const returnPath = '/sketchbook';
   push(
     root,
     check,
@@ -1166,11 +1170,13 @@ async function backup(ctx) {
     'Backup / restore',
     'Keep a portable copy of your drawings, original photos, checks and ordered edition. Linux and macOS can open the same .studio.json file.'
   );
+  const drafts = await transactionDrafts();
+  if (drafts.length) ctx.root.append(node('p', 'Your backup contains completed drawings. Unfinished drawings and their photos stay here; resume or discard them below.'));
   ctx.root.append(
     button(
-      'Export sketchbook',
+      drafts.length ? 'Export completed drawings' : 'Export sketchbook',
       async () => {
-        const book = await exportBook(),
+        const book = await exportBook({ completedOnly: Boolean(drafts.length) }),
           blob = new Blob([JSON.stringify(book)], { type: 'application/json' });
         const a = node('a');
         a.href = URL.createObjectURL(blob);
@@ -1215,7 +1221,6 @@ async function backup(ctx) {
       if (current === selection && file.isConnected) message(file, e.message);
     }
   };
-  const drafts = await transactionDrafts();
   push(
     ctx.root,
     field('Open a .studio.json backup', file),
@@ -1244,6 +1249,7 @@ async function backup(ctx) {
             });
           }),
           button('Discard draft', async () => {
+            if (!window.confirm('Discard this unfinished drawing and its attached photo?')) return;
             await deleteDraft(key, draft.edit_version || 0);
             ctx.refresh();
           })
@@ -1259,6 +1265,15 @@ export async function renderLibrary(ctx) {
   ctx.root.replaceChildren(content);
   ctx = { ...ctx, root: content };
   const [, view, ...args] = ctx.route;
+  // Old bookmarks embedded a private search directly or inside the from parameter.
+  if (ctx.query.has('q') || ctx.query.has('from')) {
+    const legacySearch = ctx.query.get('q');
+    const clean = new URL(location.href);
+    clean.searchParams.delete('q');
+    clean.searchParams.delete('from');
+    history.replaceState({ ...history.state, ...(legacySearch ? { bookSearch: legacySearch } : {}) }, '', clean);
+    ctx.query = clean.searchParams;
+  }
   if (view === 'page') return saved(ctx, args[0]);
   if (view === 'choose') return drawers(ctx, args[0]);
   if (view === 'compare') return compare(ctx, args.slice(0, 2));
