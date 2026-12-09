@@ -4,6 +4,17 @@ import { storageCommand } from './storage-broker.js';
 
 export async function graphTransaction(names, mode, action) {
   const write = mode === 'readwrite';
+  if (write && navigator.locks) {
+    // The command broker serializes each worker request. Hold a separate fair
+    // Web Lock while a tab reads, runs its update callback, and publishes, so a
+    // rapid sequence in the owner tab cannot starve a forwarded writer.
+    return navigator.locks.request('drawing-studio.sketchbook-transaction',
+      () => applyTransaction(names, true, action));
+  }
+  return applyTransaction(names, write, action);
+}
+
+async function applyTransaction(names, write, action) {
   for (let attempt = 0; attempt < 24; attempt++) {
     const view = await storageCommand('view');
     const changes = new Map();
