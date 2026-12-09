@@ -23,7 +23,9 @@ import {
   pinupSuggestions,
   practiceChoices,
   shortExercise,
-  timedPractice,
+  sessionLength,
+  searchLessons,
+  returnInvitation,
 } from './lesson-ui.js';
 import { lessonPage, pinupPath, reportReceipt } from './lesson-session.js';
 import { referencePage } from './lesson-reference.js';
@@ -53,12 +55,10 @@ function resumeWords(place) {
 }
 function nextPrompt(ctx, unit, suggested) {
   if (!suggested) return link(ctx, 'Choose a lesson', '/catalog', 'button primary');
-  return link(
-    ctx,
-    suggested === unit ? 'Start guided lesson' : 'Start next study',
-    lessonPath(suggested),
-    'button primary'
-  );
+  return button(suggested === unit ? 'Start guided lesson' : 'Start next study', async () => {
+    await teachingValue(() => setSetting('resume', { lesson_id: suggested.id, version: suggested.version, exercise_id: suggested.steps[0].id }));
+    ctx.go(lessonPath(suggested));
+  }, true);
 }
 function skillNames(pack, unit) {
   return unit.skills.map((id) => pack.skills.find((s) => s.id === id)?.title || id).join(' · ');
@@ -78,52 +78,23 @@ function thumb(unit) {
       })
     : null;
 }
-function dueLessons(ctx, finishes, skips, pages) {
-  const now = localDay();
-  return ctx.pack.lessons.filter((l) => {
-    const gap = now - finishes[l.id];
-    return (
-      [1, 3, 7].includes(gap) &&
-      skips[l.id] !== now &&
-      !pages.some(
-        (p) =>
-          p.lesson_id === l.id &&
-          p.exercise_id === l.transfer.id &&
-          p.mode === 'independent' &&
-          !isPracticeOnly(p, ctx.pack) &&
-          localDay(p.captured_at_ms) === now
-      )
-    );
-  });
+function invitation(ctx, finishes, pages, skips) {
+  const today = localDay();
+  const unit = returnInvitation(ctx.pack, finishes, skips, pages, today, ctx.branch,
+    (page) => isPracticeOnly(page, ctx.pack));
+  if (!unit) return null;
+  return el('article', {class:'practice-option'},
+    el('h2', {}, 'Return to ' + unit.title),
+    el('p', {}, unit.transfer.prompt),
+    el('div', {class:'learning-actions'},
+      link(ctx, 'Try the independent drawing', lessonPath(unit, unit.transfer), 'button'),
+      button('Skip this invitation', async () => {
+        await updateSetting('skippedReturns', {}, (old) => ({ ...old, [unit.id]: today }));
+        ctx.refresh();
+      })));
 }
-function practicePanel(ctx, finishes, pages, skips) {
-  const due = dueLessons(ctx, finishes, skips, pages),
-    today = localDay();
+function practicePanel(ctx, finishes, pages) {
   const panel = disclosure('Other practice');
-  for (const unit of due)
-    panel.append(
-      el(
-        'article',
-        { class: 'practice-option' },
-        el('h3', {}, 'Draw from memory · ' + unit.title),
-        el(
-          'p',
-          {},
-          'It has been ' +
-            (today - finishes[unit.id]) +
-            ' days since you finished this sequence. Try its independent subject before looking at the examples.'
-        ),
-        el(
-          'div',
-          { class: 'learning-actions' },
-          link(ctx, 'Draw from memory', lessonPath(unit, unit.transfer), 'button'),
-          button('Skip today', async () => {
-            await updateSetting('skippedReturns', {}, (old) => ({ ...old, [unit.id]: today }));
-            ctx.refresh();
-          })
-        )
-      )
-    );
   const eligible = pages.find(
     (p) =>
       Date.now() - p.captured_at_ms >= 7 * 86400000 &&
@@ -190,7 +161,7 @@ async function desk(ctx, place, finishes, pages) {
   const skips = await teachingValue(() => getSetting('skippedReturns', {}), {});
   if (ctx.signal.aborted) return;
   const first = ctx.pack.lessons[0],
-    suggested = nextStudy(ctx.pack, finishes);
+    suggested = nextStudy(ctx.pack, finishes, ctx.branch);
   const unit = place?.pinup ? suggested || place.lesson : place?.lesson || first,
     s = place && !place.pinup ? place.exercise : unit.steps[0];
   const wall = el(
@@ -233,7 +204,8 @@ async function desk(ctx, place, finishes, pages) {
       ),
       thumb(unit)
     ),
-    practicePanel(ctx, finishes, pages, skips)
+    invitation(ctx, finishes, pages, skips),
+    practicePanel(ctx, finishes, pages)
   );
   if (pages.length)
     wall.append(
@@ -256,7 +228,7 @@ async function desk(ctx, place, finishes, pages) {
 function catalog(ctx, place, finishes, pages) {
   const pack = ctx.pack,
     order = ordered(pack),
-    suggested = nextStudy(pack, finishes);
+    suggested = nextStudy(pack, finishes, ctx.branch);
   const levels = new Map();
   const skills = evidence(pages, (page) => isPracticeOnly(page, pack));
   // A lesson may teach several skills. Apply the strongest qualifying level last.
@@ -281,8 +253,15 @@ function catalog(ctx, place, finishes, pages) {
   const screen = el('article', { class: 'learning-catalog' }),
     picker = el('nav', { 'aria-label': 'Lessons by topic', class: 'catalog-list' }),
     detail = el('section', { class: 'catalog-detail', 'aria-label': 'Selected lesson' }),
-    launch = button('', () => ctx.go(primaryPath()), true),
-    selectedLabel = el('strong', {});
+    launch = button('', async () => {
+      const path = primaryPath();
+      if (!isCurrent() || launchLabel() === 'Start guided lesson') {
+        await teachingValue(() => setSetting('resume', { lesson_id:selected.id, version:selected.version, exercise_id:selected.steps[0].id }));
+        if (['escher','nature','maps','ui','atlas'].includes(selected.topic)) await teachingValue(() => setSetting('studyBranch', selected.topic));
+      }
+      ctx.go(path);
+    }, true),
+    selectedLabel = el('strong', { 'aria-live': 'polite' });
   const scope = el(
     'select',
     { 'aria-label': 'Filter by topic' },
@@ -312,6 +291,7 @@ function catalog(ctx, place, finishes, pages) {
   }
   function choose(unit, focus = false, remember = true) {
     if (remember && selected !== unit) trail.push(selected);
+    if (!related && selected !== unit) history.replaceState(history.state, '', '/catalog/' + encodeURIComponent(unit.id));
     selected = unit;
     drawDetail();
     for (const row of picker.querySelectorAll('[data-lesson]')) {
@@ -323,11 +303,7 @@ function catalog(ctx, place, finishes, pages) {
   }
   function drawList() {
     const needle = search.value.trim().toLowerCase();
-    const visible = entries.filter(
-      (l) =>
-        (!scope.value || l.topic === scope.value) &&
-        [l.title, skillNames(pack, l)].join(' ').toLowerCase().includes(needle)
-    );
+    const visible = searchLessons(pack, entries, scope.value, needle);
     const groups = pack.topics
       .map((t) => {
         const list = visible.filter((l) => l.topic === t.id);
@@ -353,7 +329,7 @@ function catalog(ctx, place, finishes, pages) {
       })
       .filter(Boolean);
     picker.replaceChildren(
-      ...(groups.length ? groups : [el('p', {}, 'No lessons match your search.')])
+      ...(groups.length ? groups : [el('p', {}, 'No lessons match your search.'), button('Clear search and filters', () => { search.value = ''; scope.value = ''; drawList(); search.focus(); })])
     );
     if (!visible.includes(selected) && visible.length) selected = visible[0];
     if (visible.length) choose(selected);
@@ -398,7 +374,7 @@ function catalog(ctx, place, finishes, pages) {
         { class: 'muted' },
         [
           selected.steps.length + ' guided steps',
-          timedPractice(selected),
+          sessionLength(selected),
           records.length === 1 ? '1 saved drawing' : records.length + ' saved drawings',
           records.length && 'Last drawn ' + dateLabel(records[0].captured_at_ms),
           levels.get(selected.id),
@@ -436,7 +412,9 @@ function catalog(ctx, place, finishes, pages) {
     if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (e.key === 'Enter') ctx.go(primaryPath());
+    const focused = pack.lessons.find((l) => l.id === e.target.closest('[data-lesson]')?.dataset.lesson);
+    if (focused && focused !== selected) choose(focused);
+    if (e.key === 'Enter') launch.click();
     else move(e.key === 'ArrowDown' ? 1 : -1);
   });
   const onSelection = (fn) => () => {
@@ -448,7 +426,7 @@ function catalog(ctx, place, finishes, pages) {
   };
   ctx.command(
     'launch',
-    onSelection(() => ctx.go(primaryPath()))
+    onSelection(() => launch.click())
   );
   ctx.command('select-up', () => move(-1));
   ctx.command('select-down', () => move(1));
@@ -507,7 +485,7 @@ async function pinup(ctx, unit, stage, finishes, pages) {
   const mine = pages.filter((p) => p.lesson_id === unit.id),
     today = mine.length ? localDay(mine[0].captured_at_ms) : null;
   const session = mine.filter((p) => localDay(p.captured_at_ms) === today).reverse(),
-    suggested = nextStudy(ctx.pack, finishes),
+    suggested = nextStudy(ctx.pack, finishes, ctx.branch),
     receipt = el('div', { class: 'save-receipt', hidden: true });
   const point = {
     lesson_id: unit.id,
@@ -516,7 +494,9 @@ async function pinup(ctx, unit, stage, finishes, pages) {
     pinup_for: unit.transfer.id,
   };
   // Deep links can show a session summary; guided completion is earned only through Finish.
-  await teachingValue(() => setSetting('resume', point));
+  // Opening a shared pin-up is a preview. Finish already wrote the authoritative resume.
+  if (!await teachingValue(() => getSetting('resume', null), null))
+    await teachingValue(() => updateSetting('resume', null, (prior) => prior || point));
   if (ctx.signal.aborted) return;
   const alternatives = pinupSuggestions(ctx.pack, unit, finishes);
   const origin =
@@ -595,7 +575,7 @@ async function pinup(ctx, unit, stage, finishes, pages) {
         button('Record drawing', record)
       ),
       disclosure(
-        'Explore other studies',
+        'Choose a study direction',
         el(
           'div',
           { class: 'term-list' },
@@ -604,7 +584,11 @@ async function pinup(ctx, unit, stage, finishes, pages) {
               'div',
               {},
               el('small', {}, card.label),
-              link(ctx, card.unit.title, lessonPath(card.unit)),
+              button(card.unit.title, async () => {
+                await teachingValue(() => setSetting('studyBranch', card.unit.topic));
+                await teachingValue(() => setSetting('resume', { lesson_id: card.unit.id, version: card.unit.version, exercise_id: card.unit.steps[0].id }));
+                ctx.go(lessonPath(card.unit));
+              }),
               card.body && el('p', {}, card.body)
             )
           ),
@@ -618,12 +602,14 @@ async function pinup(ctx, unit, stage, finishes, pages) {
   ctx.command('record', record);
 }
 export async function renderLearning(ctx) {
-  const [resume, allFinishes, exerciseIds, pages] = await Promise.all([
+  const [resume, allFinishes, exerciseIds, pages, branch] = await Promise.all([
     teachingValue(() => getSetting('resume', null), null),
     teachingValue(() => getSetting('finishes', {}), {}),
     teachingValue(() => getSetting('finishExercises', {}), {}),
     teachingValue(listPages, []),
+    teachingValue(() => getSetting('studyBranch', null), null),
   ]);
+  ctx.branch = branch;
   const finishes = Object.fromEntries(
     Object.entries(allFinishes).filter(([id]) =>
       ctx.pack.lessons.some(

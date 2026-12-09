@@ -25,6 +25,11 @@ await withBrowser(site, async ({ call, js, until }) => {
     await call('/element/' + Object.values(id)[0] + '/click', 'POST', {});
   }
   const body = () => js('return document.querySelector("main").innerText');
+  if (process.argv.includes('--sketchbook')) {
+    const { checkSketchbookJourney } = await import('./sketchbook-journey.mjs');
+    await checkSketchbookJourney({ navigate, js, press, until, body, call });
+    return;
+  }
   const cdp = (cmd, params = {}) => call('/goog/cdp/execute', 'POST', { cmd, params });
   await navigate('/');
   assert.match(await body(), /Divide the page/);

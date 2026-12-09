@@ -356,7 +356,7 @@ const toBase64 = (bytes) => {
     parts.push(btoa(String.fromCharCode(...bytes.subarray(off, off + 24576))));
   return parts.join('');
 };
-export async function exportBook() {
+export async function exportBook({ completedOnly = false } = {}) {
   const snap = await transaction(stores, 'readonly', async (s) => {
     const [pages, keys, settings, photos, photoKeys, draftKeys] = await Promise.all([
       requestValue(s('pages').getAll()),
@@ -366,7 +366,7 @@ export async function exportBook() {
       requestValue(s('originals').getAllKeys()),
       requestValue(s('drafts').getAllKeys()),
     ]);
-    required(!draftKeys.length, 'Finish or discard the open drawing before exporting.');
+    required(completedOnly || !draftKeys.length, 'An unfinished drawing was added. Reopen Backup / restore to export completed drawings.');
     return {
       pages,
       settings: Object.fromEntries(keys.map((key, i) => [key, settings[i]])),
