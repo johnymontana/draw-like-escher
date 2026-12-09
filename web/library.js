@@ -378,14 +378,23 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     validation = Promise.resolve(),
     sequence = 0,
     saving = false,
+    attemptedCommit = false,
     draftVersion = existing?.edit_version || 0;
-  function sync() {
+  function captureAnswer(previous, fields, finalizing) {
+    const answer = fields.value();
+    const unchanged = Object.entries(answer).every(([key, value]) => previous?.[key] === value);
+    const result = unchanged ? previous : answer;
+    if (finalizing && result.outcome !== 'unreviewed') result.checked_at_ms ??= Date.now();
+    return result;
+  }
+  function sync(finalizing = false) {
     draft.page.caption = caption.value.trim() || lesson.title;
     draft.page.paper_page = loose.checked ? null : page.value.trim() || null;
-    draft.page.judgment = check.value();
+    draft.page.judgment = captureAnswer(draft.page.judgment, check, finalizing);
     if (observedDate.value) draft.page.observation_date = observedDate.value;
     else delete draft.page.observation_date;
-    for (const { saved, fields } of supporting) saved.judgment = fields.value();
+    for (const { saved, fields } of supporting)
+      saved.judgment = captureAnswer(saved.judgment, fields, finalizing);
   }
   function persist() {
     sync();
@@ -466,13 +475,11 @@ export async function openCapture(ctx, { lesson, exercise, onSaved }) {
     saving = true;
     try {
       await validation;
-      await persist();
-      const answered = [
-        draft.page.judgment,
-        ...(draft.page.supporting_checks || []).map((c) => c.judgment),
-      ];
-      for (const answer of answered)
-        if (answer.outcome !== 'unreviewed') answer.checked_at_ms ??= Date.now();
+      sync(true);
+      // A committed save can lose its acknowledgment. In that case the page already
+      // exists and its draft is gone. saveDrawing verifies the entire original payload.
+      if (!attemptedCommit || !(await getPage(draft.page.id))) await persist();
+      attemptedCommit = true;
       const p = await saveDrawing(key, draft.page, draft.photo, draftVersion);
       cleanup();
       if (onSaved) await onSaved(p);
@@ -1476,7 +1483,9 @@ async function backup(ctx) {
     'Backup / restore',
     'Keep a portable copy of your drawings, original photos, checks and ordered edition. Linux and macOS can open the same .studio.json file.'
   );
-  ctx.root.append(link('Recover a previous sketchbook or unfinished drawings', '/sketchbook/recovery', ctx));
+  ctx.root.append(
+    link('Recover a previous sketchbook or unfinished drawings', '/sketchbook/recovery', ctx)
+  );
   const drafts = await transactionDrafts();
   if (drafts.length)
     ctx.root.append(
