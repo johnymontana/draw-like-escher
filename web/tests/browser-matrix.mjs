@@ -22,10 +22,21 @@ await withBrowser(
         id
       );
     await go('/lesson/mug/first-draft');
-    const canSave = await run(
-      `try{await(await import('/storage-broker.js')).probeStorage();return true;}catch(e){return false}`
-    );
-    if (!canSave) {
+    const probe = await run(`
+      try {
+        await (await import('/storage-broker.js')).probeStorage();
+        return 'durable';
+      } catch (error) {
+        return error.code || 'unavailable';
+      }`);
+    if (!privateMode) {
+      assert.equal(
+        probe,
+        'durable',
+        browser + ' regular profile must support durable sketchbook storage'
+      );
+    }
+    if (probe !== 'durable') {
       await until(
         () => js('return !!document.querySelector(".storage-notice [role=status]")'),
         'No storage announcement'
