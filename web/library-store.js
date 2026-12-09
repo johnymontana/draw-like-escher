@@ -455,7 +455,7 @@ export function evidence(pages, rehearsal = () => false) {
   }
   return skills;
 }
-const toBase64 = (bytes) => {
+export const toBase64 = (bytes) => {
   const parts = [];
   for (let off = 0; off < bytes.length; off += 24576)
     parts.push(btoa(String.fromCharCode(...bytes.subarray(off, off + 24576))));
@@ -464,10 +464,26 @@ const toBase64 = (bytes) => {
 export async function exportBook({ completedOnly = false } = {}) {
   const view = await storageCommand('view');
   const snap = await storageCommand('exportIndex', { ...view, completedOnly });
-  const media = {};
-  // Only one decoded original is resident in addition to the resulting archive.
-  for (const digest of snap.photoKeys) {
-    const photo = await storageCommand('exportPhoto', { ...view, digest });
+  // Read one original at a time and require the same pinned revision throughout.
+  return createBookArchive(snap, i => storageCommand('exportPhoto', {...view, digest:snap.photoKeys[i]}));
+}
+
+export async function createBookArchive(snap, getPhotoAt = i => snap.photos[i]) {
+  snap.pages.forEach(validatePage);
+  const media = {},
+    requiredPhotos = new Set(snap.pages.filter((p) => p.media).map((p) => p.media.digest));
+  required(
+    requiredPhotos.size === snap.photoKeys.length &&
+      snap.photoKeys.every((k) => requiredPhotos.has(k)),
+    'The photo inventory is incomplete. Restore the missing original before making a backup.'
+  );
+  for (let i = 0; i < snap.photoKeys.length; i++) {
+    const photo = await getPhotoAt(i),
+      digest = snap.photoKeys[i];
+    required(
+      (await sha(photo)) === digest,
+      'A stored photo failed its checksum. Restore a verified copy before making a backup.'
+    );
     media[digest] = toBase64(new Uint8Array(await photo.arrayBuffer()));
   }
   validateBookSettings(snap.settings, snap.pages);
