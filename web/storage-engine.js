@@ -1,5 +1,5 @@
 import { catalog, commitChanges, installSchema, query, records } from './storage-graph.js';
-import { digestBytes, reconcilePhotos } from './storage-media.js';
+import { digestBytes, reconcilePhotos, readPhoto } from './storage-media.js';
 import { encodeChange,decodeRecord } from './storage-codec.js';
 import {recoverable,recoverRecords} from './storage-recover.js';
 import { migrateLegacy } from './storage-migrate.js';
@@ -34,6 +34,20 @@ export async function dispatchStorage(db,command,args,id) {
   if(opened!==db) {await open(db);opened=db;}
   const current=catalog(db);
   if(command==='view') return {generation:current.active,revision:current.revision};
+  if(command==='exportIndex' || command==='exportPhoto') {
+    if(args.generation!==current.active || args.revision!==current.revision)throw Error('Your sketchbook changed during export. Retry to include the latest work.');
+    if(command==='exportPhoto') {
+      const [row]=records(db,current.active,'originals',args.digest);
+      if(!row || row[1].digest!==args.digest)throw Error('The original photo is missing. Open recovery.');
+      return readPhoto(row[1]);
+    }
+    if(!args.completedOnly && records(db,current.active,'drafts').length)throw Error('An unfinished drawing was added. Reopen Backup / restore to export completed drawings.');
+    const pages=records(db,current.active,'pages').map(([,v])=>v);
+    const photoKeys=records(db,current.active,'originals').map(([key])=>key);
+    const expected=new Set(pages.flatMap(p=>p.media?[p.media.digest]:[]));
+    if(expected.size!==photoKeys.length || photoKeys.some(k=>!expected.has(k)))throw Error('The photo inventory is incomplete. Open recovery.');
+    return {pages,settings:Object.fromEntries(records(db,current.active,'settings')),photoKeys};
+  }
   if(command==='records') {
     if(args.generation!==current.active||args.revision!==current.revision)return {conflict:true};
     const source=records(db,current.active,args.table,args.key);
