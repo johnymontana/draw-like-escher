@@ -576,3 +576,18 @@
 .demo-pressure meter {
   max-width: 7rem;
 }
+
+.phone-reference { display: none; }
+@media (max-width: 46rem) {
+  .phone-reference { display: inline-block; }
+  .learning-session { display: flex; flex-direction: column; }
+  .learning-session .easel-spread { display: contents; }
+  .learning-session .lesson-instruction { order: 1; }
+  .learning-session .lesson-footer { order: 2; }
+  .learning-session .easel-reference { order: 3; }
+  .learning-session > details { order: 4; }
+  .learning-session.isolated-reference .easel-reference { display: grid; }
+  .lesson-instruction, .lesson-footer, .catalog-launch { max-width: 100%; }
+  .catalog-launch .button, .lesson-commands .button { flex-shrink: 1; min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .lesson-instruction h1 { font-size: clamp(1.65rem, 7vw, 2.4rem); }
+}

@@ -164,7 +164,7 @@ function studioMenu() {
   section(body, 'Studio', [
     btn('Display', display),
     btn('Keyboard shortcuts', keyboardPanel),
-    btn('Reading view', reading),
+    btn('Reading view', () => { dialog.close(); reading(document.querySelector('#menu')); }),
     btn('Offline course', offlinePanel),
   ]);
 }
@@ -319,7 +319,7 @@ function keyboardPanel() {
     })
   );
 }
-function reading() {
+function reading(origin = document.activeElement) {
   if (reader?.open) {
     reader.close();
     return;
@@ -428,6 +428,7 @@ function reading() {
   readingDialog.onclose = () => {
     readingDialog.remove();
     if (reader === readingDialog) reader = undefined;
+    if (origin?.isConnected) origin.focus({ preventScroll: true });
   };
   readingDialog.showModal();
 }

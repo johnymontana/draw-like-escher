@@ -57,12 +57,13 @@ export function localDay(ms = Date.now()) {
 export function ordered(pack) {
   return pack.topics.flatMap((topic) => pack.lessons.filter((unit) => unit.topic === topic.id));
 }
-export function nextStudy(pack, finishes) {
-  return ordered(pack).find(
+export function nextStudy(pack, finishes, preferredTopic) {
+  const ready = ordered(pack).filter(
     (unit) =>
       finishes[unit.id] === undefined &&
       unit.prerequisites.every((id) => finishes[id] !== undefined)
   );
+  return ready.find((unit) => unit.topic === preferredTopic) || ready[0];
 }
 export function stageLabel(stage) {
   return (
@@ -76,6 +77,24 @@ export function stageLabel(stage) {
       reflection: 'Reflection',
     }[stage.kind] || 'Independent drawing'
   );
+}
+export function searchLessons(pack, entries, topic, query) {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const aliases = { shading: ['values', 'sphere-light', 'side-light', 'hatching'], perspective: ['space', 'escher-stairs'], mug: ['mug'] };
+  return entries.filter((l) => !topic || l.topic === topic).map((l) => {
+    const primary = [l.id, l.title, ...l.skills].join(' ').toLowerCase();
+    const subjects = [
+      ...l.steps.map((step) => step.headline), l.transfer.prompt,
+      ...pack.skills.filter((s) => l.skills.includes(s.id)).map((s) => s.title),
+      ...l.assets.flatMap((a) => (a.glossary || []).flatMap((e) => [e.term, ...(e.aliases || [])])),
+    ].join(' ').toLowerCase();
+    const scores = words.map((w) => aliases[w]?.includes(l.id) || l.id === w ? 5 : primary.includes(w) ? 3 : subjects.includes(w) ? 1 : 0);
+    return { lesson: l, score: scores.includes(0) ? -1 : scores.reduce((a,b) => a+b,0) };
+  }).filter((r) => r.score >= 0).sort((a,b) => b.score-a.score).map((r) => r.lesson);
+}
+export function sessionLength(unit) {
+  const visits = ['nature-return','nature-project'].includes(unit.id) ? 'Two visits to the same subject' : '';
+  return [visits, timedPractice(unit) || 'Self-paced drawing'].filter(Boolean).join(' · ');
 }
 export function timedPractice(unit) {
   const seconds = unit.steps.reduce((sum, step) => {
@@ -92,6 +111,19 @@ export function timedPractice(unit) {
     halves % 2 && '30 seconds',
   ].filter(Boolean).join(' ');
   return duration + ' of timed practice';
+}
+// Each interval has one invitation. A late attempt or skip settles the interval it falls in.
+export function returnInvitation(pack, finishes, skips, pages, today, preferredTopic, practiceOnly) {
+  return pack.lessons.map((unit) => {
+    const finished = finishes[unit.id];
+    const interval = [7, 3, 1].find((days) => today - finished >= days);
+    if (!interval) return null;
+    const due = finished + interval;
+    const returned = pages.some((page) => page.lesson_id === unit.id &&
+      page.exercise_id === unit.transfer.id && page.mode === 'independent' &&
+      !practiceOnly(page) && localDay(page.captured_at_ms) >= due);
+    return skips[unit.id] >= due || returned ? null : { unit, due };
+  }).filter(Boolean).sort((a,b) => Number(b.unit.topic === preferredTopic) - Number(a.unit.topic === preferredTopic) || b.due-a.due)[0]?.unit;
 }
 export function dateLabel(ms) {
   return new Date(ms).toLocaleDateString(undefined, {
@@ -110,18 +142,41 @@ export function pageLabel(page, pack) {
         dateLabel(page.captured_at_ms))
   );
 }
-export function plate(unit, asset, settings) {
+export function predictionPlate(unit, step) {
+  const id = unit.id + '/' + step.id;
+  if (id === 'marks/compare') return {
+    path: 'art/match-question.png',
+    description: 'Left, the target has visible paper grain between its strokes. Its edges fall between the upper and lower edges of the middle sample. Compare each midpoint with the measuring strip.',
+  };
+  if (id === 'escher-pivot/predict') return {
+    path: 'art/pivot-question.png',
+    description: 'The leaf tip is 13 grid units right and 47 up from the fixed cross. Predict its position after a clockwise quarter-turn.',
+  };
+  return null;
+}
+export function plate(unit, asset, settings, question) {
   const desc = (settings.leftHanded && asset.left_hand_description) || asset.description;
+  const image = el('img', {
+    src: unit.base + (question?.path || asset.path),
+    alt: question?.description || desc, decoding: 'async',
+    class: settings.leftHanded && asset.left_hand_description ? 'mirrored' : '',
+  });
+  const caption = el('figcaption', {}, question?.description || desc);
+  let reveal;
+  if (question) {
+    reveal = button('Reveal interpretation', () => {
+      const visible = reveal.getAttribute('aria-expanded') !== 'true';
+      image.src = unit.base + (visible ? asset.path : question.path);
+      image.alt = caption.textContent = visible ? desc : question.description;
+      reveal.textContent = visible ? 'Try the comparison again' : 'Reveal interpretation';
+      reveal.setAttribute('aria-expanded', String(visible));
+    });
+    reveal.setAttribute('aria-expanded','false');
+  }
   return el(
     'figure',
     { class: 'learning-plate' },
-    el('img', {
-      src: unit.base + asset.path,
-      alt: desc,
-      decoding: 'async',
-      class: settings.leftHanded && asset.left_hand_description ? 'mirrored' : '',
-    }),
-    el('figcaption', {}, desc),
+    image, caption, reveal,
     disclosure(
       'Image credits',
       el('p', {}, asset.attribution),
@@ -130,9 +185,23 @@ export function plate(unit, asset, settings) {
     )
   );
 }
-export function kit(pack) {
+export function sessionKit(unit, step) {
+  const prompt = step.prompt || '';
+  const grades = [...new Set(prompt.match(/\b(?:[246]?[BH]|HB)\b/g) || [])];
+  const supplies = [grades.length ? grades.join(', ') + ' pencil' + (grades.length > 1 ? 's' : '') : 'Pencil', 'A sheet of paper or sketchbook'];
+  if (unit.id === 'mug') supplies.push('A mug or the provided reference image');
+  else if (unit.id === 'escher-tile') supplies.push('Scrap paper square, scissors and tape for a sliding template');
+  else if (unit.topic === 'nature') supplies.push('Your specimen or the provided field reference', 'A ruler or a marked strip of paper for scale');
+  else if (unit.id === 'escher-pivot') supplies.push('Tracing paper or thin scrap paper');
+  else if (/ruler|scale bar|measure.*cm/i.test(prompt)) supplies.push('Ruler or a marked strip of paper');
+  return supplies;
+}
+export function kit(pack, unit, step) {
+  return disclosure('For this exercise', el('ul', {}, sessionKit(unit, step).map((s) => el('li', {}, s))), fullKit(pack));
+}
+function fullKit(pack) {
   return disclosure(
-    'Drawing kit',
+    'Full studio kit',
     el(
       'dl',
       { class: 'kit-list' },

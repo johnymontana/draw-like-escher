@@ -111,3 +111,54 @@ test('catalog times sum guided steps, prefer authored minutes and retain legacy 
   }), '1 minute 30 seconds of timed practice');
   assert.equal(timedPractice({steps: [step('Draw the third pane.')]}), '');
 });
+
+import { returnInvitation, searchLessons, sessionKit, sessionLength, predictionPlate } from '../lesson-ui.js';
+
+test('catalog finds authored subjects and ordinary language within a topic', () => {
+  for (const [query, first] of [['mug','mug'],['shading','values'],['negative space','mug']]) {
+    const found=searchLessons(pack, ordered(pack), '', query);
+    assert.ok(found.length && found.some((l) => l.id===first));
+  }
+  assert.deepEqual(searchLessons(pack, lessons, 'maps', 'xzqq'), []);
+  assert.ok(searchLessons(pack, lessons,'nature','leaf').every((l) => l.topic==='nature'));
+});
+
+test('preferred workshop stays within available prerequisites and falls back when exhausted', () => {
+  const done={mug:0};
+  for (const topic of ['escher','nature']) {
+    const first=nextStudy(pack,done,topic);
+    assert.equal(first.topic,topic);
+    const second=nextStudy(pack,{...done,[first.id]:0},topic);
+    assert.equal(second.topic,topic);
+    assert.notEqual(first.id,second.id);
+    assert.ok(second.prerequisites.every((id)=>id==='mug'||id===first.id));
+  }
+  assert.equal(nextStudy(pack,{},'escher').id,'mug');
+  const all=Object.fromEntries(pack.lessons.map((l)=>[l.id,0]));
+  assert.equal(nextStudy(pack,all,'nature'),undefined);
+});
+
+test('late practice stays available until a real return or deliberate skip in that interval', () => {
+  const origin=new Date(2026,0,1,12), day=localDay(+origin), unit=pack.lessons[0];
+  const due=(gap,skips={},pages=[])=>returnInvitation(pack,{mug:day},skips,pages,day+gap,'nature',()=>false);
+  for(const gap of [1,2,3,4,7,8,60])assert.equal(due(gap),unit);
+  const page={lesson_id:'mug',exercise_id:unit.transfer.id,mode:'independent',captured_at_ms:+origin+2*86400000};
+  assert.equal(due(2,{},[page]),undefined);
+  assert.equal(due(3,{},[page]),unit);
+  assert.equal(due(4,{mug:day+3}),undefined);
+  assert.equal(due(8,{mug:day+7}),undefined);
+  assert.equal(due(60,{mug:day+7}),undefined);
+});
+
+test('materials, field visits and neutral comparison plates match authored activities', () => {
+  const get=(id)=>pack.lessons.find((u)=>u.id===id);
+  for(const [id,text] of [['mug','mug'],['escher-tile','scissors'],['nature-observe','specimen']])
+    assert.match(sessionKit(get(id),get(id).steps[0]).join(' '),new RegExp(text));
+  assert.match(sessionLength(get('nature-return')),/Two visits/);
+  assert.match(sessionLength(get('escher-pivot')),/Self-paced/);
+  for(const [id,step] of [['marks','compare'],['escher-pivot','predict']]){
+    const lesson=get(id), stage=lesson.steps.find((s)=>s.id===step);
+    assert.match(predictionPlate(lesson,stage).path,/-question.png$/);
+  }
+  assert.equal(predictionPlate(get('mug'),get('mug').steps[1]),null);
+});
