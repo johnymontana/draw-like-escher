@@ -262,7 +262,7 @@ Requires `I-opfs-faults`, `I-opfs-browsers`, `I-opfs-offline`, `I-opfs-scale`, `
 
 **Acceptance.** Produce evidence for upgrade, blocked-browser recovery, offline save, old-tab fencing and forward recovery after the first OPFS-only save. Roll out a prior-compatible recovery build and find that save and its original. Verify disabling new migrations leaves existing OPFS books accessible. Instrument legacy access across fresh, dormant and upgraded profiles. Prove zero normal IndexedDB record writes, clean absent-source detection and fencing even when old code first opens after a new OPFS save. Verify fresh public paths, worker MIME/CSP, no private network requests and recovery copy retention.
 
-Requires `I-opfs-ci`.
+Requires `I-opfs-ci` and the release switch and rehearsal fixture in `I-opfs-pause`.
 
 #### I-opfs-rollout
 
@@ -270,7 +270,7 @@ Requires `I-opfs-ci`.
 
 **Acceptance.** At the stable production origin verify a disposable legacy cohort, a fresh cohort and an already-migrated cohort through entry, offline save, reopen and export. A wrong origin offers deliberate archive transfer. Pause on any acknowledged loss, split authority, broken original or unreadable upgraded book. Record release ID, scope, evidence and recovery build. Owner-dependent deployment stays distinct from engineering readiness.
 
-Requires `I-opfs-candidate`, `I-web-deploy`.
+Requires `I-opfs-candidate`, `I-web-deploy`. The owner deferred deployment on December 9. Resume on the permanent Vercel origin after the owner links the project.
 
 #### I-opfs-retire
 
@@ -278,7 +278,7 @@ Requires `I-opfs-candidate`, `I-web-deploy`.
 
 **Acceptance.** Instrument the API and scan release modules. New and migrated profiles effect zero learner-record writes to IndexedDB during normal use. Detection of absence leaves no legacy DB. Any legacy schema operation is isolated to migration coordination. Restore a never-migrated old profile after rollout; replay an obsolete offline tab. Cleanup cannot recreate a v2 writer, orphan a newer save or silently remove the only recoverable copy. Verify corrected help and release/storage docs.
 
-Requires `I-opfs-rollout`.
+Requires `I-opfs-rollout`. Code and synthetic evidence for the compatibility reader and writer fence are available in the candidate. The dormant production cohort and post-rollout retention decision wait for the owner’s rollout.
 
 ### Physical device follow-up
 

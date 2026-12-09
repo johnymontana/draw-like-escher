@@ -45,7 +45,8 @@ onmessage=async({data:phase})=>{
 }
 """)
                 cmd('/url',{'url':origin+'/blank.html'})
-                assert execute("const w=new Worker('./cut.js',{type:'module'});return new Promise(ok=>{w.onmessage=e=>{w.terminate();ok(e.data)};w.postMessage(arguments[0])})",phase)=='interrupt'
+                interruption=execute("const w=new Worker('./cut.js',{type:'module'});return new Promise(ok=>{w.onmessage=e=>{w.terminate();ok(e.data)};w.postMessage(arguments[0])})",phase)
+                assert interruption == 'interrupt', (phase, interruption)
                 cmd('/url',{'url':origin+'/blank.html'})
                 res=execute("""
                   try{

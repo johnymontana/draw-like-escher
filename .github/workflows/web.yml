@@ -3,24 +3,64 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  web:
-    runs-on: ubuntu-latest
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [migration, journeys, exchange, browsers, benchmark]
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CHROME_BIN: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --prefix web --ignore-scripts
-      - run: node web/build.mjs
-      - run: npm --prefix web test
-      - name: Browser lesson, static routes and offline sketchbook
+      - run: npm ci --prefix web --ignore-scripts --no-audit --no-fund
+      - name: Install image fixture encoder
+        if: matrix.group == 'migration'
         run: |
-          PORT=4173 node web/serve.mjs > "$RUNNER_TEMP/studio-http.log" 2>&1 &
-          node web/tests/browser-offline-storage.mjs
-          node web/tests/browser-unavailable.mjs
-          node web/tests/browser-broker.mjs
-          node web/tests/browser-runtime.mjs
-          node web/tests/browser-smoke.mjs
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libjpeg-turbo-progs
+      - name: Install WebKitGTK and virtual display
+        if: matrix.group == 'browsers'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 xvfb xauth
+      - name: Install pinned native Relate engine and CLI
+        if: matrix.group == 'exchange'
+        run: |
+          mkdir -p "$RUNNER_TEMP/native"
+          npm pack @relate/relate-linux-x64@1.5.0 --pack-destination "$RUNNER_TEMP/native"
+          python3 - "$RUNNER_TEMP/native" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,'packaging')
+          from assemble import ENGINE_VERSION, install_engine
+          dest=Path(sys.argv[1])
+          install_engine(dest/f'relate-relate-linux-x64-{ENGINE_VERSION}.tgz','linux-x64',dest/'librelate_ffi.so')
+          PY
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/native/relate" https://github.com/relatedb/relate/releases/download/v1.5.0/relate-linux-amd64
+          echo "fc4eec69a6bd1d6ece7a08fb058171d932aeee0ab4c53b6b8be194263a59dd1c  $RUNNER_TEMP/native/relate" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/native/relate"
+          echo "RELATE_LIB=$RUNNER_TEMP/native/librelate_ffi.so" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/native" >> "$GITHUB_PATH"
+      - name: Run release qualification
+        run: python3 web/tests/storage/qualify.py --group "${{ matrix.group }}" --report-dir "$RUNNER_TEMP/web-qualification"
+      - name: Preserve public qualification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-qualification-${{ matrix.group }}
+          path: ${{ runner.temp }}/web-qualification/*.json
+          if-no-files-found: warn

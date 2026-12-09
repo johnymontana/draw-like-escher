@@ -114,7 +114,7 @@ reviews and paper flows. It embeds the original PNG/JPEG bytes, identified by
 SHA-256. Each per-page crop uses four normalized points in upright reading
 order. Desktop converts these points to its camera-raster coordinates on restore.
 Native restore validates and opens a private temporary library before publishing
-the new directory. The OPFS web implementation verifies hashes, decodes the originals, and stages immutable files before publishing a complete generation with a Relate transaction. An interrupted replacement resolves to the previous or the newly committed generation. Existing v1/v2 IndexedDB records are retained as a fenced migration source.
+the new directory. The OPFS web implementation verifies hashes, decodes the originals, and stages immutable files before publishing a complete generation with a Relate transaction. An interrupted replacement resolves to the previous or the newly committed generation. Existing v1/v2 IndexedDB records are retained as a fenced migration source. A fresh origin has an empty version-3 fence after activation. Read-only detection by itself leaves an absent database absent. The fence prevents obsolete writers from creating another sketchbook. Recovery can export the earlier source and its unfinished photo drafts separately. A paused release continues to open an active OPFS catalog. [Release recovery procedure](../../docs/WEB_RELEASE.md#pause-and-resume-a-sketchbook-rollout)
 
 Version 2 carries optional field observation dates, labelled supporting criteria,
 dated check corrections, general comparison notes and workshop records. A browser
