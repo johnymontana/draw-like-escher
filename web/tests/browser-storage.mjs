@@ -21,14 +21,18 @@ await withBrowser(site, async ({ call, asyncJs }) => {
     const seen={source:'self-review',outcome:'observed',observation:'The curves meet'};
     for(const p of pages.slice(0,3))p.judgment=seen;
     pages[0].practice_only=true;pages[1].exercise_id='connect';delete pages[1].practice_only;
-    const settings={edition:[id(4),id(1)], readerNotes:{[id(4)]:['First trial']}, flows:[[id(1),id(2),id(3)]],terrainProfiles:{},'future.key':{nested:[3,'é']},'web.presentation':{appearance:'contrast'}};
+    const settings={edition:[id(4),id(1)], readerNotes:{[id(4)]:['First trial']}, flows:[[id(1),id(2),id(3)]],terrainProfiles:[],'future.key':{nested:[3,'é']},'web.presentation':{appearance:'contrast'}};
     const book={format:'drawing-studio.exchange',version:1,pages,settings,media:{}};
     await s.restoreBook(await s.inspectBook(new Blob([JSON.stringify(book)])));
     const rows=await s.listPages(), out=await s.exportBook();
-    const eligible=s.evidence(rows,p=>s.isPracticeOnly(p,{legacy_rehearsals:[{lesson_id:'mug',exercise_id:'connect',version:3}],lessons:[]}));
-    return {count:rows.length,first:rows[0].id,last:rows.at(-1).id,settings:out.settings,outcomes:out.pages.slice(0,3).map(p=>p.judgment.outcome),practice:rows.at(-1).practice_only};
+    const eligible=s.evidence(rows,p=>s.isPracticeOnly(p,{legacy_rehearsals:[{lesson:'mug',exercises:['connect'],versions:[3]}],lessons:[]}));
+    const future={...book,version:99};
+    try{await s.inspectBook(new Blob([JSON.stringify(future)]));throw Error('Future format accepted')}
+    catch(e){if(!e.message.includes('newer Drawing Studio'))throw e;}
+    return {eligible:eligible.get('ellipse').saved.length,count:rows.length,first:rows[0].id,last:rows.at(-1).id,settings:out.settings,outcomes:out.pages.slice(0,3).map(p=>p.judgment.outcome),practice:rows.at(-1).practice_only};
   `);
   assert.equal(base.count, 300);
+  assert.equal(base.eligible, 298);
   assert.ok(base.first.endsWith('300'));
   assert.ok(base.last.endsWith('001'));
   assert.deepEqual(base.settings['future.key'], { nested: [3, 'é'] });
