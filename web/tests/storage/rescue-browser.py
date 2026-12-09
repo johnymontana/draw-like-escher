@@ -80,7 +80,7 @@ with tempfile.TemporaryDirectory(prefix='studio-rescue-', dir=os.environ.get('ST
           finally {db.free()}
         };
     """)
-    old=source/'old' 
+    old=source/'old'
     old.mkdir()
     browser.release_assets(old,2)
     with browser.browser(root/'profile') as (cmd,execute), browser.serve(source) as previous, browser.serve(target) as current:
