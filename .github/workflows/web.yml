@@ -19,6 +19,8 @@ jobs:
       - name: Browser lesson, static routes and offline sketchbook
         run: |
           PORT=4173 node web/serve.mjs > "$RUNNER_TEMP/studio-http.log" 2>&1 &
+          node web/tests/browser-offline-storage.mjs
+          node web/tests/browser-unavailable.mjs
           node web/tests/browser-broker.mjs
           node web/tests/browser-runtime.mjs
           node web/tests/browser-smoke.mjs

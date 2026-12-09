@@ -47,7 +47,7 @@ await withBrowser(site, async ({ call, js, until }) => {
   await until(async () => (await body()).includes('View saved page'), 'No save receipt');
   await press('View saved page');
   await until(
-    () => js('return location.pathname.includes("/sketchbook/page/")'),
+    () => js('return location.pathname === "/sketchbook/page" && location.hash.includes("drawing=")'),
     'Saved sheet was not opened'
   );
   await navigate('/');
