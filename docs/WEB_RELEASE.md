@@ -31,6 +31,20 @@ The browser test uses a temporary profile, records a paper drawing, inspects its
 
 For an upgrade, an already-controlled tab finishes its current edition. After the existing tabs close, the next worker can activate. If the learner downloaded the full course, the new worker verifies the full replacement before taking over. Storage limits, explicit site-data clearing and private browsing can remove local records, so export a sketchbook to keep an independent copy.
 
+### Pause and resume a sketchbook rollout
+
+On December 9 the owner deferred permanent Vercel deployment. The following procedure is for the owner of the production project. The candidate rehearsal uses one disposable HTTPS origin and the original released build from Git.
+
+1. Keep the existing production hostname, including its scheme and port. A different preview or hostname sees its own sketchbook. Move work between origins with **Backup / restore**. Put unfinished work in a separate drafts file through **Sketchbook recovery**.
+2. From the same commit and lockfile build two editions with `STUDIO_MIGRATION_MODE=enabled` and `STUDIO_MIGRATION_MODE=paused`. Record each edition’s `offline.json` version and retain both static outputs. The default is enabled. The paused edition is the recovery build for that schema.
+3. Start with disposable fresh, dormant IndexedDB and previously migrated profiles on the intended origin. Verify the first drawing prompt, a saved page and its original, closing and reopening the browser, an offline save, and export. Preserve only build versions, browser versions and aggregate results in rollout evidence.
+4. If a save receipt loses its drawing, an original changes, two stores accept writes, or existing work cannot reopen, serve the paused edition at the **same origin**. It keeps active Relate sketchbooks readable and writable. For new or partially migrated profiles it keeps lessons, printing and recovery available while pausing activation. An offline tab keeps the edition it already has. Reconnect and close older tabs to activate the updated service worker.
+5. Resume with an enabled build that reads the same graph and archive formats after the failed cohort passes. A compatible build can read saves made after migration. An IndexedDB-only release cannot read those saves. Keep the version-3 fence and its retained source when serving either edition.
+
+The retained legacy source is a point-in-time recovery copy. Offer a verified external export before reclaiming space. This release includes no automatic source purge. Clearing all site data also removes current OPFS drawings and drafts. Independent photo originals, frames and settings can be transferred in a portable sketchbook. The separate drafts file preserves unfinished work.
+
+Run `python3 web/tests/storage/release-cutover.py` with Chromium, ChromeDriver and OpenSSL on a checkout with full Git history. It rebuilds the old application, activates its real service worker, and changes editions on the same local HTTPS origin. Chromium trusts only the disposable test certificate’s public key for this origin. The test compares the post-cutover photo digest, reopens the book in the recovery edition, and checks the obsolete adapter and IndexedDB write operations. Run `python3 web/tests/storage/paused-resume.py` for an interrupted 300-page migration.
+
 ### Relate and OPFS browser qualification
 
 The December 9 Linux qualification started each run with an empty, disposable profile and used a synthetic drawing and photo.
