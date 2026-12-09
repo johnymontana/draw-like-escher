@@ -1,5 +1,11 @@
 // Each visible save is the commit of a single IndexedDB transaction, including the
 // original and its digest, the page metadata, and removal of the matching draft.
+import {
+  validObservationDate,
+  checkLabel,
+  pictureIdentity,
+  referencesAfterDeletion,
+} from './page-records.js';
 import { inspectPhoto, framedPhoto, validCorners } from './library-photo.js';
 import { validateBookSettings } from './library-validation.js';
 
@@ -133,7 +139,11 @@ export const getDraft = (key) => read('drafts', key);
 const changedDraft =
   'This drawing changed in another tab. Close this form and reopen the current draft.';
 export function putDraft(key, draft, expected = 0) {
-  return transaction(['drafts', 'pages'], 'readwrite', async (store) => {
+  return transaction(['drafts', 'pages', 'state'], 'readwrite', async (store) => {
+    required(
+      !(await requestValue(store('state').getKey('deleted/' + draft.page.id))),
+      'This drawing was deleted. Start a new drawing.'
+    );
     const current = await requestValue(store('drafts').get(key));
     required(
       !(await requestValue(store('pages').getKey(draft.page.id))),
@@ -170,6 +180,7 @@ export function newDrawing(lesson, exercise, page, id = crypto.randomUUID(), now
     exercise_id: step.id,
     criterion_id: criterion.id,
     criterion_prompt: criterion.prompt,
+    criterion_label: checkLabel(criterion),
     skill_id: criterion.skill,
     mode: transfer ? 'independent' : 'guided',
     practice_only: !transfer && ['drill', 'worked-example', 'example'].includes(step.kind),
@@ -192,7 +203,10 @@ function validateJudgment(j) {
     j &&
       sources.includes(j.source) &&
       outcomes.includes(j.outcome) &&
-      typeof j.observation === 'string',
+      typeof j.observation === 'string' &&
+      (j.checked_at_ms == null ||
+        (Number.isSafeInteger(j.checked_at_ms) && j.checked_at_ms >= 0)) &&
+      (j.previous_image == null || typeof j.previous_image === 'boolean'),
     'The drawing has an invalid check.'
   );
   required(
@@ -221,6 +235,32 @@ function validatePage(p) {
       (p.practice_only == null || typeof p.practice_only === 'boolean'),
     'Invalid drawing in the sketchbook.'
   );
+  required(
+    p.observation_date == null || validObservationDate(p.observation_date),
+    'Invalid observation date.'
+  );
+  required(
+    p.criterion_label == null || typeof p.criterion_label === 'string',
+    'Invalid criterion label.'
+  );
+  if (p.supporting_checks != null) {
+    required(Array.isArray(p.supporting_checks), 'Invalid supporting checks.');
+    const ids = new Set([p.criterion_id]);
+    for (const c of p.supporting_checks) {
+      required(
+        c &&
+          slug.test(c.criterion_id) &&
+          slug.test(c.skill_id) &&
+          !ids.has(c.criterion_id) &&
+          typeof c.criterion_prompt === 'string' &&
+          c.criterion_prompt.trim() &&
+          typeof c.criterion_label === 'string',
+        'Invalid supporting criterion.'
+      );
+      ids.add(c.criterion_id);
+      validateJudgment(c.judgment);
+    }
+  }
   validateJudgment(p.judgment);
   if (p.previous_answers != null) {
     required(Array.isArray(p.previous_answers), 'Invalid previous answers.');
@@ -258,7 +298,11 @@ export async function saveDrawing(draftKey, page, photo, expectedDraft) {
     p.media = { digest, relative_path: `media/${digest}.${ext}` };
   }
   validatePage(p);
-  return transaction(['pages', 'originals', 'drafts'], 'readwrite', async (s) => {
+  return transaction(['pages', 'originals', 'drafts', 'state'], 'readwrite', async (s) => {
+    required(
+      !(await requestValue(s('state').getKey('deleted/' + p.id))),
+      'This drawing was deleted. Start a new drawing.'
+    );
     const previous = await requestValue(s('pages').get(p.id));
     const draft = draftKey != null ? await requestValue(s('drafts').get(draftKey)) : null;
     if (!previous && expectedDraft != null)
@@ -289,20 +333,124 @@ export async function answerCheck(id, expected, judgment) {
     required(
       p &&
         canonical(expected) === canonical(p.judgment) &&
-        ['uncertain', 'unreviewed'].includes(expected.outcome),
+        ['uncertain', 'unreviewed', 'observed'].includes(expected.outcome),
       'This check has changed. Reopen the drawing to see the current answer.'
     );
-    required(canonical(expected) !== canonical(judgment), 'This answer has already been recorded.');
+    required(
+      expected.previous_image ||
+        ['outcome', 'source', 'observation'].some((k) => expected[k] !== judgment[k]),
+      'This answer has already been recorded.'
+    );
     if (expected.outcome !== 'unreviewed' || expected.observation)
       (p.previous_answers ||= []).push(expected);
-    p.judgment = judgment;
+    p.judgment = { ...judgment, checked_at_ms: Date.now() };
     await requestValue(s('pages').put(p, id));
     return p;
   });
 }
+export async function saveComparison(first, second, note) {
+  return transaction(['pages', 'settings'], 'readwrite', async (s) => {
+    for (const p of [first, second]) {
+      const current = await requestValue(s('pages').get(p.id));
+      required(
+        current && canonical(current) === canonical(p),
+        'A drawing changed. Reopen the pair before saving.'
+      );
+    }
+    const rows = (await requestValue(s('settings').get('comparisons'))) || [];
+    const old = rows.find((n) => n.id === note.id);
+    if (old) {
+      required(canonical(old) === canonical(note), 'This comparison ID already exists.');
+      return;
+    }
+    s('settings').put([...rows, note], 'comparisons');
+  });
+}
+async function readSettings(store) {
+  const [keys, values] = await Promise.all([
+    requestValue(store.getAllKeys()),
+    requestValue(store.getAll()),
+  ]);
+  return Object.fromEntries(keys.map((key, i) => [key, values[i]]));
+}
+
+export async function editPage(expected, changes, photo) {
+  const p = structuredClone(expected);
+  for (const field of ['caption', 'paper_page', 'observation_date', 'framing'])
+    if (Object.hasOwn(changes, field)) p[field] = changes[field];
+  if (photo === null) {
+    p.media = null;
+    p.framing = null;
+  } else if (photo) {
+    const { ext } = await inspectPhoto(photo);
+    const digest = await sha(photo);
+    p.media = { digest, relative_path: 'media/' + digest + '.' + ext };
+  }
+  if (pictureIdentity(expected) !== pictureIdentity(p)) {
+    for (const j of [
+      p.judgment,
+      ...(p.previous_answers || []),
+      ...(p.supporting_checks || []).map((c) => c.judgment),
+    ]) {
+      if (j.outcome !== 'unreviewed' || j.observation) j.previous_image = true;
+    }
+  }
+  validatePage(p);
+  return transaction(['pages', 'originals'], 'readwrite', async (s) => {
+    const current = await requestValue(s('pages').get(p.id));
+    required(
+      current && canonical(current) === canonical(expected),
+      'This page changed. Reopen it to edit the current drawing.'
+    );
+    if (photo) s('originals').put(photo, p.media.digest);
+    s('pages').put(p, p.id);
+    if (expected.media && expected.media.digest !== p.media?.digest) {
+      const pages = await requestValue(s('pages').getAll());
+      if (!pages.some((other) => other.media?.digest === expected.media.digest))
+        s('originals').delete(expected.media.digest);
+    }
+    return p;
+  });
+}
+export function deletionPreview(id) {
+  return transaction(['pages', 'settings', 'state'], 'readonly', async (s) => {
+    const page = await requestValue(s('pages').get(id));
+    required(page, 'This drawing has already been deleted.');
+    const { counts } = referencesAfterDeletion(await readSettings(s('settings')), id);
+    const pages = await requestValue(s('pages').getAll());
+    return {
+      page,
+      counts,
+      shared:
+        !!page.media && pages.some((p) => p.id !== id && p.media?.digest === page.media.digest),
+      revision: (await requestValue(s('state').get('revision'))) || 0,
+    };
+  });
+}
+export function deletePage(id, expectedRevision) {
+  return transaction(['pages', 'settings', 'originals', 'state'], 'readwrite', async (s) => {
+    const p = await requestValue(s('pages').get(id));
+    if (!p) return;
+    required(
+      ((await requestValue(s('state').get('revision'))) || 0) === expectedRevision,
+      'The sketchbook changed. Review the effects of deletion again.'
+    );
+    const previous = await readSettings(s('settings'));
+    const { settings } = referencesAfterDeletion(previous, id);
+    for (const [key, value] of Object.entries(settings)) {
+      if (canonical(previous[key]) !== canonical(value)) s('settings').put(value, key);
+    }
+    s('pages').delete(id);
+    s('state').put(true, 'deleted/' + id);
+    const pages = await requestValue(s('pages').getAll());
+    if (p.media && !pages.some((other) => other.media?.digest === p.media.digest))
+      s('originals').delete(p.media.digest);
+  });
+}
+export const getOriginal = (page) => (page?.media ? read('originals', page.media.digest) : null);
 export async function getPhoto(page) {
   if (!page?.media) return null;
-  const file = await read('originals', page.media.digest);
+  const file = await getOriginal(page);
   required(file, 'The original photo is missing.');
   return page.framing ? framedPhoto(file, page.framing) : file;
 }
@@ -327,24 +475,38 @@ export function isPracticeOnly(page, pack) {
 }
 export function evidence(pages, rehearsal = () => false) {
   const skills = new Map();
-  for (const p of pages) {
-    if (p.practice_only ?? rehearsal(p)) continue;
-    const group = skills.get(p.skill_id) || {
-      saved: [],
-      practiced: [],
-      independent: [],
-      across: [],
-      pending: [],
-    };
-    skills.set(p.skill_id, group);
-    group.saved.push(p);
-    if (p.mode === 'guided') group.practiced.push(p);
-    if (p.mode === 'independent' && p.judgment.outcome === 'observed') group.independent.push(p);
-    if (['uncertain', 'unreviewed'].includes(p.judgment.outcome)) group.pending.push(p);
+  for (const original of pages) {
+    if (original.practice_only ?? rehearsal(original)) continue;
+    const assessments = [
+      original,
+      ...(original.supporting_checks || []).map((c) => ({ ...original, ...c })),
+    ];
+    const bySkill = Map.groupBy(assessments, (p) => p.skill_id);
+    for (const [skill, checks] of bySkill) {
+      const observed = checks.find(
+        (p) => p.judgment.outcome === 'observed' && !p.judgment.previous_image
+      );
+      const pending = checks.find((p) => ['unreviewed', 'uncertain'].includes(p.judgment.outcome));
+      const p = observed || checks[0];
+      const group = skills.get(skill) || {
+        saved: [],
+        practiced: [],
+        independent: [],
+        across: [],
+        pending: [],
+      };
+      skills.set(skill, group);
+      group.saved.push(p);
+      if (p.mode === 'guided') group.practiced.push(p);
+      if (p.mode === 'independent' && observed) group.independent.push(observed);
+      if (pending) group.pending.push(pending);
+    }
   }
   for (const group of skills.values()) {
     const project = (p) => p.project_id || (p.lesson_id === 'atlas-block' ? p.lesson_id : null);
-    const observed = group.saved.filter((p) => project(p) && p.judgment.outcome === 'observed');
+    const observed = group.saved.filter(
+      (p) => project(p) && !p.judgment.previous_image && p.judgment.outcome === 'observed'
+    );
     if (observed.some((p) => p.mode === 'independent') && new Set(observed.map(project)).size >= 2)
       group.across = observed;
   }
@@ -366,7 +528,10 @@ export async function exportBook({ completedOnly = false } = {}) {
       requestValue(s('originals').getAllKeys()),
       requestValue(s('drafts').getAllKeys()),
     ]);
-    required(completedOnly || !draftKeys.length, 'An unfinished drawing was added. Reopen Backup / restore to export completed drawings.');
+    required(
+      completedOnly || !draftKeys.length,
+      'An unfinished drawing was added. Reopen Backup / restore to export completed drawings.'
+    );
     return {
       pages,
       settings: Object.fromEntries(keys.map((key, i) => [key, settings[i]])),
@@ -391,14 +556,37 @@ export async function exportBook({ completedOnly = false } = {}) {
     media[digest] = toBase64(new Uint8Array(await photo.arrayBuffer()));
   }
   validateBookSettings(snap.settings, snap.pages);
-  return { format: archiveType, version: 1, pages: snap.pages, settings: snap.settings, media };
+  const expanded =
+    snap.pages.some(
+      (p) =>
+        p.observation_date ||
+        p.supporting_checks?.length ||
+        p.criterion_label ||
+        [p.judgment, ...(p.previous_answers || [])].some(
+          (j) => j.checked_at_ms != null || j.previous_image
+        )
+    ) ||
+    ['comparisons', 'readerTrials', 'tileStudies'].some((k) => Object.hasOwn(snap.settings, k)) ||
+    snap.settings.terrainProfiles?.some((r) => r.marks || r.id);
+  return {
+    format: archiveType,
+    version: expanded ? 2 : 1,
+    pages: snap.pages,
+    settings: snap.settings,
+    media,
+  };
 }
 export async function inspectBook(file) {
   const revision = (await read('state', 'revision')) || 0;
   const book = JSON.parse(await file.text());
+  if (book?.format === archiveType)
+    required(
+      [1, 2].includes(book.version),
+      'This sketchbook version is unsupported. Open it in a newer Drawing Studio.'
+    );
   required(
     book?.format === archiveType &&
-      book.version === 1 &&
+      [1, 2].includes(book.version) &&
       Array.isArray(book.pages) &&
       book.media &&
       typeof book.media === 'object' &&
@@ -459,7 +647,10 @@ export async function restoreBook(inspected) {
       'The sketchbook changed while this backup was open. Select the backup again to review it.'
     );
     for (const name of stores) s(name).clear();
-    for (const p of inspected.book.pages) s('pages').add(p, p.id);
+    for (const p of inspected.book.pages) {
+      s('pages').add(p, p.id);
+      s('state').delete('deleted/' + p.id);
+    }
     for (const [k, v] of Object.entries(inspected.book.settings)) s('settings').put(v, k);
     for (const [k, v] of inspected.originals) s('originals').add(v, k);
   });

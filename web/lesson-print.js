@@ -101,7 +101,13 @@ export function printLesson(ctx, unit, step, packet = false) {
               {},
               ['drill', 'example'].includes(s.kind) ? 'Practice check' : 'Check your drawing'
             ),
-            el('p', {}, oriented(unit, criterion.prompt, left))
+            el(
+              'p',
+              {},
+              (criterion.label || criterion.id.replace(/-/g, ' ')) +
+                ' · ' +
+                oriented(unit, criterion.prompt, left)
+            )
           );
         const meta = unit.demos?.find((d) => d.id === s.demo);
         if (packet && meta) {
@@ -166,7 +172,13 @@ export function printLesson(ctx, unit, step, packet = false) {
               el(
                 'ul',
                 {},
-                checks.map((c) => el('li', {}, oriented(unit, c.prompt, left)))
+                checks.map((c) =>
+                  el(
+                    'li',
+                    {},
+                    (c.label || c.id.replace(/-/g, ' ')) + ' · ' + oriented(unit, c.prompt, left)
+                  )
+                )
               )
             );
           section.append(

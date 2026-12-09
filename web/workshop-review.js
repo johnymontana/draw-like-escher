@@ -104,6 +104,33 @@ export async function review(ctx) {
       )
     )
   );
+  if (page) {
+    host.append(
+      el(
+        'p',
+        {},
+        (page.criterion_label || page.criterion_id) +
+          ' · ' +
+          page.judgment.source +
+          ' · ' +
+          page.judgment.outcome
+      )
+    );
+    for (const check of page.supporting_checks || []) {
+      host.append(
+        el(
+          'p',
+          {},
+          check.criterion_label +
+            ' · ' +
+            check.criterion_prompt +
+            ' · ' +
+            check.judgment.outcome +
+            (check.judgment.observation ? ' · ' + check.judgment.observation : '')
+        )
+      );
+    }
+  }
   if (page)
     host.append(
       button('Open saved drawing', () => ctx.go('/sketchbook/page/' + encodeURIComponent(page.id)))

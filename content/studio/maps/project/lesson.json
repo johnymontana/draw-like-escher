@@ -131,6 +131,7 @@
   "transfer": {
     "id": "second-reader",
     "prompt": "Make a new pocket map for a different reader and destination, reversing the required turn at a fork. Only give them the destination. Ask them to trace it and point to the steeper flank without seeing your earlier sheets.",
-    "criterion": "new-destination"
+    "criterion": "new-destination",
+    "supporting_criteria": ["slope-evidence"]
   }
 }

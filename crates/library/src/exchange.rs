@@ -1,4 +1,4 @@
-//! Logical, versioned interchange between browser IndexedDB and the native graph.
+//! Logical, versioned interchange between the browser sketchbook and the native graph.
 //! Reads occur on the library writer; a restore builds a private library before publication.
 use super::{
     Attempt, Judgment, Library, PageCorners, Repository, ResumePoint, RevisionNote, SavedReview,
@@ -248,12 +248,68 @@ fn snapshot(repo: &mut Repository) -> Result<Book> {
     put(&mut s, "projectSkills", projects)?;
     Ok(Book {
         format: FORMAT.into(),
-        version: 1,
+        version: if s.contains_key("comparisons")
+            || s.contains_key("readerTrials")
+            || s.contains_key("tileStudies")
+        {
+            2
+        } else {
+            1
+        },
         pages,
         settings: s,
         media,
     })
 }
+// Native changes may append an answer after import. Reattach date/image provenance only
+// while the answer at the same historical position still matches its original contents.
+fn export_document(repo: &mut Repository) -> Result<Value> {
+    let mut book = serde_json::to_value(snapshot(repo)?)?;
+    let mut extended = false;
+    for page in book["pages"]
+        .as_array_mut()
+        .context("Invalid sketchbook snapshot")?
+    {
+        let Some(mut metadata) = rows::<serde_json::Map<String, Value>>(
+            repo, "MATCH (a:Attempt {id:$id}) WHERE a.exchange_metadata IS NOT NULL RETURN a.exchange_metadata",
+            &[("id", page["id"].clone())],
+        )?.pop() else { continue };
+        if let Some(Value::Array(original)) = metadata.remove("answers") {
+            let mut index = 0;
+            let mut attach = |answer: &mut Value| {
+                let Some(prior) = original.get(index) else {
+                    return;
+                };
+                index += 1;
+                if ["source", "outcome", "observation"]
+                    .iter()
+                    .all(|k| answer[*k] == prior[*k])
+                {
+                    for key in ["checked_at_ms", "previous_image"] {
+                        if let Some(v) = prior.get(key) {
+                            answer[key] = v.clone();
+                        }
+                    }
+                }
+            };
+            if let Some(history) = page["previous_answers"].as_array_mut() {
+                for h in history {
+                    attach(h);
+                }
+            }
+            attach(&mut page["judgment"]);
+        }
+        for (k, v) in metadata {
+            page[k] = v;
+        }
+        extended = true;
+    }
+    if extended {
+        book["version"] = json!(2);
+    }
+    Ok(book)
+}
+
 impl Library {
     pub async fn export_exchange(&self, path: PathBuf) -> Result<()> {
         self.dispatch(move |repo| {
@@ -266,7 +322,7 @@ impl Library {
                 "Export outside the learner library"
             );
             let mut file = NamedTempFile::new_in(parent)?;
-            serde_json::to_writer(&mut file, &snapshot(repo)?)?;
+            serde_json::to_writer(&mut file, &export_document(repo)?)?;
             file.flush()?;
             file.as_file().sync_all()?;
             file.persist_noclobber(path)
@@ -296,9 +352,39 @@ async fn restore(path: PathBuf, dest: PathBuf) -> Result<()> {
         .parent()
         .context("Choose a destination folder")?
         .canonicalize()?;
-    let book: Book = serde_json::from_reader(std::io::BufReader::new(fs::File::open(path)?))?;
+    let mut document: Value =
+        serde_json::from_reader(std::io::BufReader::new(fs::File::open(path)?))?;
+    let mut metadata = BTreeMap::new();
+    let pages = document
+        .get_mut("pages")
+        .and_then(Value::as_array_mut)
+        .context("Missing sketchbook pages")?;
+    for page in pages.iter() {
+        let id = page["id"].as_str().context("Missing drawing identity")?;
+        let mut extra = serde_json::Map::new();
+        for key in ["observation_date", "criterion_label", "supporting_checks"] {
+            if let Some(value) = page.get(key) {
+                extra.insert(key.into(), value.clone());
+            }
+        }
+        let mut dates = Vec::new();
+        if let Some(history) = page.get("previous_answers").and_then(Value::as_array) {
+            dates.extend(history.iter().cloned());
+        }
+        dates.push(page["judgment"].clone());
+        if dates
+            .iter()
+            .any(|v| v.get("checked_at_ms").is_some() || v.get("previous_image").is_some())
+        {
+            extra.insert("answers".into(), Value::Array(dates));
+        }
+        if !extra.is_empty() {
+            metadata.insert(id.to_owned(), Value::Object(extra));
+        }
+    }
+    let book: Book = serde_json::from_value(document)?;
     ensure!(
-        book.format == FORMAT && book.version == 1,
+        book.format == FORMAT && matches!(book.version, 1 | 2),
         "Unsupported sketchbook exchange file"
     );
     let ids: BTreeSet<_> = book.pages.iter().map(|p| p.drawing.id).collect();
@@ -361,6 +447,19 @@ async fn restore(path: PathBuf, dest: PathBuf) -> Result<()> {
                 Ok(())
             })).await?;
         }
+    }
+    for (id, extra) in metadata {
+        lib.dispatch(move |repo| {
+            super::one(repo.engine()?.query(
+                "MATCH (a:Attempt {id:$id}) SET a.exchange_metadata=$payload RETURN a.id",
+                &[
+                    ("id", json!(id)),
+                    ("payload", json!(serde_json::to_string(&extra)?)),
+                ],
+            )?)?;
+            Ok(())
+        })
+        .await?;
     }
     restore_settings(&lib, book.settings).await?;
     lib.close().await?;
